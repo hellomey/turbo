@@ -336,7 +336,10 @@ export const DeskPaperBulkFilter = z
 export const DeskPaperBulkResult = z.object({ count: z.int() }).openapi("DeskPaperBulkResult");
 
 export const AutomationKind = z
-  .enum(["question_published", "question_taken_down", "alert_published", "topic_tagged", "paper_published"])
+  .enum([
+    "question_published", "question_taken_down", "alert_published", "topic_tagged", "paper_published",
+    "bulk_topics_published", "bulk_lessons_published", "bulk_questions_published", "bulk_papers_approved",
+  ])
   .openapi("AutomationKind");
 export const DeskAutomationQuery = z
   .object({

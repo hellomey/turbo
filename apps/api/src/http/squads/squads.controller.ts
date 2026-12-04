@@ -19,18 +19,23 @@ import {
 } from "@heymey/contracts";
 import type { ExamsApi } from "@heymey/domain/modules/exams";
 import type { FocusApi, SessionRow, TaskRow } from "@heymey/domain/modules/focus";
-import type { SquadRow, SquadsApi } from "@heymey/domain/modules/squads";
+import type { ChatApi, SquadRow, SquadsApi } from "@heymey/domain/modules/squads";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { CLOCK, EXAMS_API, FOCUS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { chatView } from "./chat.controller.js";
+import { CHAT_API, CLOCK, EXAMS_API, FOCUS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
 import type { Clock } from "@heymey/domain/shared";
 
 const Uuid = z.uuid();
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 
+/** The row from Prisma carries the icon; the squads store type does not list it. */
+const iconOf = (s: SquadRow) => (s as SquadRow & { iconKey?: string }).iconKey ?? "lamp";
+
 function squad(s: SquadRow & { nearby?: boolean; sameExam?: boolean }, withInvite = false) {
   return {
+    iconKey: iconOf(s),
     id: s.id,
     name: s.name,
     description: s.description,
@@ -66,6 +71,7 @@ const task = (t: TaskRow) => ({ ...t, doneAt: iso(t.doneAt), createdAt: undefine
 export class SquadsController {
   constructor(
     @Inject(SQUADS_API) private readonly squads: SquadsApi,
+    @Inject(CHAT_API) private readonly chat: ChatApi,
     @Inject(FOCUS_API) private readonly focus: FocusApi,
     @Inject(USERS_API) private readonly users: UsersApi,
     @Inject(EXAMS_API) private readonly exams: ExamsApi,
@@ -116,7 +122,9 @@ export class SquadsController {
 
   @Get("v1/squads/chats")
   async chats(@Req() req: HmRequest) {
-    const r = await this.squads.chats(requireAuth(req).userId);
+    const userId = requireAuth(req).userId;
+    const r = await this.squads.chats(userId);
+    const muted = new Map(await Promise.all(r.items.map(async (i) => [i.squad.id, await this.chat.muted(userId, i.squad.id)] as const)));
     return {
       totalUnread: r.totalUnread,
       items: r.items.map((i) => ({
@@ -124,6 +132,8 @@ export class SquadsController {
         name: i.squad.name,
         examCode: i.squad.examCode,
         unread: i.unread,
+        iconKey: iconOf(i.squad),
+        muted: muted.get(i.squad.id) ?? false,
         last: i.last ? { ...i.last, createdAt: i.last.createdAt.toISOString() } : null,
       })),
     };
@@ -132,14 +142,18 @@ export class SquadsController {
   @Post("v1/squads/:squadId/read")
   @HttpCode(200)
   async read(@Req() req: HmRequest, @Param("squadId") id: string) {
-    return this.squads.markRead(requireAuth(req).userId, parse(Uuid, id));
+    return this.chat.markRead(requireAuth(req).userId, parse(Uuid, id));
   }
 
   @Post("v1/squads")
   @HttpCode(200)
   async create(@Req() req: HmRequest, @Body() body: unknown) {
     const b = parse(CreateSquadBody, body);
-    return squad(await this.squads.create(requireAuth(req).userId, { ...b, language: b.language ?? "en", district: b.district ?? null }), true);
+    const userId = requireAuth(req).userId;
+    const created = await this.squads.create(userId, { ...b, language: b.language ?? "en", district: b.district ?? null });
+    // A default icon from the in-app set is assigned at creation; admins can change it later.
+    const { iconKey } = await this.chat.initSquad(userId, created.id);
+    return { ...squad(created, true), iconKey };
   }
 
   @Post("v1/squads/join")
@@ -163,8 +177,8 @@ export class SquadsController {
   @Post("v1/squads/:squadId/leave")
   @HttpCode(200)
   async leave(@Req() req: HmRequest, @Param("squadId") id: string) {
-    await this.squads.leave(requireAuth(req).userId, parse(Uuid, id));
-    return { ok: true };
+    const r = await this.chat.leave(requireAuth(req).userId, parse(Uuid, id));
+    return { ok: true, squadDeleted: r.squadDeleted };
   }
 
   @Get("v1/squads/:squadId")
@@ -174,15 +188,25 @@ export class SquadsController {
     const visible = d.members.filter((m) => m.showStudying || m.isMe).map((m) => m.userId);
     const [now, week] = await Promise.all([this.focus.studyingNow(visible), this.focus.weeklyTotals(visible)]);
     const open = new Set(visible);
+    const [presence, meta, muted] = await Promise.all([
+      this.chat.presence(userId, d.members.map((m) => m.userId)),
+      this.chat.meta(d.squad.id),
+      this.chat.muted(userId, d.squad.id),
+    ]);
+    const seen = new Map(presence.map((p) => [p.userId, p]));
     return {
-      squad: squad(d.squad, true),
+      squad: { ...squad(d.squad, true), iconKey: meta.iconKey },
       myShowStudying: d.me.showStudying,
+      muted,
+      isAdmin: d.me.role === "captain" || d.me.role === "admin",
       members: d.members
         .map((m) => ({
           userId: m.userId,
           displayName: m.displayName,
           role: m.role,
           isMe: m.isMe,
+          online: seen.get(m.userId)?.online ?? false,
+          lastSeenAt: seen.get(m.userId)?.lastSeenAt?.toISOString() ?? null,
           showStudying: m.showStudying,
           studyingNow: open.has(m.userId) && now.has(m.userId),
           studyingSubject: open.has(m.userId) ? (now.get(m.userId)?.subject ?? null) : null,
@@ -202,22 +226,21 @@ export class SquadsController {
   @Get("v1/squads/:squadId/messages")
   async messages(@Req() req: HmRequest, @Param("squadId") id: string, @Query() query: unknown) {
     const q = parse(ChatQuery, query);
-    const rows = await this.squads.messages(
+    const r = await this.chat.messages(
       requireAuth(req).userId,
       parse(Uuid, id),
       q.after ? new Date(q.after) : null,
       q.before ? new Date(q.before) : null,
     );
-    return { items: rows.map((m) => ({ ...m, createdAt: m.createdAt.toISOString() })) };
+    return { items: r.items.map(chatView), pinned: r.pinned ? chatView(r.pinned) : null };
   }
 
   @Post("v1/squads/:squadId/messages")
   @HttpCode(200)
   async post(@Req() req: HmRequest, @Param("squadId") id: string, @Body() body: unknown) {
-    const userId = requireAuth(req).userId;
-    const m = await this.squads.post(userId, parse(Uuid, id), parse(PostChatBody, body).body);
-    const me = await this.users.getById(userId);
-    return { id: m.id, userId, displayName: me?.nickname ?? "You", body: m.body, hidden: false, mine: true, createdAt: m.createdAt.toISOString() };
+    const b = parse(PostChatBody, body);
+    const m = await this.chat.post(requireAuth(req).userId, parse(Uuid, id), { body: b.body, replyToId: b.replyToId ?? null, imageId: b.imageId ?? null });
+    return chatView(m);
   }
 
   @Post("v1/squads/messages/:messageId/report")

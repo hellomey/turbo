@@ -20,6 +20,8 @@ export interface SparksWallet {
   reversePurchase(userId: string, amount: number, paymentRef: string): Promise<boolean>;
   /** Spend on a cosmetic. Refused when the balance is too low. Idempotent per key. */
   spend(userId: string, amount: number, itemId: string, key: string): Promise<boolean>;
+  /** Give back a spend (a boost on a post that moderation removed). Idempotent per key. Never creates Sparks from nothing: the amount is what was spent. */
+  refundSpend(userId: string, amount: number, itemId: string, key: string): Promise<boolean>;
   balance(userId: string): Promise<number>;
   /** Any Sparks spent at or after `since` (a pack with spent Sparks is not refundable). */
   spentSince(userId: string, since: Date): Promise<boolean>;
@@ -43,6 +45,10 @@ export function createSparksWallet(store: SparksStore): SparksWallet {
       positive(amount);
       if ((await store.balance(userId)) < amount) throw new DomainError("NOT_ENOUGH_SPARKS");
       return store.append({ userId, delta: -amount, source: "spend", reference: itemId, key: `spend:${key}` });
+    },
+    async refundSpend(userId, amount, itemId, key) {
+      positive(amount);
+      return store.append({ userId, delta: amount, source: "reversal", reference: itemId, key: `refund:${key}` });
     },
     balance: (userId) => store.balance(userId),
     spentSince: (userId, since) => store.spentSince(userId, since),

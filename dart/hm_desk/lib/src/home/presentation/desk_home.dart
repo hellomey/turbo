@@ -13,6 +13,7 @@ import '../../desk_finance/presentation/finance_screen.dart';
 import '../../desk_growth/presentation/growth_screen.dart';
 import '../../desk_institution/presentation/institutions_screen.dart';
 import '../../desk_ops/presentation/paper_coverage_screen.dart';
+import '../../desk_ops/presentation/content_coverage_screen.dart';
 import '../../desk_ops/presentation/mocks_screen.dart';
 import '../../desk_ops/presentation/paper_sources_screen.dart';
 import '../../desk_ops/presentation/automation_log_screen.dart';
@@ -122,6 +123,10 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  contentCoverage('Operations', 'Content coverage', Icons.analytics_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
   mocks('Operations', 'Mock tests', Icons.fact_check_outlined, {
     'OPS',
     'ADMIN',
@@ -189,6 +194,9 @@ enum DeskSection {
     DeskSection.tracks => const TracksScreen(),
     DeskSection.papers => const PapersDeskScreen(),
     DeskSection.paperCoverage => const PaperCoverageScreen(),
+    DeskSection.contentCoverage => ContentCoverageScreen(
+      isAdmin: held.contains('ADMIN'),
+    ),
     DeskSection.mocks => const MocksDeskScreen(),
     DeskSection.paperSources => const PaperSourcesScreen(),
     DeskSection.automationLog => const AutomationLogScreen(),

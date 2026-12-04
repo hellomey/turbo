@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
-import '../../study_map/application/study_providers.dart';
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
 import 'practice_providers.dart';
@@ -10,7 +9,17 @@ import 'practice_providers.dart';
 /// Which check for which lamp (§5.1). [lessonStep] = show "I've finished the lesson" first (Lit, INT-002-S01).
 typedef CheckRequest = ({String topicId, CheckKind kind, bool lessonStep});
 
-enum CheckStage { lesson, loading, answering, sending, done, failed }
+enum CheckStage {
+  lesson,
+  loading,
+  answering,
+  sending,
+  done,
+  failed,
+
+  /// The topic has fewer than 3 usable questions: a calm state, not an error.
+  preparing,
+}
 
 @immutable
 class CheckState {
@@ -94,10 +103,7 @@ class CheckController extends Notifier<CheckState> {
       state = CheckState(stage: CheckStage.failed, message: saved.message);
       return;
     }
-    ref
-      ..invalidate(studyMapProvider)
-      ..invalidate(nextChecksProvider)
-      ..invalidate(learningPathProvider);
+    refreshAfterStudy(ref);
     await load();
   }
 
@@ -119,6 +125,18 @@ class CheckController extends Notifier<CheckState> {
       );
     } on HmApiException catch (e) {
       if (!ref.mounted) return;
+      if (e.code == 'CHECK_NOT_AVAILABLE' &&
+          e.details['reason'] == 'not_enough_questions') {
+        state = const CheckState(stage: CheckStage.preparing);
+        return;
+      }
+      if (e.code == 'CHECK_NOT_AVAILABLE') {
+        state = const CheckState(
+          stage: CheckStage.failed,
+          message: StudyCopy.checkNotOpenYet,
+        );
+        return;
+      }
       state = CheckState(
         stage: CheckStage.failed,
         message: e.isNetwork
@@ -161,12 +179,8 @@ class CheckController extends Notifier<CheckState> {
     if (!ref.mounted) return;
     state = state.copyWith(stage: CheckStage.done, outcome: outcome);
     if (outcome is Graded<CheckResultView>) {
-      ref
-        ..invalidate(relightQueueProvider)
-        // The lamp may have lit: reload the map so Mey moves to the next topic.
-        ..invalidate(studyMapProvider)
-        ..invalidate(nextChecksProvider)
-        ..invalidate(learningPathProvider);
+      // The lamp may have lit: reload the map, Today and the meter so Mey moves to the next topic.
+      refreshAfterStudy(ref);
     }
   }
 }

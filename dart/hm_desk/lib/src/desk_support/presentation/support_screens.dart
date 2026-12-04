@@ -501,6 +501,7 @@ class _Preview extends ConsumerWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: DeskColors.text, height: 1.4),
               ),
+              TicketImages(images: d['images']),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
@@ -659,6 +660,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
             children: [
               for (final m in msgs) _Bubble(m),
               if (msgs.isEmpty) const DeskState(message: 'No messages.'),
+              TicketImages(images: d['images']),
             ],
           ),
         );
@@ -1128,4 +1130,68 @@ class _ReplyEditorState extends ConsumerState<_ReplyEditor> {
       ),
     ],
   );
+}
+
+/// Photos the aspirant attached. The links are short-lived and private; tap one to see it larger.
+class TicketImages extends StatelessWidget {
+  const TicketImages({super.key, required this.images});
+
+  final Object? images;
+
+  @override
+  Widget build(BuildContext context) {
+    final urls = [
+      for (final i in (images as List? ?? const []))
+        if (i is Map && i['url'] is String) i['url'] as String,
+    ];
+    if (urls.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Wrap(
+        key: const Key('ticket-images'),
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (i, url) in urls.indexed)
+            Semantics(
+              button: true,
+              label: 'Open photo ${i + 1} of ${urls.length}',
+              child: InkWell(
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => Dialog(
+                    child: InteractiveViewer(
+                      child: Image.network(
+                        url,
+                        errorBuilder: (_, _, _) => const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Text(
+                            'This photo link has expired. Reload the ticket.',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.network(
+                    url,
+                    width: 120,
+                    height: 120,
+                    cacheWidth: 240,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox(
+                      width: 120,
+                      height: 120,
+                      child: Icon(Icons.broken_image_outlined),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

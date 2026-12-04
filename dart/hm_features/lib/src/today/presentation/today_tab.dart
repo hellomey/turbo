@@ -16,6 +16,7 @@ import '../../profile/application/profile_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../tracks/tracks.dart';
 import '../../progress/presentation/chest_card.dart';
+import '../application/today_more_open.dart';
 import 'today_tiles.dart';
 import 'weekly_goals_card.dart';
 
@@ -115,6 +116,7 @@ class TodayTab extends ConsumerWidget {
     }
     final next = onStartItem == null ? null : ref.watch(nextActionsProvider);
     final body = TodayBody(
+      moreInitiallyOpen: ref.watch(todayMoreOpenProvider).value ?? false,
       today: today,
       next: next,
       onOpenNext: (a) => ref.read(routeOpenerProvider)(context, a.route),
@@ -166,6 +168,7 @@ class TodayTab extends ConsumerWidget {
 /// tiles below. [live] turns on the tiles that read their own providers (check-in, ring, alert).
 class TodayBody extends StatelessWidget {
   const TodayBody({
+    this.moreInitiallyOpen = false,
     super.key,
     required this.today,
     required this.onOpenStudyMap,
@@ -210,6 +213,10 @@ class TodayBody extends StatelessWidget {
   /// The one next action (release 2.3). When it has a value it is the hero; otherwise the plan hero shows.
   final AsyncValue<NextActions>? next;
   final ValueChanged<NextAction>? onOpenNext;
+
+  /// Open "More for today" once, the first time the app opens each day; then it rests as a one-line summary.
+  final bool moreInitiallyOpen;
+
   final bool calm;
   final bool live;
 
@@ -358,7 +365,8 @@ class TodayBody extends StatelessWidget {
       gap,
       enter(
         HmMoreSection(
-          key: const Key('today-more'),
+          key: ValueKey('today-more-$moreInitiallyOpen'),
+          initiallyExpanded: moreInitiallyOpen,
           title: 'More for today',
           summary: calm
               ? 'Shortcuts and papers'
@@ -653,12 +661,12 @@ class TodayBody extends StatelessWidget {
       if (onOpenFocus != null)
         HmBentoTile(
           key: const Key('today-open-focus'),
-          semanticLabel: 'Open the Study Timer',
+          semanticLabel: 'Open Study: solo timer or study room',
           onTap: onOpenFocus,
           child: const _TileLink(
             pic: HmPic.meyCalendar,
-            title: 'Study Timer',
-            line: 'Focus, plan, stats',
+            title: 'Study',
+            line: 'Timer, rooms, stats',
           ),
         ),
       if (onOpenExamHall != null)

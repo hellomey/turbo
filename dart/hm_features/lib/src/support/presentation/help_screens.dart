@@ -9,6 +9,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../../exam_hall/domain/exam_hall_models.dart' show formatIst;
+import 'help_photos.dart';
 
 const helpCategories = {
   'account': ('Sign-in or account', Icons.person_outline_rounded),
@@ -196,11 +197,13 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
   String _category = 'technical';
   final _subject = TextEditingController();
   final _body = TextEditingController();
+  final _photos = HelpPhotos();
   bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
+    _photos.dispose();
     _subject.dispose();
     _body.dispose();
     super.dispose();
@@ -220,13 +223,14 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
       _error = null;
     });
     try {
-      final r = await ref
-          .read(hmApiProvider)
-          .openTicket(
-            subject: _subject.text.trim(),
-            category: _category,
-            body: _body.text.trim(),
-          );
+      final api = ref.read(hmApiProvider);
+      final imageIds = await _photos.uploadAll(api);
+      final r = await api.openTicket(
+        subject: _subject.text.trim(),
+        category: _category,
+        body: _body.text.trim(),
+        imageIds: imageIds,
+      );
       ref.invalidate(myTicketsProvider);
       widget.onCreated('${(r['ticket'] as Map)['id']}');
     } on Object catch (e) {
@@ -300,6 +304,9 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
               alignLabelWithHint: true,
             ),
           ),
+          const SizedBox(height: HmSpace.sm),
+          HelpPhotoField(photos: _photos),
+          const SizedBox(height: HmSpace.md),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: HmSpace.sm),
@@ -376,6 +383,10 @@ class _TicketThreadScreenState extends ConsumerState<TicketThreadScreen> {
             for (final m in (d['messages'] as List? ?? const []))
               if (m is Map) m,
           ];
+          final images = [
+            for (final i in (d['images'] as List? ?? const []))
+              if (i is Map && i['url'] is String) i['url'] as String,
+          ];
           return Column(
             children: [
               Expanded(
@@ -438,6 +449,45 @@ class _TicketThreadScreenState extends ConsumerState<TicketThreadScreen> {
                             ),
                           ),
                         ),
+                      if (images.isNotEmpty) ...[
+                        Text(
+                          'Photos you sent',
+                          style: text.labelLarge?.copyWith(color: p.textMuted),
+                        ),
+                        const SizedBox(height: HmSpace.xs),
+                        Wrap(
+                          spacing: HmSpace.sm,
+                          runSpacing: HmSpace.sm,
+                          children: [
+                            for (final (i, url) in images.indexed)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  HmRadius.md,
+                                ),
+                                child: Semantics(
+                                  image: true,
+                                  label:
+                                      'Photo ${i + 1} of ${images.length} you sent',
+                                  child: Image.network(
+                                    url,
+                                    width: 96,
+                                    height: 96,
+                                    cacheWidth: 192,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 96,
+                                      height: 96,
+                                      color: p.surface,
+                                      child: const Icon(
+                                        Icons.broken_image_outlined,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),

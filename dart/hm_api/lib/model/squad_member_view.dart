@@ -21,6 +21,8 @@ class SquadMemberView {
     required this.studyingSubject,
     required this.weekFocusMinutes,
     required this.showStudying,
+    required this.online,
+    required this.lastSeenAt,
   });
 
   String userId;
@@ -39,6 +41,10 @@ class SquadMemberView {
 
   bool showStudying;
 
+  bool online;
+
+  DateTime? lastSeenAt;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SquadMemberView &&
     other.userId == userId &&
@@ -48,7 +54,9 @@ class SquadMemberView {
     other.studyingNow == studyingNow &&
     other.studyingSubject == studyingSubject &&
     other.weekFocusMinutes == weekFocusMinutes &&
-    other.showStudying == showStudying;
+    other.showStudying == showStudying &&
+    other.online == online &&
+    other.lastSeenAt == lastSeenAt;
 
   @override
   int get hashCode =>
@@ -60,10 +68,12 @@ class SquadMemberView {
     (studyingNow.hashCode) +
     (studyingSubject == null ? 0 : studyingSubject!.hashCode) +
     (weekFocusMinutes == null ? 0 : weekFocusMinutes!.hashCode) +
-    (showStudying.hashCode);
+    (showStudying.hashCode) +
+    (online.hashCode) +
+    (lastSeenAt == null ? 0 : lastSeenAt!.hashCode);
 
   @override
-  String toString() => 'SquadMemberView[userId=$userId, displayName=$displayName, role=$role, isMe=$isMe, studyingNow=$studyingNow, studyingSubject=$studyingSubject, weekFocusMinutes=$weekFocusMinutes, showStudying=$showStudying]';
+  String toString() => 'SquadMemberView[userId=$userId, displayName=$displayName, role=$role, isMe=$isMe, studyingNow=$studyingNow, studyingSubject=$studyingSubject, weekFocusMinutes=$weekFocusMinutes, showStudying=$showStudying, online=$online, lastSeenAt=$lastSeenAt]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -83,6 +93,12 @@ class SquadMemberView {
       json[r'weekFocusMinutes'] = null;
     }
       json[r'showStudying'] = this.showStudying;
+      json[r'online'] = this.online;
+    if (this.lastSeenAt != null) {
+      json[r'lastSeenAt'] = this.lastSeenAt!.toUtc().toIso8601String();
+    } else {
+      json[r'lastSeenAt'] = null;
+    }
     return json;
   }
 
@@ -107,6 +123,7 @@ class SquadMemberView {
         assert(json[r'isMe'] != null, 'Required key "SquadMemberView[isMe]" has a null value in JSON.');
         assert(json[r'studyingNow'] != null, 'Required key "SquadMemberView[studyingNow]" has a null value in JSON.');
         assert(json[r'showStudying'] != null, 'Required key "SquadMemberView[showStudying]" has a null value in JSON.');
+        assert(json[r'online'] != null, 'Required key "SquadMemberView[online]" has a null value in JSON.');
         return true;
       }());
 
@@ -119,6 +136,8 @@ class SquadMemberView {
         studyingSubject: mapValueOfType<String>(json, r'studyingSubject'),
         weekFocusMinutes: mapValueOfType<int>(json, r'weekFocusMinutes'),
         showStudying: mapValueOfType<bool>(json, r'showStudying')!,
+        online: mapValueOfType<bool>(json, r'online')!,
+        lastSeenAt: mapDateTime(json, r'lastSeenAt', r''),
       );
     }
     return null;
@@ -174,6 +193,8 @@ class SquadMemberView {
     'studyingSubject',
     'weekFocusMinutes',
     'showStudying',
+    'online',
+    'lastSeenAt',
   };
 }
 

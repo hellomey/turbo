@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // BOLT-0014: notifications + Exam Alerts end to end on REAL Postgres (Testcontainers, blueprint §44).
 // Blueprint §19.8 Q78, §6, §17.1 step 11, §19.1 Q7, §17.5, §20.2. INT-002-S16, S17. D-2026-10-22-31..33.
 // Includes the webhook security tests: bad secret -> 401 and nothing stored; replay -> 409 and no duplicate.

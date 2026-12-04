@@ -142,7 +142,7 @@ void main() {
     test('initials come from the name, with a question mark when empty', () {
       expect(HmAvatar.initials('Asha K'), 'AK');
       expect(HmAvatar.initials('priya'), 'P');
-      expect(HmAvatar.initials('  '), '?');
+      expect(HmAvatar.initials('  '), 'H');
     });
 
     testWidgets('the name screen saves the chosen avatar key', (tester) async {

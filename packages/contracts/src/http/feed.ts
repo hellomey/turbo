@@ -54,6 +54,10 @@ const PostCore = z.object({
   repostedByMe: z.boolean(),
   isMine: z.boolean(),
   createdAt: z.iso.datetime(),
+  /** When the author last changed the text; null if never. The app shows "edited". */
+  editedAt: z.iso.datetime().nullable(),
+  /** A paid boost is running on this post. */
+  boosted: z.boolean(),
 });
 
 export const FeedPost = PostCore.extend({ repostOf: PostCore.nullable() }).openapi("FeedPost");
@@ -134,6 +138,23 @@ export const PostComment = z
 export const CommentPage = z
   .object({ items: z.array(PostComment), nextCursor: z.string().nullable() })
   .openapi("CommentPage");
+
+export const EditPostBody = z.object({ body: z.string().max(2000) }).strict().openapi("EditPostBody");
+
+export const BoostOffer = z
+  .object({
+    /** False until the founder switches boosting on (Setting boost.enabled). The app hides Boost then. */
+    enabled: z.boolean(),
+    costSparks: z.int().min(0),
+    hours: z.int().min(1),
+    /** The learner's Sparks balance, 0 while boosting is off. */
+    balance: z.int(),
+  })
+  .openapi("BoostOffer");
+
+export const BoostStatus = z
+  .object({ live: z.boolean(), endsAt: z.iso.datetime().nullable(), refunded: z.boolean() })
+  .openapi("BoostStatus");
 
 export const CommentBody = z.object({ body: z.string().min(1).max(600) }).strict().openapi("CommentBody");
 

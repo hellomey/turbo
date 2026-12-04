@@ -14,25 +14,31 @@ class ChatPage {
   /// Returns a new [ChatPage] instance.
   ChatPage({
     this.items = const [],
+    required this.pinned,
   });
 
   List<ChatMessageView> items;
 
+  ChatPagePinned? pinned;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is ChatPage &&
-    _deepEquality.equals(other.items, items);
+    _deepEquality.equals(other.items, items) &&
+    other.pinned == pinned;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (items.hashCode);
+    (items.hashCode) +
+    (pinned.hashCode);
 
   @override
-  String toString() => 'ChatPage[items=$items]';
+  String toString() => 'ChatPage[items=$items, pinned=$pinned]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'items'] = this.items;
+      json[r'pinned'] = this.pinned;
     return json;
   }
 
@@ -57,6 +63,7 @@ class ChatPage {
 
       return ChatPage(
         items: ChatMessageView.listFromJson(json[r'items']),
+        pinned: ChatPagePinned.fromJson(json[r'pinned']),
       );
     }
     return null;
@@ -105,6 +112,7 @@ class ChatPage {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'items',
+    'pinned',
   };
 }
 

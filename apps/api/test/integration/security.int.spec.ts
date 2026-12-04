@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // Security review BOLT-0006 (security agent): tests that DEMONSTRATE open findings on REAL Postgres.
 // Every `it.fails` below asserts the SECURE behaviour and currently fails because of the finding named in its title
 // (see aidlc/construction/bolts/BOLT-0006-reviews.md, "Security review"). When a finding is fixed, vitest reports the

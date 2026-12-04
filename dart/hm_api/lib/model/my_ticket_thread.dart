@@ -15,30 +15,36 @@ class MyTicketThread {
   MyTicketThread({
     required this.ticket,
     this.messages = const [],
+    this.images = const [],
   });
 
   Ticket ticket;
 
   List<TicketMessage> messages;
 
+  List<TicketImage> images;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is MyTicketThread &&
     other.ticket == ticket &&
-    _deepEquality.equals(other.messages, messages);
+    _deepEquality.equals(other.messages, messages) &&
+    _deepEquality.equals(other.images, images);
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (ticket.hashCode) +
-    (messages.hashCode);
+    (messages.hashCode) +
+    (images.hashCode);
 
   @override
-  String toString() => 'MyTicketThread[ticket=$ticket, messages=$messages]';
+  String toString() => 'MyTicketThread[ticket=$ticket, messages=$messages, images=$images]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'ticket'] = this.ticket;
       json[r'messages'] = this.messages;
+      json[r'images'] = this.images;
     return json;
   }
 
@@ -59,12 +65,14 @@ class MyTicketThread {
         });
         assert(json[r'ticket'] != null, 'Required key "MyTicketThread[ticket]" has a null value in JSON.');
         assert(json[r'messages'] != null, 'Required key "MyTicketThread[messages]" has a null value in JSON.');
+        assert(json[r'images'] != null, 'Required key "MyTicketThread[images]" has a null value in JSON.');
         return true;
       }());
 
       return MyTicketThread(
         ticket: Ticket.fromJson(json[r'ticket'])!,
         messages: TicketMessage.listFromJson(json[r'messages']),
+        images: TicketImage.listFromJson(json[r'images']),
       );
     }
     return null;
@@ -114,6 +122,7 @@ class MyTicketThread {
   static const requiredKeys = <String>{
     'ticket',
     'messages',
+    'images',
   };
 }
 

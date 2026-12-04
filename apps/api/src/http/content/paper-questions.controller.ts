@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Patch, Post, Query, Req } from "@nestjs/common";
 import {
+  ContentPublishBody,
   DeskAutomationQuery,
   DeskAutomationUndoBody,
   DeskPaperBulkFilter,
@@ -81,6 +82,22 @@ export class PaperQuestionsController {
   bulkUnpublish(@Req() req: HmRequest, @Body() body: unknown) {
     this.reviewer(req);
     return this.api.bulkUnpublish(actorOf(req), parse(DeskPaperBulkFilter, body));
+  }
+
+  /** R30 Ops: Content coverage per exam, sorted by the largest gap. */
+  @Get("v1/desk/ops/content-coverage")
+  contentCoverage(@Req() req: HmRequest) {
+    this.ops(req);
+    return this.api.contentCoverage();
+  }
+
+  /** R30 Ops: one chunk of bulk publishing for one exam. Topics: OPS or ADMIN; lessons and questions: ADMIN (checked in the domain). */
+  @Post("v1/desk/ops/content-publish")
+  @HttpCode(200)
+  contentPublish(@Req() req: HmRequest, @Body() body: unknown) {
+    this.ops(req);
+    const auth = requireAuth(req);
+    return this.api.contentPublish(actorOf(req), auth.roles, parse(ContentPublishBody, body));
   }
 
   @Get("v1/desk/automation-log")

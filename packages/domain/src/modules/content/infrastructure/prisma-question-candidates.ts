@@ -20,4 +20,19 @@ export class PrismaQuestionCandidates implements QuestionCandidates {
     });
     return rows.map((r) => r.id);
   }
+
+  async reviewCandidateIds(topicId: string, minDifficulty: number): Promise<string[]> {
+    const rows = await this.prisma.question.findMany({
+      where: {
+        topicId,
+        status: "in_review",
+        difficulty: { gte: minDifficulty },
+        kind: { in: ["single_choice", "multi_choice"] },
+        versions: { some: { status: "in_review" } },
+      },
+      select: { id: true },
+      orderBy: { id: "asc" },
+    });
+    return rows.map((r) => r.id);
+  }
 }

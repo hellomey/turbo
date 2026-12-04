@@ -28,6 +28,10 @@ class AutomationKind {
   static const alertPublished = AutomationKind._(r'alert_published');
   static const topicTagged = AutomationKind._(r'topic_tagged');
   static const paperPublished = AutomationKind._(r'paper_published');
+  static const bulkTopicsPublished = AutomationKind._(r'bulk_topics_published');
+  static const bulkLessonsPublished = AutomationKind._(r'bulk_lessons_published');
+  static const bulkQuestionsPublished = AutomationKind._(r'bulk_questions_published');
+  static const bulkPapersApproved = AutomationKind._(r'bulk_papers_approved');
 
   /// List of all possible values in this [enum][AutomationKind].
   static const values = <AutomationKind>[
@@ -36,6 +40,10 @@ class AutomationKind {
     alertPublished,
     topicTagged,
     paperPublished,
+    bulkTopicsPublished,
+    bulkLessonsPublished,
+    bulkQuestionsPublished,
+    bulkPapersApproved,
   ];
 
   static AutomationKind? fromJson(dynamic value) => AutomationKindTypeTransformer().decode(value);
@@ -79,6 +87,10 @@ class AutomationKindTypeTransformer {
         case r'alert_published': return AutomationKind.alertPublished;
         case r'topic_tagged': return AutomationKind.topicTagged;
         case r'paper_published': return AutomationKind.paperPublished;
+        case r'bulk_topics_published': return AutomationKind.bulkTopicsPublished;
+        case r'bulk_lessons_published': return AutomationKind.bulkLessonsPublished;
+        case r'bulk_questions_published': return AutomationKind.bulkQuestionsPublished;
+        case r'bulk_papers_approved': return AutomationKind.bulkPapersApproved;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

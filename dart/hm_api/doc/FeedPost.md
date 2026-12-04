@@ -26,6 +26,8 @@ Name | Type | Description | Notes
 **repostedByMe** | **bool** |  | 
 **isMine** | **bool** |  | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 
+**editedAt** | [**DateTime**](DateTime.md) |  | 
+**boosted** | **bool** |  | 
 **repostOf** | [**FeedPostRepostOf**](FeedPostRepostOf.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

@@ -11,6 +11,9 @@ export const MINOR_BLOCKED_OPERATIONS = {
   createPost: "feed_write",
   sharePost: "feed_write",
   repost: "feed_write",
+  unrepost: "feed_write",
+  editPost: "feed_write",
+  boostPost: "feed_write",
   addComment: "feed_write",
   likePost: "feed_write",
   reactToPost: "feed_write",
@@ -39,6 +42,11 @@ export const MINOR_BLOCKED_OPERATIONS = {
   listFollowRequests: "no_public_profile",
   getFollowRequestCount: "no_public_profile",
   answerFollowRequest: "no_public_profile",
+  // Chat presence, receipts and sharing into chats (r30): adults only, like direct messages.
+  getChatPrivacy: "no_public_profile",
+  setChatPrivacy: "no_public_profile",
+  getChatPresence: "no_public_profile",
+  shareToChat: "feed_write",
   // Nearby discovery and public groups.
   discoverSquads: "no_discovery",
   createSquad: "no_group_creation",

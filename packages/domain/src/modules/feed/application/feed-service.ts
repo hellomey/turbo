@@ -71,6 +71,31 @@ export interface PostRow {
   viewerCount: number;
   hiddenAt: Date | null;
   createdAt: Date;
+  /** Set when the author changed the text after posting. */
+  editedAt?: Date | null;
+}
+
+export interface BoostRow {
+  id: string;
+  postId: string;
+  authorId: string;
+  trackCode: string | null;
+  sparks: number;
+  startsAt: Date;
+  endsAt: Date;
+  refundedAt: Date | null;
+}
+
+export interface BoostStore {
+  create(b: Omit<BoostRow, "id" | "refundedAt">): Promise<BoostRow>;
+  /** Boosts of these posts that are running at `now`. */
+  liveFor(postIds: string[], now: Date): Promise<BoostRow[]>;
+  /** Post ids with a running boost for this exam track, newest boost first. */
+  liveForTrack(track: string | null, now: Date, limit: number): Promise<string[]>;
+  /** The latest boost of a post, running or not. */
+  latestOf(postId: string): Promise<BoostRow | null>;
+  /** True when this call set refundedAt (false when it was already set). */
+  markRefunded(id: string, at: Date): Promise<boolean>;
 }
 
 export interface CommentRow {
@@ -95,6 +120,8 @@ export interface FeedStore {
   ): Promise<PostRow>;
   get(id: string): Promise<PostRow | null>;
   hide(id: string, at: Date): Promise<void>;
+  /** Replace the text of a post and mark it edited. */
+  edit(id: string, body: string, at: Date): Promise<void>;
   /** Visible posts, newest first, before the cursor. `authors` limits to those people; `track` puts nothing first, it filters. */
   page(f: { authors: string[] | null; track: string | null; before: Cursor | null; limit: number }): Promise<PostRow[]>;
   byIds(ids: string[]): Promise<PostRow[]>;
@@ -136,6 +163,8 @@ export interface FeedStore {
   unsave(postId: string, userId: string): Promise<boolean>;
   savedBy(userId: string, postIds: string[]): Promise<Set<string>>;
   repostedBy(userId: string, postIds: string[]): Promise<Set<string>>;
+  /** The id of this person's live repost of [originalId], if any. */
+  repostIdOf(userId: string, originalId: string): Promise<string | null>;
   saved(userId: string, before: Cursor | null, limit: number): Promise<PostRow[]>;
   addComment(c: { postId: string; authorId: string; body: string; createdAt: Date }): Promise<CommentRow>;
   comments(postId: string, after: Cursor | null, limit: number): Promise<CommentRow[]>;
@@ -206,6 +235,8 @@ export interface FeedDeps {
     onFollowRequested?(requesterId: string, targetId: string): Promise<void>;
     onFollowAccepted?(ownerId: string, requesterId: string): Promise<void>;
     onPosted?(userId: string): Promise<void>;
+    /** Someone reacted to, commented on or reposted a post of someone else. `ref` makes the notice idempotent. */
+    onPostActivity?(a: { kind: "reaction" | "comment" | "repost"; actorId: string; ownerId: string; postId: string; ref: string }): Promise<void>;
   };
   moderation: {
     activeRestrictions(userId: string): Promise<{ kind: string }[]>;
@@ -226,6 +257,15 @@ export interface FeedDeps {
   };
   now: () => Date;
   settings: SettingsPort;
+  /** Current Sparks balance of a learner, for the Boost offer. */
+  sparksBalance?: (userId: string) => Promise<number>;
+  /** Paid boosts (r30). Without it, or with boost.enabled off, Boost does not exist. */
+  boosts?: BoostStore;
+  /** The Sparks wallet, as far as boosts need it. Sparks are only bought; this only spends and refunds a spend. */
+  sparks?: {
+    spend(userId: string, amount: number, reference: string, key: string): Promise<boolean>;
+    refundSpend(userId: string, amount: number, reference: string, key: string): Promise<boolean>;
+  };
   images: ImageStorage | null;
   /** New ids for uploads (uuid v7 in production). */
   newId: () => string;
@@ -291,6 +331,7 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
     d.moderation.actionedTargets("post", ids),
   ]);
   const hidden = await hiddenAuthors(d, viewer, all.map((r) => r.authorId));
+  const boosted = new Set((await liveBoosts(d, ids)).map((b) => b.postId));
   const urls = d.images && imageRows.length ? await d.images.signRead(imageRows.map((i) => i.path), IMAGE_READ_TTL_S) : new Map<string, string>();
   const imagesOf = new Map<string, { url: string; width: number; height: number }[]>();
   for (const i of [...imageRows].sort((a, b) => a.position - b.position)) {
@@ -321,6 +362,8 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
       repostedByMe: reposted.has(r.id),
       isMine: r.authorId === viewer,
       createdAt: r.createdAt.toISOString(),
+      editedAt: r.editedAt ? r.editedAt.toISOString() : null,
+      boosted: boosted.has(r.id),
     };
   };
   const byId = new Map(originals.map((o) => [o.id, o]));
@@ -344,6 +387,15 @@ export async function feed(d: FeedDeps, viewer: string, q: { tab: "for_you" | "m
     // track stays empty: another exam's posts never fill it (CLAUDE.md 10a.1).
     const track = await d.people.trackOf(viewer);
     rows = await d.store.page({ authors: null, track, before, limit: q.limit + 1 });
+    // A running boost lifts its post to the top of the first page for learners of the same exam, a few at most. It
+    // never changes who may see a post, and a post moderation removed is dropped by present() like any other.
+    if (!before && (await boostOn(d))) {
+      const slots = await d.settings.int("boost.max_live_slots", 2);
+      const ids = (await d.boosts?.liveForTrack(track, d.now(), Math.max(0, Math.min(slots, 5)))) ?? [];
+      const lifted = (await d.store.byIds(ids)).filter((p) => !p.hiddenAt && !p.repostOfId);
+      const liftedIds = new Set(lifted.map((p) => p.id));
+      rows = [...lifted, ...rows.filter((r) => !liftedIds.has(r.id))];
+    }
   }
   const page = rows.slice(0, q.limit);
   const last = page.at(-1);
@@ -360,6 +412,70 @@ const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "
  * A signed URL for one image upload. The server picks the object path (the user's folder and a fresh id), so a
  * client can never write over someone else's file. The app strips EXIF and resizes before it uploads.
  */
+async function boostOn(d: FeedDeps): Promise<boolean> {
+  return !!d.boosts && !!d.sparks && (await d.settings.int("boost.enabled", 0)) === 1;
+}
+
+async function liveBoosts(d: FeedDeps, ids: string[]): Promise<BoostRow[]> {
+  if (!d.boosts || !ids.length || (await d.settings.int("boost.enabled", 0)) !== 1) return [];
+  return d.boosts.liveFor(ids, d.now());
+}
+
+/** What the app needs to decide whether to show Boost: on or off, the price, how long it runs and the balance. */
+export async function boostOffer(d: FeedDeps, userId: string) {
+  const enabled = await boostOn(d);
+  const costSparks = await d.settings.int("boost.cost_sparks", 50);
+  const hours = Math.max(1, Math.min(await d.settings.int("boost.hours", 24), 72));
+  return { enabled, costSparks, hours, balance: enabled && d.sparksBalance ? await d.sparksBalance(userId) : 0 };
+}
+
+/**
+ * Spend Sparks to boost one of my own posts. Sparks are only bought, so this is a spend and creates nothing worth
+ * money: no cash-out, no transfer. Idempotent per `key`; a second boost while one is running is refused.
+ */
+export async function boostPost(d: FeedDeps, userId: string, postId: string, key: string) {
+  if (!(await boostOn(d)) || !d.boosts || !d.sparks) throw new DomainError("BOOST_OFF");
+  const p = await visible(d, postId, userId);
+  if (p.authorId !== userId || p.repostOfId || p.kind === "repost") throw new DomainError("BOOST_NOT_ALLOWED");
+  await assertCanPost(d, userId);
+  const now = d.now();
+  if ((await d.boosts.liveFor([postId], now)).length) throw new DomainError("BOOST_ALREADY_LIVE");
+  const cost = await d.settings.int("boost.cost_sparks", 50);
+  const hours = Math.max(1, Math.min(await d.settings.int("boost.hours", 24), 72));
+  await d.sparks.spend(userId, cost, `boost:${postId}`, `boost:${postId}:${key}`);
+  await d.boosts.create({ postId, authorId: userId, trackCode: p.trackCode, sparks: cost, startsAt: now, endsAt: new Date(now.getTime() + hours * 3_600_000) });
+  return getPost(d, userId, postId);
+}
+
+/**
+ * Moderation removed a boosted post: give the Sparks back, once. Runs whenever the author looks at their boost, so it
+ * needs no moderation hook. Deleting your own post does not refund.
+ */
+export async function boostStatus(d: FeedDeps, userId: string, postId: string) {
+  const p = await d.store.get(postId);
+  if (!p || p.authorId !== userId || !d.boosts) throw new DomainError("POST_NOT_FOUND");
+  const b = await d.boosts.latestOf(postId);
+  if (!b) return { live: false, endsAt: null, refunded: false };
+  const removed = (await d.moderation.actionedTargets("post", [postId])).has(postId);
+  if (removed && !b.refundedAt && d.sparks && (await d.boosts.markRefunded(b.id, d.now()))) {
+    await d.sparks.refundSpend(userId, b.sparks, `boost:${postId}`, `boost:${b.id}`);
+    return { live: false, endsAt: b.endsAt.toISOString(), refunded: true };
+  }
+  return { live: !removed && b.endsAt > d.now() && !b.refundedAt, endsAt: b.endsAt.toISOString(), refunded: !!b.refundedAt };
+}
+
+/** The author changes the words of a post. It keeps its place and gets an "edited" mark; the usual rules apply again. */
+export async function editPost(d: FeedDeps, userId: string, postId: string, body: string) {
+  const p = await d.store.get(postId);
+  if (!p || p.hiddenAt || p.authorId !== userId) throw new DomainError("POST_NOT_FOUND");
+  if (!(USER_POST_KINDS as readonly string[]).includes(p.kind)) throw new DomainError("POST_NOT_EDITABLE");
+  const images = (await d.store.images([postId])).length;
+  if (body.trim().length > 0 || images === 0) check(body, await d.settings.int("feed.post_max_length", MAX_POST));
+  await assertCanPost(d, userId);
+  await d.store.edit(postId, body.trim(), d.now());
+  return getPost(d, userId, postId);
+}
+
 export async function requestUpload(
   d: FeedDeps,
   userId: string,
@@ -513,9 +629,10 @@ export async function setLike(d: FeedDeps, userId: string, postId: string, on: b
 
 export async function setReaction(d: FeedDeps, userId: string, postId: string, type: ReactionType | null) {
   if (type !== null && !(REACTION_TYPES as readonly string[]).includes(type)) throw new DomainError("VALIDATION_FAILED", { field: "type" });
-  await visible(d, postId, userId);
+  const target = await visible(d, postId, userId);
   if (type) await assertNotSuspended(d, userId);
   await d.store.react(postId, userId, type);
+  if (type && target.authorId !== userId) await notify(() => d.hooks?.onPostActivity?.({ kind: "reaction", actorId: userId, ownerId: target.authorId, postId, ref: userId }));
   return getPost(d, userId, postId);
 }
 
@@ -561,7 +678,17 @@ export async function repost(d: FeedDeps, userId: string, postId: string) {
     repostOfId: original.id,
     createdAt: d.now(),
   });
+  if (original.authorId !== userId) await notify(() => d.hooks?.onPostActivity?.({ kind: "repost", actorId: userId, ownerId: original.authorId, postId: original.id, ref: userId }));
   return (await present(d, userId, [row]))[0];
+}
+
+/** Taking a repost back: the repost is hidden (its count on the original goes down) and the original is returned. */
+export async function unrepost(d: FeedDeps, userId: string, postId: string) {
+  const target = await visible(d, postId, userId);
+  const originalId = target.repostOfId ?? target.id;
+  const repostId = await d.store.repostIdOf(userId, originalId);
+  if (repostId) await d.store.hide(repostId, d.now());
+  return getPost(d, userId, originalId);
 }
 
 export async function saved(d: FeedDeps, userId: string, q: { cursor?: string | null; limit: number }) {
@@ -598,10 +725,11 @@ export async function comments(d: FeedDeps, viewer: string, postId: string, q: {
 }
 
 export async function addComment(d: FeedDeps, userId: string, postId: string, body: string) {
-  await visible(d, postId, userId);
+  const commentTarget = await visible(d, postId, userId);
   check(body, await d.settings.int("feed.comment_max_length", MAX_COMMENT));
   await assertCanPost(d, userId);
   const c = await d.store.addComment({ postId, authorId: userId, body: body.trim(), createdAt: d.now() });
+  if (commentTarget.authorId !== userId) await notify(() => d.hooks?.onPostActivity?.({ kind: "comment", actorId: userId, ownerId: commentTarget.authorId, postId, ref: c.id }));
   const people = await d.people.people([userId]);
   const a = people.get(userId);
   return {

@@ -288,6 +288,10 @@ export interface PaperQuestionsApi {
   patch(actor: Actor, id: string, b: Parameters<typeof paperQuestions.patch>[3]): ReturnType<typeof paperQuestions.patch>;
   decide(actor: Actor, id: string, b: Parameters<typeof paperQuestions.decide>[3]): ReturnType<typeof paperQuestions.decide>;
   approveAutoChecked(actor: Actor, b: Parameters<typeof paperQuestions.approveAutoChecked>[2]): ReturnType<typeof paperQuestions.approveAutoChecked>;
+  /** R30 Ops: per-exam content coverage, sorted by the largest gap. */
+  contentCoverage(): ReturnType<typeof contentOps.coverage>;
+  /** R30 Ops: publish one chunk of held topics, lessons or questions for one exam (undo from the Automation log). */
+  contentPublish(actor: Actor, roles: readonly string[], b: Parameters<typeof contentOps.publishByExam>[3]): ReturnType<typeof contentOps.publishByExam>;
   /** D-2026-12-02-02: publish auto-checked drafts when papers.auto_publish is 1 (papers service, daily). */
   autoPublish(q: { limit: number }): ReturnType<typeof automationApp.autoPublish>;
   bulkVerify(actor: Actor, f: automationApp.BulkFilter): ReturnType<typeof automationApp.bulkVerify>;
@@ -299,7 +303,9 @@ export interface PaperQuestionsApi {
   forLearners(q: Parameters<typeof paperQuestions.forLearners>[1]): ReturnType<typeof paperQuestions.forLearners>;
 }
 
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import * as contentOps from "./application/content-ops.js";
+import { PrismaContentOpsStore } from "./infrastructure/prisma-content-ops-store.js";
 import * as automationApp from "./application/paper-automation.js";
 import { PrismaAutomationStore } from "./infrastructure/prisma-automation-store.js";
 import * as pipeline from "./application/paper-pipeline.js";
@@ -338,16 +344,30 @@ export function createPaperPipeline(deps: ({ prisma: PrismaClient } | { store: p
 
 export function createPaperQuestions(deps: { prisma: PrismaClient; audit: AuditApi; settings: SettingsPort; hosts?: HostLoader }): PaperQuestionsApi {
   const d: paperQuestions.PaperQuestionsDeps = { ...deps, pipeline: new PrismaPaperPipelineStore(deps.prisma) };
+  const opsStore = new PrismaContentOpsStore(deps.prisma);
+  const ops: contentOps.ContentOpsDeps = { store: opsStore, audit: deps.audit, now: () => new Date(), newId: () => randomUUID() };
   const auto: automationApp.AutomationDeps = {
     store: new PrismaAutomationStore(deps.prisma, (row) => paperQuestions.publishAsQuestion(d, row, null)),
-    settings: deps.settings, audit: deps.audit, now: () => new Date(),
+    settings: deps.settings, audit: deps.audit, now: () => new Date(), ops: opsStore,
   };
   return {
     ingest: (items) => paperQuestions.ingest(d, items),
     list: (q) => paperQuestions.list(d, q),
     patch: (a, id, b) => paperQuestions.patch(d, a, id, b),
     decide: (a, id, b) => paperQuestions.decide(d, a, id, b),
-    approveAutoChecked: (a, b) => paperQuestions.approveAutoChecked(d, a, b),
+    approveAutoChecked: async (a, b) => {
+      const r = await paperQuestions.approveAutoCheckedBatch(d, a, b);
+      if (r.ids.length > 0) {
+        // One Automation log entry per batch, holding the approved ids, so Desk can undo the whole batch (R30).
+        await opsStore.log({
+          kind: "bulk_papers_approved", ref: randomUUID(), examCode: b.examCode ?? null,
+          summary: `Staff approved ${r.ids.length} auto-checked paper questions in one batch.`, payload: { ids: r.ids },
+        });
+      }
+      return { approved: r.approved, failed: r.failed, remaining: r.remaining };
+    },
+    contentCoverage: () => contentOps.coverage(ops),
+    contentPublish: (a, roles, b) => contentOps.publishByExam(ops, a, roles, b),
     autoPublish: (q) => automationApp.autoPublish(auto, q),
     bulkVerify: (a, f) => automationApp.bulkVerify(auto, a, f),
     bulkUnpublish: (a, f) => automationApp.bulkUnpublish(auto, a, f),
@@ -412,3 +432,5 @@ export function createQuestionAdmin(
 
 export type { AutomationKind, BulkFilter, LogRow } from "./application/paper-automation.js";
 export type { ReviewState } from "./application/paper-pipeline.js";
+
+export type { BulkKind, CoverageRow as ContentCoverageRow } from "./application/content-ops.js";

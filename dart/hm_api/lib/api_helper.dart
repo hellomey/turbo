@@ -82,6 +82,9 @@ String parameterToString(dynamic value) {
   if (value is ConsentPurpose) {
     return ConsentPurposeTypeTransformer().encode(value).toString();
   }
+  if (value is ContentBulkKind) {
+    return ContentBulkKindTypeTransformer().encode(value).toString();
+  }
   if (value is ContentLanguage) {
     return ContentLanguageTypeTransformer().encode(value).toString();
   }

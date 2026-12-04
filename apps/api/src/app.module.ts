@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
+import { PresenceInterceptor } from "./http/squads/presence.interceptor.js";
 import { HealthController } from "./health/health.controller.js";
 import { AppVersionController } from "./health/app-version.controller.js";
 import { AndroidReleaseFeed } from "./health/android-release.js";
@@ -92,6 +93,7 @@ import { PlatformGuard } from "./platform/platform.guard.js";
     { provide: APP_GUARD, useClass: PlatformGuard },
     { provide: APP_FILTER, useClass: DomainErrorFilter },
     { provide: APP_INTERCEPTOR, useClass: IdempotencyInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: PresenceInterceptor }, // r30: last seen, one write a minute
     { provide: APP_INTERCEPTOR, useClass: DeskWriteAuditInterceptor }, // r22: every Desk write leaves an audit row
   ],
 })

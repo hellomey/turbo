@@ -17,7 +17,7 @@ class FocusGoalBody {
   });
 
   /// Minimum value: 15
-  /// Maximum value: 720
+  /// Maximum value: 900
   int dailyGoalMinutes;
 
   @override

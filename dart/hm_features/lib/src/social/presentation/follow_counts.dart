@@ -15,7 +15,11 @@ class FollowCounts extends StatelessWidget {
     required this.following,
     required this.onOpenFollowers,
     required this.onOpenFollowing,
+    this.compact = false,
   });
+
+  /// Left-aligned and tighter, to sit under a name next to the level.
+  final bool compact;
 
   final int followers;
   final int following;
@@ -24,10 +28,13 @@ class FollowCounts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
+    mainAxisAlignment: compact
+        ? MainAxisAlignment.start
+        : MainAxisAlignment.center,
     children: [
       _CountButton(
         key: const Key('count-followers'),
+        compact: compact,
         value: followers,
         label: 'Followers',
         semantics: '$followers ${followers == 1 ? 'follower' : 'followers'}',
@@ -35,6 +42,7 @@ class FollowCounts extends StatelessWidget {
       ),
       _CountButton(
         key: const Key('count-following'),
+        compact: compact,
         value: following,
         label: 'Following',
         semantics: 'Following $following',
@@ -51,8 +59,10 @@ class _CountButton extends StatelessWidget {
     required this.label,
     required this.semantics,
     required this.onTap,
+    this.compact = false,
   });
 
+  final bool compact;
   final int value;
   final String label;
   final String semantics;
@@ -69,22 +79,40 @@ class _CountButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(HmRadius.md),
         onTap: onTap,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 96, minHeight: 48),
+          constraints: BoxConstraints(
+            minWidth: compact ? 0 : 96,
+            minHeight: 48,
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: HmSpace.lg,
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? HmSpace.sm : HmSpace.lg,
               vertical: HmSpace.xs,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$value',
-                  style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
-                ),
-                Text(label, style: text.bodySmall),
-              ],
-            ),
+            child: compact
+                ? Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '$value ',
+                          style: const TextStyle(fontWeight: FontWeight.w900),
+                        ),
+                        TextSpan(text: label.toLowerCase()),
+                      ],
+                    ),
+                    style: text.bodyMedium,
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '$value',
+                        style: text.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      Text(label, style: text.bodySmall),
+                    ],
+                  ),
           ),
         ),
       ),
@@ -108,15 +136,17 @@ void openFollowList(
 /// My own counts, for the Profile. Loads from my public profile; if that fails it says so and offers a retry instead of
 /// showing zeros.
 class MyFollowCounts extends ConsumerWidget {
-  const MyFollowCounts({super.key, required this.userId});
+  const MyFollowCounts({super.key, required this.userId, this.compact = false});
 
   final String userId;
+  final bool compact;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(publicProfileProvider(userId));
     return switch (profile) {
       AsyncData(:final value) => FollowCounts(
+        compact: compact,
         followers: value.followers,
         following: value.following,
         onOpenFollowers: () =>

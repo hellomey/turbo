@@ -12,6 +12,8 @@ import '../../social/domain/social_models.dart' show FollowKind;
 import '../../social/application/direct_providers.dart'
     show suggestedPeopleProvider;
 import '../../social/presentation/follow_counts.dart';
+import '../../profile/presentation/name_screen.dart' show NameScreen;
+import '../../social/application/follow_state_provider.dart';
 import '../../social/presentation/follow_state_button.dart';
 import '../../social/presentation/new_message_screen.dart' show startDirectChat;
 import 'post_card.dart';
@@ -295,7 +297,9 @@ class PublicProfileScreen extends ConsumerStatefulWidget {
 
 class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
   var _grid = true;
-  var _busy = false;
+
+  /// Suggested accounts stay folded until the learner opens them, like Instagram.
+  var _suggestedOpen = false;
 
   void _invalidate() => ref
     ..invalidate(publicProfileProvider(widget.userId))
@@ -303,18 +307,15 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
 
   Future<void> _toggleFollow(ProfileView pr) async {
     final toast = HmToast.of(context);
-    setState(() => _busy = true);
+    final notifier = ref.read(followStatesProvider.notifier);
     try {
-      await toggleFollow(
-        ref.read(hmApiProvider),
+      await notifier.toggle(
         widget.userId,
-        pr.followState,
+        notifier.of(widget.userId, pr.followState),
       );
       _invalidate();
     } on Object catch (e) {
       toast.failure(e);
-    } finally {
-      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -357,167 +358,258 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
     final name = pr.person.name;
-    return ListView(
-      key: const Key('profile-list'),
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(HmSpace.lg),
-      children: [
-        Row(
+    final fs = ref.watch(followStatesProvider)[widget.userId] ?? pr.followState;
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720),
+        child: ListView(
+          key: const Key('profile-list'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(HmSpace.lg),
           children: [
-            HmAvatar(avatarKey: pr.person.avatarKey, name: name, size: 88),
-            const SizedBox(width: HmSpace.md),
-            Expanded(
-              child: ProfileStats(
-                posts: pr.posts,
-                followers: pr.followers,
-                following: pr.following,
-                onOpenFollowers: () => openFollowList(
-                  context,
-                  userId: widget.userId,
-                  kind: FollowKind.followers,
-                  ownerName: pr.isMe ? null : name,
-                ),
-                onOpenFollowing: () => openFollowList(
-                  context,
-                  userId: widget.userId,
-                  kind: FollowKind.following,
-                  ownerName: pr.isMe ? null : name,
+            Container(
+              key: const Key('profile-cover'),
+              height: 72,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(HmRadius.lg),
+                gradient: LinearGradient(
+                  colors: [
+                    p.primary.withValues(alpha: 0.35),
+                    context.tint(HmTint.amber).withValues(alpha: 0.5),
+                  ],
                 ),
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: HmSpace.md),
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                name,
-                key: const Key('profile-name'),
-                style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+            SizedBox(
+              height: 60,
+              child: OverflowBox(
+                alignment: Alignment.bottomLeft,
+                minHeight: 0,
+                maxHeight: 88,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(left: HmSpace.md),
+                      child: HmAvatar(
+                        avatarKey: pr.person.avatarKey,
+                        name: name,
+                        size: 88,
+                      ),
+                    ),
+                    const SizedBox(width: HmSpace.md),
+                    Expanded(
+                      child: ProfileStats(
+                        posts: pr.posts,
+                        followers: pr.followers,
+                        following: pr.following,
+                        onOpenFollowers: () => openFollowList(
+                          context,
+                          userId: widget.userId,
+                          kind: FollowKind.followers,
+                          ownerName: pr.isMe ? null : name,
+                        ),
+                        onOpenFollowing: () => openFollowList(
+                          context,
+                          userId: widget.userId,
+                          kind: FollowKind.following,
+                          ownerName: pr.isMe ? null : name,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            if (pr.isPrivate)
-              Padding(
-                padding: const EdgeInsets.only(left: HmSpace.xs),
-                child: Icon(
-                  Icons.lock_outline_rounded,
-                  size: 18,
-                  color: p.textMuted,
-                  semanticLabel: 'Private account',
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    name,
+                    key: const Key('profile-name'),
+                    style: text.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
+                if (pr.isPrivate)
+                  Padding(
+                    padding: const EdgeInsets.only(left: HmSpace.xs),
+                    child: Icon(
+                      Icons.lock_outline_rounded,
+                      size: 18,
+                      color: p.textMuted,
+                      semanticLabel: 'Private account',
+                    ),
+                  ),
+              ],
+            ),
+            if (pr.trackCode != null)
+              Text(
+                'Preparing for ${trackName(pr.trackCode)}',
+                style: text.bodyMedium?.copyWith(color: p.textMuted),
               ),
-          ],
-        ),
-        if (pr.trackCode != null)
-          Text(
-            'Preparing for ${trackName(pr.trackCode)}',
-            style: text.bodyMedium?.copyWith(color: p.textMuted),
-          ),
-        if (pr.bio.isNotEmpty) ...[
-          const SizedBox(height: HmSpace.xs),
-          Text(pr.bio, key: const Key('profile-bio'), style: text.bodyMedium),
-        ],
-        if (!pr.isMe) ...[
-          const SizedBox(height: HmSpace.md),
-          Row(
-            children: [
-              Expanded(
-                child: HmChunkyButton(
-                  key: const Key('profile-follow'),
-                  label: FollowStateButton.label(pr.followState),
-                  icon: switch (pr.followState) {
-                    FollowState.following => Icons.check_rounded,
-                    FollowState.requested => Icons.hourglass_top_rounded,
-                    FollowState.none => Icons.person_add_alt_rounded,
-                  },
-                  expand: true,
-                  tone: pr.followState == FollowState.none
-                      ? HmButtonTone.primary
-                      : HmButtonTone.secondary,
-                  onPressed: _busy ? null : () => _toggleFollow(pr),
-                ),
+            if (pr.bio.isNotEmpty) ...[
+              const SizedBox(height: HmSpace.xs),
+              Text(
+                pr.bio,
+                key: const Key('profile-bio'),
+                style: text.bodyMedium,
               ),
-              const SizedBox(width: HmSpace.sm),
-              Expanded(
-                child: HmChunkyButton(
-                  key: const Key('profile-message'),
-                  label: 'Message',
-                  icon: Icons.chat_bubble_outline_rounded,
-                  expand: true,
-                  tone: HmButtonTone.secondary,
-                  onPressed: () => _message(pr),
+            ],
+            if (pr.isMe) ...[
+              const SizedBox(height: HmSpace.md),
+              HmChunkyButton(
+                key: const Key('profile-edit'),
+                label: 'Edit profile',
+                icon: Icons.edit_outlined,
+                expand: true,
+                tone: HmButtonTone.secondary,
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const NameScreen()),
                 ),
               ),
             ],
-          ),
-        ],
-        const SizedBox(height: HmSpace.lg),
-        SuggestedAccountsRow(
-          excludeId: widget.userId,
-          onOpenProfile: _openProfile,
-        ),
-        const SizedBox(height: HmSpace.lg),
-        Row(
-          children: [
-            Expanded(
+            if (!pr.isMe) ...[
+              const SizedBox(height: HmSpace.md),
+              Row(
+                children: [
+                  Expanded(
+                    child: HmChunkyButton(
+                      key: const Key('profile-follow'),
+                      label: FollowStateButton.label(fs),
+                      icon: switch (fs) {
+                        FollowState.following => Icons.check_rounded,
+                        FollowState.requested => Icons.hourglass_top_rounded,
+                        FollowState.none => Icons.person_add_alt_rounded,
+                      },
+                      expand: true,
+                      tone: fs == FollowState.none
+                          ? HmButtonTone.primary
+                          : HmButtonTone.secondary,
+                      onPressed:
+                          ref
+                              .read(followStatesProvider.notifier)
+                              .isBusy(widget.userId)
+                          ? null
+                          : () => _toggleFollow(pr),
+                    ),
+                  ),
+                  const SizedBox(width: HmSpace.sm),
+                  Expanded(
+                    child: HmChunkyButton(
+                      key: const Key('profile-message'),
+                      label: 'Message',
+                      icon: Icons.chat_bubble_outline_rounded,
+                      expand: true,
+                      tone: HmButtonTone.secondary,
+                      onPressed: () => _message(pr),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: HmSpace.sm),
+            InkWell(
+              key: const Key('suggested-toggle'),
+              borderRadius: BorderRadius.circular(HmRadius.md),
+              onTap: () => setState(() => _suggestedOpen = !_suggestedOpen),
               child: Semantics(
-                header: true,
-                child: Text(
-                  'Posts',
-                  style: text.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
+                button: true,
+                expanded: _suggestedOpen,
+                label: 'Suggested accounts',
+                excludeSemantics: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Suggested accounts',
+                          style: text.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        _suggestedOpen
+                            ? Icons.expand_less_rounded
+                            : Icons.expand_more_rounded,
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-            if (!pr.postsHidden && pr.recentPosts.isNotEmpty)
-              SegmentedButton<bool>(
-                key: const Key('profile-layout'),
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: true,
-                    icon: Icon(Icons.grid_view_rounded),
-                    tooltip: 'Grid',
-                  ),
-                  ButtonSegment(
-                    value: false,
-                    icon: Icon(Icons.view_agenda_outlined),
-                    tooltip: 'List',
-                  ),
-                ],
-                selected: {_grid},
-                onSelectionChanged: (v) => setState(() => _grid = v.first),
+            if (_suggestedOpen)
+              SuggestedAccountsRow(
+                excludeId: widget.userId,
+                onOpenProfile: _openProfile,
               ),
+            const SizedBox(height: HmSpace.sm),
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'Posts',
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+                if (!pr.postsHidden && pr.recentPosts.isNotEmpty)
+                  SegmentedButton<bool>(
+                    key: const Key('profile-layout'),
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(
+                        value: true,
+                        icon: Icon(Icons.grid_view_rounded),
+                        tooltip: 'Grid',
+                      ),
+                      ButtonSegment(
+                        value: false,
+                        icon: Icon(Icons.view_agenda_outlined),
+                        tooltip: 'List',
+                      ),
+                    ],
+                    selected: {_grid},
+                    onSelectionChanged: (v) => setState(() => _grid = v.first),
+                  ),
+              ],
+            ),
+            const SizedBox(height: HmSpace.sm),
+            if (pr.postsHidden)
+              PrivateAccountNotice(name: name)
+            else if (pr.recentPosts.isEmpty)
+              HmEmptyView(
+                title: pr.isMe ? 'You have not posted yet' : 'No posts yet',
+                message: pr.isMe
+                    ? 'Your posts show up here.'
+                    : '$name has not posted anything yet.',
+              )
+            else if (_grid)
+              PostsGrid(
+                posts: pr.recentPosts,
+                onOpen: (post) => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => PostScreen(postId: post.id),
+                  ),
+                ),
+              )
+            else
+              for (final post in pr.recentPosts)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: HmSpace.md),
+                  child: PostCard(post: post),
+                ),
           ],
         ),
-        const SizedBox(height: HmSpace.sm),
-        if (pr.postsHidden)
-          PrivateAccountNotice(name: name)
-        else if (pr.recentPosts.isEmpty)
-          HmEmptyView(
-            title: pr.isMe ? 'You have not posted yet' : 'No posts yet',
-            message: pr.isMe
-                ? 'Your posts show up here.'
-                : '$name has not posted anything yet.',
-          )
-        else if (_grid)
-          PostsGrid(
-            posts: pr.recentPosts,
-            onOpen: (post) => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => PostScreen(postId: post.id),
-              ),
-            ),
-          )
-        else
-          for (final post in pr.recentPosts)
-            Padding(
-              padding: const EdgeInsets.only(bottom: HmSpace.md),
-              child: PostCard(post: post),
-            ),
-      ],
+      ),
     );
   }
 }

@@ -243,12 +243,12 @@ class StudyTimerShortcut extends ConsumerWidget {
             opacity: visible ? 1 : 0,
             child: ExcludeSemantics(
               excluding: !visible,
-              child: FloatingActionButton.extended(
+              child: FloatingActionButton(
                 key: const Key('study-timer-shortcut'),
                 heroTag: 'study-timer-shortcut',
+                tooltip: 'Study',
                 onPressed: onPressed,
-                icon: const Icon(Icons.timer_outlined),
-                label: const Text('Study timer'),
+                child: const Icon(Icons.timer_outlined),
               ),
             ),
           ),

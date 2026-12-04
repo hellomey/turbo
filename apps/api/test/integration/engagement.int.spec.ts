@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-non-null-assertion -- tests assert presence right after creating the row */
+ 
 // r23 engagement end to end on REAL Postgres (Testcontainers): profile refresh and nudge planner jobs, inbox and opens,
 // next action, milestones (Points only), consent-gated analytics with rollup, Desk engagement cards, data export.
 import { createHmac, randomUUID } from "node:crypto";
