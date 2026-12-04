@@ -439,7 +439,7 @@ void main() {
     ) async {
       await _pump(tester, _Api(_full));
       await tester.scrollUntilVisible(
-        find.byKey(const Key('sparks-sparks_800')),
+        find.byKey(const Key('sparks-sparks_300')),
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -450,7 +450,7 @@ void main() {
     testWidgets('is still under Calm Mode', (tester) async {
       await _pump(tester, _Api(_full), calm: true);
       await tester.scrollUntilVisible(
-        find.byKey(const Key('sparks-sparks_800')),
+        find.byKey(const Key('sparks-sparks_300')),
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -470,7 +470,7 @@ void main() {
       final page = find.byType(Scrollable).first;
       for (
         var n = 0;
-        n < 40 && find.byKey(const Key('sparks-sparks_800')).evaluate().isEmpty;
+        n < 40 && find.byKey(const Key('sparks-sparks_300')).evaluate().isEmpty;
         n++
       ) {
         await tester.drag(page, const Offset(0, -300));
