@@ -298,8 +298,16 @@ class PublicProfileScreen extends ConsumerStatefulWidget {
 class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
   var _grid = true;
 
+  /// 0 = posts, 1 = reposts (a profile lists both in recentPosts; reposts carry repostOf).
+  var _tab = 0;
+
   /// Suggested accounts stay folded until the learner opens them, like Instagram.
   var _suggestedOpen = false;
+
+  List<PostView> _shown(ProfileView pr) => [
+    for (final p in pr.recentPosts)
+      if ((p.repostOf != null) == (_tab == 1)) p,
+  ];
 
   void _invalidate() => ref
     ..invalidate(publicProfileProvider(widget.userId))
@@ -582,10 +590,22 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                   ),
               ],
             ),
+            if (!pr.postsHidden &&
+                pr.recentPosts.any((p) => p.repostOf != null))
+              SegmentedButton<int>(
+                key: const Key('profile-tabs'),
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: 0, label: Text('Posts')),
+                  ButtonSegment(value: 1, label: Text('Reposts')),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (v) => setState(() => _tab = v.first),
+              ),
             const SizedBox(height: HmSpace.sm),
             if (pr.postsHidden)
               PrivateAccountNotice(name: name)
-            else if (pr.recentPosts.isEmpty)
+            else if (_shown(pr).isEmpty)
               HmEmptyView(
                 title: pr.isMe ? 'You have not posted yet' : 'No posts yet',
                 message: pr.isMe
@@ -594,7 +614,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
               )
             else if (_grid)
               PostsGrid(
-                posts: pr.recentPosts,
+                posts: _shown(pr),
                 onOpen: (post) => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (_) => PostScreen(postId: post.id),
@@ -602,7 +622,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 ),
               )
             else
-              for (final post in pr.recentPosts)
+              for (final post in _shown(pr))
                 Padding(
                   padding: const EdgeInsets.only(bottom: HmSpace.md),
                   child: PostCard(post: post),
