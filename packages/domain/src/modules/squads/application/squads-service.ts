@@ -337,14 +337,17 @@ export async function chats(d: SquadDeps, userId: string) {
   const names = await d.names.displayNames([...new Set(rows.flatMap((r) => (r.last ? [r.last.userId] : [])))]);
   const items = rows
     .map((r) => {
-      const hidden = !!r.last && (!!r.last.hiddenAt || actioned.has(r.last.id));
+      // Rows from the database also carry the r30 fields: a message deleted for everyone shows no text, a photo or shared item shows a label.
+      const extra = r.last as (MessageRow & { kind?: string; deletedAt?: Date | null }) | null;
+      const hidden = !!r.last && (!!r.last.hiddenAt || actioned.has(r.last.id) || !!extra?.deletedAt);
+      const label = extra?.kind === "image" ? "Photo" : extra?.kind === "share" ? "Shared an item" : null;
       return {
         squad: r.squad,
         unread: r.unread,
         last: r.last
           ? {
               displayName: names.get(r.last.userId) ?? "Aspirant",
-              body: hidden ? null : r.last.body,
+              body: hidden ? null : (label ?? r.last.body),
               hidden,
               mine: r.last.userId === userId,
               createdAt: r.last.createdAt,
