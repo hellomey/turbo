@@ -24,7 +24,7 @@ const PAGE_LINE =
   /^[ \t]*(?:[-–—]+[ \t]*\d{1,4}[ \t]*[-–—]+|page[ \t]*\d{1,4}(?:[ \t]*(?:of|\/)[ \t]*\d{1,4})?|\d{1,4}[ \t]*\/[ \t]*\d{1,4})[ \t]*(?:\n|(?![\s\S]))/gim;
 const QNUM = /^\s*(?:q(?:uestion)?\.?\s*)?\(?\d{1,3}[.)]\s+(?=\S)/i;
 const LIST_START = /^\s*(?:[-•*]\s|\(?[A-Ea-e1-5][.)]\s|\d+[.)]\s)/;
-const SPACES = /[ 	 ]+/g;
+const SPACES = /[ \t\u00a0]+/g;
 
 function outsideMath(text: string, fn: (s: string) => string): string {
   let out = "";
