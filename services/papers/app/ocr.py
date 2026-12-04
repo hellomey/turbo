@@ -107,7 +107,9 @@ def _read_page(doc, pno: int, lang: str, at_dpi: int) -> OcrPage:
     scale = at_dpi / 72.0
     page = doc[pno]
     width_pt, height_pt = page.get_size()
-    img = page.render(scale=scale).to_pil().convert("L")
+    bitmap = page.render(scale=scale)
+    img = bitmap.to_pil().convert("L")
+    bitmap.close()
     page.close()
     data = pytesseract.image_to_data(img, lang=lang, config="--psm 3", output_type=pytesseract.Output.DICT)
     img.close()
@@ -118,6 +120,7 @@ def _read_page(doc, pno: int, lang: str, at_dpi: int) -> OcrPage:
             continue
         x, y, w, h = (data[k][i] for k in ("left", "top", "width", "height"))
         words.append({"text": text, "x0": x / scale, "x1": (x + w) / scale, "top": y / scale, "bottom": (y + h) / scale, "conf": conf})
+    del data
     lines = words_to_lines(words, width_pt, height_pt, pno)
     mean = sum(w["conf"] for w in words) / len(words) if words else 0.0
     return OcrPage(pno, lines, mean, at_dpi)

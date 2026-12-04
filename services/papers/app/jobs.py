@@ -22,7 +22,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import autocheck, bilingual, cleanup, descriptive
+from . import autocheck, bilingual, cleanup, descriptive, memory
 from . import ocr as ocrmod
 from .adapters import discover_source
 from .assign import UNPLACED
@@ -652,8 +652,16 @@ def tick(env: Env, budget_seconds: float, max_jobs: int = 500) -> dict:
     t0 = time.monotonic()
     ran: Counter = Counter()
     failed = deferred = 0
+    paused_for_memory = False
     per_source: Counter = Counter()
     while time.monotonic() - t0 < budget_seconds and sum(ran.values()) < max_jobs:
+        memory.release()
+        if sum(ran.values()) > 0 and memory.over_limit():  # always run one job per tick, so the queue cannot stall
+            # Close to the instance's memory limit: stop here. Unclaimed jobs stay queued for the next tick, which runs
+            # with whatever memory the system gave back; this is better than being killed in the middle of a job.
+            paused_for_memory = True
+            env.log(f"tick paused: memory {memory.rss_mb() or 0:.0f} MB is over the {memory.soft_limit_mb()} MB soft limit")
+            break
         claimed = env.store.claim(1)
         if not claimed:
             break
@@ -675,5 +683,8 @@ def tick(env: Env, budget_seconds: float, max_jobs: int = 500) -> dict:
             state = env.store.fail(job.id, f"{e.__class__.__name__}: {str(e)[:300]}", job.attempts, job.max_attempts)
             failed += 1
             env.log(f"{job.kind} {job.ref[:80]} {state}: {e.__class__.__name__}: {str(e)[:160]}")
-    return {"ran": dict(ran), "failed": failed, "deferred": deferred, "seconds": round(time.monotonic() - t0, 1)}
+    return {
+        "ran": dict(ran), "failed": failed, "deferred": deferred, "pausedForMemory": paused_for_memory,
+        "seconds": round(time.monotonic() - t0, 1),
+    }
 
