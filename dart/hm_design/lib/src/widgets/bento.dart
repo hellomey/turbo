@@ -408,9 +408,9 @@ class HmBetaChip extends StatelessWidget {
         label: 'Beta. $message',
         excludeSemantics: true,
         child: InkWell(
-          onTap: () => ScaffoldMessenger.maybeOf(
-            context,
-          )?.showSnackBar(const SnackBar(content: Text(message))),
+          onTap: () =>
+              ScaffoldMessenger.maybeOf(context)
+                  ?.showSnackBar(const SnackBar(content: Text(message))),
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               minHeight: HmSizes.minTapTarget,

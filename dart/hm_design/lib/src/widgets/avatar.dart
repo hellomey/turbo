@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
+import 'avatar_decor.dart';
 
 part 'avatar_catalogue.dart';
 
@@ -92,6 +93,7 @@ class HmAvatar extends StatelessWidget {
     this.size = 64,
     this.ring = true,
     this.frame,
+    this.decor,
   });
 
   final String? avatarKey;
@@ -99,6 +101,9 @@ class HmAvatar extends StatelessWidget {
   final double size;
   final bool ring;
   final List<Color>? frame;
+
+  /// A full look: frame tier and an optional Pro background. When set it replaces [frame].
+  final HmAvatarDecor? decor;
 
   /// Up to two initials: "Asha K" gives AK, "Priya" gives P. A name with no letters gives H (HeyMey), never a question
   /// mark.
@@ -187,8 +192,21 @@ class HmAvatar extends StatelessWidget {
     final p = context.hm;
     final inner = _picture(context);
     if (!ring) return ExcludeSemantics(child: inner);
-    final colours = (frame != null && frame!.length >= 2)
-        ? [...frame!, frame!.first]
+    final d = decor;
+    if (d != null && !d.isPlain) {
+      return ExcludeSemantics(
+        child: HmAvatarStage(
+          size: size,
+          decor: d,
+          ringBase: [p.primary, const Color(0xFFFFD36E)],
+          inner: p.surface,
+          child: inner,
+        ),
+      );
+    }
+    final frame = d?.frame ?? this.frame;
+    final colours = (frame != null && frame.length >= 2)
+        ? [...frame, frame.first]
         : [p.primary, const Color(0xFFFFD36E), p.primary];
     return ExcludeSemantics(
       child: Container(

@@ -176,10 +176,8 @@ class HmTag extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: ink,
-                fontWeight: FontWeight.w800,
-              ),
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: ink, fontWeight: FontWeight.w800),
             ),
           ),
         ],
