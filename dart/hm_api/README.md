@@ -103,6 +103,7 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**getFinanceReconciliation**](doc//BillingApi.md#getfinancereconciliation) | **GET** /v1/desk/finance/reconciliation | Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
 *BillingApi* | [**getFinanceSummary**](doc//BillingApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
 *BillingApi* | [**getMyInvoice**](doc//BillingApi.md#getmyinvoice) | **GET** /v1/me/invoices/{id} | One of my receipts as JSON. Someone else's id is NOT_FOUND.
+*BillingApi* | [**getMyInvoicePdf**](doc//BillingApi.md#getmyinvoicepdf) | **GET** /v1/billing/invoices/{id}/pdf | One of my receipts as a PDF, for its owner only. With Razorpay test keys the page says: TEST - not a tax invoice. Someone else's id is NOT_FOUND.
 *BillingApi* | [**getMySubscription**](doc//BillingApi.md#getmysubscription) | **GET** /v1/me/subscription | My plan, Pro end date, Sparks balance and receipts.
 *BillingApi* | [**listDeskPayments**](doc//BillingApi.md#listdeskpayments) | **GET** /v1/desk/payments | Desk Finance: payments, newest first, with totals. Role FINANCE or ADMIN.
 *BillingApi* | [**listDeskProducts**](doc//BillingApi.md#listdeskproducts) | **GET** /v1/desk/billing/products | Desk Finance plans and prices: every product, switched off ones too, with the price note. Role FINANCE or ADMIN.
@@ -116,7 +117,7 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 *BillingApi* | [**verifyPlayPurchase**](doc//BillingApi.md#verifyplaypurchase) | **POST** /v1/billing/play/verify | Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
 *BillingApi* | [**verifySubscription**](doc//BillingApi.md#verifysubscription) | **POST** /v1/billing/subscriptions/{id}/verify | Checks Razorpay's signature (payment_id|subscription_id) after Checkout. Grants the first charge once it is captured; otherwise the webhook does.
-*BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable HTML receipt for a link token.
+*BillingApi* | [**viewInvoiceDocument**](doc//BillingApi.md#viewinvoicedocument) | **GET** /v1/invoices/doc/{token} | Printable HTML receipt for a link token. With ?format=pdf the same receipt as a PDF file.
 *CalendarApi* | [**createCalendarFeed**](doc//CalendarApi.md#createcalendarfeed) | **POST** /v1/me/calendar-feed | Make a new private calendar link (replaces the old one). Subscribe to it from Google Calendar (Other calendars, From URL) or any calendar app.
 *CalendarApi* | [**getCalendarFeed**](doc//CalendarApi.md#getcalendarfeed) | **GET** /v1/me/calendar-feed | Whether I have a calendar subscription link. The link itself is shown only when made.
 *CalendarApi* | [**getCalendarFeedIcs**](doc//CalendarApi.md#getcalendarfeedics) | **GET** /v1/calendar/{token}.ics | The calendar (iCalendar, RFC 5545) for a private link: exam dates and planned study blocks for 14 days. Cached 15 minutes.
@@ -425,10 +426,15 @@ Class | Method | HTTP request | Description
 *FocusApi* | [**startFocus**](doc//FocusApi.md#startfocus) | **POST** /v1/focus/sessions | Start a focus session. The server keeps the start time.
 *FocusApi* | [**updateFocusTask**](doc//FocusApi.md#updatefocustask) | **POST** /v1/focus/tasks/{taskId} | Tick off or rename a planner task.
 *GamesApi* | [**getDailySpin**](doc//GamesApi.md#getdailyspin) | **GET** /v1/games/daily-spin | The published prize table with exact odds, and whether today's free spin is used.
+*GamesApi* | [**getFlameDash**](doc//GamesApi.md#getflamedash) | **GET** /v1/games/flame-dash | Flame Dash today: rules, what is awarded, whether today's scored run is used, the friends board and the flame trail.
 *GamesApi* | [**getGameRules**](doc//GamesApi.md#getgamerules) | **GET** /v1/games/rules | Game Rules & Odds: the Daily Spin prize table with exact odds, Confidence Duel scoring, limits and sleep hours.
+*GamesApi* | [**setFlameDashBoard**](doc//GamesApi.md#setflamedashboard) | **PUT** /v1/games/flame-dash/board | Opt in or out of the friends-only board. Your score shows only to mates and squad mates who also opted in. There is no public board.
 *GamesApi* | [**spinDailySpin**](doc//GamesApi.md#spindailyspin) | **POST** /v1/games/daily-spin | Today's one free spin (IST day). The server draws with a CSPRNG. A second call the same day returns the same prize.
 *GamesApi* | [**startConfidenceDuel**](doc//GamesApi.md#startconfidenceduel) | **GET** /v1/games/confidence-duel | Start a solo duel against the clock: 5 published practice questions (no answers) and the scoring rules.
+*GamesApi* | [**startFlameDash**](doc//GamesApi.md#startflamedash) | **POST** /v1/games/flame-dash/start | Start today's scored run (the server clock starts) or, after it, a practice run. The course has no answers. A repeat call within the run returns the same run.
 *GamesApi* | [**submitConfidenceDuel**](doc//GamesApi.md#submitconfidenceduel) | **POST** /v1/games/confidence-duel/{duelId}/submit | Submit answers with a confidence (1 to 3) each. The server grades and scores calibration; Points are capped per day.
+*GamesApi* | [**submitFlameDash**](doc//GamesApi.md#submitflamedash) | **POST** /v1/games/flame-dash/submit | Submit the lane choices with timestamps. The server scores them against the stored course and server time. One scored run a day.
+*GamesApi* | [**submitFlameDashPractice**](doc//GamesApi.md#submitflamedashpractice) | **POST** /v1/games/flame-dash/practice | Grade a practice run on the same course. Nothing is recorded and nothing is awarded. Opens after today's scored run.
 *GuardianApi* | [**approveGuardianRequest**](doc//GuardianApi.md#approveguardianrequest) | **POST** /v1/guardian/approve | The guardian, signed in with the email the code was sent to, approves. The code, the email and the notice version must all match. 5 wrong tries lock the code.
 *GuardianApi* | [**createGuardianRequest**](doc//GuardianApi.md#createguardianrequest) | **POST** /v1/guardian/requests | A young person aged 13 to 17 asks a guardian to approve. Emails the guardian a one-time approval code. Stores no account. Answers the same whether or not the guardian email has an account.
 *GuardianApi* | [**declineGuardianRequest**](doc//GuardianApi.md#declineguardianrequest) | **POST** /v1/guardian/decline | The guardian says no. The pending request is erased at once.
@@ -543,6 +549,7 @@ Class | Method | HTTP request | Description
 *PlatformApi* | [**getAppVersion**](doc//PlatformApi.md#getappversion) | **GET** /v1/app/version | The newest Android build for the channel (GitHub APK or Google Play), the minimum build that may still run, release notes and where to get it. Policy is set in Desk (App updates).
 *PlatformApi* | [**getHealth**](doc//PlatformApi.md#gethealth) | **GET** /v1/health | Liveness + dependency checks
 *PracticeApi* | [**answerPracticeQuestion**](doc//PracticeApi.md#answerpracticequestion) | **POST** /v1/practice/sessions/{sessionId}/answers | Grade one answer. The 31st counted answer of the IST day returns PRACTICE_DAILY_LIMIT for free users.
+*PracticeApi* | [**getMyLimits**](doc//PracticeApi.md#getmylimits) | **GET** /v1/me/limits | What the free plan includes for me, what I have used, and when it opens again. Pro has no caps except AI doubt help and tracks.
 *PracticeApi* | [**getPracticeTrend**](doc//PracticeApi.md#getpracticetrend) | **GET** /v1/me/practice/trend | Questions I answered and my accuracy for each of the last 8 weeks (IST, Monday start).
 *PracticeApi* | [**getPracticeUsage**](doc//PracticeApi.md#getpracticeusage) | **GET** /v1/me/practice/usage | 
 *PracticeApi* | [**getPyqFacets**](doc//PracticeApi.md#getpyqfacets) | **GET** /v1/pyq/facets | 
@@ -927,6 +934,7 @@ Class | Method | HTTP request | Description
  - [ExpoQuestionList](doc//ExpoQuestionList.md)
  - [ExpoQuestionOption](doc//ExpoQuestionOption.md)
  - [ExpoSetCount](doc//ExpoSetCount.md)
+ - [FeatureLimit](doc//FeatureLimit.md)
  - [FeedPage](doc//FeedPage.md)
  - [FeedPost](doc//FeedPost.md)
  - [FeedPostRepostOf](doc//FeedPostRepostOf.md)
@@ -949,6 +957,20 @@ Class | Method | HTTP request | Description
  - [FlagsView](doc//FlagsView.md)
  - [FlagsViewFlagsInner](doc//FlagsViewFlagsInner.md)
  - [FlagsViewSwitchesInner](doc//FlagsViewSwitchesInner.md)
+ - [FlameDashBoardOptIn](doc//FlameDashBoardOptIn.md)
+ - [FlameDashBoardOptInBody](doc//FlameDashBoardOptInBody.md)
+ - [FlameDashBoardRow](doc//FlameDashBoardRow.md)
+ - [FlameDashCourse](doc//FlameDashCourse.md)
+ - [FlameDashGate](doc//FlameDashGate.md)
+ - [FlameDashLane](doc//FlameDashLane.md)
+ - [FlameDashResult](doc//FlameDashResult.md)
+ - [FlameDashReview](doc//FlameDashReview.md)
+ - [FlameDashRules](doc//FlameDashRules.md)
+ - [FlameDashRulesLanesPerGate](doc//FlameDashRulesLanesPerGate.md)
+ - [FlameDashStartBody](doc//FlameDashStartBody.md)
+ - [FlameDashState](doc//FlameDashState.md)
+ - [FlameDashSubmitBody](doc//FlameDashSubmitBody.md)
+ - [FlameDashSubmitBodyChoicesInner](doc//FlameDashSubmitBodyChoicesInner.md)
  - [FocusGoal](doc//FocusGoal.md)
  - [FocusGoalBody](doc//FocusGoalBody.md)
  - [FocusSession](doc//FocusSession.md)
@@ -1094,6 +1116,8 @@ Class | Method | HTTP request | Description
  - [MyGuardian](doc//MyGuardian.md)
  - [MyInstitute](doc//MyInstitute.md)
  - [MyInstituteResponse](doc//MyInstituteResponse.md)
+ - [MyLimits](doc//MyLimits.md)
+ - [MyLimitsProOnlyInner](doc//MyLimitsProOnlyInner.md)
  - [MyProgress](doc//MyProgress.md)
  - [MyReferral](doc//MyReferral.md)
  - [MyReferralInvitedBy](doc//MyReferralInvitedBy.md)

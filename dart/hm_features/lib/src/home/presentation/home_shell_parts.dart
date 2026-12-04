@@ -112,7 +112,7 @@ class HomeTopBar extends ConsumerWidget {
                 icon: HmCountBadge(
                   key: const Key('home-chat-badge'),
                   count: unread,
-                  child: const Icon(Icons.chat_bubble_outline_rounded),
+                  child: const HmIcon(HmIconName.message, active: true),
                 ),
                 onPressed: onOpenChat,
               );
@@ -220,6 +220,7 @@ class ProfileSideSheet extends ConsumerWidget {
                           name: name,
                           size: 64,
                           frame: ref.watch(myFrameColoursProvider),
+                          decor: ref.watch(myAvatarDecorProvider),
                         ),
                         const Spacer(),
                         if (isPro)

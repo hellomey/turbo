@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **sleep** | [**GameRulesSleep**](GameRulesSleep.md) |  | 
 **dailySpin** | [**GameRulesDailySpin**](GameRulesDailySpin.md) |  | 
 **confidenceDuel** | [**DuelRules**](DuelRules.md) |  | 
+**flameDash** | [**FlameDashRules**](FlameDashRules.md) |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

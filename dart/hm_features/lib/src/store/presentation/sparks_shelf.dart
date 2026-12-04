@@ -59,44 +59,36 @@ class SparksShelf extends StatelessWidget {
           style: text.bodyMedium?.copyWith(color: p.textMuted),
         ),
         const SizedBox(height: HmSpace.md),
-        LayoutBuilder(
-          builder: (context, box) {
-            final scale = MediaQuery.textScalerOf(context).scale(1);
-            final across = box.maxWidth >= 480 && scale <= 1.3;
-            final cards = [
-              for (var i = 0; i < packs.length; i++)
-                SparksCard(
-                  key: Key('sparks-${packs[i].id}'),
-                  pack: packs[i],
-                  index: i,
-                  tall: across,
-                  busy: buyingId == packs[i].id,
-                  enabled: buyingId == null,
-                  onTap: () => onBuy(packs[i]),
-                ),
-            ];
-            if (across) {
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var i = 0; i < cards.length; i++) ...[
-                      if (i > 0) const SizedBox(width: HmSpace.md),
-                      Expanded(child: cards[i]),
-                    ],
-                  ],
-                ),
-              );
-            }
-            return Column(
-              children: [
-                for (final c in cards) ...[
-                  c,
-                  const SizedBox(height: HmSpace.md),
-                ],
-              ],
-            );
-          },
+        HmSnapCarousel(
+          label: 'Sparks pack',
+          keyPrefix: 'sparks-carousel',
+          height:
+              (300 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.2))
+                  .clamp(300.0, 620.0),
+          itemCount: packs.length,
+          itemBuilder: (context, i) => SparksCard(
+            key: Key('sparks-${packs[i].id}'),
+            pack: packs[i],
+            index: i,
+            tall: true,
+            busy: buyingId == packs[i].id,
+            enabled: buyingId == null,
+            onTap: () => onBuy(packs[i]),
+          ),
+        ),
+        const SizedBox(height: HmSpace.xs),
+        Row(
+          children: [
+            Icon(Icons.info_outline_rounded, size: 18, color: p.textMuted),
+            const SizedBox(width: HmSpace.xs),
+            Expanded(
+              child: Text(
+                'Sparks are only bought, never won.',
+                key: const Key('sparks-never-won'),
+                style: text.bodySmall?.copyWith(color: p.textMuted),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -139,7 +131,7 @@ class SparksCard extends StatelessWidget {
     return HmCard(
       onTap: enabled ? onTap : null,
       semanticLabel: '${pack.sparks} Sparks, ${pack.price}',
-      color: Color.alphaBlend(p.primary.withValues(alpha: 0.07), p.surface),
+      color: Color.alphaBlend(p.gold.withValues(alpha: 0.12), p.surface),
       child: tall
           ? Column(
               mainAxisAlignment: MainAxisAlignment.center,

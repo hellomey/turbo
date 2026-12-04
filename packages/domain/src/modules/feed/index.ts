@@ -129,6 +129,7 @@ export function createFeedModule(
   const d: svc.FeedDeps = {
     store: "prisma" in deps ? new PrismaFeedStore(deps.prisma) : deps.store,
     people: deps.people,
+    ...(deps.entitlements ? { entitlements: deps.entitlements } : {}),
     moderation: deps.moderation,
     now: deps.now ?? (() => new Date()),
     settings: deps.settings ?? codeDefaults,

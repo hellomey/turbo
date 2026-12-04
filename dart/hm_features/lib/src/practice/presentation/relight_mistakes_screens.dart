@@ -6,6 +6,7 @@ import '../../common/ports.dart';
 import '../application/practice_providers.dart';
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
+import '../../limits/limits.dart';
 import 'study_widgets.dart';
 
 /// Relight queue (§5.1 Dimming, INT-002-S03): dimming lamps, 2-5 minutes each.
@@ -202,6 +203,7 @@ class MistakesScreen extends ConsumerWidget {
           view: m,
           onRelight: onRelight,
           onStartDrill: onStartDrill,
+          limitNote: const MistakesLimitNote(),
         ),
       ),
     );
@@ -214,8 +216,11 @@ class MistakesBody extends StatelessWidget {
     required this.view,
     required this.onRelight,
     required this.onStartDrill,
+    this.limitNote,
   });
 
+  /// R31: says how many mistakes the free plan opens. Null when there is nothing to say.
+  final Widget? limitNote;
   final MistakesView view;
   final ValueChanged<String> onRelight;
   final ValueChanged<DrillView> onStartDrill;
@@ -280,6 +285,7 @@ class MistakesBody extends StatelessWidget {
           header: true,
           child: Text('Your mistakes', style: text.titleMedium),
         ),
+        ?limitNote,
         const SizedBox(height: 8),
         if (view.mistakes.isEmpty)
           const Row(
@@ -300,6 +306,29 @@ class MistakesBody extends StatelessWidget {
           const SizedBox(height: 16),
         ],
       ],
+    );
+  }
+}
+
+/// One quiet line under "Your mistakes" for free learners at the cap. Nothing for Pro or when unknown.
+class MistakesLimitNote extends ConsumerWidget {
+  const MistakesLimitNote({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = ref.watch(myLimitsProvider).value?.of('mistakes');
+    if (l == null || l.limit == null || l.used < l.limit!) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      key: const Key('mistakes-limit-note'),
+      padding: const EdgeInsets.only(top: HmSpace.xs),
+      child: Text(
+        LimitsCopy.mistakesNote(l),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
+      ),
     );
   }
 }

@@ -17,6 +17,17 @@ export function istWeekStart(at: Date): string {
   return new Date(day.getTime() - sinceMonday * 24 * 60 * MINUTE).toISOString().slice(0, 10);
 }
 
+/** First day of the IST calendar month containing `at`, "YYYY-MM-01": the free allowance period (R31). */
+export function istMonthStart(at: Date): string {
+  return `${istDayKey(at).slice(0, 7)}-01`;
+}
+
+/** First instant of the next IST month: when the monthly free allowance starts again. */
+export function istMonthResetsAt(at: Date): Date {
+  const [y, m] = istDayKey(at).slice(0, 7).split("-").map(Number) as [number, number];
+  return new Date(Date.UTC(y, m, 1) - (5 * 60 + 30) * MINUTE);
+}
+
 /** Next Monday 00:00 IST as an instant: when the weekly free allowance starts again. */
 export function istWeekResetsAt(at: Date): Date {
   return new Date(new Date(`${istWeekStart(at)}T00:00:00.000+05:30`).getTime() + 7 * 24 * 60 * MINUTE);

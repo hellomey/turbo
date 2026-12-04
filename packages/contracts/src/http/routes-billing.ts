@@ -157,13 +157,21 @@ export const billingRoutes: HmRoute[] = [
     responses: { 200: { description: "Link", ...json(InvoiceLink) }, ...authErrors, 404: err("NOT_FOUND"), 503: err("PAYMENTS_NOT_SET_UP") },
   },
   {
+    method: "get", path: "/v1/billing/invoices/{id}/pdf", tags: ["billing"], operationId: "getMyInvoicePdf",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: perUser(30, 600),
+    summary: "One of my receipts as a PDF, for its owner only. With Razorpay test keys the page says: TEST - not a tax invoice. Someone else's id is NOT_FOUND.",
+    request: { params: z.object({ id: z.uuid() }) },
+    responses: { 200: { description: "PDF file", content: { "application/pdf": { schema: z.string() } } }, ...authErrors, 404: err("NOT_FOUND"), 429: err("Rate limited") },
+  },
+  {
     method: "get", path: "/v1/invoices/doc/{token}", tags: ["billing"], operationId: "viewInvoiceDocument",
     // The signed token is the credential. Served as text/html with a locked-down CSP, no caching, no referrer.
     auth: "public", idempotent: false,
     rateLimit: [{ scope: "ip", limit: 60, windowSeconds: 600 }],
-    summary: "Printable HTML receipt for a link token.",
-    request: { params: z.object({ token: z.string().min(20).max(400) }) },
-    responses: { 200: { description: "HTML page", content: { "text/html": { schema: z.string() } } }, 404: err("NOT_FOUND"), 429: err("Rate limited") },
+    summary: "Printable HTML receipt for a link token. With ?format=pdf the same receipt as a PDF file.",
+    request: { params: z.object({ token: z.string().min(20).max(400) }), query: z.object({ format: z.enum(["pdf"]).optional() }) },
+    responses: { 200: { description: "HTML page, or a PDF file with ?format=pdf", content: { "text/html": { schema: z.string() }, "application/pdf": { schema: z.string() } } }, 404: err("NOT_FOUND"), 429: err("Rate limited") },
   },
   {
     method: "get", path: "/v1/desk/payments", tags: ["billing", "desk"], operationId: "listDeskPayments",

@@ -36,8 +36,18 @@ class _FakeApi implements HmApi {
   final calls = <String>[];
   bool stopped = false;
 
+  /// Pro is on from the start; the Store test turns it off until checkout is verified.
+  bool paid = true;
+
   @override
-  Future<Map<String, dynamic>> mySubscription() async => _sub(stopped: stopped);
+  Future<Map<String, dynamic>> mySubscription() async => paid
+      ? _sub(stopped: stopped)
+      : {
+          'plan': 'free',
+          'sparks': 0,
+          'purchases': <Object>[],
+          'autopay': <Object>[],
+        };
 
   @override
   Future<Map<String, dynamic>> myInvoices() async => {'items': <Object>[]};
@@ -86,6 +96,7 @@ class _FakeApi implements HmApi {
     required String signature,
   }) async {
     calls.add('verify:$id:$paymentId');
+    paid = true;
     return {'status': 'paid', 'subscription': _sub(stopped: false)};
   }
 
@@ -176,7 +187,7 @@ void main() {
   testWidgets(
     'auto-renew is on by default: the mandate terms show first and Not now opens no checkout',
     (tester) async {
-      final api = _FakeApi();
+      final api = _FakeApi()..paid = false;
       final checkout = _FakeCheckout();
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform,
@@ -198,6 +209,11 @@ void main() {
       expect(api.calls.last, 'verify:sub-1:pay_1');
       await _settle(tester);
       expect(find.text('Pro is on'), findsOneWidget);
+      await tester.tap(find.text('Back to studying'));
+      await _settle(tester);
+      // The Pro screen flips to the paid state at once: no buy button.
+      expect(find.text('You are Pro'), findsOneWidget);
+      expect(find.byKey(const Key('pro-continue')), findsNothing);
     },
   );
 }

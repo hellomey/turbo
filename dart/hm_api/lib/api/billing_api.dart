@@ -652,6 +652,59 @@ class BillingApi {
     return null;
   }
 
+  /// One of my receipts as a PDF, for its owner only. With Razorpay test keys the page says: TEST - not a tax invoice. Someone else's id is NOT_FOUND.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<Response> getMyInvoicePdfWithHttpInfo(String id,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/billing/invoices/{id}/pdf'
+      .replaceAll('{id}', id);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One of my receipts as a PDF, for its owner only. With Razorpay test keys the page says: TEST - not a tax invoice. Someone else's id is NOT_FOUND.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] id (required):
+  Future<String?> getMyInvoicePdf(String id,) async {
+    final response = await getMyInvoicePdfWithHttpInfo(id,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'String',) as String;
+    
+    }
+    return null;
+  }
+
   /// My plan, Pro end date, Sparks balance and receipts.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1390,14 +1443,16 @@ class BillingApi {
     return null;
   }
 
-  /// Printable HTML receipt for a link token.
+  /// Printable HTML receipt for a link token. With ?format=pdf the same receipt as a PDF file.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
   /// Parameters:
   ///
   /// * [String] token (required):
-  Future<Response> viewInvoiceDocumentWithHttpInfo(String token,) async {
+  ///
+  /// * [String] format:
+  Future<Response> viewInvoiceDocumentWithHttpInfo(String token, { String? format, }) async {
     // ignore: prefer_const_declarations
     final path = r'/v1/invoices/doc/{token}'
       .replaceAll('{token}', token);
@@ -1408,6 +1463,10 @@ class BillingApi {
     final queryParams = <QueryParam>[];
     final headerParams = <String, String>{};
     final formParams = <String, String>{};
+
+    if (format != null) {
+      queryParams.addAll(_queryParams('', 'format', format));
+    }
 
     const contentTypes = <String>[];
 
@@ -1423,13 +1482,15 @@ class BillingApi {
     );
   }
 
-  /// Printable HTML receipt for a link token.
+  /// Printable HTML receipt for a link token. With ?format=pdf the same receipt as a PDF file.
   ///
   /// Parameters:
   ///
   /// * [String] token (required):
-  Future<String?> viewInvoiceDocument(String token,) async {
-    final response = await viewInvoiceDocumentWithHttpInfo(token,);
+  ///
+  /// * [String] format:
+  Future<String?> viewInvoiceDocument(String token, { String? format, }) async {
+    final response = await viewInvoiceDocumentWithHttpInfo(token,  format: format, );
     if (response.statusCode >= HttpStatus.badRequest) {
       throw ApiException(response.statusCode, await _decodeBodyBytes(response));
     }

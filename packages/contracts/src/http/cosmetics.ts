@@ -7,7 +7,7 @@ extendZodWithOpenApi(z);
  * Cosmetics: avatars, frames, lamp skins, app themes and Study Map skins. The catalogue lives in the database and staff
  * edit it in Desk. Only `sparks` items are sold for money; every other rule is earned. No game pays out a Sparks item.
  */
-export const CosmeticKind = z.enum(["avatar", "frame", "skin", "theme", "map_skin"]).openapi("CosmeticKind");
+export const CosmeticKind = z.enum(["avatar", "frame", "skin", "theme", "map_skin", "background"]).openapi("CosmeticKind");
 export const CosmeticRarity = z.enum(["common", "rare", "epic", "legendary"]).openapi("CosmeticRarity");
 export const CosmeticUnlockRule = z.enum(["free", "points", "xp_level", "trophy", "season_pass", "sparks"]).openapi("CosmeticUnlockRule");
 
@@ -31,6 +31,7 @@ const itemShape = {
   bundledAsset: z.string().nullable().openapi({ description: "Avatar picture shipped inside the app, e.g. female/braids_diya.webp" }),
   palette: z.array(HexColour).openapi({ description: "Two to four colours the app uses to draw a frame, theme or Map skin" }),
   sortOrder: z.int(),
+  proOnly: z.boolean().openapi({ description: "Part of HeyMey Pro: free learners cannot use it, and it is never sold" }),
 };
 
 /** One catalogue item as a learner sees it, with their own state. */
@@ -51,7 +52,7 @@ export const CosmeticCatalogue = z
     points: z.int(),
     sparks: z.int(),
     level: z.int(),
-    equipped: z.record(z.string(), z.string()).openapi({ description: "Equipped item key by kind (frame, skin, theme, map_skin)" }),
+    equipped: z.record(z.string(), z.string()).openapi({ description: "Equipped item key by kind (frame, skin, theme, map_skin, background)" }),
   })
   .openapi("CosmeticCatalogue");
 
@@ -112,6 +113,7 @@ export const SaveCosmeticBody = z
     artworkUrl: z.url().max(500).nullable().default(null),
     palette: z.array(HexColour).max(4).default([]),
     sortOrder: z.int().min(0).max(100_000).default(0),
+    proOnly: z.boolean().default(false).openapi({ description: "Only for Pro learners. Must use the free unlock rule: Pro items are never priced" }),
     active: z.boolean().default(true),
   })
   .openapi("SaveCosmeticBody");

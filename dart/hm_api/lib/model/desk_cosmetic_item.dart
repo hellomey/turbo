@@ -29,6 +29,7 @@ class DeskCosmeticItem {
     required this.bundledAsset,
     this.palette = const [],
     required this.sortOrder,
+    required this.proOnly,
     required this.active,
     required this.updatedBy,
     required this.updatedAt,
@@ -70,6 +71,9 @@ class DeskCosmeticItem {
 
   int sortOrder;
 
+  /// Part of HeyMey Pro: free learners cannot use it, and it is never sold
+  bool proOnly;
+
   bool active;
 
   String? updatedBy;
@@ -97,6 +101,7 @@ class DeskCosmeticItem {
     other.bundledAsset == bundledAsset &&
     _deepEquality.equals(other.palette, palette) &&
     other.sortOrder == sortOrder &&
+    other.proOnly == proOnly &&
     other.active == active &&
     other.updatedBy == updatedBy &&
     other.updatedAt == updatedAt &&
@@ -121,13 +126,14 @@ class DeskCosmeticItem {
     (bundledAsset == null ? 0 : bundledAsset!.hashCode) +
     (palette.hashCode) +
     (sortOrder.hashCode) +
+    (proOnly.hashCode) +
     (active.hashCode) +
     (updatedBy == null ? 0 : updatedBy!.hashCode) +
     (updatedAt.hashCode) +
     (owners.hashCode);
 
   @override
-  String toString() => 'DeskCosmeticItem[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, active=$active, updatedBy=$updatedBy, updatedAt=$updatedAt, owners=$owners]';
+  String toString() => 'DeskCosmeticItem[key=$key, kind=$kind, name=$name, description=$description, rarity=$rarity, unlockRule=$unlockRule, pricePoints=$pricePoints, priceSparks=$priceSparks, minLevel=$minLevel, trophyCode=$trophyCode, seasonTag=$seasonTag, collection=$collection, artworkUrl=$artworkUrl, bundledAsset=$bundledAsset, palette=$palette, sortOrder=$sortOrder, proOnly=$proOnly, active=$active, updatedBy=$updatedBy, updatedAt=$updatedAt, owners=$owners]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -179,6 +185,7 @@ class DeskCosmeticItem {
     }
       json[r'palette'] = this.palette;
       json[r'sortOrder'] = this.sortOrder;
+      json[r'proOnly'] = this.proOnly;
       json[r'active'] = this.active;
     if (this.updatedBy != null) {
       json[r'updatedBy'] = this.updatedBy;
@@ -213,6 +220,7 @@ class DeskCosmeticItem {
         assert(json[r'unlockRule'] != null, 'Required key "DeskCosmeticItem[unlockRule]" has a null value in JSON.');
         assert(json[r'palette'] != null, 'Required key "DeskCosmeticItem[palette]" has a null value in JSON.');
         assert(json[r'sortOrder'] != null, 'Required key "DeskCosmeticItem[sortOrder]" has a null value in JSON.');
+        assert(json[r'proOnly'] != null, 'Required key "DeskCosmeticItem[proOnly]" has a null value in JSON.');
         assert(json[r'active'] != null, 'Required key "DeskCosmeticItem[active]" has a null value in JSON.');
         assert(json[r'updatedAt'] != null, 'Required key "DeskCosmeticItem[updatedAt]" has a null value in JSON.');
         assert(json[r'owners'] != null, 'Required key "DeskCosmeticItem[owners]" has a null value in JSON.');
@@ -238,6 +246,7 @@ class DeskCosmeticItem {
             ? (json[r'palette'] as Iterable).cast<String>().toList(growable: false)
             : const [],
         sortOrder: mapValueOfType<int>(json, r'sortOrder')!,
+        proOnly: mapValueOfType<bool>(json, r'proOnly')!,
         active: mapValueOfType<bool>(json, r'active')!,
         updatedBy: mapValueOfType<String>(json, r'updatedBy'),
         updatedAt: mapDateTime(json, r'updatedAt', r'')!,
@@ -305,6 +314,7 @@ class DeskCosmeticItem {
     'bundledAsset',
     'palette',
     'sortOrder',
+    'proOnly',
     'active',
     'updatedBy',
     'updatedAt',

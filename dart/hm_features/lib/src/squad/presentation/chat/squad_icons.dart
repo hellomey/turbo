@@ -40,7 +40,7 @@ const squadIconLabels = <String, String>{
   'heart': 'Heart',
 };
 
-/// A round group avatar drawn from the in-app icon set, in the squad's own tint.
+/// A rounded-square group avatar from the in-app icon set: a 3D glyph on a soft gradient tile in the squad's tint.
 class SquadIconAvatar extends StatelessWidget {
   const SquadIconAvatar({super.key, required this.iconKey, this.size = 44});
 
@@ -54,23 +54,11 @@ class SquadIconAvatar extends StatelessWidget {
     final tints = [p.primary, p.gold, p.flame, p.info, p.success, p.steady];
     final tint =
         tints[(keys.indexOf(iconKey).clamp(0, keys.length)) % tints.length];
-    return Semantics(
+    return HmGroupTile(
+      icon: squadIconKeys[iconKey] ?? Icons.lightbulb_rounded,
+      tint: tint,
+      size: size,
       label: 'Group icon, ${squadIconLabels[iconKey] ?? 'Lamp'}',
-      child: ExcludeSemantics(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: tint.withValues(alpha: 0.16),
-          ),
-          child: Icon(
-            squadIconKeys[iconKey] ?? Icons.lightbulb_rounded,
-            color: tint,
-            size: size * 0.54,
-          ),
-        ),
-      ),
     );
   }
 }

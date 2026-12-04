@@ -730,6 +730,8 @@ class ApiClient {
           return ExpoQuestionOption.fromJson(value);
         case 'ExpoSetCount':
           return ExpoSetCount.fromJson(value);
+        case 'FeatureLimit':
+          return FeatureLimit.fromJson(value);
         case 'FeedPage':
           return FeedPage.fromJson(value);
         case 'FeedPost':
@@ -774,6 +776,34 @@ class ApiClient {
           return FlagsViewFlagsInner.fromJson(value);
         case 'FlagsViewSwitchesInner':
           return FlagsViewSwitchesInner.fromJson(value);
+        case 'FlameDashBoardOptIn':
+          return FlameDashBoardOptIn.fromJson(value);
+        case 'FlameDashBoardOptInBody':
+          return FlameDashBoardOptInBody.fromJson(value);
+        case 'FlameDashBoardRow':
+          return FlameDashBoardRow.fromJson(value);
+        case 'FlameDashCourse':
+          return FlameDashCourse.fromJson(value);
+        case 'FlameDashGate':
+          return FlameDashGate.fromJson(value);
+        case 'FlameDashLane':
+          return FlameDashLane.fromJson(value);
+        case 'FlameDashResult':
+          return FlameDashResult.fromJson(value);
+        case 'FlameDashReview':
+          return FlameDashReview.fromJson(value);
+        case 'FlameDashRules':
+          return FlameDashRules.fromJson(value);
+        case 'FlameDashRulesLanesPerGate':
+          return FlameDashRulesLanesPerGate.fromJson(value);
+        case 'FlameDashStartBody':
+          return FlameDashStartBody.fromJson(value);
+        case 'FlameDashState':
+          return FlameDashState.fromJson(value);
+        case 'FlameDashSubmitBody':
+          return FlameDashSubmitBody.fromJson(value);
+        case 'FlameDashSubmitBodyChoicesInner':
+          return FlameDashSubmitBodyChoicesInner.fromJson(value);
         case 'FocusGoal':
           return FocusGoal.fromJson(value);
         case 'FocusGoalBody':
@@ -1064,6 +1094,10 @@ class ApiClient {
           return MyInstitute.fromJson(value);
         case 'MyInstituteResponse':
           return MyInstituteResponse.fromJson(value);
+        case 'MyLimits':
+          return MyLimits.fromJson(value);
+        case 'MyLimitsProOnlyInner':
+          return MyLimitsProOnlyInner.fromJson(value);
         case 'MyProgress':
           return MyProgress.fromJson(value);
         case 'MyReferral':

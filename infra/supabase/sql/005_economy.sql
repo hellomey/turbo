@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS "CosmeticItem" (
     "bundledAsset" TEXT,
     "palette" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "sortOrder" INTEGER NOT NULL DEFAULT 0,
+    "proOnly" BOOLEAN NOT NULL DEFAULT false,
     "active" BOOLEAN NOT NULL DEFAULT true,
     "updatedBy" UUID,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

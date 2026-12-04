@@ -218,6 +218,8 @@ export interface Person {
 
 export interface FeedDeps {
   store: FeedStore;
+  /** R31: post impressions are a Pro perk for the author. Absent = everyone sees them. */
+  entitlements?: { isPro(userId: string): Promise<boolean> };
   people: {
     people(ids: string[]): Promise<Map<string, Person>>;
     search(q: string, limit: number): Promise<Person[]>;
@@ -321,6 +323,7 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
   const originals = await d.store.byIds([...new Set(rows.map((r) => r.repostOfId).filter((x): x is string => !!x))]);
   const all = [...rows, ...originals];
   const ids = all.map((r) => r.id);
+  const canSeeImpressions = !d.entitlements || !all.some((r) => r.authorId === viewer) || (await d.entitlements.isPro(viewer));
   const [people, mine, counts, imageRows, saved, reposted, actioned] = await Promise.all([
     d.people.people([...new Set(all.map((r) => r.authorId))]),
     d.store.reactionsOf(viewer, ids),
@@ -354,7 +357,7 @@ async function present(d: FeedDeps, viewer: string, rows: PostRow[]) {
       reactions: Object.fromEntries(REACTION_TYPES.map((t) => [t, c[t] ?? 0])) as ReactionCounts,
       myReaction: mine.get(r.id) ?? null,
       // Impressions are private to the author (release 2.1): nobody else ever gets the number.
-      impressions: r.authorId === viewer ? r.viewerCount : null,
+      impressions: r.authorId === viewer && canSeeImpressions ? r.viewerCount : null,
       commentCount: r.commentCount,
       repostCount: r.repostCount,
       likedByMe: mine.has(r.id),

@@ -45,6 +45,7 @@ export const EXAM_CATALOGUE_API = Symbol("EXAM_CATALOGUE_API"); // BOLT-0011
 export const MASTERY_API = Symbol("MASTERY_API"); // BOLT-0009
 export const READINESS_API = Symbol("READINESS_API"); // BOLT-0013
 export const PRACTICE_API = Symbol("PRACTICE_API"); // BOLT-0010
+export const LIMITS_API = Symbol("LIMITS_API"); // R31 Free vs Pro limits
 export const PRACTICE_CONTENT_API = Symbol("PRACTICE_CONTENT_API"); // BOLT-0010 (content: practice questions, PYQ, reports, packs)
 export const ENTITLEMENTS = Symbol("ENTITLEMENTS"); // BOLT-0010 (billing Phase 2 stub: everyone Free)
 export const PLAN_API = Symbol("PLAN_API"); // BOLT-0012

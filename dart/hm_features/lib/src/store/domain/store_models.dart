@@ -146,6 +146,30 @@ class SubscriptionView {
   final int sparks;
   final List<ReceiptView> receipts;
 
+  /// The auto-renew plan that is running (or set up and waiting for its first charge), if any.
+  AutopayView? get liveAutopay {
+    for (final a in autopay) {
+      if (a.status == 'active' || a.status == 'authenticated') return a;
+    }
+    return null;
+  }
+
+  /// A payment went through at checkout but Pro is not on yet. The buy button never shows in this state.
+  bool get paidPending => !isPro && liveAutopay != null;
+
+  /// What the learner is on, for "You are Pro": the running plan, else the latest paid Pro purchase.
+  String get planName {
+    final live = liveAutopay;
+    if (live != null) return live.title;
+    for (final r in receipts) {
+      if (r.status == 'paid' &&
+          (r.productId.startsWith('pro') || r.productId.startsWith('exam'))) {
+        return r.title;
+      }
+    }
+    return 'HeyMey Pro';
+  }
+
   static SubscriptionView fromJson(Map<String, dynamic> j) => SubscriptionView(
     isPro: j['plan'] == 'pro',
     proUntil: DateTime.tryParse('${j['proUntil']}'),

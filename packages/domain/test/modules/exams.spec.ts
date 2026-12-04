@@ -125,6 +125,27 @@ describe("my exams", () => {
     expect(writes).toHaveLength(1);
   });
 
+  it("R31: a free learner (cap 1) cannot add a second track; LIMIT_REACHED says so", async () => {
+    const { repo } = fakeRepo(exams);
+    const api = createExamsModule({ repository: repo, clock });
+    await api.setMyExams(USER, { mainExamCode: "tnpsc-group-4" }, { trackCap: 1 });
+    const err = await api.setMyExams(USER, { mainExamCode: "tnpsc-group-4", otherExamCodes: ["ssc-mts"] }, { trackCap: 1 }).catch((e) => e);
+    expect(err).toMatchObject({ code: "LIMIT_REACHED", details: { feature: "tracks", limit: 1, used: 1, resetsAt: null, proFeature: true } });
+    // Switching the one track is fine, and Pro (cap 3) can add.
+    await api.setMyExams(USER, { mainExamCode: "tnpsc-group-2" }, { trackCap: 1 });
+    const pro = await api.setMyExams(USER, { mainExamCode: "tnpsc-group-2", otherExamCodes: ["ssc-mts", "tnpsc-group-4"] }, { trackCap: 3 });
+    expect(pro.others).toHaveLength(2);
+  });
+
+  it("R31: someone who already follows more than the cap keeps them; they just cannot add more", async () => {
+    const { repo } = fakeRepo(exams);
+    const api = createExamsModule({ repository: repo, clock });
+    await api.setMyExams(USER, { mainExamCode: "tnpsc-group-4", otherExamCodes: ["ssc-mts", "tnpsc-group-2"] });
+    const kept = await api.setMyExams(USER, { mainExamCode: "tnpsc-group-2", otherExamCodes: ["ssc-mts", "tnpsc-group-4"] }, { trackCap: 1 });
+    expect(kept.others).toHaveLength(2);
+    await expect(api.setMyExams(USER, { mainExamCode: "tnpsc-group-2" }, { trackCap: 1 })).resolves.toBeDefined();
+  });
+
   it("replaces previous choices", async () => {
     const { repo } = fakeRepo(exams);
     const api = createExamsModule({ repository: repo, clock });

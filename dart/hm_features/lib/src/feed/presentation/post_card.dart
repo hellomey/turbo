@@ -121,34 +121,34 @@ class PostCard extends ConsumerWidget {
                   total: t.likeCount,
                   onReact: (r) async => say(await actions.react(post, r)),
                 ),
-                _Action(
-                  icon: Icons.mode_comment_outlined,
+                HmIconButton(
+                  key: Key('comment-${post.id}'),
+                  name: HmIconName.comment,
                   count: t.commentCount,
-                  label: 'Comment',
+                  burst: false,
                   onTap: open,
                 ),
-                _Action(
-                  icon: Icons.repeat_rounded,
-                  color: t.repostedByMe ? p.primaryText : null,
+                HmIconButton(
+                  key: Key('repost-${post.id}'),
+                  name: HmIconName.repost,
+                  active: t.repostedByMe,
                   count: t.repostCount,
                   label: t.repostedByMe ? 'Undo repost' : 'Repost',
                   onTap: () async => say(await actions.repost(post)),
                 ),
                 const Spacer(),
-                IconButton(
-                  tooltip: t.savedByMe ? 'Remove from saved' : 'Save',
-                  icon: Icon(
-                    t.savedByMe
-                        ? Icons.bookmark_rounded
-                        : Icons.bookmark_border_rounded,
-                  ),
-                  onPressed: () => actions.save(post),
+                HmIconButton(
+                  key: Key('save-${post.id}'),
+                  name: HmIconName.save,
+                  active: t.savedByMe,
+                  label: t.savedByMe ? 'Remove from saved' : 'Save',
+                  onTap: () => actions.save(post),
                 ),
-                IconButton(
+                HmIconButton(
                   key: Key('share-${post.id}'),
-                  tooltip: 'Share',
-                  icon: const Icon(Icons.share_outlined),
-                  onPressed: () => showShareSheet(context, _shareObject(t)),
+                  name: HmIconName.share,
+                  burst: false,
+                  onTap: () => showShareSheet(context, _shareObject(t)),
                 ),
               ],
             ),
@@ -464,44 +464,4 @@ class _Header extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Action extends StatelessWidget {
-  const _Action({
-    required this.icon,
-    required this.count,
-    required this.label,
-    required this.onTap,
-    this.color,
-  });
-
-  final IconData icon;
-  final int count;
-  final String label;
-  final VoidCallback onTap;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: '$label, $count',
-    child: InkWell(
-      borderRadius: BorderRadius.circular(HmRadius.pill),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44, minWidth: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: HmSpace.sm),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(width: HmSpace.xs),
-              ExcludeSemantics(child: Text(count == 0 ? '' : '$count')),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

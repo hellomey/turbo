@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { FakeClock } from "@heymey/testing";
 import { createExamHallModule, type ExamHallApi } from "../../src/modules/exam-hall/index.js";
-import { durationForMock, istWeekStart } from "../../src/modules/exam-hall/domain/rules.js";
+import { durationForMock, istMonthResetsAt, istMonthStart } from "../../src/modules/exam-hall/domain/rules.js";
 import { frac } from "../../src/modules/exam-hall/domain/fraction.js";
 import type { MockRecord, PaperView } from "../../src/modules/exam-hall/domain/types.js";
 import { FakeExamHallRepo, FakePapers, FakeQuestions, section, uuid } from "./exam-hall.fakes.js";
@@ -49,11 +49,15 @@ describe("durationForMock: real exam timing", () => {
   });
 });
 
-describe("istWeekStart", () => {
-  it("is the Monday of the IST week, as a date", () => {
-    expect(istWeekStart(new Date("2026-12-01T04:00:00Z"))).toBe("2026-11-30"); // Tuesday
-    expect(istWeekStart(new Date("2026-11-29T18:29:59Z"))).toBe("2026-11-23"); // Sunday 23:59 IST
-    expect(istWeekStart(new Date("2026-11-29T18:30:00Z"))).toBe("2026-11-30"); // Monday 00:00 IST
+describe("istMonthStart", () => {
+  it("is the first of the IST month, as a date", () => {
+    expect(istMonthStart(new Date("2026-12-01T04:00:00Z"))).toBe("2026-12-01");
+    expect(istMonthStart(new Date("2026-11-30T18:29:59Z"))).toBe("2026-11-01"); // 30 Nov 23:59 IST
+    expect(istMonthStart(new Date("2026-11-30T18:30:00Z"))).toBe("2026-12-01"); // 1 Dec 00:00 IST
+  });
+  it("resets at the first instant of the next IST month", () => {
+    expect(istMonthResetsAt(new Date("2026-12-01T04:00:00Z")).toISOString()).toBe("2026-12-31T18:30:00.000Z");
+    expect(istMonthResetsAt(new Date("2026-12-31T18:30:00Z")).toISOString()).toBe("2027-01-31T18:30:00.000Z");
   });
 });
 
@@ -114,26 +118,32 @@ describe("free and Pro mocks", () => {
       clock,
       entitlements: { isPro: async (u) => pro.has(u) },
       settings: {
-        int: async (key, fallback) => (key === "exam_hall.free_full_mocks_per_week" && weekly !== undefined ? weekly : fallback),
+        int: async (key, fallback) => (key === "limits.mocks_per_month_free" && weekly !== undefined ? weekly : fallback),
         text: async (_key, fallback) => fallback,
       },
     });
   });
 
-  it("free: one full mock per IST week by default, then MOCK_FREE_LIMIT; sectional tests stay open; resets on Monday", async () => {
+  it("free: one full mock per exam per IST month by default, then MOCK_FREE_LIMIT; sectional tests stay open; resets on the 1st", async () => {
     const m1 = addMock();
     const m2 = addMock();
     await hall.start(U1, m1.id, "cbt");
     await expect(hall.start(U1, m2.id, "cbt")).rejects.toMatchObject({ code: "MOCK_FREE_LIMIT" });
     await hall.start(U1, addMock({ kind: "sectional" }).id, "cbt");
     const list = await hall.listMocks(U1, "test-exam");
-    expect(list.allowance).toEqual({ weekStart: "2026-11-30", resetsAt: "2026-12-06T18:30:00.000Z", freeFullMocksUsed: 1, freeFullMocksLimit: 1, pro: false });
+    expect(list.allowance).toEqual({ periodStart: "2026-12-01", resetsAt: "2026-12-31T18:30:00.000Z", freeFullMocksUsed: 1, freeFullMocksLimit: 1, pro: false });
     expect(list.items.find((i) => i.id === m2.id)?.locked).toBe(true);
-    clock.set("2026-12-06T18:30:00.000Z");
+    clock.set("2026-12-31T18:30:00.000Z");
     await hall.start(U1, m2.id, "cbt");
   });
 
-  it("the weekly limit comes from settings", async () => {
+  it("the allowance is per exam: a second exam has its own free full mock", async () => {
+    await hall.start(U1, addMock().id, "cbt");
+    await hall.start(U1, addMock({ examCode: "other-exam" }).id, "cbt");
+    await expect(hall.start(U1, addMock({ examCode: "other-exam" }).id, "cbt")).rejects.toMatchObject({ code: "MOCK_FREE_LIMIT" });
+  });
+
+  it("the monthly limit comes from settings", async () => {
     weekly = 2;
     await hall.start(U1, addMock().id, "cbt");
     await hall.start(U1, addMock().id, "cbt");

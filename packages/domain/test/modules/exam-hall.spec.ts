@@ -306,7 +306,7 @@ describe("exam hall use cases", () => {
     await expect(hall.start(U1, addMock().id, "cbt")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
-  it("free user: 1 full mock per IST week; sectional, free and State mocks do not count; Pro unlimited (invariant 4)", async () => {
+  it("free user: 1 full mock per exam per IST month; sectional, free and State mocks do not count; Pro unlimited (invariant 4)", async () => {
     const m1 = addMock();
     const m2 = addMock();
     await hall.start(U1, m1.id, "omr");
@@ -314,10 +314,10 @@ describe("exam hall use cases", () => {
     await hall.start(U1, addMock({ kind: "sectional" }).id, "omr");
     await hall.start(U1, addMock({ free: true }).id, "omr");
     const list = await hall.listMocks(U1, "test-exam");
-    expect(list.allowance).toEqual({ weekStart: "2026-10-19", resetsAt: "2026-10-25T18:30:00.000Z", freeFullMocksUsed: 1, freeFullMocksLimit: 1, pro: false });
+    expect(list.allowance).toEqual({ periodStart: "2026-10-01", resetsAt: "2026-10-31T18:30:00.000Z", freeFullMocksUsed: 1, freeFullMocksLimit: 1, pro: false });
     expect(list.items.find((i) => i.id === m2.id)?.locked).toBe(true);
     expect(list.items.find((i) => i.kind === "sectional")?.locked).toBe(false);
-    at("2026-10-25T18:30:00.000Z"); // next IST week (Monday 00:00 IST)
+    at("2026-10-31T18:30:00.000Z"); // next IST month (1 Nov 00:00 IST)
     await hall.start(U1, m2.id, "omr");
     pro.add(U2);
     await hall.start(U2, m1.id, "omr");

@@ -145,11 +145,13 @@ describe("Exam Hall over HTTP", () => {
     expect(hist.statusCode).toBe(200);
     expect(hist.json()).toMatchObject({ items: [{ attemptId: attempt.attemptId, status: "submitted", scoreDisplay: "1.00" }], nextCursor: null });
 
-    // The free full mock for this IST month is used: another full mock is refused with 409.
-    const g2 = (await call("GET", "/v1/mocks?examCode=tnpsc-group-2", { token })).json().items[0].id as string;
-    const limit = await call("POST", `/v1/mocks/${g2}/attempts`, { token, body: { mode: "omr" } });
+    // Free policy (R31): one full mock per exam per IST month. The same exam is refused with 409 ...
+    const limit = await call("POST", `/v1/mocks/${mockId}/attempts`, { token, body: { mode: "omr" } });
     expect(limit.statusCode).toBe(409);
     expect(limit.json().error.code).toBe("MOCK_FREE_LIMIT");
+    // ... but a different exam has its own free mock this month.
+    const g2 = (await call("GET", "/v1/mocks?examCode=tnpsc-group-2", { token })).json().items[0].id as string;
+    expect((await call("POST", `/v1/mocks/${g2}/attempts`, { token, body: { mode: "omr" } })).statusCode).toBe(201);
   });
 
   it("State Mock Sunday info is public; statewide rank 409 before publish", async () => {

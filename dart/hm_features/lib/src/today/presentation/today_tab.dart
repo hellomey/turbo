@@ -15,6 +15,7 @@ import '../../practice/domain/practice_models.dart' show rankUpSubtitle;
 import '../../profile/application/profile_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../tracks/tracks.dart';
+import '../../play/presentation/flame_dash_card.dart';
 import '../../progress/presentation/chest_card.dart';
 import '../application/today_more_open.dart';
 import 'today_tiles.dart';
@@ -380,6 +381,8 @@ class TodayBody extends StatelessWidget {
                 const ChestCard(),
                 gap,
                 AlertTile(onOpen: onOpenAlerts),
+                gap,
+                const FlameDashCard(),
                 if (onStartItem != null) const WeeklyGoalsCard(),
                 gap,
               ],

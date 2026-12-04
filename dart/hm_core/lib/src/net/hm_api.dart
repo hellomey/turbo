@@ -1630,6 +1630,10 @@ class HmApi {
   Future<Map<String, dynamic>> getPracticeUsage() async =>
       _map(await _get('/v1/me/practice/usage'));
 
+  /// `GET /v1/me/limits` (contract `MyLimits` JSON): the free plan caps and my usage.
+  Future<Map<String, dynamic>> getMyLimits() async =>
+      _map(await _get('/v1/me/limits'));
+
   /// `GET /v1/me/practice/trend` (contract `PracticeTrend` JSON): 8 IST weeks, oldest first.
   Future<Map<String, dynamic>> getPracticeTrend() async =>
       _map(await _get('/v1/me/practice/trend'));
@@ -1919,6 +1923,46 @@ class HmApi {
       {'answers': answers},
     ),
   );
+
+  // ------------------------------------------------------------------ games: Flame Dash (R31)
+
+  /// `GET /v1/games/flame-dash?examCode=` (contract `FlameDashState` JSON).
+  Future<Map<String, dynamic>> getFlameDash(String examCode) async => _map(
+    await _get(
+      '/v1/games/flame-dash?examCode=${Uri.encodeQueryComponent(examCode)}',
+    ),
+  );
+
+  /// `POST /v1/games/flame-dash/start` (contract `FlameDashCourse` JSON). No answers in the course.
+  Future<Map<String, dynamic>> startFlameDash(
+    String examCode, {
+    bool practice = false,
+  }) async => _map(
+    await _write('POST', '/v1/games/flame-dash/start', {
+      'examCode': examCode,
+      'practice': practice,
+    }),
+  );
+
+  /// `POST /v1/games/flame-dash/submit` or `/practice` (contract `FlameDashResult` JSON). The server scores.
+  Future<Map<String, dynamic>> submitFlameDash(
+    String examCode,
+    String digest,
+    List<Map<String, Object>> choices, {
+    bool practice = false,
+  }) async => _map(
+    await _write(
+      'POST',
+      practice
+          ? '/v1/games/flame-dash/practice'
+          : '/v1/games/flame-dash/submit',
+      {'examCode': examCode, 'digest': digest, 'choices': choices},
+    ),
+  );
+
+  /// `PUT /v1/games/flame-dash/board` (contract `FlameDashBoardOptIn` JSON).
+  Future<Map<String, dynamic>> putFlameDashBoard(bool optIn) async =>
+      _map(await _write('PUT', '/v1/games/flame-dash/board', {'optIn': optIn}));
 
   // ------------------------------------------------------------------ Desk: exam changes (§20.2, OPS / ADMIN)
 

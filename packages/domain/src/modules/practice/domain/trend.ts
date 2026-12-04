@@ -17,6 +17,8 @@ export interface PracticeTrendDto {
   weeks: TrendWeek[];
   totalAnswered: number;
   totalCorrect: number;
+  /** Set when the free plan shows fewer weeks than the full history. */
+  limitedToWeeks?: number;
 }
 
 export const TREND_WEEKS = 8;

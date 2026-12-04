@@ -297,60 +297,89 @@ class SyncStatusBar extends ConsumerWidget {
 /// The free-limit sheet (§13, INT-002-S07, D-2026-10-22-19): the limit and "Not now". No price line, no
 /// timer, no fake urgency. Lessons, relights and mocks stay open.
 class LimitSheet extends StatelessWidget {
-  const LimitSheet({super.key, required this.limit, required this.onNotNow});
+  const LimitSheet({
+    super.key,
+    required this.limit,
+    required this.onNotNow,
+    this.onSeePro,
+  });
 
   final int? limit;
   final VoidCallback onNotNow;
 
-  static Future<void> show(BuildContext context, {int? limit}) =>
-      showHmSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (c) =>
-            LimitSheet(limit: limit, onNotNow: () => Navigator.of(c).pop()),
-      );
+  /// R31: shown second, after Not now. Null hides it.
+  final VoidCallback? onSeePro;
+
+  static Future<void> show(
+    BuildContext context, {
+    int? limit,
+    VoidCallback? onSeePro,
+  }) => showHmSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (c) => LimitSheet(
+      limit: limit,
+      onNotNow: () => Navigator.of(c).pop(),
+      onSeePro: onSeePro == null
+          ? null
+          : () {
+              Navigator.of(c).pop();
+              onSeePro();
+            },
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return SafeArea(
-      child: Padding(
-        key: const Key('limit-sheet'),
-        padding: const EdgeInsets.fromLTRB(
-          HmSpace.xl,
-          HmSpace.sm,
-          HmSpace.xl,
-          HmSpace.xl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Center(
-              child: HmIllustration(kind: HmIllustrationKind.soon, size: 88),
-            ),
-            const SizedBox(height: HmSpace.md),
-            Semantics(
-              header: true,
-              child: Text(
-                StudyCopy.limitTitle(limit),
-                style: text.titleLarge,
+      child: SingleChildScrollView(
+        child: Padding(
+          key: const Key('limit-sheet'),
+          padding: const EdgeInsets.fromLTRB(
+            HmSpace.xl,
+            HmSpace.sm,
+            HmSpace.xl,
+            HmSpace.xl,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Center(
+                child: HmIllustration(kind: HmIllustrationKind.soon, size: 88),
+              ),
+              const SizedBox(height: HmSpace.md),
+              Semantics(
+                header: true,
+                child: Text(
+                  StudyCopy.limitTitle(limit),
+                  style: text.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: HmSpace.sm),
+              Text(
+                StudyCopy.limitBody,
+                style: text.bodyLarge?.copyWith(color: context.hm.textMuted),
                 textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: HmSpace.sm),
-            Text(
-              StudyCopy.limitBody,
-              style: text.bodyLarge?.copyWith(color: context.hm.textMuted),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: HmSpace.xl),
-            HmPrimaryButton(
-              key: const Key('limit-not-now'),
-              label: StudyCopy.notNow,
-              onPressed: onNotNow,
-            ),
-          ],
+              const SizedBox(height: HmSpace.xl),
+              HmPrimaryButton(
+                key: const Key('limit-not-now'),
+                label: StudyCopy.notNow,
+                onPressed: onNotNow,
+              ),
+              if (onSeePro != null) ...[
+                const SizedBox(height: HmSpace.sm),
+                HmSecondaryButton(
+                  key: const Key('limit-see-pro'),
+                  label: 'See Pro',
+                  onPressed: onSeePro,
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

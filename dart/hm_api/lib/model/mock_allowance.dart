@@ -13,14 +13,14 @@ part of openapi.api;
 class MockAllowance {
   /// Returns a new [MockAllowance] instance.
   MockAllowance({
-    required this.weekStart,
+    required this.periodStart,
     required this.resetsAt,
     required this.freeFullMocksUsed,
     required this.freeFullMocksLimit,
     required this.pro,
   });
 
-  DateTime weekStart;
+  DateTime periodStart;
 
   DateTime resetsAt;
 
@@ -34,7 +34,7 @@ class MockAllowance {
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is MockAllowance &&
-    other.weekStart == weekStart &&
+    other.periodStart == periodStart &&
     other.resetsAt == resetsAt &&
     other.freeFullMocksUsed == freeFullMocksUsed &&
     other.freeFullMocksLimit == freeFullMocksLimit &&
@@ -43,18 +43,18 @@ class MockAllowance {
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (weekStart.hashCode) +
+    (periodStart.hashCode) +
     (resetsAt.hashCode) +
     (freeFullMocksUsed.hashCode) +
     (freeFullMocksLimit == null ? 0 : freeFullMocksLimit!.hashCode) +
     (pro.hashCode);
 
   @override
-  String toString() => 'MockAllowance[weekStart=$weekStart, resetsAt=$resetsAt, freeFullMocksUsed=$freeFullMocksUsed, freeFullMocksLimit=$freeFullMocksLimit, pro=$pro]';
+  String toString() => 'MockAllowance[periodStart=$periodStart, resetsAt=$resetsAt, freeFullMocksUsed=$freeFullMocksUsed, freeFullMocksLimit=$freeFullMocksLimit, pro=$pro]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-      json[r'weekStart'] = _dateFormatter.format(this.weekStart.toUtc());
+      json[r'periodStart'] = _dateFormatter.format(this.periodStart.toUtc());
       json[r'resetsAt'] = this.resetsAt.toUtc().toIso8601String();
       json[r'freeFullMocksUsed'] = this.freeFullMocksUsed;
     if (this.freeFullMocksLimit != null) {
@@ -81,7 +81,7 @@ class MockAllowance {
         requiredKeys.forEach((key) {
           assert(json.containsKey(key), 'Required key "MockAllowance[$key]" is missing from JSON.');
         });
-        assert(json[r'weekStart'] != null, 'Required key "MockAllowance[weekStart]" has a null value in JSON.');
+        assert(json[r'periodStart'] != null, 'Required key "MockAllowance[periodStart]" has a null value in JSON.');
         assert(json[r'resetsAt'] != null, 'Required key "MockAllowance[resetsAt]" has a null value in JSON.');
         assert(json[r'freeFullMocksUsed'] != null, 'Required key "MockAllowance[freeFullMocksUsed]" has a null value in JSON.');
         assert(json[r'pro'] != null, 'Required key "MockAllowance[pro]" has a null value in JSON.');
@@ -89,7 +89,7 @@ class MockAllowance {
       }());
 
       return MockAllowance(
-        weekStart: mapDateTime(json, r'weekStart', r'')!,
+        periodStart: mapDateTime(json, r'periodStart', r'')!,
         resetsAt: mapDateTime(json, r'resetsAt', r'')!,
         freeFullMocksUsed: mapValueOfType<int>(json, r'freeFullMocksUsed')!,
         freeFullMocksLimit: mapValueOfType<int>(json, r'freeFullMocksLimit'),
@@ -141,7 +141,7 @@ class MockAllowance {
 
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
-    'weekStart',
+    'periodStart',
     'resetsAt',
     'freeFullMocksUsed',
     'freeFullMocksLimit',

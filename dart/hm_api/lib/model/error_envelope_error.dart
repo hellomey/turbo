@@ -163,6 +163,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const CONSENT_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'CONSENT_REQUIRED');
   static const EXAM_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'EXAM_NOT_FOUND');
   static const LESSON_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'LESSON_NOT_FOUND');
+  static const LIMIT_REACHED = ErrorEnvelopeErrorCodeEnum._(r'LIMIT_REACHED');
   static const PRACTICE_DAILY_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'PRACTICE_DAILY_LIMIT');
   static const AI_LIMIT_REACHED = ErrorEnvelopeErrorCodeEnum._(r'AI_LIMIT_REACHED');
   static const AI_BUSY = ErrorEnvelopeErrorCodeEnum._(r'AI_BUSY');
@@ -171,6 +172,11 @@ class ErrorEnvelopeErrorCodeEnum {
   static const DUEL_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'DUEL_NOT_FOUND');
   static const DUEL_ALREADY_SUBMITTED = ErrorEnvelopeErrorCodeEnum._(r'DUEL_ALREADY_SUBMITTED');
   static const DUEL_NO_QUESTIONS = ErrorEnvelopeErrorCodeEnum._(r'DUEL_NO_QUESTIONS');
+  static const DASH_NOT_ENOUGH_QUESTIONS = ErrorEnvelopeErrorCodeEnum._(r'DASH_NOT_ENOUGH_QUESTIONS');
+  static const DASH_ALREADY_PLAYED = ErrorEnvelopeErrorCodeEnum._(r'DASH_ALREADY_PLAYED');
+  static const DASH_RUN_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'DASH_RUN_NOT_FOUND');
+  static const DASH_COURSE_CHANGED = ErrorEnvelopeErrorCodeEnum._(r'DASH_COURSE_CHANGED');
+  static const DASH_PRACTICE_LOCKED = ErrorEnvelopeErrorCodeEnum._(r'DASH_PRACTICE_LOCKED');
   static const TOPIC_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'TOPIC_NOT_FOUND');
   static const QUESTION_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'QUESTION_NOT_FOUND');
   static const CHECK_NOT_AVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'CHECK_NOT_AVAILABLE');
@@ -360,6 +366,7 @@ class ErrorEnvelopeErrorCodeEnum {
     CONSENT_REQUIRED,
     EXAM_NOT_FOUND,
     LESSON_NOT_FOUND,
+    LIMIT_REACHED,
     PRACTICE_DAILY_LIMIT,
     AI_LIMIT_REACHED,
     AI_BUSY,
@@ -368,6 +375,11 @@ class ErrorEnvelopeErrorCodeEnum {
     DUEL_NOT_FOUND,
     DUEL_ALREADY_SUBMITTED,
     DUEL_NO_QUESTIONS,
+    DASH_NOT_ENOUGH_QUESTIONS,
+    DASH_ALREADY_PLAYED,
+    DASH_RUN_NOT_FOUND,
+    DASH_COURSE_CHANGED,
+    DASH_PRACTICE_LOCKED,
     TOPIC_NOT_FOUND,
     QUESTION_NOT_FOUND,
     CHECK_NOT_AVAILABLE,
@@ -592,6 +604,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'CONSENT_REQUIRED': return ErrorEnvelopeErrorCodeEnum.CONSENT_REQUIRED;
         case r'EXAM_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.EXAM_NOT_FOUND;
         case r'LESSON_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.LESSON_NOT_FOUND;
+        case r'LIMIT_REACHED': return ErrorEnvelopeErrorCodeEnum.LIMIT_REACHED;
         case r'PRACTICE_DAILY_LIMIT': return ErrorEnvelopeErrorCodeEnum.PRACTICE_DAILY_LIMIT;
         case r'AI_LIMIT_REACHED': return ErrorEnvelopeErrorCodeEnum.AI_LIMIT_REACHED;
         case r'AI_BUSY': return ErrorEnvelopeErrorCodeEnum.AI_BUSY;
@@ -600,6 +613,11 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'DUEL_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.DUEL_NOT_FOUND;
         case r'DUEL_ALREADY_SUBMITTED': return ErrorEnvelopeErrorCodeEnum.DUEL_ALREADY_SUBMITTED;
         case r'DUEL_NO_QUESTIONS': return ErrorEnvelopeErrorCodeEnum.DUEL_NO_QUESTIONS;
+        case r'DASH_NOT_ENOUGH_QUESTIONS': return ErrorEnvelopeErrorCodeEnum.DASH_NOT_ENOUGH_QUESTIONS;
+        case r'DASH_ALREADY_PLAYED': return ErrorEnvelopeErrorCodeEnum.DASH_ALREADY_PLAYED;
+        case r'DASH_RUN_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.DASH_RUN_NOT_FOUND;
+        case r'DASH_COURSE_CHANGED': return ErrorEnvelopeErrorCodeEnum.DASH_COURSE_CHANGED;
+        case r'DASH_PRACTICE_LOCKED': return ErrorEnvelopeErrorCodeEnum.DASH_PRACTICE_LOCKED;
         case r'TOPIC_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.TOPIC_NOT_FOUND;
         case r'QUESTION_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.QUESTION_NOT_FOUND;
         case r'CHECK_NOT_AVAILABLE': return ErrorEnvelopeErrorCodeEnum.CHECK_NOT_AVAILABLE;

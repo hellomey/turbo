@@ -160,7 +160,7 @@ export interface CosmeticsApi {
 }
 
 export function createCosmeticsModule(
-  deps: ({ prisma: PrismaClient } | { deps: cosmeticsSvc.CosmeticsDeps }) & { audit?: AuditApi; cloudName?: string | null; now?: () => Date },
+  deps: ({ prisma: PrismaClient } | { deps: cosmeticsSvc.CosmeticsDeps }) & { audit?: AuditApi; cloudName?: string | null; now?: () => Date; isPro?: (userId: string) => Promise<boolean> },
 ): CosmeticsApi {
   const d: cosmeticsSvc.CosmeticsDeps =
     "deps" in deps
@@ -172,6 +172,7 @@ export function createCosmeticsModule(
           audit: deps.audit as AuditApi,
           now: deps.now ?? (() => new Date()),
           cloudName: deps.cloudName ?? null,
+          isPro: deps.isPro,
         };
   return {
     catalogue: (u, kind) => cosmeticsSvc.catalogue(d, u, kind),

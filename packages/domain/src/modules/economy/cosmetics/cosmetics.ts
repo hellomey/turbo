@@ -68,11 +68,14 @@ export interface CosmeticsDeps {
   sparks: SparksWallet;
   audit: AuditApi;
   now: () => Date;
+  /** Pro check for Pro-only items (avatar backgrounds). Omitted means nobody has Pro. */
+  isPro?: (userId: string) => Promise<boolean>;
   /** Cloudinary cloud name, when artwork uploads are set up. Restricts artwork links to that account. */
   cloudName?: string | null;
 }
 
 export interface CosmeticViewRow extends CosmeticItemRow {
+  proOnly: boolean;
   trophyTitle: string | null;
   owned: boolean;
   equipped: boolean;
@@ -81,15 +84,16 @@ export interface CosmeticViewRow extends CosmeticItemRow {
 }
 
 async function holdings(d: CosmeticsDeps, userId: string): Promise<Holdings & { points: number; sparks: number }> {
-  const [xp, bought, trophies, points, sparks, catalogue] = await Promise.all([
+  const [xp, bought, trophies, points, sparks, catalogue, isPro] = await Promise.all([
     d.repo.xpTotal(userId),
     d.store.bought(userId),
     d.repo.trophiesOf(userId),
     d.repo.pointsBalance(userId),
     d.sparks.balance(userId),
     d.repo.trophyCatalogue(),
+    d.isPro ? d.isPro(userId) : Promise.resolve(false),
   ]);
-  return { level: levelFor(xp).level, trophies: new Set(trophies.map((t) => t.code)), bought: new Set(bought), trophyTitles: new Map(catalogue.map((t) => [t.code, t.title])), points, sparks };
+  return { level: levelFor(xp).level, trophies: new Set(trophies.map((t) => t.code)), bought: new Set(bought), trophyTitles: new Map(catalogue.map((t) => [t.code, t.title])), points, sparks, isPro };
 }
 
 function view(item: CosmeticItemRow, h: Holdings, equipped: Record<string, string>): CosmeticViewRow {
@@ -99,6 +103,7 @@ function view(item: CosmeticItemRow, h: Holdings, equipped: Record<string, strin
     trophyTitle: item.trophyCode ? (h.trophyTitles?.get(item.trophyCode) ?? item.trophyCode) : null,
     owned: s.owned,
     equipped: equipped[item.kind] === item.key,
+    proOnly: item.proOnly === true,
     canBuy: s.canBuy,
     lockedReason: s.lockedReason,
   };
@@ -147,7 +152,8 @@ export async function equip(d: CosmeticsDeps, userId: string, kind: string, key:
   }
   const item = await d.store.get(key);
   if (!item || !item.active || item.kind !== kind) throw new DomainError("COSMETIC_NOT_FOUND");
-  if (!unlockState(item, await holdings(d, userId)).owned) throw new DomainError("NOT_OWNED");
+  const state = unlockState(item, await holdings(d, userId));
+  if (!state.owned) throw new DomainError(item.proOnly ? "PRO_REQUIRED" : "NOT_OWNED", item.proOnly ? { feature: "avatar_background" } : undefined);
   await d.store.setEquipped(userId, kind, key);
   return { equipped: await d.store.equipped(userId) };
 }
@@ -204,6 +210,7 @@ export async function deskSave(d: CosmeticsDeps, actor: Actor, input: CosmeticIn
     bundledAsset: before?.bundledAsset ?? null,
     palette: input.palette,
     sortOrder: input.sortOrder,
+    proOnly: input.proOnly ?? before?.proOnly ?? false,
     active: input.active ?? before?.active ?? true,
     updatedBy: actor.userId,
   });

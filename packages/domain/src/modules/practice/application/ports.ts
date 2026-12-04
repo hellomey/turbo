@@ -122,4 +122,17 @@ export interface PracticeDeps {
   billing: EntitlementReader;
   clock: Clock;
   events: EventPublisher;
+  /** R31: level-aware free limits from Desk settings. Absent = the fixed defaults (30/day, all mistakes). */
+  limits?: PracticeLimitsPort;
+}
+
+export interface PracticeLimitsPort {
+  /** Questions counted per IST day; `null` = unlimited. */
+  dailyLimit(userId: string, pro: boolean): Promise<number | null>;
+  /** Mistakes a learner may open; `null` = all. */
+  mistakesCap(userId: string, pro: boolean): Promise<number | null>;
+  /** Latest paper years open for free (Desk setting limits.free_pyq_years). */
+  pyqFreeYears(): Promise<number>;
+  /** Weeks of practice history free statistics show (Desk setting limits.stats_free_weeks). */
+  statsFreeWeeks(): Promise<number>;
 }

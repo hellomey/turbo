@@ -28,6 +28,7 @@ class CosmeticKind {
   static const skin = CosmeticKind._(r'skin');
   static const theme = CosmeticKind._(r'theme');
   static const mapSkin = CosmeticKind._(r'map_skin');
+  static const background = CosmeticKind._(r'background');
 
   /// List of all possible values in this [enum][CosmeticKind].
   static const values = <CosmeticKind>[
@@ -36,6 +37,7 @@ class CosmeticKind {
     skin,
     theme,
     mapSkin,
+    background,
   ];
 
   static CosmeticKind? fromJson(dynamic value) => CosmeticKindTypeTransformer().decode(value);
@@ -79,6 +81,7 @@ class CosmeticKindTypeTransformer {
         case r'skin': return CosmeticKind.skin;
         case r'theme': return CosmeticKind.theme;
         case r'map_skin': return CosmeticKind.mapSkin;
+        case r'background': return CosmeticKind.background;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

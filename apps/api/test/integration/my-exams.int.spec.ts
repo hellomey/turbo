@@ -52,6 +52,11 @@ async function signIn(email: string): Promise<{ token: string; userId: string }>
   return { token, userId: me.json().id as string };
 }
 
+/** Free learners follow 1 exam, Pro learners 3 (R31). Tests about something else make the learner Pro first. */
+async function makePro(userId: string): Promise<void> {
+  await prisma.entitlement.create({ data: { userId, kind: "pro", startsAt: new Date(Date.now() - 60_000), endsAt: new Date(Date.now() + 86_400_000), source: "test" } });
+}
+
 const codes = (r: { main: { code: string } | null; others: { code: string }[] }) => ({
   main: r.main?.code ?? null,
   others: r.others.map((o) => o.code),
@@ -81,7 +86,8 @@ beforeEach(() => {
 
 describe("my exams over HTTP with a real session (§17.1 step 4)", () => {
   it("a new user starts with no exams; PUT saves main + others; GET returns the same", async () => {
-    const { token } = await signIn("myexams-a@example.com");
+    const { token, userId } = await signIn("myexams-a@example.com");
+    await makePro(userId);
     const empty = await call("GET", "/v1/me/exams", { token });
     expect(empty.statusCode).toBe(200);
     expect(empty.json()).toEqual({ main: null, others: [] });
@@ -98,8 +104,21 @@ describe("my exams over HTTP with a real session (§17.1 step 4)", () => {
     expect(get.json()).toEqual(put.json());
   });
 
+  it("Free: one exam only. A second exam is refused with 429 LIMIT_REACHED and nothing changes; Pro may follow 3", async () => {
+    const { token, userId } = await signIn("myexams-free@example.com");
+    expect((await call("PUT", "/v1/me/exams", { token, body: { mainExamCode: "tnpsc-group-4" } })).statusCode).toBe(200);
+    const refused = await call("PUT", "/v1/me/exams", { token, body: { mainExamCode: "tnpsc-group-4", otherExamCodes: ["ssc-mts"] } });
+    expect(refused.statusCode).toBe(429);
+    expect(refused.json().error.code).toBe("LIMIT_REACHED");
+    expect(codes((await call("GET", "/v1/me/exams", { token })).json())).toEqual({ main: "tnpsc-group-4", others: [] });
+    await makePro(userId);
+    const ok = await call("PUT", "/v1/me/exams", { token, body: { mainExamCode: "tnpsc-group-4", otherExamCodes: ["ssc-mts", "tnpsc-group-2"] } });
+    expect(ok.statusCode).toBe(200);
+  });
+
   it("PUT replaces the previous choice; otherExamCodes defaults to none", async () => {
     const { token, userId } = await signIn("myexams-b@example.com");
+    await makePro(userId);
     await call("PUT", "/v1/me/exams", { token, body: { mainExamCode: "tnpsc-group-4", otherExamCodes: ["ssc-mts"] } });
     const put = await call("PUT", "/v1/me/exams", { token, body: { mainExamCode: "tnpsc-group-2" } });
     expect(put.statusCode).toBe(200);
@@ -149,6 +168,7 @@ describe("platform guarantees on PUT /v1/me/exams (§34.3, §37; INT-001 S07)", 
 
   it("same Idempotency-Key + same body twice -> one effect, the second is a replay", async () => {
     const { token, userId } = await signIn("idem-b@example.com");
+    await makePro(userId);
     const key = randomUUID();
     const body = { mainExamCode: "tnpsc-group-4", otherExamCodes: ["ssc-mts"] };
     const first = await call("PUT", "/v1/me/exams", { token, key, body });

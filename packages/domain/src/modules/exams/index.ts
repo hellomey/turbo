@@ -39,7 +39,7 @@ export interface ExamsApi {
   publishedCodes(): Promise<Set<string>>;
   getMyExams(userId: string): Promise<UserExamsDto>;
   /** `minor`: an approved under-18 account, which may follow only exams with audience=minor. */
-  setMyExams(userId: string, input: UserExamsInput, opts?: { minor?: boolean }): Promise<UserExamsDto>;
+  setMyExams(userId: string, input: UserExamsInput, opts?: { minor?: boolean; trackCap?: number }): Promise<UserExamsDto>;
   /** BOLT-0012 (R2): my exams with attempt cycle + next stage date, for plan. */
   planTargets(userId: string): Promise<PlanTargetDto[]>;
 }
