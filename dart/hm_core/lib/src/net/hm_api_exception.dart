@@ -18,7 +18,8 @@ class HmApiException implements Exception {
 
   /// The server answered with something that is not the envelope.
   static const unknownError = 'INTERNAL_ERROR';
-  static const unknownMessage = 'That did not work this time. Please try again in a moment.';
+  static const unknownMessage =
+      'That did not work this time. Please try again in a moment.';
 
   factory HmApiException.network() =>
       const HmApiException(networkError, networkMessage);

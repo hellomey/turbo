@@ -28,14 +28,18 @@ void main() {
 
   test('a read retries once after a 503 and gives up after that', () async {
     var calls = 0;
-    final c = _client(MockClient((r) async => http.Response('{}', (++calls * 0) + 503)));
+    final c = _client(
+      MockClient((r) async => http.Response('{}', (++calls * 0) + 503)),
+    );
     expect((await c.get(Uri.parse('http://api.test/v1/x'))).statusCode, 503);
     expect(calls, 2);
   });
 
   test('a write is never retried by the client', () async {
     var calls = 0;
-    final c = _client(MockClient((r) async => http.Response('{}', (++calls * 0) + 503)));
+    final c = _client(
+      MockClient((r) async => http.Response('{}', (++calls * 0) + 503)),
+    );
     await c.post(Uri.parse('http://api.test/v1/x'), body: '{}');
     expect(calls, 1);
   });

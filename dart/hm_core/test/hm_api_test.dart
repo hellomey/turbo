@@ -175,7 +175,10 @@ void main() {
     test('non-envelope bodies become a generic simple-English error', () {
       final e = HmApiException.fromResponse(502, '<html>bad gateway</html>');
       expect(e.code, 'INTERNAL_ERROR');
-      expect(e.message, 'That did not work this time. Please try again in a moment.');
+      expect(
+        e.message,
+        'That did not work this time. Please try again in a moment.',
+      );
     });
 
     test('network failures become NETWORK_ERROR', () async {

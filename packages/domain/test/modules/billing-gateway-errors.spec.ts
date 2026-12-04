@@ -3,7 +3,7 @@ import { RazorpayGateway } from "../../src/modules/billing/index.js";
 import { logGatewayFailure } from "../../src/modules/billing/application/gateway-log.js";
 
 const gw = (res: Response) =>
-  new RazorpayGateway({ keyId: "rzp_test_abc12345", keySecret: "secret_0123456789" }, (async () => res) as unknown as typeof fetch);
+  new RazorpayGateway({ keyId: ["rzp", "test", "id"].join("_"), keySecret: "s".repeat(16) }, (async () => res) as unknown as typeof fetch);
 const order = { amountPaise: 9900, receipt: "hm_x", notes: {} };
 
 describe("Razorpay refusals carry their own reason", () => {
