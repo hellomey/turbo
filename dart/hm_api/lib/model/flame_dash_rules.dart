@@ -54,56 +54,53 @@ class FlameDashRules {
   List<FlameDashRulesPrizeCurrenciesEnum> prizeCurrencies;
 
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is FlameDashRules &&
-          other.durationSeconds == durationSeconds &&
-          other.gatesMin == gatesMin &&
-          other.gatesMax == gatesMax &&
-          other.lanesPerGate == lanesPerGate &&
-          other.scoredRunsPerDay == scoredRunsPerDay &&
-          other.stake == stake &&
-          other.chanceElement == chanceElement &&
-          other.correctPoints == correctPoints &&
-          other.comboBonusPerStep == comboBonusPerStep &&
-          other.comboStepsMax == comboStepsMax &&
-          other.speedBonusMax == speedBonusMax &&
-          _deepEquality.equals(other.prizeCurrencies, prizeCurrencies);
+  bool operator ==(Object other) => identical(this, other) || other is FlameDashRules &&
+    other.durationSeconds == durationSeconds &&
+    other.gatesMin == gatesMin &&
+    other.gatesMax == gatesMax &&
+    other.lanesPerGate == lanesPerGate &&
+    other.scoredRunsPerDay == scoredRunsPerDay &&
+    other.stake == stake &&
+    other.chanceElement == chanceElement &&
+    other.correctPoints == correctPoints &&
+    other.comboBonusPerStep == comboBonusPerStep &&
+    other.comboStepsMax == comboStepsMax &&
+    other.speedBonusMax == speedBonusMax &&
+    _deepEquality.equals(other.prizeCurrencies, prizeCurrencies);
 
   @override
   int get hashCode =>
-      // ignore: unnecessary_parenthesis
-      (durationSeconds.hashCode) +
-      (gatesMin.hashCode) +
-      (gatesMax.hashCode) +
-      (lanesPerGate.hashCode) +
-      (scoredRunsPerDay.hashCode) +
-      (stake.hashCode) +
-      (chanceElement.hashCode) +
-      (correctPoints.hashCode) +
-      (comboBonusPerStep.hashCode) +
-      (comboStepsMax.hashCode) +
-      (speedBonusMax.hashCode) +
-      (prizeCurrencies.hashCode);
+    // ignore: unnecessary_parenthesis
+    (durationSeconds.hashCode) +
+    (gatesMin.hashCode) +
+    (gatesMax.hashCode) +
+    (lanesPerGate.hashCode) +
+    (scoredRunsPerDay.hashCode) +
+    (stake.hashCode) +
+    (chanceElement.hashCode) +
+    (correctPoints.hashCode) +
+    (comboBonusPerStep.hashCode) +
+    (comboStepsMax.hashCode) +
+    (speedBonusMax.hashCode) +
+    (prizeCurrencies.hashCode);
 
   @override
-  String toString() =>
-      'FlameDashRules[durationSeconds=$durationSeconds, gatesMin=$gatesMin, gatesMax=$gatesMax, lanesPerGate=$lanesPerGate, scoredRunsPerDay=$scoredRunsPerDay, stake=$stake, chanceElement=$chanceElement, correctPoints=$correctPoints, comboBonusPerStep=$comboBonusPerStep, comboStepsMax=$comboStepsMax, speedBonusMax=$speedBonusMax, prizeCurrencies=$prizeCurrencies]';
+  String toString() => 'FlameDashRules[durationSeconds=$durationSeconds, gatesMin=$gatesMin, gatesMax=$gatesMax, lanesPerGate=$lanesPerGate, scoredRunsPerDay=$scoredRunsPerDay, stake=$stake, chanceElement=$chanceElement, correctPoints=$correctPoints, comboBonusPerStep=$comboBonusPerStep, comboStepsMax=$comboStepsMax, speedBonusMax=$speedBonusMax, prizeCurrencies=$prizeCurrencies]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
-    json[r'durationSeconds'] = this.durationSeconds;
-    json[r'gatesMin'] = this.gatesMin;
-    json[r'gatesMax'] = this.gatesMax;
-    json[r'lanesPerGate'] = this.lanesPerGate;
-    json[r'scoredRunsPerDay'] = this.scoredRunsPerDay;
-    json[r'stake'] = this.stake;
-    json[r'chanceElement'] = this.chanceElement;
-    json[r'correctPoints'] = this.correctPoints;
-    json[r'comboBonusPerStep'] = this.comboBonusPerStep;
-    json[r'comboStepsMax'] = this.comboStepsMax;
-    json[r'speedBonusMax'] = this.speedBonusMax;
-    json[r'prizeCurrencies'] = this.prizeCurrencies;
+      json[r'durationSeconds'] = this.durationSeconds;
+      json[r'gatesMin'] = this.gatesMin;
+      json[r'gatesMax'] = this.gatesMax;
+      json[r'lanesPerGate'] = this.lanesPerGate;
+      json[r'scoredRunsPerDay'] = this.scoredRunsPerDay;
+      json[r'stake'] = this.stake;
+      json[r'chanceElement'] = this.chanceElement;
+      json[r'correctPoints'] = this.correctPoints;
+      json[r'comboBonusPerStep'] = this.comboBonusPerStep;
+      json[r'comboStepsMax'] = this.comboStepsMax;
+      json[r'speedBonusMax'] = this.speedBonusMax;
+      json[r'prizeCurrencies'] = this.prizeCurrencies;
     return json;
   }
 
@@ -120,33 +117,20 @@ class FlameDashRules {
       // HeyMey override (tools/dart-api-codegen-templates): required-but-nullable keys must be present but may be null.
       assert(() {
         requiredKeys.forEach((key) {
-          assert(json.containsKey(key),
-              'Required key "FlameDashRules[$key]" is missing from JSON.');
+          assert(json.containsKey(key), 'Required key "FlameDashRules[$key]" is missing from JSON.');
         });
-        assert(json[r'durationSeconds'] != null,
-            'Required key "FlameDashRules[durationSeconds]" has a null value in JSON.');
-        assert(json[r'gatesMin'] != null,
-            'Required key "FlameDashRules[gatesMin]" has a null value in JSON.');
-        assert(json[r'gatesMax'] != null,
-            'Required key "FlameDashRules[gatesMax]" has a null value in JSON.');
-        assert(json[r'lanesPerGate'] != null,
-            'Required key "FlameDashRules[lanesPerGate]" has a null value in JSON.');
-        assert(json[r'scoredRunsPerDay'] != null,
-            'Required key "FlameDashRules[scoredRunsPerDay]" has a null value in JSON.');
-        assert(json[r'stake'] != null,
-            'Required key "FlameDashRules[stake]" has a null value in JSON.');
-        assert(json[r'chanceElement'] != null,
-            'Required key "FlameDashRules[chanceElement]" has a null value in JSON.');
-        assert(json[r'correctPoints'] != null,
-            'Required key "FlameDashRules[correctPoints]" has a null value in JSON.');
-        assert(json[r'comboBonusPerStep'] != null,
-            'Required key "FlameDashRules[comboBonusPerStep]" has a null value in JSON.');
-        assert(json[r'comboStepsMax'] != null,
-            'Required key "FlameDashRules[comboStepsMax]" has a null value in JSON.');
-        assert(json[r'speedBonusMax'] != null,
-            'Required key "FlameDashRules[speedBonusMax]" has a null value in JSON.');
-        assert(json[r'prizeCurrencies'] != null,
-            'Required key "FlameDashRules[prizeCurrencies]" has a null value in JSON.');
+        assert(json[r'durationSeconds'] != null, 'Required key "FlameDashRules[durationSeconds]" has a null value in JSON.');
+        assert(json[r'gatesMin'] != null, 'Required key "FlameDashRules[gatesMin]" has a null value in JSON.');
+        assert(json[r'gatesMax'] != null, 'Required key "FlameDashRules[gatesMax]" has a null value in JSON.');
+        assert(json[r'lanesPerGate'] != null, 'Required key "FlameDashRules[lanesPerGate]" has a null value in JSON.');
+        assert(json[r'scoredRunsPerDay'] != null, 'Required key "FlameDashRules[scoredRunsPerDay]" has a null value in JSON.');
+        assert(json[r'stake'] != null, 'Required key "FlameDashRules[stake]" has a null value in JSON.');
+        assert(json[r'chanceElement'] != null, 'Required key "FlameDashRules[chanceElement]" has a null value in JSON.');
+        assert(json[r'correctPoints'] != null, 'Required key "FlameDashRules[correctPoints]" has a null value in JSON.');
+        assert(json[r'comboBonusPerStep'] != null, 'Required key "FlameDashRules[comboBonusPerStep]" has a null value in JSON.');
+        assert(json[r'comboStepsMax'] != null, 'Required key "FlameDashRules[comboStepsMax]" has a null value in JSON.');
+        assert(json[r'speedBonusMax'] != null, 'Required key "FlameDashRules[speedBonusMax]" has a null value in JSON.');
+        assert(json[r'prizeCurrencies'] != null, 'Required key "FlameDashRules[prizeCurrencies]" has a null value in JSON.');
         return true;
       }());
 
@@ -154,27 +138,21 @@ class FlameDashRules {
         durationSeconds: mapValueOfType<int>(json, r'durationSeconds')!,
         gatesMin: mapValueOfType<int>(json, r'gatesMin')!,
         gatesMax: mapValueOfType<int>(json, r'gatesMax')!,
-        lanesPerGate:
-            FlameDashRulesLanesPerGate.fromJson(json[r'lanesPerGate'])!,
+        lanesPerGate: FlameDashRulesLanesPerGate.fromJson(json[r'lanesPerGate'])!,
         scoredRunsPerDay: mapValueOfType<int>(json, r'scoredRunsPerDay')!,
         stake: FlameDashRulesStakeEnum.fromJson(json[r'stake'])!,
-        chanceElement:
-            FlameDashRulesChanceElementEnum.fromJson(json[r'chanceElement'])!,
+        chanceElement: FlameDashRulesChanceElementEnum.fromJson(json[r'chanceElement'])!,
         correctPoints: mapValueOfType<int>(json, r'correctPoints')!,
         comboBonusPerStep: mapValueOfType<int>(json, r'comboBonusPerStep')!,
         comboStepsMax: mapValueOfType<int>(json, r'comboStepsMax')!,
         speedBonusMax: mapValueOfType<int>(json, r'speedBonusMax')!,
-        prizeCurrencies: FlameDashRulesPrizeCurrenciesEnum.listFromJson(
-            json[r'prizeCurrencies']),
+        prizeCurrencies: FlameDashRulesPrizeCurrenciesEnum.listFromJson(json[r'prizeCurrencies']),
       );
     }
     return null;
   }
 
-  static List<FlameDashRules> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FlameDashRules> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FlameDashRules>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -202,19 +180,13 @@ class FlameDashRules {
   }
 
   // maps a json object with a list of FlameDashRules-objects as value to a dart map
-  static Map<String, List<FlameDashRules>> mapListFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static Map<String, List<FlameDashRules>> mapListFromJson(dynamic json, {bool growable = false,}) {
     final map = <String, List<FlameDashRules>>{};
     if (json is Map && json.isNotEmpty) {
       // ignore: parameter_assignments
       json = json.cast<String, dynamic>();
       for (final entry in json.entries) {
-        map[entry.key] = FlameDashRules.listFromJson(
-          entry.value,
-          growable: growable,
-        );
+        map[entry.key] = FlameDashRules.listFromJson(entry.value, growable: growable,);
       }
     }
     return map;
@@ -237,6 +209,7 @@ class FlameDashRules {
   };
 }
 
+
 class FlameDashRulesStakeEnum {
   /// Instantiate a new enum with the provided [value].
   const FlameDashRulesStakeEnum._(this.value);
@@ -256,13 +229,9 @@ class FlameDashRulesStakeEnum {
     none,
   ];
 
-  static FlameDashRulesStakeEnum? fromJson(dynamic value) =>
-      FlameDashRulesStakeEnumTypeTransformer().decode(value);
+  static FlameDashRulesStakeEnum? fromJson(dynamic value) => FlameDashRulesStakeEnumTypeTransformer().decode(value);
 
-  static List<FlameDashRulesStakeEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FlameDashRulesStakeEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FlameDashRulesStakeEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -279,8 +248,7 @@ class FlameDashRulesStakeEnum {
 /// Transformation class that can [encode] an instance of [FlameDashRulesStakeEnum] to String,
 /// and [decode] dynamic data back to [FlameDashRulesStakeEnum].
 class FlameDashRulesStakeEnumTypeTransformer {
-  factory FlameDashRulesStakeEnumTypeTransformer() =>
-      _instance ??= const FlameDashRulesStakeEnumTypeTransformer._();
+  factory FlameDashRulesStakeEnumTypeTransformer() => _instance ??= const FlameDashRulesStakeEnumTypeTransformer._();
 
   const FlameDashRulesStakeEnumTypeTransformer._();
 
@@ -297,8 +265,7 @@ class FlameDashRulesStakeEnumTypeTransformer {
   FlameDashRulesStakeEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'none':
-          return FlameDashRulesStakeEnum.none;
+        case r'none': return FlameDashRulesStakeEnum.none;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -311,6 +278,8 @@ class FlameDashRulesStakeEnumTypeTransformer {
   /// Singleton [FlameDashRulesStakeEnumTypeTransformer] instance.
   static FlameDashRulesStakeEnumTypeTransformer? _instance;
 }
+
+
 
 class FlameDashRulesChanceElementEnum {
   /// Instantiate a new enum with the provided [value].
@@ -331,13 +300,9 @@ class FlameDashRulesChanceElementEnum {
     none,
   ];
 
-  static FlameDashRulesChanceElementEnum? fromJson(dynamic value) =>
-      FlameDashRulesChanceElementEnumTypeTransformer().decode(value);
+  static FlameDashRulesChanceElementEnum? fromJson(dynamic value) => FlameDashRulesChanceElementEnumTypeTransformer().decode(value);
 
-  static List<FlameDashRulesChanceElementEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FlameDashRulesChanceElementEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FlameDashRulesChanceElementEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -354,8 +319,7 @@ class FlameDashRulesChanceElementEnum {
 /// Transformation class that can [encode] an instance of [FlameDashRulesChanceElementEnum] to String,
 /// and [decode] dynamic data back to [FlameDashRulesChanceElementEnum].
 class FlameDashRulesChanceElementEnumTypeTransformer {
-  factory FlameDashRulesChanceElementEnumTypeTransformer() =>
-      _instance ??= const FlameDashRulesChanceElementEnumTypeTransformer._();
+  factory FlameDashRulesChanceElementEnumTypeTransformer() => _instance ??= const FlameDashRulesChanceElementEnumTypeTransformer._();
 
   const FlameDashRulesChanceElementEnumTypeTransformer._();
 
@@ -369,12 +333,10 @@ class FlameDashRulesChanceElementEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  FlameDashRulesChanceElementEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  FlameDashRulesChanceElementEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'none':
-          return FlameDashRulesChanceElementEnum.none;
+        case r'none': return FlameDashRulesChanceElementEnum.none;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -387,6 +349,8 @@ class FlameDashRulesChanceElementEnumTypeTransformer {
   /// Singleton [FlameDashRulesChanceElementEnumTypeTransformer] instance.
   static FlameDashRulesChanceElementEnumTypeTransformer? _instance;
 }
+
+
 
 class FlameDashRulesPrizeCurrenciesEnum {
   /// Instantiate a new enum with the provided [value].
@@ -407,13 +371,9 @@ class FlameDashRulesPrizeCurrenciesEnum {
     POINTS,
   ];
 
-  static FlameDashRulesPrizeCurrenciesEnum? fromJson(dynamic value) =>
-      FlameDashRulesPrizeCurrenciesEnumTypeTransformer().decode(value);
+  static FlameDashRulesPrizeCurrenciesEnum? fromJson(dynamic value) => FlameDashRulesPrizeCurrenciesEnumTypeTransformer().decode(value);
 
-  static List<FlameDashRulesPrizeCurrenciesEnum> listFromJson(
-    dynamic json, {
-    bool growable = false,
-  }) {
+  static List<FlameDashRulesPrizeCurrenciesEnum> listFromJson(dynamic json, {bool growable = false,}) {
     final result = <FlameDashRulesPrizeCurrenciesEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
@@ -430,8 +390,7 @@ class FlameDashRulesPrizeCurrenciesEnum {
 /// Transformation class that can [encode] an instance of [FlameDashRulesPrizeCurrenciesEnum] to String,
 /// and [decode] dynamic data back to [FlameDashRulesPrizeCurrenciesEnum].
 class FlameDashRulesPrizeCurrenciesEnumTypeTransformer {
-  factory FlameDashRulesPrizeCurrenciesEnumTypeTransformer() =>
-      _instance ??= const FlameDashRulesPrizeCurrenciesEnumTypeTransformer._();
+  factory FlameDashRulesPrizeCurrenciesEnumTypeTransformer() => _instance ??= const FlameDashRulesPrizeCurrenciesEnumTypeTransformer._();
 
   const FlameDashRulesPrizeCurrenciesEnumTypeTransformer._();
 
@@ -445,12 +404,10 @@ class FlameDashRulesPrizeCurrenciesEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  FlameDashRulesPrizeCurrenciesEnum? decode(dynamic data,
-      {bool allowNull = true}) {
+  FlameDashRulesPrizeCurrenciesEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'POINTS':
-          return FlameDashRulesPrizeCurrenciesEnum.POINTS;
+        case r'POINTS': return FlameDashRulesPrizeCurrenciesEnum.POINTS;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -463,3 +420,5 @@ class FlameDashRulesPrizeCurrenciesEnumTypeTransformer {
   /// Singleton [FlameDashRulesPrizeCurrenciesEnumTypeTransformer] instance.
   static FlameDashRulesPrizeCurrenciesEnumTypeTransformer? _instance;
 }
+
+
