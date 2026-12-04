@@ -11,9 +11,72 @@ import '../application/cosmetics_controller.dart';
 import '../domain/cosmetic_models.dart';
 import 'store_screens.dart';
 
-/// Skins and frames: frames for your avatar ring, lamp skins, themes and Study Map skins. Points and Sparks buy
-/// things here; level, trophy and Season Pass items unlock by their rule. Sparks are only ever bought with money and
-/// never win prizes, and this screen says so.
+/// The three shelves of the store and the catalogue kinds each one holds.
+enum CosmeticShelf {
+  frames('Frames', ['frame']),
+  skins('Skins', ['skin', 'theme', 'map_skin']),
+  backgrounds('Backgrounds', ['background']);
+
+  const CosmeticShelf(this.label, this.kinds);
+  final String label;
+  final List<String> kinds;
+}
+
+/// What the one button on a card or in the try-on sheet does right now.
+enum CosmeticAction { equipped, equip, buy, short, getPro, locked }
+
+/// Works out the one action for [item]. Pure, so the card, the sheet and the tests agree.
+CosmeticAction cosmeticActionFor(
+  CosmeticItemView item,
+  CosmeticCatalogueView cat,
+) {
+  if (item.owned) {
+    return item.equipped ? CosmeticAction.equipped : CosmeticAction.equip;
+  }
+  if (item.proOnly) return CosmeticAction.getPro;
+  if (!item.canBuy) return CosmeticAction.locked;
+  final need = item.paidWithSparks
+      ? (item.priceSparks ?? 0) - cat.sparks
+      : (item.pricePoints ?? 0) - cat.points;
+  return need > 0 ? CosmeticAction.short : CosmeticAction.buy;
+}
+
+/// The label on the button for [a].
+String cosmeticActionLabel(CosmeticAction a) => switch (a) {
+  CosmeticAction.equipped => 'Equipped',
+  CosmeticAction.equip => 'Equip',
+  CosmeticAction.buy || CosmeticAction.short => 'Get',
+  CosmeticAction.getPro => 'Get Pro',
+  CosmeticAction.locked => 'Locked',
+};
+
+/// One short line about the price: Free, Points, Sparks, Part of Pro or how to unlock it.
+String cosmeticPriceLine(CosmeticItemView i) {
+  if (i.owned) return 'Yours';
+  if (i.proOnly) return 'Part of Pro';
+  return switch (i.unlockRule) {
+    'free' => 'Free',
+    'points' => '${i.pricePoints ?? 0} Points',
+    'sparks' => '${i.priceSparks ?? 0} Sparks',
+    _ => i.lockedReason ?? 'Locked',
+  };
+}
+
+/// Rarest first, then A to Z.
+List<CosmeticItemView> sortedByRarity(Iterable<CosmeticItemView> items) {
+  final list = items.toList();
+  list.sort((a, b) {
+    final r = HmRarity.parse(
+      b.rarity,
+    ).index.compareTo(HmRarity.parse(a.rarity).index);
+    return r != 0 ? r : a.name.toLowerCase().compareTo(b.name.toLowerCase());
+  });
+  return list;
+}
+
+/// Skins and frames. A live preview of your avatar on top, three shelves (Frames, Skins, Backgrounds) and an even grid
+/// of cards. Tap a card to try the item on your avatar; the button on a card does the one thing that fits (Get, Equip,
+/// Equipped, Get Pro). Cosmetics only: Sparks are bought with money and never won, and Pro items say Part of Pro.
 class CosmeticsScreen extends ConsumerStatefulWidget {
   const CosmeticsScreen({super.key});
 
@@ -22,10 +85,7 @@ class CosmeticsScreen extends ConsumerStatefulWidget {
 }
 
 class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
-  String? _kind;
-
-  /// An item the learner is only looking at on their own avatar. Nothing is bought or saved.
-  CosmeticItemView? _tryOn;
+  CosmeticShelf _shelf = CosmeticShelf.frames;
 
   Future<void> _askPro(CosmeticItemView item) async {
     final see = await showDialog<bool>(
@@ -70,7 +130,7 @@ class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
     if (result.ok) {
       unawaited(HapticFeedback.mediumImpact());
       toast.show(
-        '${item.name} is yours. Put it on whenever you like.',
+        '${item.name} is yours. Equip it whenever you like.',
         kind: HmToastKind.success,
       );
     } else {
@@ -97,6 +157,64 @@ class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
     }
   }
 
+  /// Runs the one action of [a] for [item].
+  Future<void> _run(
+    CosmeticItemView item,
+    CosmeticAction a,
+    CosmeticCatalogueView cat,
+  ) async {
+    switch (a) {
+      case CosmeticAction.buy:
+        await _buy(item, cat);
+      case CosmeticAction.equip:
+        await _equip(item, on: true);
+      case CosmeticAction.getPro:
+        await _askPro(item);
+      case CosmeticAction.equipped:
+      case CosmeticAction.short:
+      case CosmeticAction.locked:
+        break;
+    }
+  }
+
+  void _open(CosmeticItemView item) {
+    final me = ref.read(meProvider).value;
+    showHmSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheet) => Consumer(
+        builder: (context, ref, _) {
+          // Read the live catalogue so the sheet follows a purchase or an equip.
+          final cat = ref.watch(cosmeticsProvider).value;
+          final live = cat == null
+              ? item
+              : cat.items.firstWhere(
+                  (i) => i.key == item.key,
+                  orElse: () => item,
+                );
+          return TryOnSheet(
+            item: live,
+            catalogue: cat,
+            avatarKey: me?.avatarKey,
+            name: me?.nickname ?? '',
+            busy: ref.watch(cosmeticActionsProvider) == live.key,
+            onAct: (a) async {
+              if (a == CosmeticAction.equipped) {
+                await _equip(live, on: false);
+              } else if (cat != null) {
+                await _run(live, a, cat);
+              }
+              if (sheet.mounted &&
+                  (a == CosmeticAction.equip || a == CosmeticAction.equipped)) {
+                Navigator.of(sheet).pop();
+              }
+            },
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cosmetics = ref.watch(cosmeticsProvider);
@@ -111,13 +229,10 @@ class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
         ),
         data: (cat) => _Body(
           catalogue: cat,
-          kind: _kind,
-          onKind: (k) => setState(() => _kind = k),
-          onBuy: (i) => _buy(i, cat),
-          onEquip: _equip,
-          tryOn: _tryOn,
-          onTryOn: (i) =>
-              setState(() => _tryOn = _tryOn?.key == i.key ? null : i),
+          shelf: _shelf,
+          onShelf: (s) => setState(() => _shelf = s),
+          onOpen: _open,
+          onAct: (i, a) => _run(i, a, cat),
         ),
       ),
     );
@@ -127,21 +242,17 @@ class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
 class _Body extends ConsumerWidget {
   const _Body({
     required this.catalogue,
-    required this.kind,
-    required this.onKind,
-    required this.onBuy,
-    required this.onEquip,
-    required this.tryOn,
-    required this.onTryOn,
+    required this.shelf,
+    required this.onShelf,
+    required this.onOpen,
+    required this.onAct,
   });
 
-  final CosmeticItemView? tryOn;
-  final ValueChanged<CosmeticItemView> onTryOn;
   final CosmeticCatalogueView catalogue;
-  final String? kind;
-  final ValueChanged<String?> onKind;
-  final ValueChanged<CosmeticItemView> onBuy;
-  final void Function(CosmeticItemView item, {required bool on}) onEquip;
+  final CosmeticShelf shelf;
+  final ValueChanged<CosmeticShelf> onShelf;
+  final ValueChanged<CosmeticItemView> onOpen;
+  final void Function(CosmeticItemView item, CosmeticAction a) onAct;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -149,316 +260,446 @@ class _Body extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final busy = ref.watch(cosmeticActionsProvider);
     final me = ref.watch(meProvider).value;
-    final shown = [
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.5);
+    final width = MediaQuery.sizeOf(context).width;
+    final columns = scale >= 1.6 ? 1 : (width >= 720 ? 3 : 2);
+    final shown = sortedByRarity([
       for (final i in catalogue.items)
-        if (i.kind != 'avatar' && (kind == null || i.kind == kind)) i,
-    ];
+        if (shelf.kinds.contains(i.kind)) i,
+    ]);
+    final frame = catalogue.equippedFrame;
+    final bg = catalogue.equippedBackground;
+    final on = [?frame?.name, ?bg?.name];
     return ListView(
       padding: const EdgeInsets.all(HmSpace.lg),
       children: [
-        HmBentoGrid(
-          children: [
-            HmBentoTile(
-              span: 2,
-              eyebrow: 'Your wallet',
-              child: Row(
-                children: [
-                  Semantics(
-                    label: 'Your avatar with the frame you have on',
-                    child: HmAvatar(
-                      key: const Key('cosmetics-hero-avatar'),
-                      avatarKey: me?.avatarKey,
-                      name: me?.nickname ?? '',
-                      size: 96,
-                      decor: decorOf(
-                        tryOn?.kind == 'frame'
-                            ? tryOn
-                            : catalogue.equippedFrame,
-                        tryOn?.kind == 'background'
-                            ? tryOn
-                            : catalogue.equippedBackground,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: HmSpace.lg),
-                  Expanded(
-                    child: Wrap(
-                      spacing: HmSpace.sm,
-                      runSpacing: HmSpace.sm,
-                      children: [
-                        if (tryOn != null)
-                          HmTag(
-                            key: const Key('trying-on'),
-                            label: 'Trying on ${tryOn!.name}',
-                            icon: Icons.visibility_outlined,
-                          ),
-                        HmTag(
-                          key: const Key('cosmetics-points'),
-                          label: '${catalogue.points} Points',
-                          icon: Icons.stars_rounded,
-                        ),
-                        HmTag(
-                          key: const Key('cosmetics-sparks'),
-                          label: '${catalogue.sparks} Sparks',
-                          icon: Icons.auto_awesome_rounded,
-                        ),
-                        HmTag(label: 'Level ${catalogue.level}'),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+        _Header(
+          key: const Key('cosmetics-header'),
+          avatar: Semantics(
+            label: 'Your avatar with what you have on',
+            child: HmAvatar(
+              key: const Key('cosmetics-hero-avatar'),
+              avatarKey: me?.avatarKey,
+              name: me?.nickname ?? '',
+              size: 96,
+              decor: decorOf(frame, bg),
             ),
-            HmBentoTile(
-              span: 2,
-              child: Text(
-                'Points come from checking in, studying and playing games. '
-                'Sparks are bought with money. They only buy looks and never win prizes.',
-                style: text.bodyMedium?.copyWith(color: p.textMuted),
-              ),
-            ),
-          ],
+          ),
+          line: on.isEmpty ? 'Nothing on yet' : 'On now: ${on.join(', ')}',
+          points: catalogue.points,
+          sparks: catalogue.sparks,
+          level: catalogue.level,
+        ),
+        const SizedBox(height: HmSpace.md),
+        Text(
+          'Looks only. Points come from checking in, studying and games. '
+          'Sparks are bought with money and never won.',
+          key: const Key('cosmetics-honest'),
+          style: text.bodySmall?.copyWith(color: p.textMuted),
         ),
         const SizedBox(height: HmSpace.lg),
         Wrap(
           spacing: HmSpace.sm,
           runSpacing: HmSpace.sm,
           children: [
-            _KindChip(
-              chipKey: const Key('kind-all'),
-              label: 'All',
-              selected: kind == null,
-              onTap: () => onKind(null),
-            ),
-            for (final e in cosmeticKindLabels.entries)
-              _KindChip(
-                chipKey: Key('kind-${e.key}'),
-                label: e.value,
-                selected: kind == e.key,
-                onTap: () => onKind(e.key),
+            for (final s in CosmeticShelf.values)
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: HmSizes.minTapTarget,
+                ),
+                child: ChoiceChip(
+                  key: Key('shelf-${s.name}'),
+                  label: Text(s.label),
+                  selected: shelf == s,
+                  onSelected: (_) => onShelf(s),
+                ),
               ),
           ],
         ),
         const SizedBox(height: HmSpace.lg),
-        if (shown.isEmpty)
-          const HmEmptyView(
-            title: 'Nothing here yet',
-            message:
-                'We have not added any of these. Check back after the next update.',
-          )
-        else
-          HmBentoGrid(
-            gap: HmSpace.md,
-            children: [
-              for (final item in shown)
-                HmBentoTile(
-                  key: Key('item-${item.key}'),
-                  child: _ItemCard(
-                    item: item,
-                    catalogue: catalogue,
-                    myKey: me?.avatarKey,
-                    myName: me?.nickname ?? '',
-                    busy: busy == item.key,
-                    enabled: busy == null,
-                    onBuy: () => onBuy(item),
-                    onEquip: (on) => onEquip(item, on: on),
-                    trying: tryOn?.key == item.key,
-                    onTryOn: () => onTryOn(item),
+        AnimatedSwitcher(
+          duration: hmMotionOff(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          child: shown.isEmpty
+              ? HmEmptyView(
+                  key: ValueKey('empty-${shelf.name}'),
+                  title: 'Nothing here yet',
+                  message:
+                      'We have not added any ${shelf.label.toLowerCase()} yet. Check back after the next update.',
+                )
+              : GridView.builder(
+                  key: ValueKey('grid-${shelf.name}'),
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: shown.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: HmSpace.md,
+                    crossAxisSpacing: HmSpace.md,
+                    // Every card is the same height. It grows with the text size so 200% text still fits.
+                    mainAxisExtent: 250 + 90 * (scale - 1),
                   ),
+                  itemBuilder: (_, n) {
+                    final item = shown[n];
+                    final a = cosmeticActionFor(item, catalogue);
+                    return CosmeticCard(
+                      key: Key('item-${item.key}'),
+                      item: item,
+                      action: a,
+                      avatarKey: me?.avatarKey,
+                      name: me?.nickname ?? '',
+                      busy: busy == item.key,
+                      enabled: busy == null,
+                      onOpen: () => onOpen(item),
+                      onAct: () => onAct(item, a),
+                    );
+                  },
                 ),
-            ],
-          ),
+        ),
       ],
     );
   }
 }
 
-class _KindChip extends StatelessWidget {
-  const _KindChip({
-    required this.chipKey,
-    required this.label,
-    required this.selected,
-    required this.onTap,
+class _Header extends StatelessWidget {
+  const _Header({
+    super.key,
+    required this.avatar,
+    required this.line,
+    required this.points,
+    required this.sparks,
+    required this.level,
   });
 
-  final Key chipKey;
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: HmSizes.minTapTarget),
-    child: ChoiceChip(
-      key: chipKey,
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onTap(),
-    ),
-  );
-}
-
-class _ItemCard extends StatelessWidget {
-  const _ItemCard({
-    required this.item,
-    required this.catalogue,
-    required this.myKey,
-    required this.myName,
-    required this.busy,
-    required this.enabled,
-    required this.onBuy,
-    required this.onEquip,
-    required this.trying,
-    required this.onTryOn,
-  });
-
-  final bool trying;
-  final VoidCallback onTryOn;
-  final CosmeticItemView item;
-  final CosmeticCatalogueView catalogue;
-  final String? myKey;
-  final String myName;
-  final bool busy;
-  final bool enabled;
-  final VoidCallback onBuy;
-  final ValueChanged<bool> onEquip;
-
-  /// What stops the learner from buying right now, in plain words; null when they can.
-  String? get _short {
-    if (!item.canBuy) return null;
-    if (item.paidWithSparks) {
-      final need = (item.priceSparks ?? 0) - catalogue.sparks;
-      return need > 0
-          ? 'You need $need more Sparks. You can get Sparks in the Pro and Sparks screen.'
-          : null;
-    }
-    final need = (item.pricePoints ?? 0) - catalogue.points;
-    return need > 0
-        ? 'You need $need more Points. Check in daily and study to earn them.'
-        : null;
-  }
+  final Widget avatar;
+  final String line;
+  final int points;
+  final int sparks;
+  final int level;
 
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
-    final short = _short;
-    final status = item.equipped
-        ? 'On'
-        : item.owned
-        ? 'Yours'
-        : (item.lockedReason ?? 'Locked');
+    return Container(
+      padding: const EdgeInsets.all(HmSpace.lg),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(HmRadius.xl),
+        border: Border.all(color: p.outline),
+      ),
+      child: Row(
+        children: [
+          avatar,
+          const SizedBox(width: HmSpace.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  line,
+                  key: const Key('cosmetics-on-now'),
+                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: HmSpace.sm),
+                Wrap(
+                  spacing: HmSpace.sm,
+                  runSpacing: HmSpace.sm,
+                  children: [
+                    HmTag(
+                      key: const Key('cosmetics-points'),
+                      label: '$points Points',
+                      icon: Icons.stars_rounded,
+                    ),
+                    HmTag(
+                      key: const Key('cosmetics-sparks'),
+                      label: '$sparks Sparks',
+                      icon: Icons.auto_awesome_rounded,
+                    ),
+                    HmTag(label: 'Level $level'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One store card. Every card has the same size, radius, preview area, name, rarity chip, price line and one button.
+class CosmeticCard extends StatelessWidget {
+  const CosmeticCard({
+    super.key,
+    required this.item,
+    required this.action,
+    required this.avatarKey,
+    required this.name,
+    required this.busy,
+    required this.enabled,
+    required this.onOpen,
+    required this.onAct,
+  });
+
+  final CosmeticItemView item;
+  final CosmeticAction action;
+  final String? avatarKey;
+  final String name;
+  final bool busy;
+  final bool enabled;
+  final VoidCallback onOpen;
+  final VoidCallback onAct;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    final rarity = HmRarity.parse(item.rarity);
+    final equipped = action == CosmeticAction.equipped;
+    final live =
+        action == CosmeticAction.buy ||
+        action == CosmeticAction.equip ||
+        action == CosmeticAction.getPro;
+    final price = cosmeticPriceLine(item);
     return Semantics(
       container: true,
       label:
-          '${item.name}, ${cosmeticKindSingular[item.kind] ?? item.kind}, ${cosmeticRarityLabels[item.rarity] ?? item.rarity}. $status.',
+          '${item.name}, ${cosmeticKindSingular[item.kind] ?? item.kind}, '
+          '${cosmeticRarityLabels[item.rarity] ?? item.rarity}. $price.'
+          '${equipped ? ' Equipped.' : ''}',
+      child: Material(
+        color: p.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(HmRadius.lg),
+          side: BorderSide(
+            color: equipped ? p.primary : p.outline,
+            width: equipped ? 2 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(HmSpace.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: InkWell(
+                  key: Key('open-${item.key}'),
+                  borderRadius: BorderRadius.circular(HmRadius.md),
+                  onTap: onOpen,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: 84,
+                        child: Center(
+                          child: CosmeticPreview(
+                            item: item,
+                            avatarKey: avatarKey,
+                            name: name,
+                            size: 72,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: HmSpace.sm),
+                      Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: HmSpace.xs),
+                      Center(
+                        child: HmTag(
+                          label:
+                              cosmeticRarityLabels[item.rarity] ?? item.rarity,
+                          dense: true,
+                          icon: rarity.animated
+                              ? Icons.auto_awesome_rounded
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: HmSpace.xs),
+                      Text(
+                        price,
+                        key: Key('price-${item.key}'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(color: p.textMuted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: HmSpace.sm),
+              HmChunkyButton(
+                key: Key('act-${item.key}'),
+                label: cosmeticActionLabel(action),
+                tone: live ? HmButtonTone.primary : HmButtonTone.secondary,
+                busy: busy,
+                icon: item.proOnly && action == CosmeticAction.getPro
+                    ? Icons.workspace_premium_rounded
+                    : equipped
+                    ? Icons.check_rounded
+                    : null,
+                onPressed: enabled && live ? onAct : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Try the item on your own avatar. One clear button; drag down to close. Nothing is bought or saved by looking.
+class TryOnSheet extends StatelessWidget {
+  const TryOnSheet({
+    super.key,
+    required this.item,
+    required this.catalogue,
+    required this.avatarKey,
+    required this.name,
+    required this.busy,
+    required this.onAct,
+  });
+
+  final CosmeticItemView item;
+  final CosmeticCatalogueView? catalogue;
+  final String? avatarKey;
+  final String name;
+  final bool busy;
+  final ValueChanged<CosmeticAction> onAct;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    final cat = catalogue;
+    final a = cat == null
+        ? CosmeticAction.locked
+        : cosmeticActionFor(item, cat);
+    final wearable = item.kind == 'frame' || item.kind == 'background';
+    // The item on top of whatever else is on now.
+    final decor = !wearable
+        ? null
+        : item.kind == 'frame'
+        ? decorOf(item, cat?.equippedBackground)
+        : decorOf(cat?.equippedFrame, item);
+    final need = a == CosmeticAction.short
+        ? (item.paidWithSparks
+              ? 'You need ${(item.priceSparks ?? 0) - (cat?.sparks ?? 0)} more Sparks. Sparks are bought with money and never won.'
+              : 'You need ${(item.pricePoints ?? 0) - (cat?.points ?? 0)} more Points. Check in daily and study to earn them.')
+        : null;
+    final label = a == CosmeticAction.equipped
+        ? 'Take off'
+        : a == CosmeticAction.locked
+        ? 'Close'
+        : a == CosmeticAction.short
+        ? 'Close'
+        : cosmeticActionLabel(a);
+    final VoidCallback? press =
+        a == CosmeticAction.locked || a == CosmeticAction.short
+        ? () => Navigator.of(context).pop()
+        : (busy ? null : () => onAct(a));
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(HmSpace.lg, 0, HmSpace.lg, HmSpace.xl),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: CosmeticPreview(
-              item: item,
-              avatarKey: myKey,
-              name: myName,
-              size: 88,
-            ),
+            child: wearable
+                ? Semantics(
+                    label: 'Your avatar with ${item.name} on',
+                    child: HmAvatar(
+                      key: const Key('tryon-avatar'),
+                      avatarKey: avatarKey,
+                      name: name,
+                      size: 144,
+                      decor: decor,
+                    ),
+                  )
+                : CosmeticPreview(
+                    item: item,
+                    avatarKey: avatarKey,
+                    name: name,
+                    size: 144,
+                  ),
           ),
           const SizedBox(height: HmSpace.md),
           Text(
             item.name,
-            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w900),
+            textAlign: TextAlign.center,
+            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w900),
           ),
-          const SizedBox(height: HmSpace.xs),
+          const SizedBox(height: HmSpace.sm),
           Wrap(
+            alignment: WrapAlignment.center,
             spacing: HmSpace.xs,
             runSpacing: HmSpace.xs,
             children: [
               HmTag(
                 label: cosmeticRarityLabels[item.rarity] ?? item.rarity,
                 dense: true,
-                icon: HmRarity.parse(item.rarity).animated
-                    ? Icons.auto_awesome_rounded
-                    : null,
               ),
-              if (item.proOnly)
-                const HmTag(
-                  key: Key('pro-badge'),
-                  label: 'Pro',
-                  dense: true,
-                  icon: Icons.workspace_premium_rounded,
-                ),
               HmTag(
                 label: cosmeticKindSingular[item.kind] ?? item.kind,
                 dense: true,
               ),
+              HmTag(
+                key: const Key('tryon-price'),
+                label: cosmeticPriceLine(item),
+                dense: true,
+                icon: item.proOnly ? Icons.workspace_premium_rounded : null,
+              ),
             ],
           ),
           if (item.description.isNotEmpty) ...[
-            const SizedBox(height: HmSpace.sm),
+            const SizedBox(height: HmSpace.md),
             Text(
               item.description,
-              style: text.bodySmall?.copyWith(color: p.textMuted),
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: p.textMuted),
             ),
           ],
-          const SizedBox(height: HmSpace.md),
-          if (item.kind != 'theme' &&
-              item.kind != 'map_skin' &&
-              item.kind != 'skin') ...[
-            HmSecondaryButton(
-              key: Key('tryon-${item.key}'),
-              label: trying ? 'Stop trying on' : 'Try on',
-              icon: Icons.visibility_outlined,
-              onPressed: onTryOn,
-            ),
-            const SizedBox(height: HmSpace.sm),
-          ],
-          if (item.owned)
-            HmChunkyButton(
-              key: Key('equip-${item.key}'),
-              label: item.equipped ? 'Take off' : 'Put on',
-              tone: item.equipped
-                  ? HmButtonTone.secondary
-                  : HmButtonTone.primary,
-              busy: busy,
-              onPressed: enabled ? () => onEquip(!item.equipped) : null,
-            )
-          else if (item.proOnly)
-            HmChunkyButton(
-              key: Key('get-pro-${item.key}'),
-              label: 'Get Pro to use this',
-              onPressed: enabled ? () => onEquip(true) : null,
-            )
-          else if (item.canBuy)
-            HmChunkyButton(
-              key: Key('buy-${item.key}'),
-              label: item.paidWithSparks
-                  ? 'Buy for ${item.priceSparks} Sparks'
-                  : 'Buy for ${item.pricePoints} Points',
-              busy: busy,
-              onPressed: enabled && short == null ? onBuy : null,
-            )
-          else
-            Row(
-              children: [
-                Icon(Icons.lock_outline_rounded, size: 18, color: p.textMuted),
-                const SizedBox(width: HmSpace.xs),
-                Expanded(
-                  child: Text(
-                    item.lockedReason ?? 'Locked',
-                    key: Key('locked-${item.key}'),
-                    style: text.bodySmall?.copyWith(color: p.textMuted),
-                  ),
-                ),
-              ],
-            ),
-          if (short != null) ...[
-            const SizedBox(height: HmSpace.xs),
+          if (a == CosmeticAction.locked && item.lockedReason != null) ...[
+            const SizedBox(height: HmSpace.md),
             Text(
-              short,
-              key: Key('short-${item.key}'),
-              style: text.bodySmall?.copyWith(color: p.textMuted),
+              item.lockedReason!,
+              key: Key('locked-${item.key}'),
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: p.textMuted),
             ),
           ],
+          if (need != null) ...[
+            const SizedBox(height: HmSpace.md),
+            Text(
+              need,
+              key: Key('short-${item.key}'),
+              textAlign: TextAlign.center,
+              style: text.bodyMedium?.copyWith(color: p.textMuted),
+            ),
+          ],
+          const SizedBox(height: HmSpace.lg),
+          HmChunkyButton(
+            key: const Key('tryon-action'),
+            label: label,
+            busy: busy,
+            tone:
+                a == CosmeticAction.equipped ||
+                    a == CosmeticAction.locked ||
+                    a == CosmeticAction.short
+                ? HmButtonTone.secondary
+                : HmButtonTone.primary,
+            onPressed: press,
+          ),
         ],
       ),
     );

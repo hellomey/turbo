@@ -172,31 +172,32 @@ class _HmAvatarStageState extends State<HmAvatarStage>
                 ),
               ),
             ),
-            Container(
-              width: inner,
-              height: inner,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.inner,
-              ),
-              clipBehavior: Clip.antiAlias,
-              alignment: Alignment.center,
-              child: bg == null
-                  ? widget.child
-                  : Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: HmBackgroundPainter(bg, t),
-                          ),
-                        ),
-                        SizedBox.square(
-                          dimension: inner * 0.82,
-                          child: widget.child,
-                        ),
-                      ],
+            // The one disc inside the ring. Everything (surface colour, background pattern, picture) is clipped to
+            // this circle, so a background can never show a square corner.
+            SizedBox.square(
+              dimension: inner,
+              child: ClipOval(
+                key: const Key('hm-avatar-disc'),
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
+                  alignment: Alignment.center,
+                  fit: StackFit.expand,
+                  children: [
+                    ColoredBox(color: widget.inner),
+                    if (bg != null)
+                      CustomPaint(
+                        key: const Key('hm-avatar-background'),
+                        painter: HmBackgroundPainter(bg, t),
+                      ),
+                    Center(
+                      child: SizedBox.square(
+                        dimension: bg == null ? inner : inner * 0.82,
+                        child: ClipOval(child: widget.child),
+                      ),
                     ),
+                  ],
+                ),
+              ),
             ),
             if (d.rarity == HmRarity.legendary)
               Positioned.fill(
