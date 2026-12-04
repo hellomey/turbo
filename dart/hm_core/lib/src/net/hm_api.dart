@@ -1208,6 +1208,22 @@ class HmApi {
     await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/repost', null),
   );
 
+  /// `PATCH /v1/posts/{id}`: the author changes the text; the post comes back marked edited.
+  Future<Map<String, dynamic>> editPost(String id, String body) async => _map(
+    await _write('PATCH', '/v1/posts/${Uri.encodeComponent(id)}', {
+      'body': body,
+    }),
+  );
+
+  /// `GET /v1/boost/offer`: whether Boost is on, what it costs, and my Sparks.
+  Future<Map<String, dynamic>> boostOffer() async =>
+      _map(await _get('/v1/boost/offer'));
+
+  /// `POST /v1/posts/{id}/boost`: spend Sparks to boost my own post.
+  Future<Map<String, dynamic>> boostPost(String id) async => _map(
+    await _write('POST', '/v1/posts/${Uri.encodeComponent(id)}/boost', null),
+  );
+
   Future<Map<String, dynamic>> unrepost(String id) async => _map(
     await _write('DELETE', '/v1/posts/${Uri.encodeComponent(id)}/repost', null),
   );

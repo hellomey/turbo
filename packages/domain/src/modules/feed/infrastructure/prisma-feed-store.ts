@@ -48,6 +48,10 @@ export class PrismaFeedStore implements FeedStore {
     return r ? post(r) : null;
   }
 
+  async edit(id: string, body: string, at: Date): Promise<void> {
+    await this.prisma.post.update({ where: { id }, data: { body, editedAt: at } });
+  }
+
   async hide(id: string, at: Date) {
     const r = await this.prisma.post.update({ where: { id }, data: { hiddenAt: at } });
     if (r.repostOfId) await this.prisma.post.updateMany({ where: { id: r.repostOfId, repostCount: { gt: 0 } }, data: { repostCount: { decrement: 1 } } });

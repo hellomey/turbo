@@ -1,10 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put, Query, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Patch, Post, Put, Query, Req } from "@nestjs/common";
 import {
   CommentBody,
   CreatePostBody,
   DeskFeedBulkBody,
   DeskFeedHideBody,
   DeskFeedQuery,
+  EditPostBody,
   FeedQuery,
   FollowRequestAnswerBody,
   PageQuery,
@@ -130,6 +131,28 @@ export class FeedController {
   @Delete("v1/posts/:postId")
   remove(@Req() req: HmRequest, @Param("postId") id: string) {
     return this.feed.remove(requireAuth(req).userId, parse(Uuid, id));
+  }
+
+  @Patch("v1/posts/:postId")
+  edit(@Req() req: HmRequest, @Param("postId") id: string, @Body() body: unknown) {
+    return this.feed.edit(requireAuth(req).userId, parse(Uuid, id), parse(EditPostBody, body).body);
+  }
+
+  @Get("v1/boost/offer")
+  boostOffer(@Req() req: HmRequest) {
+    return this.feed.boostOffer(requireAuth(req).userId);
+  }
+
+  @Post("v1/posts/:postId/boost")
+  @HttpCode(200)
+  boost(@Req() req: HmRequest, @Param("postId") id: string) {
+    const key = req.headers["idempotency-key"];
+    return this.feed.boost(requireAuth(req).userId, parse(Uuid, id), typeof key === "string" && key ? key : "none");
+  }
+
+  @Get("v1/posts/:postId/boost")
+  boostStatus(@Req() req: HmRequest, @Param("postId") id: string) {
+    return this.feed.boostStatus(requireAuth(req).userId, parse(Uuid, id));
   }
 
   @Post("v1/posts/:postId/like")

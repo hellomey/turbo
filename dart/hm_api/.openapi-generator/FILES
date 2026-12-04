@@ -38,6 +38,8 @@ doc/BatchProgress.md
 doc/BatchProgressExport.md
 doc/BatchProgressRow.md
 doc/BillingApi.md
+doc/BoostOffer.md
+doc/BoostStatus.md
 doc/BuildMocksBody.md
 doc/BuildMocksResult.md
 doc/BulkQuestionAction.md
@@ -226,6 +228,7 @@ doc/DuelScoringRow.md
 doc/EarnedMilestone.md
 doc/EarnedTrophy.md
 doc/EconomyApi.md
+doc/EditPostBody.md
 doc/EligibilityCheckBody.md
 doc/EligibilityReason.md
 doc/EligibilityResult.md
@@ -874,6 +877,8 @@ lib/model/badges_seen_body.dart
 lib/model/batch_progress.dart
 lib/model/batch_progress_export.dart
 lib/model/batch_progress_row.dart
+lib/model/boost_offer.dart
+lib/model/boost_status.dart
 lib/model/build_mocks_body.dart
 lib/model/build_mocks_result.dart
 lib/model/bulk_question_action.dart
@@ -1058,6 +1063,7 @@ lib/model/duel_rules.dart
 lib/model/duel_scoring_row.dart
 lib/model/earned_milestone.dart
 lib/model/earned_trophy.dart
+lib/model/edit_post_body.dart
 lib/model/eligibility_check_body.dart
 lib/model/eligibility_reason.dart
 lib/model/eligibility_result.dart
@@ -1635,6 +1641,8 @@ test/batch_progress_export_test.dart
 test/batch_progress_row_test.dart
 test/batch_progress_test.dart
 test/billing_api_test.dart
+test/boost_offer_test.dart
+test/boost_status_test.dart
 test/build_mocks_body_test.dart
 test/build_mocks_result_test.dart
 test/bulk_question_action_test.dart
@@ -1823,6 +1831,7 @@ test/duel_scoring_row_test.dart
 test/earned_milestone_test.dart
 test/earned_trophy_test.dart
 test/economy_api_test.dart
+test/edit_post_body_test.dart
 test/eligibility_check_body_test.dart
 test/eligibility_reason_test.dart
 test/eligibility_result_test.dart

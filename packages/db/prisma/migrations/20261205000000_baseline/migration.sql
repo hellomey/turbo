@@ -1089,6 +1089,7 @@ CREATE TABLE "Post" (
     "repostCount" INTEGER NOT NULL DEFAULT 0,
     "viewerCount" INTEGER NOT NULL DEFAULT 0,
     "hiddenAt" TIMESTAMP(3),
+    "editedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Post_pkey" PRIMARY KEY ("id")
@@ -1202,6 +1203,21 @@ CREATE TABLE "FollowRequest" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "FollowRequest_pkey" PRIMARY KEY ("requesterId","targetId")
+);
+
+-- CreateTable
+CREATE TABLE "PostBoost" (
+    "id" UUID NOT NULL,
+    "postId" UUID NOT NULL,
+    "authorId" UUID NOT NULL,
+    "trackCode" TEXT,
+    "sparks" INTEGER NOT NULL,
+    "startsAt" TIMESTAMP(3) NOT NULL,
+    "endsAt" TIMESTAMP(3) NOT NULL,
+    "refundedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PostBoost_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -2632,6 +2648,15 @@ CREATE INDEX "PostView_viewerId_idx" ON "PostView"("viewerId");
 CREATE INDEX "FollowRequest_targetId_createdAt_idx" ON "FollowRequest"("targetId", "createdAt");
 
 -- CreateIndex
+CREATE INDEX "PostBoost_postId_endsAt_idx" ON "PostBoost"("postId", "endsAt");
+
+-- CreateIndex
+CREATE INDEX "PostBoost_trackCode_endsAt_idx" ON "PostBoost"("trackCode", "endsAt");
+
+-- CreateIndex
+CREATE INDEX "PostBoost_authorId_endsAt_idx" ON "PostBoost"("authorId", "endsAt");
+
+-- CreateIndex
 CREATE INDEX "FocusSession_userId_startedAt_idx" ON "FocusSession"("userId", "startedAt");
 
 -- CreateIndex
@@ -3130,6 +3155,10 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('chest.odds',                  '"[{\"points\":5,\"weight\":50},{\"points\":10,\"weight\":30},{\"points\":20,\"weight\":15},{\"points\":50,\"weight\":5}]"'),
   ('feed.post_max_length',        '1500'),
   ('feed.comment_max_length',     '600'),
+  ('boost.enabled',               '0'),
+  ('boost.cost_sparks',           '50'),
+  ('boost.hours',                 '24'),
+  ('boost.max_live_slots',        '2'),
   ('billing.price_note',          '"The price you see is what you pay. Nothing is added at checkout. You get a receipt by email and in the app."'),
   ('billing.seller_name',         '"HeyMey Technologies"'),
   ('billing.seller_registration', '"MSME (Udyam) registration: UDYAM-TN-03-0218546"'),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
+import '../../common/ports.dart' show messageOf;
 import '../domain/feed_models.dart';
 
 enum FeedTab { forYou, mates }
@@ -203,6 +204,31 @@ class PostActions {
     }
   }
 
+  /// The author changes the text. Returns an error message, or null when it worked.
+  Future<String?> edit(PostView post, String body) async {
+    try {
+      _everywhere(PostView.fromJson(await _api.editPost(post.id, body)));
+      return null;
+    } on HmApiException catch (e) {
+      return e.message;
+    } on Object catch (e) {
+      return messageOf(e);
+    }
+  }
+
+  /// Spend Sparks on a boost. Returns a message to show either way.
+  Future<String?> boost(PostView post) async {
+    try {
+      _everywhere(PostView.fromJson(await _api.boostPost(post.id)));
+      ref.invalidate(boostOfferProvider);
+      return 'Boosted. It will be seen by more learners of your exam for a while.';
+    } on HmApiException catch (e) {
+      return e.message;
+    } on Object catch (e) {
+      return messageOf(e);
+    }
+  }
+
   /// Tap Repost again to take it back: the repost leaves my mates' feed and the count goes down.
   Future<String?> _undoRepost(PostView t) async {
     _everywhere(
@@ -374,3 +400,45 @@ class SearchResults {
     ],
   );
 }
+
+/// Whether Boost exists for this learner right now: on, its price, and their Sparks. Off means the menu hides Boost.
+class BoostOfferView {
+  const BoostOfferView({
+    required this.enabled,
+    required this.costSparks,
+    required this.hours,
+    required this.balance,
+  });
+
+  static const off = BoostOfferView(
+    enabled: false,
+    costSparks: 0,
+    hours: 24,
+    balance: 0,
+  );
+
+  factory BoostOfferView.fromJson(Map<String, dynamic> j) => BoostOfferView(
+    enabled: j['enabled'] == true,
+    costSparks: (j['costSparks'] as num?)?.toInt() ?? 0,
+    hours: (j['hours'] as num?)?.toInt() ?? 24,
+    balance: (j['balance'] as num?)?.toInt() ?? 0,
+  );
+
+  final bool enabled;
+  final int costSparks;
+  final int hours;
+  final int balance;
+
+  bool get affordable => balance >= costSparks;
+}
+
+/// Never throws: a server that cannot be reached means no Boost in the menu rather than an error.
+final boostOfferProvider = FutureProvider.autoDispose<BoostOfferView>((
+  ref,
+) async {
+  try {
+    return BoostOfferView.fromJson(await ref.read(hmApiProvider).boostOffer());
+  } on Object {
+    return BoostOfferView.off;
+  }
+});

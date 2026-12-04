@@ -242,6 +242,10 @@ class ApiClient {
           return BatchProgressExport.fromJson(value);
         case 'BatchProgressRow':
           return BatchProgressRow.fromJson(value);
+        case 'BoostOffer':
+          return BoostOffer.fromJson(value);
+        case 'BoostStatus':
+          return BoostStatus.fromJson(value);
         case 'BuildMocksBody':
           return BuildMocksBody.fromJson(value);
         case 'BuildMocksResult':
@@ -610,6 +614,8 @@ class ApiClient {
           return EarnedMilestone.fromJson(value);
         case 'EarnedTrophy':
           return EarnedTrophy.fromJson(value);
+        case 'EditPostBody':
+          return EditPostBody.fromJson(value);
         case 'EligibilityCheckBody':
           return EligibilityCheckBody.fromJson(value);
         case 'EligibilityReason':

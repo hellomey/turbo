@@ -137,6 +137,149 @@ class FeedApi {
     return null;
   }
 
+  /// Performs an HTTP 'GET /v1/boost/offer' operation and returns the [Response].
+  Future<Response> boostOfferWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/boost/offer';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  Future<BoostOffer?> boostOffer() async {
+    final response = await boostOfferWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BoostOffer',) as BoostOffer;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'POST /v1/posts/{postId}/boost' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> boostPostWithHttpInfo(String postId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/posts/{postId}/boost'
+      .replaceAll('{postId}', postId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<FeedPost?> boostPost(String postId, String idempotencyKey,) async {
+    final response = await boostPostWithHttpInfo(postId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FeedPost',) as FeedPost;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'GET /v1/posts/{postId}/boost' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  Future<Response> boostStatusWithHttpInfo(String postId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/posts/{postId}/boost'
+      .replaceAll('{postId}', postId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  Future<BoostStatus?> boostStatus(String postId,) async {
+    final response = await boostStatusWithHttpInfo(postId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'BoostStatus',) as BoostStatus;
+    
+    }
+    return null;
+  }
+
   /// Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -414,6 +557,64 @@ class FeedApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'Deleted',) as Deleted;
+    
+    }
+    return null;
+  }
+
+  /// Performs an HTTP 'PATCH /v1/posts/{postId}' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [EditPostBody] editPostBody:
+  Future<Response> editPostWithHttpInfo(String postId, String idempotencyKey, { EditPostBody? editPostBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/posts/{postId}'
+      .replaceAll('{postId}', postId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = editPostBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'PATCH',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] postId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [EditPostBody] editPostBody:
+  Future<FeedPost?> editPost(String postId, String idempotencyKey, { EditPostBody? editPostBody, }) async {
+    final response = await editPostWithHttpInfo(postId, idempotencyKey,  editPostBody: editPostBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'FeedPost',) as FeedPost;
     
     }
     return null;

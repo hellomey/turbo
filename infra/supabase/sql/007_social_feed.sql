@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS "Post" (
     "repostCount" INTEGER NOT NULL DEFAULT 0,
     "viewerCount" INTEGER NOT NULL DEFAULT 0,
     "hiddenAt" TIMESTAMP(3),
+    "editedAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Post_pkey" PRIMARY KEY ("id")
@@ -121,6 +122,20 @@ CREATE TABLE IF NOT EXISTS "FollowRequest" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "FollowRequest_pkey" PRIMARY KEY ("requesterId","targetId")
+);
+
+CREATE TABLE IF NOT EXISTS "PostBoost" (
+    "id" UUID NOT NULL,
+    "postId" UUID NOT NULL,
+    "authorId" UUID NOT NULL,
+    "trackCode" TEXT,
+    "sparks" INTEGER NOT NULL,
+    "startsAt" TIMESTAMP(3) NOT NULL,
+    "endsAt" TIMESTAMP(3) NOT NULL,
+    "refundedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PostBoost_pkey" PRIMARY KEY ("id")
 );
 
 CREATE TABLE IF NOT EXISTS "ModerationCase" (
@@ -328,6 +343,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS "PostImage_path_key" ON "PostImage"("path");
 CREATE INDEX IF NOT EXISTS "PostImage_postId_position_idx" ON "PostImage"("postId", "position");
 CREATE INDEX IF NOT EXISTS "PostView_viewerId_idx" ON "PostView"("viewerId");
 CREATE INDEX IF NOT EXISTS "FollowRequest_targetId_createdAt_idx" ON "FollowRequest"("targetId", "createdAt");
+CREATE INDEX IF NOT EXISTS "PostBoost_postId_endsAt_idx" ON "PostBoost"("postId", "endsAt");
+CREATE INDEX IF NOT EXISTS "PostBoost_trackCode_endsAt_idx" ON "PostBoost"("trackCode", "endsAt");
+CREATE INDEX IF NOT EXISTS "PostBoost_authorId_endsAt_idx" ON "PostBoost"("authorId", "endsAt");
 CREATE INDEX IF NOT EXISTS "ModerationCase_status_autoFlagged_createdAt_idx" ON "ModerationCase"("status", "autoFlagged", "createdAt");
 CREATE INDEX IF NOT EXISTS "ModerationCase_targetUserId_idx" ON "ModerationCase"("targetUserId");
 CREATE UNIQUE INDEX IF NOT EXISTS "ModerationCase_targetKind_targetId_key" ON "ModerationCase"("targetKind", "targetId");
@@ -369,6 +387,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '007_social_feed' AS file, 25 AS expected_tables,
-  25 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;
+SELECT '007_social_feed' AS file, 26 AS expected_tables,
+  26 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'PostBoost', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply']::text[]) AS t;

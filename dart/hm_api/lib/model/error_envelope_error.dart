@@ -214,6 +214,10 @@ class ErrorEnvelopeErrorCodeEnum {
   static const KIND_CHANGE_REFUSED = ErrorEnvelopeErrorCodeEnum._(r'KIND_CHANGE_REFUSED');
   static const ARTWORK_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'ARTWORK_UPLOADS_DISABLED');
   static const POST_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_FOUND');
+  static const BOOST_OFF = ErrorEnvelopeErrorCodeEnum._(r'BOOST_OFF');
+  static const BOOST_NOT_ALLOWED = ErrorEnvelopeErrorCodeEnum._(r'BOOST_NOT_ALLOWED');
+  static const BOOST_ALREADY_LIVE = ErrorEnvelopeErrorCodeEnum._(r'BOOST_ALREADY_LIVE');
+  static const POST_NOT_EDITABLE = ErrorEnvelopeErrorCodeEnum._(r'POST_NOT_EDITABLE');
   static const FEED_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'FEED_RESTRICTED');
   static const IMAGE_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOADS_DISABLED');
   static const IMAGE_UPLOAD_INVALID = ErrorEnvelopeErrorCodeEnum._(r'IMAGE_UPLOAD_INVALID');
@@ -405,6 +409,10 @@ class ErrorEnvelopeErrorCodeEnum {
     KIND_CHANGE_REFUSED,
     ARTWORK_UPLOADS_DISABLED,
     POST_NOT_FOUND,
+    BOOST_OFF,
+    BOOST_NOT_ALLOWED,
+    BOOST_ALREADY_LIVE,
+    POST_NOT_EDITABLE,
     FEED_RESTRICTED,
     IMAGE_UPLOADS_DISABLED,
     IMAGE_UPLOAD_INVALID,
@@ -631,6 +639,10 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'KIND_CHANGE_REFUSED': return ErrorEnvelopeErrorCodeEnum.KIND_CHANGE_REFUSED;
         case r'ARTWORK_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.ARTWORK_UPLOADS_DISABLED;
         case r'POST_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.POST_NOT_FOUND;
+        case r'BOOST_OFF': return ErrorEnvelopeErrorCodeEnum.BOOST_OFF;
+        case r'BOOST_NOT_ALLOWED': return ErrorEnvelopeErrorCodeEnum.BOOST_NOT_ALLOWED;
+        case r'BOOST_ALREADY_LIVE': return ErrorEnvelopeErrorCodeEnum.BOOST_ALREADY_LIVE;
+        case r'POST_NOT_EDITABLE': return ErrorEnvelopeErrorCodeEnum.POST_NOT_EDITABLE;
         case r'FEED_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.FEED_RESTRICTED;
         case r'IMAGE_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOADS_DISABLED;
         case r'IMAGE_UPLOAD_INVALID': return ErrorEnvelopeErrorCodeEnum.IMAGE_UPLOAD_INVALID;

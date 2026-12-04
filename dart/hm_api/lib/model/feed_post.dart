@@ -31,6 +31,8 @@ class FeedPost {
     required this.repostedByMe,
     required this.isMine,
     required this.createdAt,
+    required this.editedAt,
+    required this.boosted,
     required this.repostOf,
   });
 
@@ -70,6 +72,10 @@ class FeedPost {
 
   DateTime createdAt;
 
+  DateTime? editedAt;
+
+  bool boosted;
+
   FeedPostRepostOf? repostOf;
 
   @override
@@ -92,6 +98,8 @@ class FeedPost {
     other.repostedByMe == repostedByMe &&
     other.isMine == isMine &&
     other.createdAt == createdAt &&
+    other.editedAt == editedAt &&
+    other.boosted == boosted &&
     other.repostOf == repostOf;
 
   @override
@@ -115,10 +123,12 @@ class FeedPost {
     (repostedByMe.hashCode) +
     (isMine.hashCode) +
     (createdAt.hashCode) +
+    (editedAt == null ? 0 : editedAt!.hashCode) +
+    (boosted.hashCode) +
     (repostOf.hashCode);
 
   @override
-  String toString() => 'FeedPost[id=$id, kind=$kind, body=$body, imageUrl=$imageUrl, images=$images, trackCode=$trackCode, author=$author, likeCount=$likeCount, reactions=$reactions, myReaction=$myReaction, impressions=$impressions, commentCount=$commentCount, repostCount=$repostCount, likedByMe=$likedByMe, savedByMe=$savedByMe, repostedByMe=$repostedByMe, isMine=$isMine, createdAt=$createdAt, repostOf=$repostOf]';
+  String toString() => 'FeedPost[id=$id, kind=$kind, body=$body, imageUrl=$imageUrl, images=$images, trackCode=$trackCode, author=$author, likeCount=$likeCount, reactions=$reactions, myReaction=$myReaction, impressions=$impressions, commentCount=$commentCount, repostCount=$repostCount, likedByMe=$likedByMe, savedByMe=$savedByMe, repostedByMe=$repostedByMe, isMine=$isMine, createdAt=$createdAt, editedAt=$editedAt, boosted=$boosted, repostOf=$repostOf]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -156,6 +166,12 @@ class FeedPost {
       json[r'repostedByMe'] = this.repostedByMe;
       json[r'isMine'] = this.isMine;
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    if (this.editedAt != null) {
+      json[r'editedAt'] = this.editedAt!.toUtc().toIso8601String();
+    } else {
+      json[r'editedAt'] = null;
+    }
+      json[r'boosted'] = this.boosted;
       json[r'repostOf'] = this.repostOf;
     return json;
   }
@@ -189,6 +205,7 @@ class FeedPost {
         assert(json[r'repostedByMe'] != null, 'Required key "FeedPost[repostedByMe]" has a null value in JSON.');
         assert(json[r'isMine'] != null, 'Required key "FeedPost[isMine]" has a null value in JSON.');
         assert(json[r'createdAt'] != null, 'Required key "FeedPost[createdAt]" has a null value in JSON.');
+        assert(json[r'boosted'] != null, 'Required key "FeedPost[boosted]" has a null value in JSON.');
         return true;
       }());
 
@@ -211,6 +228,8 @@ class FeedPost {
         repostedByMe: mapValueOfType<bool>(json, r'repostedByMe')!,
         isMine: mapValueOfType<bool>(json, r'isMine')!,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
+        editedAt: mapDateTime(json, r'editedAt', r''),
+        boosted: mapValueOfType<bool>(json, r'boosted')!,
         repostOf: FeedPostRepostOf.fromJson(json[r'repostOf']),
       );
     }
@@ -277,6 +296,8 @@ class FeedPost {
     'repostedByMe',
     'isMine',
     'createdAt',
+    'editedAt',
+    'boosted',
     'repostOf',
   };
 }

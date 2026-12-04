@@ -7,10 +7,13 @@ import { codeDefaults, type SettingsPort } from "../../shared/index.js";
 import * as svc from "./application/feed-service.js";
 import { PrismaFeedStore } from "./infrastructure/prisma-feed-store.js";
 import { PrismaSocialStore } from "./infrastructure/prisma-social-store.js";
+import { PrismaBoostStore } from "./infrastructure/prisma-boost-store.js";
 
 export const FeedModule = { name: "feed" } as const;
 
 export type {
+  BoostRow,
+  BoostStore,
   CommentRow,
   FeedDeps,
   FeedStore,
@@ -66,6 +69,14 @@ export interface FeedApi {
   like(userId: string, postId: string, on: boolean): ReturnType<typeof svc.setLike>;
   save(userId: string, postId: string, on: boolean): ReturnType<typeof svc.setSave>;
   repost(userId: string, postId: string): ReturnType<typeof svc.repost>;
+  /** The author changes the words of a post; it is marked edited. */
+  edit(userId: string, postId: string, body: string): ReturnType<typeof svc.editPost>;
+  /** Is Boost on, what does it cost and what is my balance. */
+  boostOffer(userId: string): ReturnType<typeof svc.boostOffer>;
+  /** Spend Sparks to boost my own post. Idempotent per key. */
+  boost(userId: string, postId: string, key: string): ReturnType<typeof svc.boostPost>;
+  /** Is my boost running; refunds it once if moderation removed the post. */
+  boostStatus(userId: string, postId: string): ReturnType<typeof svc.boostStatus>;
   /** Undo a repost. Safe to call when there is none. */
   unrepost(userId: string, postId: string): ReturnType<typeof svc.unrepost>;
   saved(userId: string, q: { cursor?: string | null; limit: number }): ReturnType<typeof svc.saved>;
@@ -125,6 +136,9 @@ export function createFeedModule(
     newId: deps.newId ?? randomUUID,
     ...("prisma" in deps ? { social: deps.social ?? new PrismaSocialStore(deps.prisma) } : deps.social ? { social: deps.social } : {}),
     ...(deps.hooks ? { hooks: deps.hooks } : {}),
+    ...(deps.sparks ? { sparks: deps.sparks } : {}),
+    ...(deps.sparksBalance ? { sparksBalance: deps.sparksBalance } : {}),
+    ...("prisma" in deps ? { boosts: deps.boosts ?? new PrismaBoostStore(deps.prisma) } : deps.boosts ? { boosts: deps.boosts } : {}),
   };
   return {
     feed: (v, q) => svc.feed(d, v, q),
@@ -144,6 +158,10 @@ export function createFeedModule(
     save: (u, id, on) => svc.setSave(d, u, id, on),
     repost: (u, id) => svc.repost(d, u, id),
     unrepost: (u, id) => svc.unrepost(d, u, id),
+    edit: (u, id, b) => svc.editPost(d, u, id, b),
+    boostOffer: (u) => svc.boostOffer(d, u),
+    boost: (u, id, k) => svc.boostPost(d, u, id, k),
+    boostStatus: (u, id) => svc.boostStatus(d, u, id),
     saved: (u, q) => svc.saved(d, u, q),
     comments: (v, id, q) => svc.comments(d, v, id, q),
     comment: (u, id, b) => svc.addComment(d, u, id, b),
