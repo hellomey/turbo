@@ -213,6 +213,7 @@ class TodayBody extends StatelessWidget {
   /// The one next action (release 2.3). When it has a value it is the hero; otherwise the plan hero shows.
   final AsyncValue<NextActions>? next;
   final ValueChanged<NextAction>? onOpenNext;
+
   /// Open "More for today" once, the first time the app opens each day; then it rests as a one-line summary.
   final bool moreInitiallyOpen;
 

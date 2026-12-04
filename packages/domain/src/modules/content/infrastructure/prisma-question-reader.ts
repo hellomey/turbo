@@ -21,7 +21,10 @@ export class PrismaQuestionReader implements QuestionReader {
       include: { versions: { where: { status: { in: statuses } }, orderBy: { version: "desc" }, take: 3 } },
     });
     const pickV = (r: (typeof rows)[number]) => r.versions.find((x) => x.status === "published") ?? r.versions[0];
-    const sourceIds = rows.flatMap((r) => (pickV(r)?.sourceId ? [pickV(r)!.sourceId as string] : []));
+    const sourceIds = rows.flatMap((r) => {
+      const sid = pickV(r)?.sourceId;
+      return sid ? [sid] : [];
+    });
     const sources = new Map(
       (sourceIds.length ? await this.prisma.source.findMany({ where: { id: { in: sourceIds } } }) : []).map((s) => [s.id, s]),
     );

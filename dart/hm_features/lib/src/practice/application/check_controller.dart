@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
-import '../../study_map/application/study_providers.dart';
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
 import 'practice_providers.dart';

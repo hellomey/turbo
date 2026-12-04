@@ -74,7 +74,12 @@ class PyqVaultBody extends StatelessWidget {
       (y) => y.year == filter.year && y.locked,
     );
     return ListView(
-      padding: const EdgeInsets.fromLTRB(HmSpace.lg, HmSpace.md, HmSpace.lg, HmSpace.xl),
+      padding: const EdgeInsets.fromLTRB(
+        HmSpace.lg,
+        HmSpace.md,
+        HmSpace.lg,
+        HmSpace.xl,
+      ),
       children: [
         // Warm light (BOLT-0117, design/ui/12). Each question says where it came from.
         const HmEnter(

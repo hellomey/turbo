@@ -130,7 +130,7 @@ class RoomsPanel extends ConsumerWidget {
           key: const Key('rooms-empty'),
           child: Text(
             squadId == null
-                ? 'No open rooms right now. Start one, or join a friend's room with its code.'
+                ? "No open rooms right now. Start one, or join a friend's room with its code."
                 : 'No open rooms in this squad right now. Start one and your squad can join.',
             style: text.bodyLarge,
           ),
@@ -199,7 +199,11 @@ class RoomsPanel extends ConsumerWidget {
             HmSpace.lg,
             96,
           ),
-          children: [intro, const SizedBox(height: HmSpace.md), ...list],
+          children: [
+            intro,
+            const SizedBox(height: HmSpace.md),
+            ...list,
+          ],
         ),
       ),
     );
@@ -298,9 +302,8 @@ class _RoomCodeDialogState extends State<_RoomCodeDialog> {
 /// Room length presets in minutes: 1h, 2h, 4h, 8h, 12h. Anything from 15 minutes to 15 hours is allowed via Custom.
 const roomPresetMinutes = [60, 120, 240, 480, 720];
 
-String roomMinutesLabel(int m) => m < 60
-    ? '$m min'
-    : '${m ~/ 60} h${m % 60 == 0 ? '' : ' ${m % 60} min'}';
+String roomMinutesLabel(int m) =>
+    m < 60 ? '$m min' : '${m ~/ 60} h${m % 60 == 0 ? '' : ' ${m % 60} min'}';
 
 class StartRoomSheet extends ConsumerStatefulWidget {
   const StartRoomSheet({super.key, this.squadId, this.squadName});
