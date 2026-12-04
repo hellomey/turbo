@@ -8,6 +8,27 @@ const sameHex = (a: string, b: string) => {
   return x.length === y.length && timingSafeEqual(x, y);
 };
 
+/** A Razorpay refusal with its own status and description, so logs say why (never contains keys). */
+export class RazorpayError extends Error {
+  constructor(
+    what: string,
+    readonly statusCode: number,
+    readonly error: { code?: string; description?: string } | undefined,
+  ) {
+    super(`razorpay ${what} ${statusCode}`);
+  }
+}
+
+async function refused(what: string, res: Response): Promise<RazorpayError> {
+  let error: { code?: string; description?: string } | undefined;
+  try {
+    error = ((await res.json()) as { error?: { code?: string; description?: string } }).error;
+  } catch {
+    // Not JSON: the status alone is logged.
+  }
+  return new RazorpayError(what, res.status, error);
+}
+
 /**
  * Razorpay Orders API over fetch (no SDK). The key secret stays on the server. Test keys (rzp_test_...) and live
  * keys work the same way; which one runs is decided only by the environment.
@@ -34,7 +55,7 @@ export class RazorpayGateway implements PaymentGateway, SubscriptionGateway {
       body: JSON.stringify({ amount: a.amountPaise, currency: "INR", receipt: a.receipt, notes: a.notes }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) throw new Error(`razorpay orders ${res.status}`);
+    if (!res.ok) throw await refused("orders", res);
     const body = (await res.json()) as { id?: string };
     if (!body.id) throw new Error("razorpay order without id");
     return { id: body.id };
@@ -47,7 +68,7 @@ export class RazorpayGateway implements PaymentGateway, SubscriptionGateway {
         headers: { authorization: `Basic ${auth}` },
         signal: AbortSignal.timeout(8_000),
       });
-      if (!res.ok) throw new Error(`razorpay order lookup ${res.status}`);
+      if (!res.ok) throw await refused("order lookup", res);
       return (await res.json()) as T;
     };
     const order = await get<{ status?: string; amount?: number; currency?: string }>("");
@@ -82,7 +103,7 @@ export class RazorpayGateway implements PaymentGateway, SubscriptionGateway {
       ...(body ? { body: JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!res.ok) throw new Error(`razorpay ${path.split("/")[1]} ${res.status}`);
+    if (!res.ok) throw await refused(path.split("/")[1] ?? "call", res);
     return (await res.json()) as T;
   }
 

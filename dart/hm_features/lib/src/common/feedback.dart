@@ -23,14 +23,14 @@ HmFailure failureOf(Object error) {
   if (error is TimeoutException) {
     return const HmFailure(
       HmToastKind.offline,
-      'The connection is slow and the server did not answer in time. Try again in a moment.',
+      'The connection is slow right now. Try again in a moment.',
       retryable: true,
     );
   }
   if (error is! HmApiException) {
-    return HmFailure(
+    return const HmFailure(
       HmToastKind.error,
-      'Something on this phone went wrong (${error.runtimeType}). Try again, and if it keeps happening, tell us from Help.',
+      'That did not work this time. Try again, and if it keeps happening, tell us from Help.',
       retryable: true,
     );
   }
@@ -74,7 +74,7 @@ HmFailure failureOf(Object error) {
   if (e.code == HmApiException.unknownError || status >= 500) {
     return const HmFailure(
       HmToastKind.error,
-      'Our server had a problem with that. Nothing was lost. Try again in a minute.',
+      'We could not finish that just now. Nothing was lost. Try again in a minute.',
       retryable: true,
     );
   }

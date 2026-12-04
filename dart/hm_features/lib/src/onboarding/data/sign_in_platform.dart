@@ -27,6 +27,10 @@ abstract interface class SignInPlatform {
 /// Passkeys need Android 11 (API 30) or newer; on Android 10 and lower they are hidden.
 const minPasskeyAndroidSdk = 30;
 
+/// Shown instead of an error when this phone or browser cannot do passkeys (yet).
+const passkeysComingSoon =
+    'Passkeys are coming soon on this device. Use your password for now.';
+
 /// The plain-English reason a passkey or Google sheet failed. [details] is the platform's own text.
 String signInFailureMessage(int code, String? details, String fallback) {
   final d = (details ?? '').toLowerCase();
@@ -42,7 +46,7 @@ String signInFailureMessage(int code, String? details, String fallback) {
   if (d.contains('rp id') ||
       d.contains('cannot be validated') ||
       d.contains('securityerror')) {
-    return 'This copy of the app is not verified for passkeys yet. Use your email and password.';
+    return passkeysComingSoon;
   }
   if (d.contains('screen lock') ||
       d.contains('no create options') ||
@@ -52,7 +56,7 @@ String signInFailureMessage(int code, String? details, String fallback) {
   if (code == 202) {
     return 'No passkey for HeyMey is saved on this phone. Sign in with your password, then add one in Settings.';
   }
-  return '$fallback (code $code)';
+  return fallback;
 }
 
 /// A sign-in sheet failed for a reason other than the learner closing it. [message] is safe to show.
@@ -123,10 +127,9 @@ class CredentialManagerSignIn implements SignInPlatform {
       // The plugin or Android failed outside its own error codes. Show what it said, so it can be fixed, and
       // let the next try initialise again.
       _ready = null;
-      final text = '$e';
-      throw SignInPlatformException(
-        '$failure (${text.length > 160 ? text.substring(0, 160) : text})',
-      );
+      // The platform's own text goes to the logs, not to the learner.
+      debugPrint('sign-in sheet failed: ${e.runtimeType}');
+      throw SignInPlatformException(failure);
     }
   }
 
