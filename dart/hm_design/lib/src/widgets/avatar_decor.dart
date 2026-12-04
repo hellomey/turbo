@@ -37,7 +37,7 @@ class HmAvatarBackground {
   final List<Color> colors;
   final HmRarity rarity;
 
-  /// Aurora and rays drift slowly. The rest stay still.
+  /// Aurora and rays drift slowly for a few seconds. The rest stay still.
   bool get animated => pattern == 'aurora' || pattern == 'rays';
 }
 
@@ -90,6 +90,10 @@ class _HmAvatarStageState extends State<HmAvatarStage>
     with TickerProviderStateMixin {
   AnimationController? _c;
 
+  /// The shimmer plays two slow loops, then rests on the same picture it started from. It never ticks forever, which
+  /// saves battery on a long-open screen and lets tests settle.
+  static const _playTime = Duration(seconds: 12);
+
   bool get _wantsMotion =>
       widget.decor.rarity.animated ||
       (widget.decor.background?.animated ?? false);
@@ -97,10 +101,7 @@ class _HmAvatarStageState extends State<HmAvatarStage>
   void _sync(bool off) {
     final run = _wantsMotion && !off;
     if (run && _c == null) {
-      _c = AnimationController(
-        vsync: this,
-        duration: const Duration(seconds: 6),
-      )..repeat();
+      _c = AnimationController(vsync: this, duration: _playTime)..forward();
     } else if (!run && _c != null) {
       _c!.dispose();
       _c = null;
@@ -230,7 +231,7 @@ class _RingPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
-    final spin = rarity.animated ? t.value * 2 * math.pi : 0.0;
+    final spin = rarity.animated ? t.value * 4 * math.pi : 0.0;
     if (rarity == HmRarity.common) {
       paint.color = colours.first;
     } else {
@@ -279,7 +280,7 @@ class _SparklePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final (x, y, phase) in _spots) {
-      final w = (math.sin((t.value + phase) * 2 * math.pi) + 1) / 2;
+      final w = (math.sin((t.value * 2 + phase) * 2 * math.pi) + 1) / 2;
       final r = size.width * (0.025 + 0.05 * w);
       final c = Offset(size.width * x, size.height * y);
       final path = Path()
@@ -373,7 +374,7 @@ class HmBackgroundPainter extends CustomPainter {
         canvas
           ..save()
           ..translate(size.width / 2, size.height / 2)
-          ..rotate(t * 2 * math.pi * 0.25);
+          ..rotate(t * 2 * math.pi * 0.5);
         final ray = Paint()..color = c.last.withValues(alpha: 0.28);
         for (var i = 0; i < 8; i++) {
           canvas.rotate(math.pi / 4);
@@ -387,10 +388,10 @@ class HmBackgroundPainter extends CustomPainter {
         canvas.restore();
       case 'aurora':
         for (var i = 0; i < c.length; i++) {
-          final phase = t * 2 * math.pi + i * 2.1;
+          final phase = t * 4 * math.pi + i * 2.1;
           final centre = Offset(
             size.width * (0.5 + 0.28 * math.cos(phase)),
-            size.height * (0.5 + 0.28 * math.sin(phase * 0.8)),
+            size.height * (0.5 + 0.28 * math.sin(phase + 1)),
           );
           final r = size.width * 0.42;
           canvas.drawCircle(
