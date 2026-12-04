@@ -18,7 +18,7 @@ import { gradeWithKey, type GradedAnswerDto, type QuestionDto } from "../../cont
 import { PRACTICE_CONFIG } from "../domain/config.js";
 import { dailyLimitFor, decideCount, judgedAnswerTime, usageOf, type PracticeModeValue, type PracticeUsageDto } from "../domain/limit.js";
 import { addWrong, drillDue, drillReason, isWeak } from "../domain/mistakes.js";
-import { limitTrendWeeks } from "../../billing/domain/limits.js";
+import { limitTrendWeeks } from "../../billing/index.js";
 import { decodeCursor, encodeCursor, lockQuestion, unlockedYears } from "../domain/pyq.js";
 import type { CommitOutcome, PracticeDeps, StoredAnswer } from "./ports.js";
 

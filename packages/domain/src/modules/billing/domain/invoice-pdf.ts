@@ -18,7 +18,7 @@ const BS = String.fromCharCode(92);
 export function pdfText(s: string): string {
   let out = "";
   for (const ch of s.replace(/₹/g, "Rs ")) {
-    const c = ch.codePointAt(0)!;
+    const c = ch.codePointAt(0) ?? 63;
     if (ch === "\\" || ch === "(" || ch === ")") out += BS + ch;
     else if (c >= 32 && c <= 126) out += ch;
     else if (c >= 160 && c <= 255) out += BS + c.toString(8).padStart(3, "0");
@@ -37,13 +37,19 @@ function wrap(text: string, size: number, width: number): string[] {
   for (const word of text.split(/\s+/)) {
     let w = word;
     while (w.length > max) {
-      if (line) (lines.push(line), (line = ""));
+      if (line) {
+        lines.push(line);
+        line = "";
+      }
       lines.push(w.slice(0, max));
       w = w.slice(max);
     }
     if (!line) line = w;
     else if (line.length + 1 + w.length <= max) line += ` ${w}`;
-    else (lines.push(line), (line = w));
+    else {
+      lines.push(line);
+      line = w;
+    }
   }
   if (line) lines.push(line);
   return lines.length ? lines : [""];

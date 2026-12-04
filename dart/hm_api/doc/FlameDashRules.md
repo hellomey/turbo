@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **gatesMin** | **int** |  | 
 **gatesMax** | **int** |  | 
 **lanesPerGate** | [**FlameDashRulesLanesPerGate**](FlameDashRulesLanesPerGate.md) |  | 
-**scoredRunsPerDay** | **num** |  | 
+**scoredRunsPerDay** | **int** |  | 
 **stake** | **String** |  | 
 **chanceElement** | **String** |  | 
 **correctPoints** | **int** |  | 

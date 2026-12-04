@@ -165,3 +165,12 @@ model Refund {
   @@index([purchaseId])
   @@index([status, createdAt])
 }
+
+/// Daily AI doubt help counter per learner per IST day (R31). Written with raw SQL by the billing limits service.
+model AiDoubtDay {
+  userId String @db.Uuid
+  istDay String
+  used   Int    @default(0)
+
+  @@id([userId, istDay])
+}

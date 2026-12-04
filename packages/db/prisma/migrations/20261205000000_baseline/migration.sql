@@ -432,6 +432,15 @@ CREATE TABLE "Refund" (
 );
 
 -- CreateTable
+CREATE TABLE "AiDoubtDay" (
+    "userId" UUID NOT NULL,
+    "istDay" TEXT NOT NULL,
+    "used" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "AiDoubtDay_pkey" PRIMARY KEY ("userId","istDay")
+);
+
+-- CreateTable
 CREATE TABLE "Lesson" (
     "id" UUID NOT NULL,
     "topicId" UUID NOT NULL,

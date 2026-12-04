@@ -298,3 +298,5 @@ export type { FeatureLimit, LimitFeature, LimitPolicy, LimitUsage, LimitsView, P
 export { PrismaAiDoubtCounter } from "./infrastructure/prisma-ai-doubt-counter.js";
 export { createLimitsService } from "./application/limits-service.js";
 export type { AiDoubtCounter, LimitsPorts, LimitsService } from "./application/limits-service.js";
+
+export { limitTrendWeeks } from "./domain/limits.js";

@@ -193,7 +193,7 @@ describe("AI doubt help allowance (ready for the route)", () => {
       clock: { now: () => now },
       isPro: async () => pro,
       level: async () => 1,
-      usage: async (u, n) => ({ ...none, aiDoubtToday: await c.used(u, "2026-12-04") }),
+      usage: async (u, _n) => ({ ...none, aiDoubtToday: await c.used(u, "2026-12-04") }),
       aiDoubt: c,
     });
 

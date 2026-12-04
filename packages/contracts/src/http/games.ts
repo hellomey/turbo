@@ -136,7 +136,7 @@ export const FlameDashRules = z
     gatesMin: z.number().int().positive(),
     gatesMax: z.number().int().positive(),
     lanesPerGate: z.object({ min: z.number().int(), max: z.number().int() }),
-    scoredRunsPerDay: z.literal(1),
+    scoredRunsPerDay: z.number().int().min(1).max(1),
     stake: z.literal("none"),
     chanceElement: z.literal("none"),
     correctPoints: z.number().int(),

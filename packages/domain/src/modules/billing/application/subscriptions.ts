@@ -167,7 +167,7 @@ export async function verifySubscription(d: BillingDeps, userId: string, id: str
   // instead of waiting for the webhook (which stays the source of truth: the charge row is keyed by the payment, so
   // whichever of the two arrives second finds the row paid and changes nothing). A failed or refunded payment is the
   // only thing that holds access back. If Razorpay cannot be reached, the subscription's own price is what was charged.
-  let payment: { status: string; amountPaise: number; currency: string } | null = null;
+  let payment: { status: string; amountPaise: number; currency: string } | null;
   try {
     payment = await gw.fetchPayment(paymentId);
   } catch {
