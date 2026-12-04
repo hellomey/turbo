@@ -8,8 +8,9 @@ import '../../study_map/application/study_providers.dart';
 import '../../tracks/application/tracks_provider.dart';
 
 import '../../common/ports.dart';
-import '../../reader/reader.dart';
 import '../../engage/presentation/next_step_panel.dart';
+import '../domain/paper_taxonomy.dart';
+import 'paper_library.dart';
 
 const paperKinds = {
   'question_paper': 'Question paper',
@@ -69,27 +70,6 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
     }
   }
 
-  String? _kind;
-
-  Future<void> _open(Map<String, dynamic> p) async {
-    final url = '${p['fileUrl']}';
-    if (!url.startsWith('http')) {
-      HmToast.of(
-        context,
-      ).show('This paper has no file yet.', kind: HmToastKind.error);
-      return;
-    }
-    final kind = paperKinds[p['kind']];
-    await openPdfReader(
-      context,
-      ReaderDoc(
-        id: url,
-        title: kind == null ? '${p['title']}' : '${p['title']}, $kind',
-        url: url,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
@@ -104,7 +84,7 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
           children: [
             const HmMeySays(
               text:
-                  'Past question papers and answer keys, straight from the official exam site. Try one as a timed mock, then check the key.',
+                  'Pick a course, then a level, group, subject and session. Each paper opens as a PDF or downloads from the official site.',
               pose: HmPic.meyReading,
             ),
             if (widget.onOpenMocks != null) ...[
@@ -151,29 +131,6 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                   ),
               ],
             ),
-            const SizedBox(height: HmSpace.xs),
-            Wrap(
-              spacing: HmSpace.xs,
-              children: [
-                ChoiceChip(
-                  label: const Text('Papers and keys'),
-                  selected: _kind == null,
-                  onSelected: (_) => setState(() => _kind = null),
-                ),
-                ChoiceChip(
-                  key: const Key('papers-kind-question'),
-                  label: const Text('Question papers'),
-                  selected: _kind == 'question_paper',
-                  onSelected: (_) => setState(() => _kind = 'question_paper'),
-                ),
-                ChoiceChip(
-                  key: const Key('papers-kind-key'),
-                  label: const Text('Answer keys'),
-                  selected: _kind == 'key',
-                  onSelected: (_) => setState(() => _kind = 'key'),
-                ),
-              ],
-            ),
             const SizedBox(height: HmSpace.md),
             papers.when(
               loading: () => const HmSkeletonList(label: 'Loading papers'),
@@ -181,111 +138,28 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
                 message: messageOf(e),
                 onRetry: () => ref.invalidate(papersProvider(_exam)),
               ),
-              data: (all) {
-                final list = [
-                  for (final x in all)
-                    if (_kind == null ||
-                        (_kind == 'key' && '${x['kind']}'.endsWith('key')) ||
-                        x['kind'] == _kind)
-                      x,
-                ];
-                if (list.isEmpty) {
-                  return const Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      HmEmptyView(
-                        title: 'No papers here yet',
-                        message:
-                            'Papers appear after our team checks each one against the official exam website.',
+              data: (all) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PaperLibrary(
+                    key: ValueKey('library-$_exam-${all.length}'),
+                    papers: [for (final x in all) VaultPaper.fromJson(x)],
+                  ),
+                  if (all.isEmpty)
+                    const EndOfListNext(
+                      line: 'Meanwhile, here is your next study step.',
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(top: HmSpace.md),
+                      child: Text(
+                        'Papers come from the official exam website. Always confirm answers with the official final key.',
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(color: p.textMuted),
                       ),
-                      EndOfListNext(
-                        line: 'Meanwhile, here is your next study step.',
-                      ),
-                    ],
-                  );
-                }
-                final byYear = <String, List<Map<String, dynamic>>>{};
-                for (final x in list) {
-                  (byYear['${x['year'] ?? 'Other years'}'] ??= []).add(x);
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (final y in byYear.entries) ...[
-                      HmSectionTitle(y.key),
-                      for (final x in y.value)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: HmSpace.sm),
-                          child: HmCard(
-                            key: Key('paper-${x['id']}'),
-                            onTap: () => _open(x),
-                            semanticLabel:
-                                '${x['title']}, ${paperKinds[x['kind']] ?? ''}. Opens the PDF.',
-                            child: Row(
-                              children: [
-                                Icon(
-                                  '${x['kind']}'.endsWith('key')
-                                      ? Icons.fact_check_outlined
-                                      : Icons.description_outlined,
-                                  color: p.primary,
-                                  size: 32,
-                                ),
-                                const SizedBox(width: HmSpace.md),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${x['title']}',
-                                        style: text.titleSmall?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Wrap(
-                                        spacing: 6,
-                                        runSpacing: 4,
-                                        children: [
-                                          HmTag(
-                                            label: examName(x['examCode']),
-                                            dense: true,
-                                          ),
-                                          HmTag(
-                                            label:
-                                                paperKinds[x['kind']] ??
-                                                '${x['kind']}',
-                                            dense: true,
-                                          ),
-                                          if (x['language'] == 'ta')
-                                            const HmTag(
-                                              label: 'Tamil',
-                                              dense: true,
-                                            ),
-                                          if (x['language'] == 'both')
-                                            const HmTag(
-                                              label: 'Tamil and English',
-                                              dense: true,
-                                            ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const Icon(Icons.open_in_new_rounded, size: 18),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                    Text(
-                      'Papers come from the official exam website. Always confirm answers with the official final key.',
-                      textAlign: TextAlign.center,
-                      style: text.bodySmall?.copyWith(color: p.textMuted),
                     ),
-                  ],
-                );
-              },
+                ],
+              ),
             ),
             if (_exam != null) PaperQuestionsSection(exam: _exam!),
           ],

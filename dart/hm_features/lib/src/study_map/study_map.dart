@@ -11,3 +11,4 @@ export 'application/study_providers.dart';
 export 'data/study_repository.dart';
 export 'domain/study_map_view.dart';
 export 'presentation/study_map_body.dart';
+export 'domain/subject_groups.dart';

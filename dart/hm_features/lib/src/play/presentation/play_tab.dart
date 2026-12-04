@@ -348,58 +348,128 @@ class _GameTile extends StatelessWidget {
 }
 
 /// Game Rules & Odds (`GET /v1/games/rules`): the same tables the server draws and scores with.
+/// Mascot hero, three promises as chips, then one card per game. Nothing here is decoration for odds: every figure
+/// comes from the server.
 class GameRulesScreen extends ConsumerWidget {
   const GameRulesScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final p = context.hm;
     final rules = ref.watch(gameRulesProvider);
     return HmScreen(
       title: 'Rules & odds',
       body: rules.when(
-        loading: () => const Center(child: HmSpinner()),
-        error: (e, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(gameRulesProvider),
-            child: Text('${messageOf(e)} Try again'),
-          ),
+        loading: () => const HmSkeletonList(label: 'Loading the rules'),
+        error: (e, _) => HmErrorView(
+          message: messageOf(e),
+          onRetry: () => ref.invalidate(gameRulesProvider),
         ),
-        data: (g) => ListView(
-          padding: const EdgeInsets.all(HmSpace.lg),
-          children: [
-            Text(
-              'Games are free. You never pay or stake anything, and nothing '
-              'can be cashed out. Prizes are Points only. Points cannot be '
-              'bought and never turn into Sparks or money.',
-              style: text.bodyMedium,
+        data: (g) => Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: ListView(
+              padding: const EdgeInsets.all(HmSpace.lg),
+              children: [
+                const HmEnter(
+                  child: HmBentoHero(
+                    key: Key('rules-hero'),
+                    eyebrow: 'Fair play',
+                    title: 'Games here are free and fair',
+                    message:
+                        'You never pay or stake anything. Prizes are Points only, and Points cannot be cashed out.',
+                    pic: HmPic.meyThumbs,
+                    picSize: 112,
+                  ),
+                ),
+                const SizedBox(height: HmSpace.md),
+                const Wrap(
+                  spacing: HmSpace.xs,
+                  runSpacing: HmSpace.xs,
+                  children: [
+                    HmTag(
+                      label: 'Free to play',
+                      icon: Icons.check_circle_outline_rounded,
+                    ),
+                    HmTag(label: 'No stake', icon: Icons.block_rounded),
+                    HmTag(label: 'Points only', icon: Icons.stars_rounded),
+                  ],
+                ),
+                const HmSectionTitle('Daily Spin', icon: Icons.casino_rounded),
+                HmCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${g.spinsPerDay} free spin a day. Exact chances (odds table version ${g.oddsVersion}):',
+                        style: text.bodyMedium,
+                      ),
+                      const SizedBox(height: HmSpace.sm),
+                      for (final prize in g.spinPrizes)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            key: Key('rules-odds-${prize.id}'),
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      prize.label,
+                                      style: text.bodyMedium,
+                                    ),
+                                  ),
+                                  Text(
+                                    prize.percentText,
+                                    style: text.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(99),
+                                child: LinearProgressIndicator(
+                                  value: (prize.percent / 100).clamp(0.0, 1.0),
+                                  minHeight: 6,
+                                  color: p.primary,
+                                  backgroundColor: p.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const HmSectionTitle(
+                  'Confidence Duel',
+                  icon: Icons.bolt_rounded,
+                ),
+                DuelRulesCard(rules: g.duel),
+                const SizedBox(height: HmSpace.md),
+                HmCard(
+                  child: Row(
+                    children: [
+                      Icon(Icons.bedtime_rounded, color: p.textMuted),
+                      const SizedBox(width: HmSpace.sm),
+                      Expanded(
+                        child: Text(
+                          'Games sleep from ${g.sleepFrom} to ${g.sleepTo} India time. Study stays open.',
+                          style: text.bodyMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text('Daily Spin', style: text.titleMedium),
-            Text(
-              '${g.spinsPerDay} free spin a day. Exact chances (odds table '
-              'version ${g.oddsVersion}):',
-              style: text.bodySmall,
-            ),
-            for (final p in g.spinPrizes)
-              ListTile(
-                key: Key('rules-odds-${p.id}'),
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                title: Text(p.label),
-                trailing: Text(p.percentText, style: text.titleSmall),
-              ),
-            const SizedBox(height: 16),
-            Text('Confidence Duel', style: text.titleMedium),
-            const SizedBox(height: 8),
-            DuelRulesCard(rules: g.duel),
-            const SizedBox(height: 16),
-            Text(
-              'Games sleep from ${g.sleepFrom} to ${g.sleepTo} India time. '
-              'Study stays open.',
-              style: text.bodyMedium,
-            ),
-          ],
+          ),
         ),
       ),
     );
