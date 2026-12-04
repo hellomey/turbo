@@ -95,9 +95,8 @@ Future<String?> pickSquadIcon(BuildContext context, {required String current}) {
           children: [
             Text(
               'Choose a group icon',
-              style: Theme.of(
-                c,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(c).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: HmSpace.md),
             Flexible(

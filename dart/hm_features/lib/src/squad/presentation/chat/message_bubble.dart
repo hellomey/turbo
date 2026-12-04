@@ -99,9 +99,8 @@ class ChatSystemLine extends StatelessWidget {
           child: Text(
             text,
             textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: p.textMuted),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: p.textMuted),
           ),
         ),
       ),
@@ -554,9 +553,8 @@ class _Photo extends StatelessWidget {
                         const SizedBox(height: HmSpace.xs),
                         Text(
                           'Photo unavailable right now',
-                          style: Theme.of(
-                            context,
-                          ).textTheme.labelMedium?.copyWith(color: p.textMuted),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(color: p.textMuted),
                         ),
                       ],
                     ),

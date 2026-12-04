@@ -414,8 +414,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
         child: HmEmptyView(
           art: HmArtName.mascotWave,
           title: 'No chats yet',
-          message:
-              'Join a squad to chat with people preparing for the same exam, or send a message to someone you follow.',
+          message: 'Join a squad to chat with people preparing for the same exam, or send a message to someone you follow.',
           actionLabel: 'Find squads',
           onAction: widget.onFindSquads,
         ),
@@ -439,8 +438,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
             ? 'Try another name or word.'
             : switch (_filter) {
                 ChatFilter.unread => 'You are all caught up.',
-                ChatFilter.drafts =>
-                  'A message you start and do not send waits here until you close the app.',
+                ChatFilter.drafts => 'A message you start and do not send waits here until you close the app.',
                 ChatFilter.squads => 'Join a squad to chat with your group.',
                 ChatFilter.people =>
                   'Use New message to write to someone you follow.',

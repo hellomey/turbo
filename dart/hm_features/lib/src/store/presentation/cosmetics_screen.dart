@@ -187,8 +187,7 @@ class _Body extends ConsumerWidget {
         if (shown.isEmpty)
           const HmEmptyView(
             title: 'Nothing here yet',
-            message:
-                'We have not added any of these. Check back after the next update.',
+            message: 'We have not added any of these. Check back after the next update.',
           )
         else
           HmBentoGrid(

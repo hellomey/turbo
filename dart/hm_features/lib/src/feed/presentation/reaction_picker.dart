@@ -300,9 +300,8 @@ class ReactionSummary extends StatelessWidget {
     final p = context.hm;
     final top = post.topReactions;
     if (post.likeCount <= 0 || top.isEmpty) return const SizedBox.shrink();
-    final spoken = [
-      for (final r in top) '${post.reactions[r]} ${r.label}',
-    ].join(', ');
+    final spoken = [for (final r in top) '${post.reactions[r]} ${r.label}']
+        .join(', ');
     return Semantics(
       label: 'Reactions: $spoken',
       excludeSemantics: true,
@@ -321,9 +320,8 @@ class ReactionSummary extends StatelessWidget {
           const SizedBox(width: HmSpace.xs),
           Text(
             '${post.likeCount}',
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: p.textMuted),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: p.textMuted),
           ),
         ],
       ),

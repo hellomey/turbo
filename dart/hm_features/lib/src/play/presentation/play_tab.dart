@@ -20,9 +20,8 @@ class PlayTab extends ConsumerWidget {
   final VoidCallback? onOpenExpo;
 
   Future<void> _open(BuildContext context, WidgetRef ref, Widget screen) async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => screen));
     // Coming back from a game: refresh the spin state and the balance.
     ref
       ..invalidate(dailySpinProvider)
@@ -377,8 +376,7 @@ class GameRulesScreen extends ConsumerWidget {
                     key: Key('rules-hero'),
                     eyebrow: 'Fair play',
                     title: 'Games here are free and fair',
-                    message:
-                        'You never pay or stake anything. Prizes are Points only, and Points cannot be cashed out.',
+                    message: 'You never pay or stake anything. Prizes are Points only, and Points cannot be cashed out.',
                     pic: HmPic.meyThumbs,
                     picSize: 112,
                   ),

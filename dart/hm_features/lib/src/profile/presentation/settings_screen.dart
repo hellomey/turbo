@@ -137,8 +137,7 @@ class _SettingsList extends ConsumerWidget {
                         key: Key('settings-password'),
                         icon: Icons.password_rounded,
                         label: 'Password',
-                        value:
-                            'To change it, sign out and choose "Forgot password?"',
+                        value: 'To change it, sign out and choose "Forgot password?"',
                       ),
                     _Row(
                       key: const Key('logout'),
@@ -177,10 +176,8 @@ class _SettingsList extends ConsumerWidget {
                       label: 'Show my group when I am studying',
                       help: switch (studying) {
                         AsyncData(value: null) => 'Join a group to use this.',
-                        AsyncError() =>
-                          'Could not load your groups. Pull back and open Settings again.',
-                        _ =>
-                          'Your groups see "studying now" and your hours this week.',
+                        AsyncError() => 'Could not load your groups. Pull back and open Settings again.',
+                        _ => 'Your groups see "studying now" and your hours this week.',
                       },
                       value: studying.value ?? false,
                       onChanged: studying.value == null
@@ -272,8 +269,7 @@ class _SettingsList extends ConsumerWidget {
                     _Switch(
                       tileKey: const Key('calm-mode'),
                       label: 'Calm Mode',
-                      help:
-                          'Simpler screens and fewer games. Same account, same progress.',
+                      help: 'Simpler screens and fewer games. Same account, same progress.',
                       value: user.calmMode,
                       onChanged: (on) =>
                           _save(context, () => me.setCalmMode(on)),
@@ -597,8 +593,7 @@ class _AnalyticsSwitch extends ConsumerWidget {
       help: isMinor
           ? 'Off for learners under 18. It cannot be turned on.'
           : switch (c) {
-              AsyncError() =>
-                'Could not load this setting. Check your connection and open Settings again.',
+              AsyncError() => 'Could not load this setting. Check your connection and open Settings again.',
               AsyncLoading() when v == null => 'Loading...',
               _ =>
                 v!.description.isEmpty

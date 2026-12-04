@@ -219,9 +219,8 @@ class _Tool extends StatelessWidget {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.labelSmall?.copyWith(color: colour),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: colour),
                   ),
                 ],
               ),
@@ -433,28 +432,24 @@ class ReaderDownloadView extends StatelessWidget {
       s.contains('connection')) {
     return (
       title: 'You are offline',
-      message:
-          'This paper is not saved on this phone yet. Connect once to open it; after that it opens without internet.',
+      message: 'This paper is not saved on this phone yet. Connect once to open it; after that it opens without internet.',
     );
   }
   if (s.contains('404') || s.contains('403') || s.contains('not found')) {
     return (
       title: 'The file has moved',
-      message:
-          'The exam body no longer serves this file at the saved address. Try opening it on their site, or report it from the papers list.',
+      message: 'The exam body no longer serves this file at the saved address. Try opening it on their site, or report it from the papers list.',
     );
   }
   if (s.contains('password')) {
     return (
       title: 'This PDF is locked',
-      message:
-          'The file needs a password, so it cannot be shown here. Open it on the source site instead.',
+      message: 'The file needs a password, so it cannot be shown here. Open it on the source site instead.',
     );
   }
   return (
     title: 'The paper did not open',
-    message:
-        'The file may be damaged or not a PDF. Try again, or open it on the source site.',
+    message: 'The file may be damaged or not a PDF. Try again, or open it on the source site.',
   );
 }
 

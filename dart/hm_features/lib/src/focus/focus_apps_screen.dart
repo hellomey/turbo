@@ -103,8 +103,7 @@ class _AllowedAppsScreenState extends ConsumerState<AllowedAppsScreen>
       body: apps.hasError && !apps.hasValue
           ? HmErrorView(
               key: const Key('apps-error'),
-              message:
-                  'HeyMey could not read the apps on this phone. Try again, or restart the app.',
+              message: 'HeyMey could not read the apps on this phone. Try again, or restart the app.',
               onRetry: () => ref.invalidate(installedAppsProvider),
             )
           : !apps.hasValue || (known.isLoading && !known.hasValue)
@@ -472,9 +471,8 @@ class _AppIconImageState extends ConsumerState<AppIconImage> {
       ),
       child: Text(
         widget.label.isEmpty ? '?' : widget.label.characters.first,
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(color: p.textMuted),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(color: p.textMuted),
       ),
     );
     return ExcludeSemantics(

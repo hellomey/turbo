@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../common/ports.dart' show messageOf;
+
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -74,8 +76,7 @@ class NoticesBody extends StatelessWidget {
     if (items.isEmpty) {
       return const HmEmptyView(
         title: 'Nothing new',
-        message:
-            'Follows, requests, reactions, comments and reposts show up here. Posts that help other learners are the best way to be found.',
+        message: 'Follows, requests, reactions, comments and reposts show up here. Posts that help other learners are the best way to be found.',
       );
     }
     final text = Theme.of(context).textTheme;

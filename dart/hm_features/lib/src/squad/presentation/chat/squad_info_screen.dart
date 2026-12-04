@@ -129,8 +129,7 @@ class _SquadInfoScreenState extends ConsumerState<SquadInfoScreen> {
 
   Future<void> _leave() => _confirm(
     title: 'Leave this squad?',
-    body:
-        'You can join again later if it has room. If you are the only admin, the member who has been here longest becomes admin.',
+    body: 'You can join again later if it has room. If you are the only admin, the member who has been here longest becomes admin.',
     action: 'Leave',
     actionKey: const Key('squad-leave-confirm'),
     onYes: () async {
@@ -147,8 +146,7 @@ class _SquadInfoScreenState extends ConsumerState<SquadInfoScreen> {
 
   Future<void> _deleteSquad() => _confirm(
     title: 'Delete this squad?',
-    body:
-        'This removes the squad, its messages and photos for everyone. It cannot be undone.',
+    body: 'This removes the squad, its messages and photos for everyone. It cannot be undone.',
     action: 'Delete squad',
     actionKey: const Key('squad-delete-confirm'),
     danger: true,
@@ -673,16 +671,14 @@ class _AddMembersSheetState extends State<_AddMembersSheet> {
           children: [
             Text(
               'Add people',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w900),
             ),
             const SizedBox(height: HmSpace.xs),
             Text(
               'People you follow who follow you back. Others cannot be added; share the invite code instead.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.hm.textMuted),
             ),
             const SizedBox(height: HmSpace.sm),
             Flexible(

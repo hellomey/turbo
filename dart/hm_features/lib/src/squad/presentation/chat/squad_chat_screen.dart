@@ -819,9 +819,8 @@ class _OfflineBanner extends StatelessWidget {
           Expanded(
             child: Text(
               'You are offline. The chat updates when you are back.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: p.onInfoTint),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: p.onInfoTint),
             ),
           ),
         ],

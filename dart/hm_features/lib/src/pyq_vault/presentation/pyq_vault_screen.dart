@@ -7,6 +7,7 @@ import '../../practice/domain/practice_models.dart';
 import '../../practice/domain/study_rules.dart';
 import '../../practice/presentation/study_widgets.dart';
 import '../application/pyq_providers.dart';
+import 'request_paper_sheet.dart';
 
 /// PYQ Vault (§19.4 Q31, §11, INT-002-S09): filters by year, subject, difficulty. Older years are Pro and
 /// marked before a tap (§19.9 Q82, D-2026-10-22-20).
@@ -41,6 +42,7 @@ class PyqVaultScreen extends ConsumerWidget {
           pageError: page.hasError ? messageOf(page.error!) : null,
           onFilter: ref.read(pyqFilterProvider.notifier).set,
           onPractise: () => onPractise(filter),
+          examCode: examCode,
         ),
       ),
     );
@@ -57,6 +59,7 @@ class PyqVaultBody extends StatelessWidget {
     this.page,
     this.loadingPage = false,
     this.pageError,
+    this.examCode,
   });
 
   final PyqFacetsView facets;
@@ -64,6 +67,9 @@ class PyqVaultBody extends StatelessWidget {
   final PyqPageView? page;
   final bool loadingPage;
   final String? pageError;
+
+  /// When set, the foot of the list offers "Request this paper".
+  final String? examCode;
   final ValueChanged<PyqFilter> onFilter;
   final VoidCallback onPractise;
 
@@ -189,8 +195,7 @@ class PyqVaultBody extends StatelessWidget {
           const HmEmptyView(
             key: Key('pyq-empty'),
             title: 'No questions here yet',
-            message:
-                'Questions appear after our team checks each one against the official paper. Try another year or subject, or open the full papers from Question papers.',
+            message: 'Questions appear after our team checks each one against the official paper. Try another year or subject, or open the full papers from Question papers.',
           ),
         for (final item in page?.items ?? const <PyqItemView>[])
           ListTile(
@@ -207,6 +212,10 @@ class PyqVaultBody extends StatelessWidget {
             ),
             subtitle: Text(item.question.source.line),
           ),
+        if (examCode != null) ...[
+          const SizedBox(height: HmSpace.lg),
+          RequestPaperCard(examCode: examCode!),
+        ],
       ],
     );
   }

@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../common/ports.dart' show messageOf;
+
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -114,9 +116,8 @@ class _Heading extends StatelessWidget {
       header: true,
       child: Text(
         label,
-        style: Theme.of(
-          context,
-        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.w800),
       ),
     ),
   );
