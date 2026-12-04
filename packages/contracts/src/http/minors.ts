@@ -39,6 +39,11 @@ export const MINOR_BLOCKED_OPERATIONS = {
   listFollowRequests: "no_public_profile",
   getFollowRequestCount: "no_public_profile",
   answerFollowRequest: "no_public_profile",
+  // Chat presence, receipts and sharing into chats (r30): adults only, like direct messages.
+  getChatPrivacy: "no_public_profile",
+  setChatPrivacy: "no_public_profile",
+  getChatPresence: "no_public_profile",
+  shareToChat: "feed_write",
   // Nearby discovery and public groups.
   discoverSquads: "no_discovery",
   createSquad: "no_group_creation",

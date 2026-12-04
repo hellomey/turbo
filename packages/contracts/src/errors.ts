@@ -97,6 +97,8 @@ export const ERROR_CODES = {
   SQUAD_MESSAGE_BLOCKED: "That message can't be sent.",
   SQUAD_RESTRICTED: "You can't do this right now because of a limit on your account. See Warnings and appeals.",
   NUDGE_TOO_SOON: "You nudged them recently. Try again later.",
+  CHAT_NOT_ADMIN: "Only group admins can do this.",
+  CHAT_DELETE_EXPIRED: "You can delete a message for everyone only for a short time after sending it.",
   DM_NOT_ALLOWED: "You can message people who follow you and whom you follow, or who allow messages from anyone.",
   FOCUS_NOT_RUNNING: "This focus session already ended.",
   CASE_NOT_FOUND: "We couldn't find that report.",
