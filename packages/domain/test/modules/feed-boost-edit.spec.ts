@@ -117,7 +117,7 @@ describe("feed: boost a post", () => {
     expect(r?.boosted).toBe(true);
     expect(s.ledger).toEqual([{ delta: -40, key: "boost:p1:k1" }]);
     expect(s.balance()).toBe(460);
-    expect(s.boosts[0]?.endsAt.getTime() - NOW.getTime()).toBe(24 * 3_600_000);
+    expect((s.boosts[0]?.endsAt.getTime() ?? 0) - NOW.getTime()).toBe(24 * 3_600_000);
   });
 
   it("refuses a second boost while one is running", async () => {
