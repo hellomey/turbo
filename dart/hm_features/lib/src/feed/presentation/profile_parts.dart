@@ -42,7 +42,8 @@ class ProfileStats extends StatelessWidget {
           key: const Key('count-followers'),
           value: followers,
           label: 'Followers',
-          semantics: '$followers ${followers == 1 ? 'follower' : 'followers'}. Opens the list.',
+          semantics:
+              '$followers ${followers == 1 ? 'follower' : 'followers'}. Opens the list.',
           onTap: onOpenFollowers,
         ),
       ),
@@ -225,7 +226,11 @@ class _SuggestedAccountsRowState extends ConsumerState<SuggestedAccountsRow> {
     setState(() => _busy.add(person.id));
     final toast = HmToast.of(context);
     try {
-      final next = await toggleFollow(ref.read(hmApiProvider), person.id, current);
+      final next = await toggleFollow(
+        ref.read(hmApiProvider),
+        person.id,
+        current,
+      );
       if (mounted) setState(() => _state[person.id] = next);
     } on Object catch (e) {
       toast.show(messageOf(e), kind: HmToastKind.error);
@@ -293,7 +298,9 @@ class _SuggestedAccountsRowState extends ConsumerState<SuggestedAccountsRow> {
                     decoration: BoxDecoration(
                       color: p.surface,
                       borderRadius: BorderRadius.circular(HmRadius.md),
-                      border: Border.all(color: p.outline.withValues(alpha: 0.4)),
+                      border: Border.all(
+                        color: p.outline.withValues(alpha: 0.4),
+                      ),
                     ),
                     child: Column(
                       children: [

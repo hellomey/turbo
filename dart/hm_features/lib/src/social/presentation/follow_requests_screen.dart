@@ -38,10 +38,7 @@ class FollowRequestsScreen extends ConsumerWidget {
         ref
           ..invalidate(followRequestsProvider)
           ..invalidate(followRequestCountProvider);
-        toast.show(
-          'That request is no longer there.',
-          kind: HmToastKind.info,
-        );
+        toast.show('That request is no longer there.', kind: HmToastKind.info);
       } else {
         toast.show(messageOf(e), kind: HmToastKind.error);
       }

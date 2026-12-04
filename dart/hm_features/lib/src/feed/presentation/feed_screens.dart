@@ -9,7 +9,8 @@ import '../../engage/presentation/next_step_panel.dart';
 import '../application/feed_controller.dart';
 import '../domain/feed_models.dart';
 import '../../social/domain/social_models.dart' show FollowKind;
-import '../../social/application/direct_providers.dart' show suggestedPeopleProvider;
+import '../../social/application/direct_providers.dart'
+    show suggestedPeopleProvider;
 import '../../social/presentation/follow_counts.dart';
 import '../../social/presentation/follow_state_button.dart';
 import '../../social/presentation/new_message_screen.dart' show startDirectChat;
@@ -304,7 +305,11 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
     final toast = HmToast.of(context);
     setState(() => _busy = true);
     try {
-      await toggleFollow(ref.read(hmApiProvider), widget.userId, pr.followState);
+      await toggleFollow(
+        ref.read(hmApiProvider),
+        widget.userId,
+        pr.followState,
+      );
       _invalidate();
     } on Object catch (e) {
       toast.failure(e);
@@ -359,11 +364,7 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
       children: [
         Row(
           children: [
-            HmAvatar(
-              avatarKey: pr.person.avatarKey,
-              name: name,
-              size: 88,
-            ),
+            HmAvatar(avatarKey: pr.person.avatarKey, name: name, size: 88),
             const SizedBox(width: HmSpace.md),
             Expanded(
               child: ProfileStats(
@@ -464,7 +465,9 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 header: true,
                 child: Text(
                   'Posts',
-                  style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  style: text.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ),

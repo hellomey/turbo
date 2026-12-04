@@ -61,6 +61,7 @@ class DirectChatView {
   final bool muted;
   final int disappearSeconds;
   final int unread;
+
   /// The newest message, so "Report" in the list can name it.
   final String? lastId;
   final String? lastBody;
@@ -145,8 +146,7 @@ class DirectMessageItem {
         body: j['body'] as String?,
         hidden: j['hidden'] == true,
         createdAt:
-            DateTime.tryParse('${j['createdAt']}')?.toLocal() ??
-            DateTime.now(),
+            DateTime.tryParse('${j['createdAt']}')?.toLocal() ?? DateTime.now(),
         expiresAt: DateTime.tryParse('${j['expiresAt'] ?? ''}')?.toLocal(),
       );
 
@@ -170,8 +170,7 @@ class DirectThreadView {
   factory DirectThreadView.fromJson(Map<String, dynamic> j) => DirectThreadView(
     items: [
       for (final m in (j['items'] as List? ?? const []))
-        if (m is Map)
-          DirectMessageItem.fromJson(Map<String, dynamic>.from(m)),
+        if (m is Map) DirectMessageItem.fromJson(Map<String, dynamic>.from(m)),
     ],
     muted: j['muted'] == true,
     disappearSeconds: (j['disappearSeconds'] as num?)?.toInt() ?? 604800,

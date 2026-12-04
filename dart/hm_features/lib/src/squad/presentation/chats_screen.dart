@@ -91,10 +91,15 @@ List<ChatEntry> filterChats({
   required String query,
   required Map<String, String> drafts,
 }) {
-  final all = <ChatEntry>[
-    for (final s in squads) ChatEntry.squad(s),
-    for (final d in people) ChatEntry.direct(d),
-  ]..sort((a, b) => (b.at?.millisecondsSinceEpoch ?? 0) - (a.at?.millisecondsSinceEpoch ?? 0));
+  final all =
+      <ChatEntry>[
+        for (final s in squads) ChatEntry.squad(s),
+        for (final d in people) ChatEntry.direct(d),
+      ]..sort(
+        (a, b) =>
+            (b.at?.millisecondsSinceEpoch ?? 0) -
+            (a.at?.millisecondsSinceEpoch ?? 0),
+      );
   final q = query.trim().toLowerCase();
   bool inFilter(ChatEntry e) => switch (filter) {
     ChatFilter.all => true,

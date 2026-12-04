@@ -539,8 +539,10 @@ class _SocialPrivacy extends ConsumerWidget {
                 ? 'Only people you accept can follow you and see your posts.'
                 : 'Anyone can follow you and see your posts. Turn this on to approve each follower.',
             value: s.isPrivate,
-            onChanged: (on) =>
-                save(context, () => ref.read(mySocialProvider.notifier).setPrivate(on)),
+            onChanged: (on) => save(
+              context,
+              () => ref.read(mySocialProvider.notifier).setPrivate(on),
+            ),
           ),
           _Switch(
             tileKey: const Key('settings-dm-anyone'),
@@ -549,8 +551,10 @@ class _SocialPrivacy extends ConsumerWidget {
                 ? 'Any learner can start a chat with you.'
                 : 'Only people you follow, who also follow you, can message you.',
             value: s.allowDmFromAnyone,
-            onChanged: (on) =>
-                save(context, () => ref.read(mySocialProvider.notifier).setAllowDm(on)),
+            onChanged: (on) => save(
+              context,
+              () => ref.read(mySocialProvider.notifier).setAllowDm(on),
+            ),
           ),
           _Row(
             key: const Key('settings-follow-requests'),
@@ -558,10 +562,14 @@ class _SocialPrivacy extends ConsumerWidget {
             label: 'Follow requests',
             value: requests == 0
                 ? 'None waiting'
-                : (requests == 1 ? '1 person is waiting' : '$requests people are waiting'),
+                : (requests == 1
+                      ? '1 person is waiting'
+                      : '$requests people are waiting'),
             onTap: () async {
               await Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const FollowRequestsScreen()),
+                MaterialPageRoute<void>(
+                  builder: (_) => const FollowRequestsScreen(),
+                ),
               );
               ref.invalidate(followRequestCountProvider);
             },

@@ -3063,11 +3063,8 @@ class HmApi {
   );
 
   /// `DELETE /v1/chats/direct/{id}`: clears the chat for me only.
-  Future<void> deleteDirectChat(String chatId) => _write(
-    'DELETE',
-    '/v1/chats/direct/${Uri.encodeComponent(chatId)}',
-    null,
-  );
+  Future<void> deleteDirectChat(String chatId) =>
+      _write('DELETE', '/v1/chats/direct/${Uri.encodeComponent(chatId)}', null);
 
   /// `POST /v1/chats/direct/messages/{id}/report`
   Future<void> reportDirectMessage(
@@ -3102,9 +3099,8 @@ class HmApi {
   );
 
   /// `GET /v1/me/follow-requests` (contract `PersonPage`): people waiting for my answer.
-  Future<Map<String, dynamic>> followRequests({String? cursor}) async => _map(
-    await _get('/v1/me/follow-requests${_query({'cursor': cursor})}'),
-  );
+  Future<Map<String, dynamic>> followRequests({String? cursor}) async =>
+      _map(await _get('/v1/me/follow-requests${_query({'cursor': cursor})}'));
 
   /// `GET /v1/me/follow-requests/count`
   Future<int> followRequestCount() async =>

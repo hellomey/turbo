@@ -368,7 +368,10 @@ class _DirectThreadScreenState extends ConsumerState<DirectThreadScreen> {
               }
             },
             itemBuilder: (_) => [
-              const PopupMenuItem(value: 'profile', child: Text('View profile')),
+              const PopupMenuItem(
+                value: 'profile',
+                child: Text('View profile'),
+              ),
               PopupMenuItem(
                 value: 'mute',
                 child: Text(_muted ? 'Unmute chat' : 'Mute chat'),

@@ -212,8 +212,15 @@ class _NewMessageScreenState extends ConsumerState<NewMessageScreen> {
               size: 44,
               ring: false,
             ),
-            title: Text(person.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: Icon(Icons.chat_bubble_outline_rounded, color: p.textMuted),
+            title: Text(
+              person.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: Icon(
+              Icons.chat_bubble_outline_rounded,
+              color: p.textMuted,
+            ),
             onTap: () => startDirectChat(context, ref, person, replace: true),
           ),
       ],

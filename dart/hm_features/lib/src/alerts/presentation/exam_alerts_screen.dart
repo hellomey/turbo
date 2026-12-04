@@ -74,19 +74,25 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
-                  children: [
-                    for (final (f, label) in const [
-                      (_Filter.all, 'All'),
-                      (_Filter.exams, 'Exam alerts'),
-                      (_Filter.activity, 'Activity'),
-                    ])
-                      ChoiceChip(
-                        key: Key('notifications-${f.name}'),
-                        label: Text(label),
-                        selected: _filter == f,
-                        onSelected: (_) => setState(() => _filter = f),
-                      ),
-                  ].expand((w) => [w, const SizedBox(width: HmSpace.sm)]).toList(),
+                    children:
+                        [
+                              for (final (f, label) in const [
+                                (_Filter.all, 'All'),
+                                (_Filter.exams, 'Exam alerts'),
+                                (_Filter.activity, 'Activity'),
+                              ])
+                                ChoiceChip(
+                                  key: Key('notifications-${f.name}'),
+                                  label: Text(label),
+                                  selected: _filter == f,
+                                  onSelected: (_) =>
+                                      setState(() => _filter = f),
+                                ),
+                            ]
+                            .expand(
+                              (w) => [w, const SizedBox(width: HmSpace.sm)],
+                            )
+                            .toList(),
                   ),
                 ),
               ),

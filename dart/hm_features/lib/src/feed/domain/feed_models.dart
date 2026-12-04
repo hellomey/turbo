@@ -29,12 +29,8 @@ class PersonView {
   /// Present on search results, suggestions and follow requests; `none` elsewhere.
   final FollowState followState;
 
-  PersonView withFollowState(FollowState s) => PersonView(
-    id: id,
-    name: name,
-    avatarKey: avatarKey,
-    followState: s,
-  );
+  PersonView withFollowState(FollowState s) =>
+      PersonView(id: id, name: name, avatarKey: avatarKey, followState: s);
 
   static PersonView fromJson(Map<String, dynamic> j) => PersonView(
     id: '${j['id']}',
