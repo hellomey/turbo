@@ -98,68 +98,71 @@ void main() {
       expect(stateMockFromApi(info), isNull);
     });
 
-    test('the monthly allowance and the Pro analysis map from the contract', () {
-      final list = mockListFromApi(
-        api.MockList.fromJson({
-          'items': <Object>[],
-          'allowance': {
-            'periodStart': '2026-12-01',
-            'resetsAt': '2026-12-31T18:30:00.000Z',
-            'freeFullMocksUsed': 1,
-            'freeFullMocksLimit': 1,
-            'pro': false,
-          },
-        })!,
-      );
-      expect(
-        list.allowanceLine,
-        startsWith('Free full mocks this month: 1 of 1 used for this exam.'),
-      );
+    test(
+      'the monthly allowance and the Pro analysis map from the contract',
+      () {
+        final list = mockListFromApi(
+          api.MockList.fromJson({
+            'items': <Object>[],
+            'allowance': {
+              'periodStart': '2026-12-01',
+              'resetsAt': '2026-12-31T18:30:00.000Z',
+              'freeFullMocksUsed': 1,
+              'freeFullMocksLimit': 1,
+              'pro': false,
+            },
+          })!,
+        );
+        expect(
+          list.allowanceLine,
+          startsWith('Free full mocks this month: 1 of 1 used for this exam.'),
+        );
 
-      final report = reportFromApi(
-        api.MockReport.fromJson({
-          'attemptId': 'a-1',
-          'mockId': 'm-1',
-          'examCode': 'ssc-cgl',
-          'submittedAt': '2026-12-01T05:00:00.000Z',
-          'score': {'numerator': 3, 'denominator': 2},
-          'maxScore': {'numerator': 8, 'denominator': 1},
-          'scoreDisplay': '1.50',
-          'markingSchemeVersion': 2,
-          'correct': 1,
-          'wrong': 1,
-          'unanswered': 2,
-          'sections': <Object>[],
-          'mistakes': <Object>[],
-          'weakTopicIds': <Object>[],
-          'ranked': false,
-          'fullReportLocked': false,
-          'analysis': {
-            'timePerQuestion': [
-              {'questionId': 'q1', 'seconds': 40, 'outcome': 'correct'},
-              {'questionId': 'q2', 'seconds': 90, 'outcome': 'wrong'},
-              {'questionId': 'q3', 'seconds': 0, 'outcome': 'unanswered'},
-            ],
-            'accuracyTrend': [
-              {
-                'attemptId': 'a-0',
-                'submittedAt': '2026-11-30T05:00:00.000Z',
-                'accuracyPercent': 40,
-              },
-              {
-                'attemptId': 'a-1',
-                'submittedAt': '2026-12-01T05:00:00.000Z',
-                'accuracyPercent': 50,
-              },
-            ],
-          },
-        })!,
-      );
-      final a = report.analysis!;
-      expect(a.averageAnsweredSeconds, 65);
-      expect(a.slowest().map((t) => t.number), [2, 1]);
-      expect(a.accuracyTrend.map((p) => p.percent), [40, 50]);
-    });
+        final report = reportFromApi(
+          api.MockReport.fromJson({
+            'attemptId': 'a-1',
+            'mockId': 'm-1',
+            'examCode': 'ssc-cgl',
+            'submittedAt': '2026-12-01T05:00:00.000Z',
+            'score': {'numerator': 3, 'denominator': 2},
+            'maxScore': {'numerator': 8, 'denominator': 1},
+            'scoreDisplay': '1.50',
+            'markingSchemeVersion': 2,
+            'correct': 1,
+            'wrong': 1,
+            'unanswered': 2,
+            'sections': <Object>[],
+            'mistakes': <Object>[],
+            'weakTopicIds': <Object>[],
+            'ranked': false,
+            'fullReportLocked': false,
+            'analysis': {
+              'timePerQuestion': [
+                {'questionId': 'q1', 'seconds': 40, 'outcome': 'correct'},
+                {'questionId': 'q2', 'seconds': 90, 'outcome': 'wrong'},
+                {'questionId': 'q3', 'seconds': 0, 'outcome': 'unanswered'},
+              ],
+              'accuracyTrend': [
+                {
+                  'attemptId': 'a-0',
+                  'submittedAt': '2026-11-30T05:00:00.000Z',
+                  'accuracyPercent': 40,
+                },
+                {
+                  'attemptId': 'a-1',
+                  'submittedAt': '2026-12-01T05:00:00.000Z',
+                  'accuracyPercent': 50,
+                },
+              ],
+            },
+          })!,
+        );
+        final a = report.analysis!;
+        expect(a.averageAnsweredSeconds, 65);
+        expect(a.slowest().map((t) => t.number), [2, 1]);
+        expect(a.accuracyTrend.map((p) => p.percent), [40, 50]);
+      },
+    );
   });
 
   group('controller', () {
