@@ -79,16 +79,20 @@ Future<bool> showProLimitSheetOnce(
   WidgetRef ref,
   FeatureLimitView limit, {
   bool midQuestion = false,
+
+  /// True when the learner just tapped the thing that is limited, so the answer is owed every time.
+  bool force = false,
 }) async {
   final seen = ref.read(limitSheetSeenProvider);
   final now = ref.read(clockProvider)();
   final last = await seen.lastDay(limit.feature);
   if (!context.mounted ||
-      !shouldShowProSheet(
-        shownOnIstDay: last,
-        now: now,
-        midQuestion: midQuestion,
-      )) {
+      !(force && !midQuestion) &&
+          !shouldShowProSheet(
+            shownOnIstDay: last,
+            now: now,
+            midQuestion: midQuestion,
+          )) {
     return false;
   }
   await seen.mark(limit.feature, now);

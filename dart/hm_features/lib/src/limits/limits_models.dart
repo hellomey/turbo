@@ -25,6 +25,20 @@ class FeatureLimitView {
     proFeature: j['proFeature'] as bool? ?? true,
   );
 
+  /// From the `details` of a `LIMIT_REACHED` error: { feature, limit, used, resetsAt, proFeature }.
+  factory FeatureLimitView.fromError(Map<String, Object?> d) =>
+      FeatureLimitView(
+        feature: '${d['feature']}',
+        limit: (d['limit'] as num?)?.toInt(),
+        used: (d['used'] as num?)?.toInt() ?? 0,
+        period: d['resetsAt'] == null ? 'total' : 'day',
+        reached: true,
+        resetsAt: d['resetsAt'] == null
+            ? null
+            : DateTime.tryParse('${d['resetsAt']}'),
+        proFeature: d['proFeature'] as bool? ?? true,
+      );
+
   final String feature;
   final int? limit;
   final int used;
@@ -104,6 +118,8 @@ abstract final class LimitsCopy {
     'mistakes' => 'Older mistakes are kept for you.',
     'ai_doubt' => "You've used today's AI doubt help.",
     'tracks' => 'The free plan follows one exam.',
+    'squad_size' => 'This squad is full on the free plan.',
+    'pyq_years' => 'Older paper years are in Pro.',
     _ => "You've used what the free plan includes.",
   };
 

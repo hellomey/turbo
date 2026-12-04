@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../common/ports.dart';
 import '../../study_map/application/study_providers.dart';
 import '../../study_map/domain/study_map_view.dart';
+import '../../limits/limits.dart';
 import '../application/tracks_provider.dart';
 import 'track_picker.dart';
 
@@ -204,6 +205,19 @@ class _ChangeExamsScreenState extends ConsumerState<ChangeExamsScreen> {
         ..invalidate(mainExamCodeProvider)
         ..invalidate(tracksProvider);
       if (mounted) Navigator.of(context).pop(true);
+    } on HmApiException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'LIMIT_REACHED') {
+        // The free plan follows one exam; say so at the point of adding a second one.
+        await showProLimitSheetOnce(
+          context,
+          ref,
+          FeatureLimitView.fromError(e.details),
+          force: true,
+        );
+      } else {
+        HmToast.of(context).failure(e);
+      }
     } on Object catch (e) {
       if (mounted) {
         HmToast.of(context).failure(e);

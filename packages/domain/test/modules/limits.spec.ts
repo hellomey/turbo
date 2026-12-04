@@ -142,6 +142,12 @@ describe("limits service", () => {
     await expect(make({ usage: { aiDoubtToday: 2 } }).assertWithin("u", "ai_doubt")).resolves.toBeUndefined();
     await expect(make({ pro: true, usage: { aiDoubtToday: 3 } }).assertWithin("u", "ai_doubt")).resolves.toBeUndefined();
   });
+  it("trackCap, policy and isPro", async () => {
+    expect(await make().trackCap("u")).toBe(1);
+    expect(await make({ pro: true }).trackCap("u")).toBe(3);
+    expect((await make({ ints: { [LIMIT_SETTING_KEYS.squadSizeFree]: 12 } }).policy()).squadSizeFree).toBe(12);
+    expect(await make({ pro: true }).isPro("u")).toBe(true);
+  });
   it("practice port is level-aware and free-only", async () => {
     const port = make({ level: 11 }).practiceLimits();
     expect(await port.dailyLimit("u", false)).toBe(15);

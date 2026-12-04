@@ -1,5 +1,5 @@
 import type { Clock, SettingsPort } from "../../../shared/index.js";
-import { buildLimits, limitReachedError, loadLimitPolicy, mistakesVisible, practiceDailyLimit, type LimitFeature, type LimitUsage, type LimitsView } from "../domain/limits.js";
+import { buildLimits, limitReachedError, loadLimitPolicy, mistakesVisible, practiceDailyLimit, trackLimit, type LimitFeature, type LimitPolicy, type LimitUsage, type LimitsView } from "../domain/limits.js";
 
 /** What the limits service reads. Adapters live in the API composition; tests pass fakes. */
 export interface LimitsPorts {
@@ -14,6 +14,11 @@ export interface LimitsService {
   forUser(userId: string): Promise<LimitsView>;
   /** Throws LIMIT_REACHED (with feature, limit, used, resetsAt, proFeature) when the learner is at the cap. */
   assertWithin(userId: string, feature: LimitFeature): Promise<void>;
+  /** Most tracks (exams) this learner may follow. */
+  trackCap(userId: string): Promise<number>;
+  /** The Desk-set policy, for adapters that need one number (PYQ years, squad size). */
+  policy(): Promise<LimitPolicy>;
+  isPro(userId: string): Promise<boolean>;
   /** Port for `practice`: level-aware daily cap and the free mistakes cap. */
   practiceLimits(): { dailyLimit(userId: string, pro: boolean): Promise<number | null>; mistakesCap(userId: string, pro: boolean): Promise<number | null> };
 }
@@ -26,6 +31,9 @@ export function createLimitsService(p: LimitsPorts): LimitsService {
   };
   return {
     forUser,
+    trackCap: async (userId) => trackLimit(await loadLimitPolicy(p.settings), await p.isPro(userId)),
+    policy: () => loadLimitPolicy(p.settings),
+    isPro: p.isPro,
     async assertWithin(userId, feature) {
       const hit = (await forUser(userId)).limits.find((l) => l.feature === feature);
       if (hit?.reached) throw limitReachedError(hit);
