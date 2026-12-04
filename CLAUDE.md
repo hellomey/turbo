@@ -251,6 +251,26 @@ retry and 200% text. Every action has a clear purpose and one consistent interac
 12. **Pro screen.** Honest, mascot-led pricing: what changes for the learner, their own progress in the app, and for
     new learners the advice to use the free plan consistently first. No fake urgency.
 
+## 10b. Release R30 (2026-12-04): what changed and the rules it adds
+
+Details per area: `docs/r30/chat.md`, `feed.md`, `learn.md`, `ops.md`.
+
+- **Learning:** the Study Map never locks topics; a Lit check needs at least 3 visible questions and is topped up with
+  labelled unverified items. The daily goal defaults to 600 seconds, and the goal is not asked on every sign-in.
+- **Chat (squads and direct):** ticks (sent, delivered, seen), reactions, reply, forward, star, pin, copy, delete,
+  report, images, squad icon and description, last seen and read receipts with privacy settings. Direct messages are
+  AES-256-GCM encrypted with `CHAT_ENCRYPTION_KEY` (64 hex characters, set in Vercel).
+- **Feed and social:** accounts are public by default, private optional; follow requests; Requested and Following state
+  everywhere; repost toggles off on a second tap; post edit, delete and boost (boost spends bought Sparks only and sits
+  behind a Desk setting, so the money/game firewall still holds).
+- **Ops:** official syllabus data for more exams (see `content/syllabus/MISSING.md` for what is still missing), the
+  Content coverage screen in Desk, and AI cleanup and dedupe of scraped questions through `packages/ai-gateway`
+  (`AI_MODEL_PRIMARY`, `AI_MODEL_FALLBACKS`, `AI_DAILY_TOKEN_BUDGET`; cheap models first).
+- **Payments:** Razorpay test keys must be one matching pair from a single key generation. Regenerating a key kills the
+  old pair; update Vercel and redeploy. Never turn on the Razorpay IP whitelist: Vercel has no fixed outbound IP.
+- **Release hygiene:** SQL files `041`-`051` are run by hand in Supabase, then `012` again. The Android release build
+  can fail on a Gradle download; rerun the failed job before investigating.
+
 ## 11. Never
 
 Push to `main` without green CI. Run a production migration without a fresh backup. Delete user data outside the deletion flow.
