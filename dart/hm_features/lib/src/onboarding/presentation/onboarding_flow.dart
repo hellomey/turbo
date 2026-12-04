@@ -38,7 +38,9 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
       track(ref, Ev.onboardingStep, {'step': step.name});
       if (step == OnboardingStep.done) {
         // Plan setup comes next (§17.1 step 9, BOLT-0018); set before sign-in so the router sees it.
-        ref.read(planSetupPendingProvider.notifier).set(true);
+        ref
+            .read(planSetupPendingProvider.notifier)
+            .set(ref.read(onboardingControllerProvider.notifier).newAccount);
         ref.read(sessionProvider.notifier).markSignedIn();
         onFinished?.call();
       }

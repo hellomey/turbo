@@ -2288,6 +2288,19 @@ CREATE TABLE "SavedReply" (
 );
 
 -- CreateTable
+CREATE TABLE "TicketImage" (
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "ticketId" UUID,
+    "path" TEXT NOT NULL,
+    "contentType" TEXT NOT NULL,
+    "bytes" INTEGER NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "TicketImage_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Subject" (
     "id" UUID NOT NULL,
     "code" TEXT NOT NULL,
@@ -3018,6 +3031,15 @@ CREATE INDEX "Ticket_userId_createdAt_idx" ON "Ticket"("userId", "createdAt");
 
 -- CreateIndex
 CREATE INDEX "TicketMessage_ticketId_createdAt_idx" ON "TicketMessage"("ticketId", "createdAt");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "TicketImage_path_key" ON "TicketImage"("path");
+
+-- CreateIndex
+CREATE INDEX "TicketImage_ticketId_idx" ON "TicketImage"("ticketId");
+
+-- CreateIndex
+CREATE INDEX "TicketImage_userId_createdAt_idx" ON "TicketImage"("userId", "createdAt");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Subject_code_key" ON "Subject"("code");

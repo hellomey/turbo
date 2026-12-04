@@ -100,3 +100,13 @@ export class SupabaseImageStorage implements ImageStorage {
 export function imageStorageFrom(env: { SUPABASE_URL?: string | undefined; SUPABASE_SERVICE_ROLE_KEY?: string | undefined }): ImageStorage | null {
   return env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY ? new SupabaseImageStorage(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY) : null;
 }
+
+/** The private bucket for Help images (infra/supabase/sql/047_help_images_bucket.sql). */
+export const HELP_IMAGES_BUCKET = "help-images";
+
+/** Null (Help photos off) unless both settings are present. */
+export function helpImageStorageFrom(env: { SUPABASE_URL?: string | undefined; SUPABASE_SERVICE_ROLE_KEY?: string | undefined }): ImageStorage | null {
+  return env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+    ? new SupabaseImageStorage(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, HELP_IMAGES_BUCKET)
+    : null;
+}

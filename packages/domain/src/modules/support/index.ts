@@ -2,6 +2,7 @@
  * Public API of the `support` module. Help tickets and status tracking (BOLT-0128).
  * Export use cases and types only. Never export repositories or Prisma models.
  */
+import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "../audit/index.js";
 import type { Actor } from "../../shared/index.js";
@@ -10,14 +11,15 @@ import { PrismaSupportStore } from "./infrastructure/prisma-support-store.js";
 
 export const SupportModule = { name: "support" } as const;
 
-export type { InboxFilter, MessageRow, Person, SavedReplyRow, SupportStore, TicketCategory, TicketRow, TicketStatus, TicketPriority } from "./application/support-service.js";
-export { maskEmail, median, TICKET_CATEGORIES, TICKET_PRIORITIES, TICKET_STATUSES } from "./application/support-service.js";
+export type { HelpImageStorage, TicketImageRow, TicketImageView, InboxFilter, MessageRow, Person, SavedReplyRow, SupportStore, TicketCategory, TicketRow, TicketStatus, TicketPriority } from "./application/support-service.js";
+export { HELP_IMAGE_MAX_BYTES, HELP_IMAGE_MAX_COUNT, HELP_IMAGE_TYPES, maskEmail, median, TICKET_CATEGORIES, TICKET_PRIORITIES, TICKET_STATUSES } from "./application/support-service.js";
 
 export interface SupportApi {
-  open(userId: string, input: { subject: string; category: svc.TicketCategory; body: string }): Promise<svc.TicketRow>;
+  open(userId: string, input: { subject: string; category: svc.TicketCategory; body: string; imageIds?: readonly string[] }): Promise<svc.TicketRow>;
+  requestImageUpload(userId: string, input: { contentType: string; bytes: number }): ReturnType<typeof svc.requestImageUpload>;
   mine(userId: string): Promise<svc.TicketRow[]>;
   myTicket(userId: string, id: string): ReturnType<typeof svc.myTicket>;
-  userReply(userId: string, id: string, body: string): ReturnType<typeof svc.myTicket>;
+  userReply(userId: string, id: string, body: string, imageIds?: readonly string[]): ReturnType<typeof svc.myTicket>;
   summary(me: string): ReturnType<typeof svc.summary>;
   inbox(f: svc.InboxFilter): ReturnType<typeof svc.inbox>;
   ticket(id: string): ReturnType<typeof svc.ticketDetail>;
@@ -34,6 +36,8 @@ export function createSupportModule(
     audit: AuditApi;
     people: { person(userId: string): Promise<svc.Person | null> };
     now?: () => Date;
+    images?: svc.HelpImageStorage | null;
+    newId?: () => string;
   },
 ): SupportApi {
   const d: svc.SupportDeps = {
@@ -41,12 +45,15 @@ export function createSupportModule(
     audit: deps.audit,
     people: deps.people,
     now: deps.now ?? (() => new Date()),
+    images: deps.images ?? null,
+    newId: deps.newId ?? (() => randomUUID()),
   };
   return {
     open: (u, i) => svc.openTicket(d, u, i),
     mine: (u) => svc.myTickets(d, u),
     myTicket: (u, id) => svc.myTicket(d, u, id),
-    userReply: (u, id, b) => svc.userReply(d, u, id, b),
+    requestImageUpload: (u, i) => svc.requestImageUpload(d, u, i),
+    userReply: (u, id, b, imgs) => svc.userReply(d, u, id, b, imgs),
     summary: (me) => svc.summary(d, me),
     inbox: (f) => svc.inbox(d, f),
     ticket: (id) => svc.ticketDetail(d, id),

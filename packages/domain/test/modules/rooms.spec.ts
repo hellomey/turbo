@@ -116,12 +116,12 @@ describe("cam study rooms: creating and joining", () => {
     expect(ROOM_MAX_PEOPLE).toBe(6);
   });
 
-  it("refuses a room larger than 6 or longer than 4 hours", async () => {
+  it("refuses a room larger than 6 or longer than 15 hours", async () => {
     const { api } = setup();
     await expect(
       api.create(OWNER, { title: "x", squadId: null, minutes: 60, maxPeople: 7 }, adult),
     ).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(api.create(OWNER, { title: "x", squadId: null, minutes: 241 }, adult)).rejects.toMatchObject({
+    await expect(api.create(OWNER, { title: "x", squadId: null, minutes: 901 }, adult)).rejects.toMatchObject({
       code: "VALIDATION_FAILED",
     });
   });

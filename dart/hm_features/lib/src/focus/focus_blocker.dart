@@ -131,14 +131,27 @@ final focusBlockerProvider = Provider<FocusBlocker>(
 /// Whether blocking is on, and the packages the learner blocks during focus. [blocked] is null until the learner
 /// chooses, and then the default (distracting apps) applies. Stored on this phone only.
 class FocusPrefs {
-  const FocusPrefs({required this.blockApps, this.blocked});
+  const FocusPrefs({
+    required this.blockApps,
+    this.blocked,
+    this.breakMinutes = defaultBreakMinutes,
+  });
   final bool blockApps;
   final List<String>? blocked;
+
+  /// Pomodoro break length, 5 to 30 minutes. Kept on this phone with the other timer choices.
+  final int breakMinutes;
+
+  static const defaultBreakMinutes = 5;
 
   static const key = 'hm.focus.prefs';
   static const empty = FocusPrefs(blockApps: false);
 
-  String toJson() => jsonEncode({'blockApps': blockApps, 'blocked': ?blocked});
+  String toJson() => jsonEncode({
+    'blockApps': blockApps,
+    'blocked': ?blocked,
+    'breakMinutes': breakMinutes,
+  });
 
   static FocusPrefs fromJson(String? s) {
     if (s == null) return empty;
@@ -148,15 +161,23 @@ class FocusPrefs {
       return FocusPrefs(
         blockApps: m['blockApps'] == true,
         blocked: b is List ? [for (final a in b) '$a'] : null,
+        breakMinutes: m['breakMinutes'] is int
+            ? (m['breakMinutes'] as int).clamp(5, 30)
+            : defaultBreakMinutes,
       );
     } on Object {
       return empty;
     }
   }
 
-  FocusPrefs copyWith({bool? blockApps, List<String>? blocked}) => FocusPrefs(
+  FocusPrefs copyWith({
+    bool? blockApps,
+    List<String>? blocked,
+    int? breakMinutes,
+  }) => FocusPrefs(
     blockApps: blockApps ?? this.blockApps,
     blocked: blocked ?? this.blocked,
+    breakMinutes: breakMinutes ?? this.breakMinutes,
   );
 }
 

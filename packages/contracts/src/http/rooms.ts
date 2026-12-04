@@ -57,7 +57,7 @@ export const CreateRoomBody = z
   .object({
     title: z.string().trim().min(1).max(60),
     squadId: z.uuid().nullable().optional(),
-    minutes: z.int().min(15).max(240),
+    minutes: z.int().min(15).max(900),
     maxPeople: z.int().min(2).max(6).optional(),
   })
   .openapi("CreateRoomBody");

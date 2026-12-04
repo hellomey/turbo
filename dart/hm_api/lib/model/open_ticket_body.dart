@@ -16,6 +16,7 @@ class OpenTicketBody {
     required this.subject,
     required this.category,
     required this.body,
+    this.imageIds = const [],
   });
 
   String subject;
@@ -24,27 +25,32 @@ class OpenTicketBody {
 
   String body;
 
+  List<String> imageIds;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is OpenTicketBody &&
     other.subject == subject &&
     other.category == category &&
-    other.body == body;
+    other.body == body &&
+    _deepEquality.equals(other.imageIds, imageIds);
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (subject.hashCode) +
     (category.hashCode) +
-    (body.hashCode);
+    (body.hashCode) +
+    (imageIds.hashCode);
 
   @override
-  String toString() => 'OpenTicketBody[subject=$subject, category=$category, body=$body]';
+  String toString() => 'OpenTicketBody[subject=$subject, category=$category, body=$body, imageIds=$imageIds]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'subject'] = this.subject;
       json[r'category'] = this.category;
       json[r'body'] = this.body;
+      json[r'imageIds'] = this.imageIds;
     return json;
   }
 
@@ -73,6 +79,9 @@ class OpenTicketBody {
         subject: mapValueOfType<String>(json, r'subject')!,
         category: TicketCategory.fromJson(json[r'category'])!,
         body: mapValueOfType<String>(json, r'body')!,
+        imageIds: json[r'imageIds'] is Iterable
+            ? (json[r'imageIds'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
       );
     }
     return null;

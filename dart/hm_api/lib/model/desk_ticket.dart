@@ -16,6 +16,7 @@ class DeskTicket {
     required this.ticket,
     required this.user,
     this.messages = const [],
+    this.images = const [],
   });
 
   Ticket ticket;
@@ -24,27 +25,32 @@ class DeskTicket {
 
   List<TicketMessage> messages;
 
+  List<TicketImage> images;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is DeskTicket &&
     other.ticket == ticket &&
     other.user == user &&
-    _deepEquality.equals(other.messages, messages);
+    _deepEquality.equals(other.messages, messages) &&
+    _deepEquality.equals(other.images, images);
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (ticket.hashCode) +
     (user.hashCode) +
-    (messages.hashCode);
+    (messages.hashCode) +
+    (images.hashCode);
 
   @override
-  String toString() => 'DeskTicket[ticket=$ticket, user=$user, messages=$messages]';
+  String toString() => 'DeskTicket[ticket=$ticket, user=$user, messages=$messages, images=$images]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'ticket'] = this.ticket;
       json[r'user'] = this.user;
       json[r'messages'] = this.messages;
+      json[r'images'] = this.images;
     return json;
   }
 
@@ -66,6 +72,7 @@ class DeskTicket {
         assert(json[r'ticket'] != null, 'Required key "DeskTicket[ticket]" has a null value in JSON.');
         assert(json[r'user'] != null, 'Required key "DeskTicket[user]" has a null value in JSON.');
         assert(json[r'messages'] != null, 'Required key "DeskTicket[messages]" has a null value in JSON.');
+        assert(json[r'images'] != null, 'Required key "DeskTicket[images]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,6 +80,7 @@ class DeskTicket {
         ticket: Ticket.fromJson(json[r'ticket'])!,
         user: DeskTicketUser.fromJson(json[r'user'])!,
         messages: TicketMessage.listFromJson(json[r'messages']),
+        images: TicketImage.listFromJson(json[r'images']),
       );
     }
     return null;
@@ -123,6 +131,7 @@ class DeskTicket {
     'ticket',
     'user',
     'messages',
+    'images',
   };
 }
 

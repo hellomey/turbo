@@ -145,10 +145,10 @@ class RelightQueueBody extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 640),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(
-            HmSpace.xl,
+            HmSpace.lg,
             HmSpace.md,
+            HmSpace.lg,
             HmSpace.xl,
-            HmSpace.xxl,
           ),
           children: [
             Text(
@@ -226,10 +226,10 @@ class MistakesBody extends StatelessWidget {
     final drills = view.drills;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
-        HmSpace.xl,
+        HmSpace.lg,
         HmSpace.md,
+        HmSpace.lg,
         HmSpace.xl,
-        HmSpace.xxl,
       ),
       children: [
         // Warm light (BOLT-0117, design/ui/11).

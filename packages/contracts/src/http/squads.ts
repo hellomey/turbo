@@ -222,7 +222,7 @@ export const FocusSession = z
 export const CurrentFocus = z.object({ session: FocusSession.nullable() }).openapi("CurrentFocus");
 
 export const StartFocusBody = z
-  .object({ subject: z.string().min(2).max(40), mode: z.enum(["pomodoro", "stopwatch"]), plannedMinutes: z.int().min(5).max(240) })
+  .object({ subject: z.string().min(2).max(40), mode: z.enum(["pomodoro", "stopwatch"]), plannedMinutes: z.int().min(5).max(900) })
   .strict()
   .openapi("StartFocusBody");
 
@@ -280,5 +280,5 @@ export const UpdateTaskBody = z
   .strict()
   .openapi("UpdateTaskBody");
 
-export const FocusGoalBody = z.object({ dailyGoalMinutes: z.int().min(15).max(720) }).strict().openapi("FocusGoalBody");
+export const FocusGoalBody = z.object({ dailyGoalMinutes: z.int().min(15).max(900) }).strict().openapi("FocusGoalBody");
 export const FocusGoal = z.object({ dailyGoalMinutes: z.int() }).openapi("FocusGoal");

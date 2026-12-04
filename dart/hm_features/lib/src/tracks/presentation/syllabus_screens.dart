@@ -60,13 +60,19 @@ class SyllabusScreen extends ConsumerWidget {
               final lit = all.where((t) => t.lamp.lit).length;
               final ready = all.where((t) => t.hasLesson).length;
               return ListView(
-                padding: const EdgeInsets.all(HmSpace.lg),
+                padding: const EdgeInsets.fromLTRB(
+                  HmSpace.lg,
+                  HmSpace.md,
+                  HmSpace.lg,
+                  HmSpace.xl,
+                ),
                 children: [
                   HmCard(
+                    padding: const EdgeInsets.all(HmSpace.md),
                     color: context.tint(HmTint.amber),
                     child: Row(
                       children: [
-                        const HmMey(HmPic.meyReading, size: 80),
+                        const HmMey(HmPic.meyReading, size: 56),
                         const SizedBox(width: HmSpace.md),
                         Expanded(
                           child: Column(
@@ -82,10 +88,11 @@ class SyllabusScreen extends ConsumerWidget {
                                 '$lit lit by you · lessons ready for $ready',
                                 style: text.bodyMedium,
                               ),
-                              const SizedBox(height: HmSpace.xs),
                               Text(
-                                'Topics come from the official syllabus. Lessons are added as our team writes and checks them.',
-                                style: text.bodySmall,
+                                'From the official syllabus. Lessons are added as our team writes and checks them.',
+                                style: text.bodySmall?.copyWith(
+                                  color: p.textMuted,
+                                ),
                               ),
                             ],
                           ),
@@ -93,10 +100,10 @@ class SyllabusScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(height: HmSpace.lg),
+                  const SizedBox(height: HmSpace.md),
                   for (final s in m.subjects)
                     Card(
-                      margin: const EdgeInsets.only(bottom: HmSpace.md),
+                      margin: const EdgeInsets.only(bottom: HmSpace.sm),
                       clipBehavior: Clip.antiAlias,
                       child: ExpansionTile(
                         key: PageStorageKey('syl-${s.code}'),
@@ -114,6 +121,11 @@ class SyllabusScreen extends ConsumerWidget {
                           for (final t in s.topics)
                             ListTile(
                               dense: true,
+                              minVerticalPadding: 0,
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: HmSpace.md,
+                              ),
+                              minTileHeight: 48,
                               leading: Icon(
                                 t.lamp.gold
                                     ? Icons.workspace_premium_rounded

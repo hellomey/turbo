@@ -97,6 +97,8 @@ import {
   MyTickets,
   MyTicketThread,
   OpenTicketBody,
+  TicketImageUpload,
+  TicketImageUploadBody,
   ReplyDeleted,
   RevealedEmail,
   SavedReplies,
@@ -722,6 +724,14 @@ export const routes: HmRoute[] = [
     summary: "Ask for help. Billing requests start at high priority. Never include card details.",
     request: { headers: idempotency, body: json(OpenTicketBody) },
     responses: { 200: { description: "Opened", ...json(MyTicketThread) }, ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/support/images", tags: ["support"], operationId: "requestHelpImageUpload",
+    auth: "user", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 20, windowSeconds: 600 }],
+    summary: "A signed upload URL for one Help photo (jpeg, png or webp, up to 5 MB, up to 3 per request). Claimed when the request or reply is sent.",
+    request: { body: json(TicketImageUploadBody) },
+    responses: { 200: { description: "Upload ticket", ...json(TicketImageUpload) }, 422: err("IMAGE_UPLOAD_INVALID"), 503: err("IMAGE_UPLOADS_DISABLED"), ...authErrors },
   },
   {
     method: "get", path: "/v1/support/tickets", tags: ["support"], operationId: "myTickets",

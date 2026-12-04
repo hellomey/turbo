@@ -54,7 +54,40 @@ export interface InboxFilter {
   limit: number;
 }
 
+export const HELP_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+export const HELP_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+export const HELP_IMAGE_MAX_COUNT = 3;
+const UPLOAD_CLAIM_WINDOW_MS = 60 * 60 * 1000;
+const IMAGE_READ_TTL_S = 15 * 60;
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/** Private object storage for Help images (bucket help-images). Null when the server has none configured. */
+export interface HelpImageStorage {
+  signUpload(path: string): Promise<{ url: string; expiresAt: Date }>;
+  stat(path: string): Promise<{ bytes: number; contentType: string } | null>;
+  signRead(paths: string[], ttlSeconds: number): Promise<Map<string, string>>;
+}
+
+export interface TicketImageRow {
+  id: string;
+  userId: string;
+  ticketId: string | null;
+  path: string;
+  contentType: string;
+  bytes: number;
+  createdAt: Date;
+}
+
+export interface TicketImageView {
+  id: string;
+  url: string;
+}
+
 export interface SupportStore {
+  createImage(row: TicketImageRow): Promise<void>;
+  imagesByIds(userId: string, ids: string[]): Promise<TicketImageRow[]>;
+  claimImages(ticketId: string, ids: string[]): Promise<void>;
+  imagesOfTicket(ticketId: string): Promise<TicketImageRow[]>;
   create(input: { userId: string; subject: string; category: string; priority: string; body: string }, at: Date): Promise<TicketRow>;
   get(id: string): Promise<TicketRow | null>;
   messages(ticketId: string, includeNotes: boolean): Promise<MessageRow[]>;
@@ -89,6 +122,8 @@ export interface SupportDeps {
   audit: AuditApi;
   people: { person(userId: string): Promise<Person | null> };
   now: () => Date;
+  images?: HelpImageStorage | null;
+  newId?: () => string;
 }
 
 /** "h•••@gmail.com" */
@@ -107,11 +142,59 @@ function cleanBody(body: string) {
 
 // ------------------------------------------------------------------ aspirant side
 
-export async function openTicket(d: SupportDeps, userId: string, input: { subject: string; category: TicketCategory; body: string }) {
+/** A signed upload URL for one Help image. The server picks the path, so nobody can overwrite another person's file. */
+export async function requestImageUpload(d: SupportDeps, userId: string, input: { contentType: string; bytes: number }) {
+  if (!d.images || !d.newId) throw new DomainError("IMAGE_UPLOADS_DISABLED");
+  if (!(HELP_IMAGE_TYPES as readonly string[]).includes(input.contentType)) throw new DomainError("VALIDATION_FAILED", { field: "contentType" });
+  if (!Number.isInteger(input.bytes) || input.bytes < 1 || input.bytes > HELP_IMAGE_MAX_BYTES) throw new DomainError("VALIDATION_FAILED", { field: "bytes" });
+  const id = d.newId();
+  const path = `${userId}/${id}.${EXT[input.contentType]}`;
+  const signed = await d.images.signUpload(path);
+  await d.store.createImage({ id, userId, ticketId: null, path, contentType: input.contentType, bytes: input.bytes, createdAt: d.now() });
+  return { uploadId: id, uploadUrl: signed.url, expiresAt: signed.expiresAt.toISOString() };
+}
+
+/** Checks each upload is mine, unused, recent, and that what landed in storage is an allowed type and size. */
+async function checkImages(d: SupportDeps, userId: string, imageIds: readonly string[]): Promise<string[]> {
+  if (!imageIds.length) return [];
+  if (!d.images) throw new DomainError("IMAGE_UPLOADS_DISABLED");
+  const ids = [...new Set(imageIds)];
+  if (ids.length !== imageIds.length || ids.length > HELP_IMAGE_MAX_COUNT) throw new DomainError("VALIDATION_FAILED", { field: "imageIds" });
+  const rows = new Map((await d.store.imagesByIds(userId, ids)).map((r) => [r.id, r]));
+  const now = d.now().getTime();
+  for (const [index, id] of ids.entries()) {
+    const r = rows.get(id);
+    if (!r || r.userId !== userId || r.ticketId || now - r.createdAt.getTime() > UPLOAD_CLAIM_WINDOW_MS) {
+      throw new DomainError("IMAGE_UPLOAD_INVALID", { field: "imageIds", index });
+    }
+    const st = await d.images.stat(r.path);
+    if (!st || st.bytes < 1 || st.bytes > HELP_IMAGE_MAX_BYTES || !(HELP_IMAGE_TYPES as readonly string[]).includes(st.contentType)) {
+      throw new DomainError("IMAGE_UPLOAD_INVALID", { field: "imageIds", index });
+    }
+  }
+  return ids;
+}
+
+/** Signed, short-lived read links for a ticket's images. Without storage, or when signing fails, there are none. */
+export async function ticketImages(d: SupportDeps, ticketId: string): Promise<TicketImageView[]> {
+  if (!d.images) return [];
+  const rows = await d.store.imagesOfTicket(ticketId);
+  if (!rows.length) return [];
+  const urls = await d.images.signRead(rows.map((r) => r.path), IMAGE_READ_TTL_S);
+  return rows.flatMap((r) => {
+    const url = urls.get(r.path);
+    return url ? [{ id: r.id, url }] : [];
+  });
+}
+
+export async function openTicket(d: SupportDeps, userId: string, input: { subject: string; category: TicketCategory; body: string; imageIds?: readonly string[] }) {
   const subject = input.subject.trim();
   if (subject.length < 3) throw new DomainError("VALIDATION_FAILED", { field: "subject" });
   const priority = input.category === "billing" ? "high" : "normal";
-  const t = await d.store.create({ userId, subject, category: input.category, priority, body: cleanBody(input.body) }, d.now());
+  const body = cleanBody(input.body);
+  const imageIds = await checkImages(d, userId, input.imageIds ?? []);
+  const t = await d.store.create({ userId, subject, category: input.category, priority, body }, d.now());
+  if (imageIds.length) await d.store.claimImages(t.id, imageIds);
   return t;
 }
 
@@ -127,11 +210,15 @@ async function ownTicket(d: SupportDeps, userId: string, id: string) {
 
 export async function myTicket(d: SupportDeps, userId: string, id: string) {
   const t = await ownTicket(d, userId, id);
-  return { ticket: t, messages: await d.store.messages(id, false) };
+  return { ticket: t, messages: await d.store.messages(id, false), images: await ticketImages(d, id) };
 }
 
-export async function userReply(d: SupportDeps, userId: string, id: string, body: string) {
+export async function userReply(d: SupportDeps, userId: string, id: string, body: string, imageIds: readonly string[] = []) {
   const t = await ownTicket(d, userId, id);
+  const claimed = await checkImages(d, userId, imageIds);
+  const existing = claimed.length ? (await d.store.imagesOfTicket(id)).length : 0;
+  if (existing + claimed.length > HELP_IMAGE_MAX_COUNT) throw new DomainError("VALIDATION_FAILED", { field: "imageIds" });
+  if (claimed.length) await d.store.claimImages(id, claimed);
   const at = d.now();
   await d.store.addMessage(id, userId, "user", cleanBody(body), at);
   // A reply reopens a solved ticket.
@@ -193,6 +280,7 @@ export async function ticketDetail(d: SupportDeps, id: string) {
     ticket: { ...t, userName: p?.displayName ?? "Aspirant" },
     user: { displayName: p?.displayName ?? "Aspirant", maskedEmail: maskEmail(p?.email ?? null), joinedAt: p?.joinedAt ?? null },
     messages: await d.store.messages(id, true),
+    images: await ticketImages(d, id),
   };
 }
 
