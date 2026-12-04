@@ -25,7 +25,15 @@ class DirectChatSettingsBody {
   ///
   bool? muted;
 
-  DirectChatSettingsBodyDisappearSecondsEnum? disappearSeconds;
+  /// Minimum value: 0
+  /// Maximum value: 604800
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  int? disappearSeconds;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is DirectChatSettingsBody &&
@@ -76,7 +84,7 @@ class DirectChatSettingsBody {
 
       return DirectChatSettingsBody(
         muted: mapValueOfType<bool>(json, r'muted'),
-        disappearSeconds: DirectChatSettingsBodyDisappearSecondsEnum.parse('${json[r'disappearSeconds']}'),
+        disappearSeconds: mapValueOfType<int>(json, r'disappearSeconds'),
       );
     }
     return null;
@@ -126,81 +134,4 @@ class DirectChatSettingsBody {
   static const requiredKeys = <String>{
   };
 }
-
-
-class DirectChatSettingsBodyDisappearSecondsEnum {
-  /// Instantiate a new enum with the provided [value].
-  const DirectChatSettingsBodyDisappearSecondsEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final num value;
-
-  @override
-  String toString() => value.toString();
-
-  num toJson() => value;
-
-  static const n0 = DirectChatSettingsBodyDisappearSecondsEnum._('0');
-  static const n86400 = DirectChatSettingsBodyDisappearSecondsEnum._('86400');
-  static const n604800 = DirectChatSettingsBodyDisappearSecondsEnum._('604800');
-
-  /// List of all possible values in this [enum][DirectChatSettingsBodyDisappearSecondsEnum].
-  static const values = <DirectChatSettingsBodyDisappearSecondsEnum>[
-    n0,
-    n86400,
-    n604800,
-  ];
-
-  static DirectChatSettingsBodyDisappearSecondsEnum? fromJson(dynamic value) => DirectChatSettingsBodyDisappearSecondsEnumTypeTransformer().decode(value);
-
-  static List<DirectChatSettingsBodyDisappearSecondsEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <DirectChatSettingsBodyDisappearSecondsEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = DirectChatSettingsBodyDisappearSecondsEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [DirectChatSettingsBodyDisappearSecondsEnum] to num,
-/// and [decode] dynamic data back to [DirectChatSettingsBodyDisappearSecondsEnum].
-class DirectChatSettingsBodyDisappearSecondsEnumTypeTransformer {
-  factory DirectChatSettingsBodyDisappearSecondsEnumTypeTransformer() => _instance ??= const DirectChatSettingsBodyDisappearSecondsEnumTypeTransformer._();
-
-  const DirectChatSettingsBodyDisappearSecondsEnumTypeTransformer._();
-
-  num encode(DirectChatSettingsBodyDisappearSecondsEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a DirectChatSettingsBodyDisappearSecondsEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  DirectChatSettingsBodyDisappearSecondsEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case '0': return DirectChatSettingsBodyDisappearSecondsEnum.n0;
-        case '86400': return DirectChatSettingsBodyDisappearSecondsEnum.n86400;
-        case '604800': return DirectChatSettingsBodyDisappearSecondsEnum.n604800;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [DirectChatSettingsBodyDisappearSecondsEnumTypeTransformer] instance.
-  static DirectChatSettingsBodyDisappearSecondsEnumTypeTransformer? _instance;
-}
-
 
