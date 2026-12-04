@@ -29,8 +29,25 @@ model PostComment {
   body      String
   hiddenAt  DateTime?
   createdAt DateTime  @default(now())
+  /// The top-level comment this replies under. Threads are one level deep, so this is never itself a reply.
+  parentCommentId String? @db.Uuid
+  /// Who the reply answers (shown as "@name"); may be the author of another reply in the same thread.
+  replyToUserId   String? @db.Uuid
+  likeCount       Int     @default(0)
+  /// Live (not hidden) replies, kept on the top-level comment.
+  replyCount      Int     @default(0)
 
   @@index([postId, createdAt])
+  @@index([parentCommentId, createdAt])
+}
+
+model PostCommentLike {
+  commentId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@id([commentId, userId])
+  @@index([userId])
 }
 
 model PostLike {

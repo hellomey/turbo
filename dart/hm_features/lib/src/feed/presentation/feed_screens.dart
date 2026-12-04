@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +15,8 @@ import '../../profile/presentation/name_screen.dart' show NameScreen;
 import '../../social/application/follow_state_provider.dart';
 import '../../social/presentation/follow_state_button.dart';
 import '../../social/presentation/new_message_screen.dart' show startDirectChat;
+import 'comment_thread.dart';
+import '../application/comment_thread_controller.dart';
 import 'post_card.dart';
 import 'profile_parts.dart';
 
@@ -91,40 +92,121 @@ class FeedSliver extends ConsumerWidget {
   }
 }
 
-/// One post with its comments.
+/// One post with its comments as a thread. [focusCommentId] (from an activity row) opens the thread holding that
+/// comment and scrolls to it.
 class PostScreen extends ConsumerStatefulWidget {
-  const PostScreen({super.key, required this.postId});
+  const PostScreen({super.key, required this.postId, this.focusCommentId});
 
   final String postId;
+  final String? focusCommentId;
 
   @override
   ConsumerState<PostScreen> createState() => _PostScreenState();
 }
 
 class _PostScreenState extends ConsumerState<PostScreen> {
-  final _reply = TextEditingController();
+  final _input = TextEditingController();
+  final _focus = FocusNode();
+  final _keys = <String, GlobalKey>{};
   bool _sending = false;
+  bool _revealed = false;
+  CommentView? _replyTo;
+  String? _prefill;
+  String? _highlight;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focusCommentId != null) {
+      ref.listenManual(commentThreadProvider(widget.postId), (_, next) {
+        if (next.hasValue && !_revealed) {
+          _revealed = true;
+          _reveal(widget.focusCommentId!);
+        }
+      }, fireImmediately: true);
+    }
+  }
 
   @override
   void dispose() {
-    _reply.dispose();
+    _input.dispose();
+    _focus.dispose();
     super.dispose();
   }
 
+  GlobalKey _keyFor(String id) => _keys.putIfAbsent(id, GlobalKey.new);
+
+  Future<void> _reveal(String id) async {
+    final found = await ref
+        .read(commentThreadProvider(widget.postId).notifier)
+        .reveal(id);
+    if (!mounted) return;
+    if (!found) {
+      HmToast.of(context).show('That comment is no longer there.');
+      return;
+    }
+    setState(() => _highlight = id);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _keys[id]?.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(
+          ctx,
+          alignment: 0.3,
+          duration: HmModes.reduceMotion(ctx)
+              ? Duration.zero
+              : const Duration(milliseconds: 250),
+        );
+      }
+    });
+    Future<void>.delayed(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _highlight = null);
+    });
+  }
+
+  /// Reply under a comment: fills "@name " and moves to the input. A reply to a reply names that person.
+  void _startReply(CommentView target) {
+    final prefill = '@${CommentView.handleOf(target.author.name)} ';
+    setState(() {
+      _replyTo = target;
+      _prefill = prefill;
+      _input.value = TextEditingValue(
+        text: prefill,
+        selection: TextSelection.collapsed(offset: prefill.length),
+      );
+    });
+    _focus.requestFocus();
+  }
+
+  void _cancelReply() {
+    setState(() {
+      if (_input.text == _prefill) _input.clear();
+      _replyTo = null;
+      _prefill = null;
+    });
+  }
+
   Future<void> _send() async {
-    final body = _reply.text.trim();
-    if (body.isEmpty) return;
+    final body = _input.text.trim();
+    final prefill = _prefill?.trim();
+    if (body.isEmpty || body == prefill) {
+      HmToast.of(context).show(
+        _replyTo == null ? 'Write a comment first.' : 'Write your reply first.',
+      );
+      return;
+    }
+    final toast = HmToast.of(context);
     setState(() => _sending = true);
     try {
-      await ref.read(hmApiProvider).addComment(widget.postId, body);
-      _reply.clear();
-      ref
-        ..invalidate(commentsProvider(widget.postId))
-        ..invalidate(postProvider(widget.postId));
+      await ref
+          .read(commentThreadProvider(widget.postId).notifier)
+          .send(body, replyTo: _replyTo);
+      if (!mounted) return;
+      _input.clear();
+      _replyTo = null;
+      _prefill = null;
+      ref.invalidate(postProvider(widget.postId));
     } on Object catch (e) {
-      if (mounted) {
-        HmToast.of(context).failure(e);
-      }
+      toast.failure(e);
     }
     if (mounted) setState(() => _sending = false);
   }
@@ -132,7 +214,6 @@ class _PostScreenState extends ConsumerState<PostScreen> {
   @override
   Widget build(BuildContext context) {
     final post = ref.watch(postProvider(widget.postId));
-    final comments = ref.watch(commentsProvider(widget.postId));
     final text = Theme.of(context).textTheme;
     return HmScreen(
       title: 'Post',
@@ -147,136 +228,33 @@ class _PostScreenState extends ConsumerState<PostScreen> {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.all(HmSpace.lg),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   PostCard(post: p, openable: false),
                   const SizedBox(height: HmSpace.lg),
                   Text('Comments', style: text.titleMedium),
                   const SizedBox(height: HmSpace.sm),
-                  ...comments.when(
-                    loading: () => [const LinearProgressIndicator()],
-                    error: (e, _) => [Text(messageOf(e))],
-                    data: (list) => list.isEmpty
-                        ? [
-                            Padding(
-                              padding: const EdgeInsets.all(HmSpace.lg),
-                              child: Column(
-                                children: [
-                                  const HmMey(HmPic.meyThink, size: 90),
-                                  const SizedBox(height: HmSpace.sm),
-                                  Text(
-                                    p.kind == 'doubt'
-                                        ? 'No answers yet. Know it? Help a mate.'
-                                        : 'No comments yet.',
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ]
-                        : [
-                            for (final c in list)
-                              _CommentTile(comment: c, postId: p.id),
-                          ],
+                  CommentsSection(
+                    postId: p.id,
+                    isDoubt: p.kind == 'doubt',
+                    onReply: _startReply,
+                    keyFor: _keyFor,
+                    highlightId: _highlight,
                   ),
                 ],
               ),
             ),
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  HmSpace.md,
-                  HmSpace.xs,
-                  HmSpace.md,
-                  HmSpace.sm,
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('comment-input'),
-                        controller: _reply,
-                        maxLength: 600,
-                        minLines: 1,
-                        maxLines: 4,
-                        decoration: const InputDecoration(
-                          hintText: 'Write a comment',
-                          counterText: '',
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      key: const Key('comment-send'),
-                      tooltip: 'Send',
-                      onPressed: _sending ? null : _send,
-                      icon: const Icon(Icons.send_rounded),
-                    ),
-                  ],
-                ),
-              ),
+            CommentComposer(
+              controller: _input,
+              focusNode: _focus,
+              replyingTo: _replyTo,
+              onCancelReply: _cancelReply,
+              sending: _sending,
+              onSend: _send,
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _CommentTile extends ConsumerWidget {
-  const _CommentTile({required this.comment, required this.postId});
-
-  final CommentView comment;
-  final String postId;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final text = Theme.of(context).textTheme;
-    final p = context.hm;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: HmAvatar(
-        avatarKey: comment.author.avatarKey,
-        name: comment.author.name,
-        size: 36,
-        ring: false,
-      ),
-      title: Text(
-        '${comment.author.name} · ${ago(comment.createdAt, DateTime.now())}',
-        style: text.labelLarge,
-      ),
-      subtitle: Text(
-        comment.body,
-        style: text.bodyMedium?.copyWith(color: p.text),
-      ),
-      trailing: IconButton(
-        tooltip: comment.isMine ? 'Delete comment' : 'Report comment',
-        icon: Icon(
-          comment.isMine ? Icons.delete_outline_rounded : Icons.flag_outlined,
-          size: 20,
-        ),
-        onPressed: () async {
-          String? msg;
-          if (comment.isMine) {
-            try {
-              await ref.read(hmApiProvider).deleteComment(comment.id);
-              ref
-                ..invalidate(commentsProvider(postId))
-                ..invalidate(postProvider(postId));
-              msg = 'Comment deleted.';
-            } on Object catch (e) {
-              msg = messageOf(e);
-            }
-          } else {
-            final reason = await pickReportReason(context);
-            if (reason == null) return;
-            msg = await ref
-                .read(postActionsProvider)
-                .report('post_comment', comment.id, reason);
-          }
-          if (msg != null && context.mounted) {
-            HmToast.of(context).show(msg);
-          }
-        },
       ),
     );
   }

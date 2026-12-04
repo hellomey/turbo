@@ -18,8 +18,8 @@ async function call(operationId: string, auth: AuthContext) {
 }
 
 const expected: Record<string, string[]> = {
-  "feed: no posting, commenting, reposting, sharing, liking or following": ["createPost", "sharePost", "repost", "addComment", "likePost", "followPerson"],
   "no direct messages (r29)": ["listDirectChats", "openDirectChat", "listDirectMessages", "sendDirectMessage", "markDirectChatRead", "updateDirectChat", "deleteDirectChat", "reportDirectMessage", "createDirectChatImageUpload", "pinDirectMessage", "reactToDirectMessage", "starDirectMessage", "deleteDirectMessage"],
+  "feed: no posting, commenting, reposting, sharing, liking or following": ["createPost", "sharePost", "repost", "addComment", "addReply", "likeComment", "likePost", "followPerson"],
   "no suggested accounts, privacy switches or follow requests (r29)": ["listSuggestedPeople", "getMySocialSettings", "putMySocialSettings", "listFollowRequests", "getFollowRequestCount", "answerFollowRequest"],
   "no search by name": ["search"],
   "no public profile": ["getPublicProfile"],

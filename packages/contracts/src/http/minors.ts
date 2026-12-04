@@ -15,6 +15,8 @@ export const MINOR_BLOCKED_OPERATIONS = {
   editPost: "feed_write",
   boostPost: "feed_write",
   addComment: "feed_write",
+  addReply: "feed_write",
+  likeComment: "feed_write",
   likePost: "feed_write",
   reactToPost: "feed_write",
   createPostUpload: "feed_write",

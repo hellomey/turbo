@@ -379,6 +379,32 @@ export async function notifyPostActivity(d: NotificationsDeps, a: { kind: "react
   return { notice: !!created };
 }
 
+/**
+ * Someone answered my comment (`reply`) or @mentioned me in a comment (`mention`): one inbox row, no push. The row carries
+ * a short snippet of the comment and opens the thread at that comment. One row per person per comment.
+ */
+export async function notifyCommentActivity(
+  d: NotificationsDeps,
+  a: { kind: "reply" | "mention"; actorId: string; recipientId: string; postId: string; commentId: string; snippet: string; actorName: string },
+) {
+  if (a.actorId === a.recipientId) return { notice: false };
+  const name = a.actorName.trim().slice(0, NAME_MAX) || "A learner";
+  const snippet = a.snippet.replace(/\s+/g, " ").trim().slice(0, 80);
+  const kind = a.kind === "reply" ? "comment_reply" : "comment_mention";
+  const verb = a.kind === "reply" ? "replied to your comment" : "mentioned you in a comment";
+  const created = await inbox(d).create({
+    userId: a.recipientId,
+    kind,
+    actorId: a.actorId,
+    title: name,
+    body: snippet ? `${name} ${verb}: ${snippet}` : `${name} ${verb}.`,
+    route: `/post/${a.postId}?comment=${a.commentId}`,
+    dedupeKey: `${kind}:${a.commentId}:${a.recipientId}`,
+    createdAt: d.clock.now(),
+  });
+  return { notice: !!created };
+}
+
 /** The owner of a private account accepted: tell the person who asked. Inbox only, once per pair. */
 export async function notifyFollowAccepted(d: NotificationsDeps, a: { ownerId: string; requesterId: string; ownerName: string }) {
   const name = a.ownerName.trim().slice(0, NAME_MAX) || "A learner";
