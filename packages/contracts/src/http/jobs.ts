@@ -23,6 +23,7 @@ export const JOB_NAMES = [
   "analytics-rollup",
   "engagement-refresh",
   "build-mocks",
+  "purge-direct-messages",
 ] as const;
 export const JobName = z.enum(JOB_NAMES);
 

@@ -3009,6 +3009,117 @@ class HmApi {
   Future<void> markSquadRead(String squadId) =>
       _write('POST', '/v1/squads/$squadId/read', null);
 
+  // ------------------------------------------------------------------ direct messages and private accounts (r29)
+
+  /// `GET /v1/chats/direct` (contract `DirectChatInbox`): my one-to-one chats, newest first.
+  Future<Map<String, dynamic>> directChats() async =>
+      _map(await _get('/v1/chats/direct'));
+
+  /// `POST /v1/chats/direct` (contract `DirectChatSummary`): opens or starts my chat with [userId].
+  /// `DM_NOT_ALLOWED` when they do not follow each other and the person does not take messages from anyone.
+  Future<Map<String, dynamic>> openDirectChat(String userId) async =>
+      _map(await _write('POST', '/v1/chats/direct', {'userId': userId}));
+
+  /// `GET /v1/chats/direct/{id}/messages` (contract `DirectMessages`): [after] is an ISO time.
+  Future<Map<String, dynamic>> directMessages(
+    String chatId, {
+    String? after,
+  }) async => _map(
+    await _get(
+      '/v1/chats/direct/${Uri.encodeComponent(chatId)}/messages${_query({'after': after})}',
+    ),
+  );
+
+  /// `POST /v1/chats/direct/{id}/messages` (contract `DirectMessageView`).
+  Future<Map<String, dynamic>> sendDirectMessage(
+    String chatId,
+    String body,
+  ) async => _map(
+    await _write(
+      'POST',
+      '/v1/chats/direct/${Uri.encodeComponent(chatId)}/messages',
+      {'body': body},
+    ),
+  );
+
+  /// `POST /v1/chats/direct/{id}/read`
+  Future<void> markDirectChatRead(String chatId) => _write(
+    'POST',
+    '/v1/chats/direct/${Uri.encodeComponent(chatId)}/read',
+    null,
+  );
+
+  /// `POST /v1/chats/direct/{id}/settings` (contract `DirectChatSettings`). [disappearSeconds]: 0, 86400 or 604800.
+  Future<Map<String, dynamic>> updateDirectChat(
+    String chatId, {
+    bool? muted,
+    int? disappearSeconds,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/chats/direct/${Uri.encodeComponent(chatId)}/settings',
+      {'muted': ?muted, 'disappearSeconds': ?disappearSeconds},
+    ),
+  );
+
+  /// `DELETE /v1/chats/direct/{id}`: clears the chat for me only.
+  Future<void> deleteDirectChat(String chatId) =>
+      _write('DELETE', '/v1/chats/direct/${Uri.encodeComponent(chatId)}', null);
+
+  /// `POST /v1/chats/direct/messages/{id}/report`
+  Future<void> reportDirectMessage(
+    String messageId,
+    String reason, {
+    String? note,
+  }) => _write(
+    'POST',
+    '/v1/chats/direct/messages/${Uri.encodeComponent(messageId)}/report',
+    {'reason': reason, 'note': ?note},
+  );
+
+  /// `GET /v1/people/suggested` (contract `PersonPage`): real adult accounts, same exam first.
+  Future<Map<String, dynamic>> suggestedPeople() async =>
+      _map(await _get('/v1/people/suggested'));
+
+  /// `GET /v1/me/social` (contract `SocialSettings`).
+  Future<Map<String, dynamic>> mySocial() async =>
+      _map(await _get('/v1/me/social'));
+
+  /// `PUT /v1/me/social`: only the fields given change.
+  Future<Map<String, dynamic>> putMySocial({
+    String? bio,
+    bool? isPrivate,
+    bool? allowDmFromAnyone,
+  }) async => _map(
+    await _write('PUT', '/v1/me/social', {
+      'bio': ?bio,
+      'isPrivate': ?isPrivate,
+      'allowDmFromAnyone': ?allowDmFromAnyone,
+    }),
+  );
+
+  /// `GET /v1/me/follow-requests` (contract `PersonPage`): people waiting for my answer.
+  Future<Map<String, dynamic>> followRequests({String? cursor}) async =>
+      _map(await _get('/v1/me/follow-requests${_query({'cursor': cursor})}'));
+
+  /// `GET /v1/me/follow-requests/count`
+  Future<int> followRequestCount() async =>
+      (_map(await _get('/v1/me/follow-requests/count'))['count'] as num?)
+          ?.toInt() ??
+      0;
+
+  /// `POST /v1/me/follow-requests/{userId}`: accept (they follow me) or reject.
+  Future<Map<String, dynamic>> answerFollowRequest(
+    String userId, {
+    required bool accept,
+  }) async => _map(
+    await _write(
+      'POST',
+      '/v1/me/follow-requests/${Uri.encodeComponent(userId)}',
+      {'accept': accept},
+    ),
+  );
+
   /// `GET /v1/rankings` (contract `Rankings`). board hours | points, period week | month,
   /// scope exam | district | squad | all.
   Future<Map<String, dynamic>> rankings({

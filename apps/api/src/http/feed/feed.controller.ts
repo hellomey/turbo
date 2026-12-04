@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Query, Req } from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, Inject, Param, Post, Put, Query, Req } from "@nestjs/common";
 import {
   CommentBody,
   CreatePostBody,
@@ -6,9 +6,11 @@ import {
   DeskFeedHideBody,
   DeskFeedQuery,
   FeedQuery,
+  FollowRequestAnswerBody,
   PageQuery,
   PostUploadBody,
   PostViewsBody,
+  PutSocialSettingsBody,
   ReactBody,
   ReportPostBody,
   SearchQuery,
@@ -193,6 +195,39 @@ export class FeedController {
   @HttpCode(200)
   follow(@Req() req: HmRequest, @Param("userId") id: string, @Body() body: unknown) {
     return this.feed.follow(requireAuth(req).userId, parse(Uuid, id), parse(ToggleBody, body).on);
+  }
+
+  @Get("v1/people/suggested")
+  suggested(@Req() req: HmRequest) {
+    return this.feed.suggested(requireAuth(req).userId);
+  }
+
+  @Get("v1/me/social")
+  mySocial(@Req() req: HmRequest) {
+    return this.feed.mySocial(requireAuth(req).userId);
+  }
+
+  @Put("v1/me/social")
+  @HttpCode(200)
+  saveSocial(@Req() req: HmRequest, @Body() body: unknown) {
+    return this.feed.saveSocial(requireAuth(req).userId, parse(PutSocialSettingsBody, body));
+  }
+
+  @Get("v1/me/follow-requests")
+  followRequests(@Req() req: HmRequest, @Query() query: unknown) {
+    const q = parse(PageQuery, query);
+    return this.feed.followRequests(requireAuth(req).userId, { cursor: q.cursor ?? null, limit: q.limit });
+  }
+
+  @Get("v1/me/follow-requests/count")
+  async followRequestCount(@Req() req: HmRequest) {
+    return { count: await this.feed.followRequestCount(requireAuth(req).userId) };
+  }
+
+  @Post("v1/me/follow-requests/:userId")
+  @HttpCode(200)
+  answerFollowRequest(@Req() req: HmRequest, @Param("userId") id: string, @Body() body: unknown) {
+    return this.feed.answerFollowRequest(requireAuth(req).userId, parse(Uuid, id), parse(FollowRequestAnswerBody, body).accept);
   }
 
   @Get("v1/people/:userId")

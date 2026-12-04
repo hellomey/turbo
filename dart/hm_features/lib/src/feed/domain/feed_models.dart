@@ -1,17 +1,42 @@
 import 'package:flutter/foundation.dart';
 
+/// How I follow someone. `requested` means they have a private account and have not answered yet.
+enum FollowState {
+  none,
+  following,
+  requested;
+
+  static FollowState parse(Object? v) => switch (v) {
+    'following' => FollowState.following,
+    'requested' => FollowState.requested,
+    _ => FollowState.none,
+  };
+}
+
 @immutable
 class PersonView {
-  const PersonView({required this.id, required this.name, this.avatarKey});
+  const PersonView({
+    required this.id,
+    required this.name,
+    this.avatarKey,
+    this.followState = FollowState.none,
+  });
 
   final String id;
   final String name;
   final String? avatarKey;
 
+  /// Present on search results, suggestions and follow requests; `none` elsewhere.
+  final FollowState followState;
+
+  PersonView withFollowState(FollowState s) =>
+      PersonView(id: id, name: name, avatarKey: avatarKey, followState: s);
+
   static PersonView fromJson(Map<String, dynamic> j) => PersonView(
     id: '${j['id']}',
     name: '${j['displayName'] ?? 'Learner'}',
     avatarKey: j['avatarKey'] as String?,
+    followState: FollowState.parse(j['followState']),
   );
 }
 
@@ -249,6 +274,11 @@ class ProfileView {
     required this.isMe,
     required this.recentPosts,
     this.trackCode,
+    this.followState = FollowState.none,
+    this.bio = '',
+    this.isPrivate = false,
+    this.canMessage = false,
+    this.postsHidden = false,
   });
 
   final PersonView person;
@@ -260,6 +290,17 @@ class ProfileView {
   final List<PostView> recentPosts;
   final String? trackCode;
 
+  /// Drives the Follow, Requested and Following button.
+  final FollowState followState;
+  final String bio;
+  final bool isPrivate;
+
+  /// True when I may start or continue a message chat with them.
+  final bool canMessage;
+
+  /// A private account I am not following: no posts are shown, only counts.
+  final bool postsHidden;
+
   static ProfileView fromJson(Map<String, dynamic> j) => ProfileView(
     person: PersonView.fromJson(j),
     followers: (j['followers'] as num?)?.toInt() ?? 0,
@@ -268,6 +309,15 @@ class ProfileView {
     followedByMe: j['followedByMe'] == true,
     isMe: j['isMe'] == true,
     trackCode: j['trackCode'] as String?,
+    followState: j['followState'] != null
+        ? FollowState.parse(j['followState'])
+        : (j['followedByMe'] == true
+              ? FollowState.following
+              : FollowState.none),
+    bio: '${j['bio'] ?? ''}',
+    isPrivate: j['isPrivate'] == true,
+    canMessage: j['canMessage'] == true,
+    postsHidden: j['postsHidden'] == true,
     recentPosts: [
       for (final p in (j['recentPosts'] as List? ?? const []))
         PostView.fromJson(Map<String, dynamic>.from(p as Map)),

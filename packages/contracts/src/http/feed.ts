@@ -147,6 +147,9 @@ export const ReportPostBody = z
   .strict()
   .openapi("ReportPostBody");
 
+/** My follow of someone: none, following, or requested (they have a private account and have not answered). */
+export const FollowState = z.enum(["none", "following", "requested"]).openapi("FollowState");
+
 export const PublicProfile = z
   .object({
     id: z.uuid(),
@@ -158,6 +161,15 @@ export const PublicProfile = z
     following: z.int(),
     posts: z.int(),
     followedByMe: z.boolean(),
+    /** Drives the Follow, Requested and Following button. */
+    followState: FollowState,
+    /** Short bio, empty when they wrote none. */
+    bio: z.string(),
+    isPrivate: z.boolean(),
+    /** True when I may start or continue a message chat with them. */
+    canMessage: z.boolean(),
+    /** True for a private account I have not been accepted by: no posts are shown. */
+    postsHidden: z.boolean(),
     isMe: z.boolean(),
     recentPosts: z.array(FeedPost),
   })
@@ -171,9 +183,12 @@ export const PersonRow = z
     avatarId: z.int().nullable(),
     avatarSeed: z.string().nullable().optional(),
     avatarStyle: z.string().nullable().optional(),
+    avatarKey: z.string().nullable().optional(),
     /** Their exam, when they have chosen one. */
     trackCode: z.string().nullable(),
     followedByMe: z.boolean(),
+    /** Present on follow requests and suggestions so the button can say Requested. */
+    followState: FollowState.optional(),
     isMe: z.boolean(),
   })
   .openapi("PersonRow");
@@ -186,9 +201,34 @@ export const SearchQuery = z.object({
   type: z.enum(["all", "people", "posts"]).default("all"),
 });
 
+/** A person in search results: name, avatar and how I follow them, so each row has a working Follow button. */
+export const SearchPerson = z
+  .object({
+    id: z.uuid(),
+    displayName: z.string(),
+    avatarId: z.int().nullable(),
+    avatarKey: z.string().nullable().optional(),
+    followState: FollowState,
+  })
+  .openapi("SearchPerson");
+
 export const SearchResult = z
-  .object({ people: z.array(PostAuthor), posts: z.array(FeedPost) })
+  .object({ people: z.array(SearchPerson), posts: z.array(FeedPost) })
   .openapi("SearchResult");
+
+/** My own bio and privacy switches (r29). Private account and messages from anyone both start off. */
+export const SocialSettings = z
+  .object({ bio: z.string().max(160), isPrivate: z.boolean(), allowDmFromAnyone: z.boolean() })
+  .openapi("SocialSettings");
+
+export const PutSocialSettingsBody = z
+  .object({ bio: z.string().max(160).optional(), isPrivate: z.boolean().optional(), allowDmFromAnyone: z.boolean().optional() })
+  .strict()
+  .openapi("PutSocialSettingsBody");
+
+export const FollowRequestAnswerBody = z.object({ accept: z.boolean() }).strict().openapi("FollowRequestAnswerBody");
+export const FollowRequestAnswer = z.object({ accepted: z.boolean() }).openapi("FollowRequestAnswer");
+export const FollowRequestCount = z.object({ count: z.int() }).openapi("FollowRequestCount");
 
 export const Deleted = z.object({ deleted: z.boolean() }).openapi("Deleted");
 export const ReportedResult = z.object({ reported: z.boolean(), caseId: z.uuid() }).openapi("ReportedResult");

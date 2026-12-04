@@ -87,6 +87,10 @@ export interface NotificationsApi {
   markNoticesRead(userId: string): ReturnType<typeof svc.markNoticesRead>;
   /** A new follower: inbox row plus push, once per follower pair. */
   notifyNewFollower(a: { followerId: string; followeeId: string; followerName: string }): ReturnType<typeof svc.notifyNewFollower>;
+  /** A follow request to a private account (r29): inbox row for the owner, no push. */
+  notifyFollowRequest(a: { requesterId: string; ownerId: string; requesterName: string }): ReturnType<typeof svc.notifyFollowRequest>;
+  /** The owner accepted (r29): inbox row for the person who asked. */
+  notifyFollowAccepted(a: { ownerId: string; requesterId: string; ownerName: string }): ReturnType<typeof svc.notifyFollowAccepted>;
 }
 
 export type NotificationsModuleDeps = (
@@ -150,6 +154,8 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
     unreadNotices: (u) => svc.unreadNotices(d, u),
     markNoticesRead: (u) => svc.markNoticesRead(d, u),
     notifyNewFollower: (a) => svc.notifyNewFollower(d, a),
+    notifyFollowRequest: (a) => svc.notifyFollowRequest(d, a),
+    notifyFollowAccepted: (a) => svc.notifyFollowAccepted(d, a),
     deliverNudge: (a) => svc.deliverNudge(d, a),
     openNotice: (u, id) => svc.openNotice(d, u, id),
   };

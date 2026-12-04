@@ -104,10 +104,10 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`billing`](../../packages/domain/src/modules/billing/MODULE.md) | 3 | 90% | yes | Product, Purchase, Entitlement, Refund, Gift, RazorpayOrder | economy, audit |
 | [`economy`](../../packages/domain/src/modules/economy/MODULE.md) | 3 | 90% | yes | SparksLedger, PointsLedger, TrophyLedger, CosmeticItem, UserCosmetic, UserEquipped, CheckInTrack, Season, SeasonPassProgress, XpAward, UserTrophy, LeaderboardOptIn | audit, liveops |
 | [`games`](../../packages/domain/src/modules/games/MODULE.md) | 3 | 90% | yes | GameRoom, GameResult, OddsConfig (versioned), League, Trophy, DailySpin, ConfidenceDuel | content, economy, liveops |
-| [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge | moderation |
+| [`squads`](../../packages/domain/src/modules/squads/MODULE.md) | 3 | 70% | — | Squad, SquadMember, ChatMessage, SquadNudge, DirectChat, DirectChatMember, DirectMessage | moderation |
 | [`analytics`](../../packages/domain/src/modules/analytics/MODULE.md) | 4 | 80% | — | AnalyticsEvent, AnalyticsActiveDay, AnalyticsCohort, AnalyticsDaily | — |
 | [`engagement`](../../packages/domain/src/modules/engagement/MODULE.md) | 4 | 90% | — | NotifyTemplate, EngagementProfile, Milestone | — |
-| [`feed`](../../packages/domain/src/modules/feed/MODULE.md) | 4 | 80% | — | Post, PostComment, PostLike, PostSave, Follow, PostReaction, PostUpload, PostImage, PostView | moderation |
+| [`feed`](../../packages/domain/src/modules/feed/MODULE.md) | 4 | 80% | — | Post, PostComment, PostLike, PostSave, Follow, PostReaction, PostUpload, PostImage, PostView, UserSocial, FollowRequest | moderation |
 | [`focus`](../../packages/domain/src/modules/focus/MODULE.md) | 4 | 80% | — | FocusSession, StudyTask, FocusSettings, Room, RoomPeer, RoomSignal, CalendarFeed, DistractingApp | audit |
 | [`guardian`](../../packages/domain/src/modules/guardian/MODULE.md) | 4 | 90% | yes | GuardianRequest, GuardianLink | audit, auth, users |
 | [`institutions`](../../packages/domain/src/modules/institutions/MODULE.md) | 4 | 80% | yes | Institution, InstitutionAdmin, Batch, BatchInvite, SeatPlan, Seat | users, billing, roles, exams, audit |

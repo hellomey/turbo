@@ -115,3 +115,23 @@ model PostView {
   @@id([postId, viewerId, day])
   @@index([viewerId])
 }
+
+/// Account privacy and a short bio (r29, feed module). No row means a public account with no bio and direct messages
+/// only between people who follow each other.
+model UserSocial {
+  userId            String   @id @db.Uuid
+  bio               String   @default("")
+  isPrivate         Boolean  @default(false)
+  allowDmFromAnyone Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+}
+
+/// A follow waiting for the owner of a private account to accept (r29). Accepting creates the Follow row.
+model FollowRequest {
+  requesterId String   @db.Uuid
+  targetId    String   @db.Uuid
+  createdAt   DateTime @default(now())
+
+  @@id([requesterId, targetId])
+  @@index([targetId, createdAt])
+}
