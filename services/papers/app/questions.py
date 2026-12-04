@@ -386,11 +386,16 @@ def extract_paper(
         lines = strip_running_lines(lines_from_pdf(pdf, ocr_lines, max_pages))
         all_qs = parse_lines(lines, keep_invalid=True)
         qs = [q for q in all_qs if q.valid][:max_questions]
-        images = {
-            i: [im for im in p.images if im["bottom"] - im["top"] > 20 and im["x1"] - im["x0"] > 20]
-            for i, p in enumerate(pdf.pages)
-            if not (max_pages is not None and i >= max_pages)
-        }
+        images: dict[int, list[dict]] = {}
+        for i, p in enumerate(pdf.pages):
+            if max_pages is not None and i >= max_pages:
+                break
+            images[i] = [
+                {k: im[k] for k in ("x0", "x1", "top", "bottom")}
+                for im in p.images
+                if im["bottom"] - im["top"] > 20 and im["x1"] - im["x0"] > 20
+            ]
+            p.flush_cache()  # pdfplumber keeps every parsed page object otherwise: hundreds of MB on a long paper
     expected, conf = paper_confidence(all_qs, qs)
     flags: list[str] = []
     if ocr_lines:
