@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AiUnavailableError } from "./index.js";
+import { AiUnavailableError } from "./errors.js";
 import {
   contentHash,
   createOpenRouterClient,

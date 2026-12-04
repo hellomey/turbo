@@ -89,8 +89,8 @@ export function cleanStem(text: string | null | undefined): string {
 export function cleanOption(text: string | null | undefined, optionId?: string | null): string {
   let t = cleanText(text);
   if (optionId) {
-    const id = optionId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    t = t.replace(new RegExp(`^\\(?${id}[.)]\\s*`, "i"), "").trim();
+    const label = /^\(?([A-Za-z0-9]{1,3})[.)]\s*/.exec(t);
+    if (label && label[1]?.toLowerCase() === optionId.toLowerCase()) t = t.slice(label[0].length).trim();
   }
   return t;
 }

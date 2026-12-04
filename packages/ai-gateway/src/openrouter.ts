@@ -13,7 +13,7 @@
  */
 
 import { createHash } from "node:crypto";
-import { AiUnavailableError, redact } from "./index.js";
+import { AiUnavailableError, redact } from "./errors.js";
 
 export const MAX_FALLBACKS = 5;
 export const DEFAULT_DAILY_TOKENS = 200_000;
