@@ -56,7 +56,7 @@ export class PrismaSocialStore implements SocialStore {
     return rows.map((r) => ({ otherId: r.requesterId, createdAt: r.createdAt }));
   }
 
-  requestCount(targetId: string) {
+  requestCount(targetId: string): Promise<number> {
     return this.prisma.followRequest.count({ where: { targetId } });
   }
 

@@ -30,7 +30,7 @@ export function createChatCipher(rawKey: string, keyVersion = 1): ChatCipher {
     keyVersion,
     encrypt(plain, aad) {
       const nonce = randomBytes(NONCE_BYTES);
-      const c = createCipheriv("aes-256-gcm", key, nonce);
+      const c = createCipheriv("aes-256-gcm", key, nonce, { authTagLength: TAG_BYTES });
       c.setAAD(Buffer.from(aad, "utf8"));
       const body = Buffer.concat([c.update(plain, "utf8"), c.final()]);
       return { ciphertext: Buffer.concat([body, c.getAuthTag()]), nonce, keyVersion };
@@ -38,7 +38,7 @@ export function createChatCipher(rawKey: string, keyVersion = 1): ChatCipher {
     decrypt(m, aad) {
       if (m.keyVersion !== keyVersion || m.ciphertext.length < TAG_BYTES || m.nonce.length !== NONCE_BYTES) return null;
       try {
-        const d = createDecipheriv("aes-256-gcm", key, m.nonce);
+        const d = createDecipheriv("aes-256-gcm", key, m.nonce, { authTagLength: TAG_BYTES });
         d.setAAD(Buffer.from(aad, "utf8"));
         d.setAuthTag(m.ciphertext.subarray(m.ciphertext.length - TAG_BYTES));
         return Buffer.concat([d.update(m.ciphertext.subarray(0, m.ciphertext.length - TAG_BYTES)), d.final()]).toString("utf8");
