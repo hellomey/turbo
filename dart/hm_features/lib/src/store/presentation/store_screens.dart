@@ -14,6 +14,7 @@ import '../application/store_controller.dart';
 import '../domain/store_models.dart';
 import 'cosmetics_screen.dart';
 import 'pro_plans.dart';
+import 'pro_status.dart';
 import 'sparks_shelf.dart';
 
 /// Pro, Exam Pass and Sparks (plan v2 Phase 1). Prices are final and come from the server.
@@ -28,13 +29,15 @@ class StoreScreen extends ConsumerWidget {
     final catalogue = ref.watch(catalogueProvider);
     final sub = ref.watch(subscriptionProvider).value;
     final data = catalogue.value;
+    final owned = _proOwned(ref, sub);
     return HmScreen(
       title: 'HeyMey Pro',
       actions: [
         if (onOpenReceipts != null)
           TextButton(onPressed: onOpenReceipts, child: const Text('Receipts')),
       ],
-      bottomBar: data != null && proPlans(data.products).isNotEmpty
+      // Someone who has Pro, or has paid and is waiting for it, is never shown a buy button.
+      bottomBar: !owned && data != null && proPlans(data.products).isNotEmpty
           ? ProPayBar(
               catalogue: data,
               subscription: sub,
@@ -47,23 +50,47 @@ class StoreScreen extends ConsumerWidget {
           message: messageOf(e),
           onRetry: () => ref.invalidate(catalogueProvider),
         ),
-        data: (c) => _StoreBody(catalogue: c, subscription: sub),
+        data: (c) => _StoreBody(
+          catalogue: c,
+          subscription: sub,
+          onOpenReceipts: onOpenReceipts,
+        ),
       ),
     );
   }
 }
 
+/// Pro is on, or a payment went through and the server has not switched it on yet.
+bool _proOwned(WidgetRef ref, SubscriptionView? sub) =>
+    sub?.isPro == true ||
+    sub?.paidPending == true ||
+    ref.watch(proConfirmProvider.select((s) => s.awaiting));
+
+void _openReceipts(BuildContext context, VoidCallback? onOpenReceipts) =>
+    onOpenReceipts != null
+    ? onOpenReceipts()
+    : Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const ReceiptsScreen()));
+
 class _StoreBody extends ConsumerWidget {
-  const _StoreBody({required this.catalogue, required this.subscription});
+  const _StoreBody({
+    required this.catalogue,
+    required this.subscription,
+    required this.onOpenReceipts,
+  });
 
   final StoreCatalogue catalogue;
   final SubscriptionView? subscription;
+  final VoidCallback? onOpenReceipts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    final hasPlans = proPlans(catalogue.products).isNotEmpty;
+    final paid = subscription?.isPro == true;
+    final owned = _proOwned(ref, subscription);
+    final hasPlans = !owned && proPlans(catalogue.products).isNotEmpty;
     final addons = catalogue.products
         .where((x) => x.kind == 'track_addon')
         .toList();
@@ -93,9 +120,19 @@ class _StoreBody extends ConsumerWidget {
               ),
             ),
           ),
-        _ProHero(subscription: subscription),
+        if (paid)
+          ProActiveCard(
+            subscription: subscription!,
+            onOpenReceipts: () => _openReceipts(context, onOpenReceipts),
+          )
+        else if (owned)
+          ProConfirmingCard(
+            onOpenReceipts: () => _openReceipts(context, onOpenReceipts),
+          )
+        else
+          _ProHero(subscription: subscription),
         const SizedBox(height: HmSpace.md),
-        _YourProgress(isPro: subscription?.isPro == true),
+        _YourProgress(isPro: paid),
         const SizedBox(height: HmSpace.md),
         _WhatChanges(features: catalogue.proFeatures),
         if (hasPlans) ...[
@@ -530,14 +567,7 @@ class _TrustCard extends ConsumerWidget {
   }
 }
 
-String _date(DateTime d) {
-  const m = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-  final l = d.toLocal();
-  return '${l.day} ${m[l.month - 1]} ${l.year}';
-}
+String _date(DateTime d) => storeDate(d);
 
 /// Starts a purchase and reports the outcome: a thank-you dialog, a calm note when the learner backs out or Checkout
 /// is dismissed, or the reason it failed.
@@ -653,9 +683,10 @@ class _PaidDialog extends StatelessWidget {
     final until = subscription.proUntil;
     final (title, body) = switch (product) {
       _ when processing => (
-        'Auto-renew is set up',
-        'Razorpay is confirming the first payment. It shows in Plan and '
-            'receipts within a few minutes.',
+        'Payment received',
+        'We are confirming it with Razorpay. Pro turns on by itself, usually '
+            'within a minute, and the receipt appears in Plan and receipts. '
+            'You do not need to pay again.',
       ),
       ProductView(kind: 'track_addon') => (
         'Extra tracks are on',
@@ -818,32 +849,12 @@ class _AutopaySection extends ConsumerWidget {
     WidgetRef ref,
     AutopayView a,
   ) async {
-    final messenger = HmToast.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (dialog) => HmDialog(
-        title: const Text('Stop auto-renew?'),
-        content: const Text(
-          'There will be no further charges. The time you have paid for stays.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: const Text('Keep it'),
-          ),
-          FilledButton(
-            key: const Key('stop-autopay-confirm'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: const Text('Stop auto-renew'),
-          ),
-        ],
-      ),
+    await confirmStopAutoRenew(
+      context,
+      ref,
+      a,
+      proUntil: ref.read(subscriptionProvider).value?.proUntil,
     );
-    if (sure != true) return;
-    final error = await ref
-        .read(buyControllerProvider.notifier)
-        .stopAutoRenew(a.id);
-    messenger.show(error ?? 'Auto-renew stopped. No further charges.');
   }
 }
 
@@ -900,30 +911,40 @@ class ReceiptsScreen extends ConsumerWidget {
                     'When you buy Pro or Sparks, the receipt appears here.',
               ),
             for (final r in s.receipts)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(r.title),
-                subtitle: Text(
-                  [
-                    _date(r.createdAt),
-                    _status(r.status),
-                    if (r.paymentRef != null) r.paymentRef!,
-                  ].join(' · '),
-                ),
-                trailing: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.end,
+              Padding(
+                key: Key('receipt-${r.id}'),
+                padding: const EdgeInsets.symmetric(vertical: HmSpace.xs),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: Text(r.title, style: text.titleMedium)),
+                        const SizedBox(width: HmSpace.sm),
+                        Text(
+                          r.amountPaise == null ? '' : rupees(r.amountPaise!),
+                          style: text.titleMedium,
+                        ),
+                      ],
+                    ),
                     Text(
-                      r.amountPaise == null ? '' : rupees(r.amountPaise!),
-                      style: text.titleMedium,
+                      [
+                        _date(r.createdAt),
+                        _status(r.status),
+                        if (r.paymentRef != null) r.paymentRef!,
+                      ].join(' · '),
+                      style: text.bodySmall,
                     ),
                     if (invoiceIds[r.id] != null)
-                      TextButton(
-                        key: Key('invoice-${r.id}'),
-                        onPressed: () =>
-                            _openInvoice(context, ref, invoiceIds[r.id]!),
-                        child: const Text('Receipt'),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton(
+                          key: Key('invoice-${r.id}'),
+                          onPressed: () =>
+                              _openInvoice(context, ref, invoiceIds[r.id]!),
+                          child: const Text('View PDF'),
+                        ),
                       ),
                   ],
                 ),
@@ -939,9 +960,26 @@ class ReceiptsScreen extends ConsumerWidget {
               key: const Key('refund-rule'),
               style: text.bodySmall,
             ),
+            const SizedBox(height: HmSpace.md),
+            HmSecondaryButton(
+              key: const Key('restore-purchases'),
+              label: 'Restore purchases',
+              icon: Icons.refresh_rounded,
+              onPressed: () => _restore(context, ref),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Pro and Sparks belong to the account, so restoring means asking the server again.
+  static Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final messenger = HmToast.of(context);
+    final error = await ref.read(buyControllerProvider.notifier).restore();
+    messenger.show(
+      error ?? 'Checked. Your plan and receipts are up to date.',
+      kind: error == null ? HmToastKind.success : HmToastKind.error,
     );
   }
 
@@ -954,9 +992,13 @@ class ReceiptsScreen extends ConsumerWidget {
     final messenger = HmToast.of(context);
     try {
       final url = await ref.read(hmApiProvider).invoiceUrl(invoiceId);
-      final opened = await ref.read(linkOpenerProvider).open(url);
+      // The same signed link, asking for the PDF file; the phone opens or saves it.
+      final opened = await ref.read(linkOpenerProvider).open('$url?format=pdf');
       if (!opened) {
-        messenger.show('Could not open the receipt.', kind: HmToastKind.error);
+        messenger.show(
+          'Could not open the receipt. Please try again.',
+          kind: HmToastKind.error,
+        );
       }
     } on Object catch (e) {
       messenger.failure(e);

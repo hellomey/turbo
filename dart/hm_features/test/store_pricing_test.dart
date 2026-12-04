@@ -362,12 +362,14 @@ void main() {
   );
 
   testWidgets(
-    'time already paid for counts: the end date starts from the current Pro end',
+    'someone who already has Pro sees You are Pro with the end date and no buy button',
     (tester) async {
       await _pump(tester, _Api(_full, pro: true));
-      expect(find.text('Extend Pro · ₹149'), findsOneWidget);
-      // Pro until 2027-02-01, plus 30 days.
-      expect(find.textContaining('3 Mar 2027'), findsOneWidget);
+      expect(find.text('You are Pro'), findsOneWidget);
+      expect(find.textContaining('1 Feb 2027'), findsWidgets);
+      expect(find.byKey(const Key('pro-continue')), findsNothing);
+      expect(find.textContaining('Get Pro'), findsNothing);
+      expect(find.textContaining('Extend Pro'), findsNothing);
     },
   );
 
