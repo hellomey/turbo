@@ -41,10 +41,13 @@ def test_internal_routes_need_a_secret(monkeypatch):
     assert _status(main.tick) == 401
     assert _status(main.tick, x_heymey_jobs_secret="wrong" * 10) == 401
     assert _status(main.pipeline_status) == 401
+    assert _status(main.rekey) == 401
+    assert _status(main.rekey, x_heymey_jobs_secret="wrong" * 10) == 401
     # A valid secret but no database configured: a clear 503, not a crash.
     for name in ("DATABASE_URL", "CLOUDINARY_URL", "HEYMEY_API_URL"):
         monkeypatch.delenv(name, raising=False)
     assert _status(main.tick, x_heymey_jobs_secret=SECRET) == 503
+    assert _status(main.rekey, x_heymey_jobs_secret=SECRET) == 503
     assert _status(main.pipeline_status, x_heymey_papers_secret="p" * 40) == 503
 
 
