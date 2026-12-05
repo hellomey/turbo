@@ -354,7 +354,12 @@ void main() {
               onOpen: (_) {},
             ),
           ),
-          const [],
+          [
+            publicProfileProvider.overrideWith(
+              (ref, id) async =>
+                  ProfileView.fromJson({'id': id, 'displayName': 'Asha'}),
+            ),
+          ],
         ),
       );
       expect(find.text('Kavi started following you.'), findsOneWidget);
