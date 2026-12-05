@@ -20,6 +20,31 @@ String lampWords(HmLampState s) {
   return 'Not lit yet';
 }
 
+/// The lamp as it was before a passed check of [kind] gave [after], so the result can show it moving up a level.
+/// A failed check changes nothing, so [after] comes back.
+HmLampState lampBefore(CheckKind kind, HmLampState after, {required bool passed}) {
+  if (!passed) return after;
+  return switch (kind) {
+    CheckKind.lit => HmLampState.unlit,
+    CheckKind.gold => HmLampState(
+      lit: true,
+      steadyLevel: after.steadyLevel,
+      dim: after.dim,
+    ),
+    CheckKind.recall => HmLampState(
+      lit: after.lit,
+      steadyLevel: after.steadyLevel > 0 ? after.steadyLevel - 1 : 0,
+      gold: after.gold,
+    ),
+    CheckKind.relight => HmLampState(
+      lit: after.lit,
+      steadyLevel: after.steadyLevel,
+      gold: after.gold,
+      dim: HmLampDim.dim,
+    ),
+  };
+}
+
 /// The limit sheet appears at most once per IST day (§13, invariant 12): the server flag from the last usage it
 /// sent, plus a guard on this phone for the same IST day.
 bool shouldShowLimitSheet({

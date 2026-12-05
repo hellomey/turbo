@@ -215,6 +215,23 @@ class _Node extends StatelessWidget {
             ),
           )
         : HmPicture(pic, height: LampPath.node);
+    // When a lesson or check changes this lamp (not lit -> lit -> Gold), the new picture grows in over the old
+    // one with a short spring. At rest under Calm Mode, Lite Mode and reduce motion.
+    if (!hmMotionOff(context)) {
+      lamp = AnimatedSwitcher(
+        key: Key('lamp-switch-${topic.id}'),
+        duration: HmMotion.pop,
+        switchInCurve: HmMotion.spring,
+        transitionBuilder: (child, anim) => FadeTransition(
+          opacity: anim,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.8, end: 1).animate(anim),
+            child: child,
+          ),
+        ),
+        child: KeyedSubtree(key: ValueKey(pic), child: lamp),
+      );
+    }
     if (glow) {
       lamp = DecoratedBox(
         decoration: BoxDecoration(

@@ -472,7 +472,12 @@ class CheckResultBody extends StatelessWidget {
       children: switch (outcome) {
         Graded(:final value) => [
           Center(
-            child: Lamp(label: 'This lamp', state: value.lamp, size: 96),
+            child: HmLampAdvance(
+              label: 'This lamp',
+              from: lampBefore(kind, value.lamp, passed: value.passed),
+              to: value.lamp,
+              size: 96,
+            ),
           ),
           const SizedBox(height: HmSpace.lg),
           Semantics(

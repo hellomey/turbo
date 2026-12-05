@@ -364,3 +364,109 @@ class HmLampBadge extends StatelessWidget {
     );
   }
 }
+
+/// A lamp that visibly moves from one level to the next: it starts on [from], then lights up to [to] with the
+/// lamp pop and a soft halo that grows and fades (about 400 ms, spring curve). Sized by its parent: it never grows
+/// past [size] nor past the width it is given, so it holds on small phones and tablets. With motion off (Calm Mode,
+/// Lite Mode, the OS reduce-motion setting, Exam Hall) or when [from] equals [to] it simply shows [to].
+class HmLampAdvance extends StatefulWidget {
+  const HmLampAdvance({
+    super.key,
+    required this.label,
+    required this.from,
+    required this.to,
+    this.size = 96,
+  });
+
+  final String label;
+  final HmLampState from;
+  final HmLampState to;
+  final double size;
+
+  @override
+  State<HmLampAdvance> createState() => _HmLampAdvanceState();
+}
+
+class _HmLampAdvanceState extends State<HmLampAdvance> {
+  HmLampState? _shown;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_shown != null) return;
+    if (hmMotionOff(context) || widget.from == widget.to) {
+      _shown = widget.to;
+      return;
+    }
+    _shown = widget.from;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _shown = widget.to);
+    });
+  }
+
+  @override
+  void didUpdateWidget(HmLampAdvance old) {
+    super.didUpdateWidget(old);
+    if (old.to != widget.to) _shown = widget.to;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.hm;
+    final shown = _shown ?? widget.to;
+    final advancing =
+        !hmMotionOff(context) && widget.from != widget.to && shown == widget.to;
+    final halo = widget.to.gold ? pal.gold : pal.flame;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final side = box.hasBoundedWidth
+            ? math.min(widget.size, math.max(0.0, box.maxWidth - 8))
+            : widget.size;
+        return Semantics(
+          label: lampSemanticsLabel(widget.label, widget.to),
+          excludeSemantics: true,
+          child: Padding(
+            padding: const EdgeInsets.all(4),
+            child: SizedBox.square(
+              dimension: side,
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  if (advancing)
+                    ExcludeSemantics(
+                      child: TweenAnimationBuilder<double>(
+                        key: const ValueKey('lamp-advance-halo'),
+                        tween: Tween(begin: 0, end: 1),
+                        duration: HmMotion.pop,
+                        curve: HmMotion.spring,
+                        builder: (context, t, _) => Opacity(
+                          opacity: (1 - t).clamp(0.0, 1.0) * 0.6,
+                          child: Transform.scale(
+                            scale: 0.8 + 0.5 * t,
+                            child: Container(
+                              width: side,
+                              height: side,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(color: halo, width: 6),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  HmLampFace(
+                    state: shown,
+                    size: side,
+                    faint: pal.text.withValues(alpha: 0.3),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

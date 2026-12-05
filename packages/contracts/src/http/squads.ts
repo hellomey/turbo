@@ -282,3 +282,27 @@ export const UpdateTaskBody = z
 
 export const FocusGoalBody = z.object({ dailyGoalMinutes: z.int().min(15).max(900) }).strict().openapi("FocusGoalBody");
 export const FocusGoal = z.object({ dailyGoalMinutes: z.int() }).openapi("FocusGoal");
+
+/** Group search (top bar). Open and private groups both show; private ones show only name, icon, size and "request to join". */
+export const SquadSearchQuery = z.object({ q: z.string().trim().min(2).max(40) }).openapi("SquadSearchQuery");
+
+export const SquadSearchHit = z
+  .object({
+    squad: Squad.omit({ inviteCode: true }),
+    /** none = can ask or join now; pending = I already asked; declined = wait before asking again. */
+    joinState: z.enum(["none", "pending", "declined"]),
+  })
+  .openapi("SquadSearchHit");
+
+export const SquadSearchResult = z.object({ items: z.array(SquadSearchHit) }).openapi("SquadSearchResult");
+
+export const JoinRequestResult = z.object({ status: z.literal("pending") }).openapi("JoinRequestResult");
+
+/** A person waiting to join: display name only. */
+export const JoinRequestView = z
+  .object({ userId: z.uuid(), displayName: z.string(), createdAt: z.iso.datetime() })
+  .openapi("JoinRequestView");
+
+export const JoinRequestList = z.object({ items: z.array(JoinRequestView) }).openapi("JoinRequestList");
+
+export const JoinRequestDecision = z.object({ accepted: z.boolean() }).openapi("JoinRequestDecision");

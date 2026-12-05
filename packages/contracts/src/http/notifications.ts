@@ -39,7 +39,7 @@ export const Notice = z
   .object({
     id: z.uuid(),
     /** Apps before r23 get only new_follower; newer apps pass all=true and also get nudge and milestone rows. */
-    kind: z.enum(["new_follower", "nudge", "milestone", "follow_request", "follow_accepted", "post_reaction", "post_comment", "post_repost", "comment_reply", "comment_mention"]),
+    kind: z.enum(["new_follower", "nudge", "milestone", "follow_request", "follow_accepted", "post_reaction", "post_comment", "post_repost", "comment_reply", "comment_mention", "squad_join_request", "squad_join_accepted", "squad_join_declined"]),
     /** The person who caused it, when there is one. The app opens their profile. */
     actorId: z.uuid().nullable(),
     /** DiceBear seed of the person who caused it; null when there is no person or they have no avatar. Display data only. */

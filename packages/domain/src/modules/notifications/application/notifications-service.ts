@@ -405,6 +405,44 @@ export async function notifyCommentActivity(
   return { notice: !!created };
 }
 
+/** Someone asked to join a private group: one inbox row for each captain or admin. Display name only. */
+export async function notifySquadJoinRequest(d: NotificationsDeps, a: { requesterId: string; adminIds: string[]; squadId: string; squadName: string; requesterName: string; at: Date }) {
+  const name = a.requesterName.trim().slice(0, NAME_MAX) || "A learner";
+  const squad = a.squadName.trim().slice(0, NAME_MAX);
+  let sent = 0;
+  for (const adminId of a.adminIds) {
+    if (adminId === a.requesterId) continue;
+    const ok = await inbox(d).create({
+      userId: adminId,
+      kind: "squad_join_request",
+      actorId: a.requesterId,
+      title: "Request to join",
+      body: `${name} asked to join ${squad}.`,
+      route: `/squad/${a.squadId}/requests`,
+      dedupeKey: `squad_join_request:${a.squadId}:${a.requesterId}:${a.at.getTime()}`,
+      createdAt: d.clock.now(),
+    });
+    if (ok) sent += 1;
+  }
+  return { notices: sent };
+}
+
+/** The group answered: tell the person who asked. Inbox only. */
+export async function notifySquadJoinDecision(d: NotificationsDeps, a: { requesterId: string; deciderId: string; squadId: string; squadName: string; accepted: boolean }) {
+  const squad = a.squadName.trim().slice(0, NAME_MAX);
+  const created = await inbox(d).create({
+    userId: a.requesterId,
+    kind: a.accepted ? "squad_join_accepted" : "squad_join_declined",
+    actorId: null,
+    title: a.accepted ? "Request accepted" : "Request not accepted",
+    body: a.accepted ? `You are now in ${squad}.` : `${squad} did not accept your request.`,
+    route: a.accepted ? `/squad/${a.squadId}` : null,
+    dedupeKey: `squad_join_decision:${a.squadId}:${a.requesterId}:${d.clock.now().getTime()}`,
+    createdAt: d.clock.now(),
+  });
+  return { notice: !!created };
+}
+
 /** The owner of a private account accepted: tell the person who asked. Inbox only, once per pair. */
 export async function notifyFollowAccepted(d: NotificationsDeps, a: { ownerId: string; requesterId: string; ownerName: string }) {
   const name = a.ownerName.trim().slice(0, NAME_MAX) || "A learner";
