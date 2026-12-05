@@ -18,7 +18,7 @@ void main() {
     expect(find.byKey(const Key('story-darkHall')), findsOneWidget);
     expect(
       find.text(
-        "Tamil Nadu's study halls have gone dark. You are the new Lamplighter.",
+        "A quiet study hall is waiting for its first light. You are the new Lamplighter.",
       ),
       findsOneWidget,
     );

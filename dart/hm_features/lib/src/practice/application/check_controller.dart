@@ -108,16 +108,6 @@ class CheckController extends Notifier<CheckState> {
     await load();
   }
 
-  /// True when the topic has no lesson text, so there is nothing to "finish" before its Lit check.
-  Future<bool> _lessonMissing() async {
-    try {
-      final l = await ref.read(lessonProvider(request.topicId).future);
-      return l.blocks.isEmpty;
-    } on HmApiException catch (e) {
-      return e.code == 'LESSON_NOT_FOUND';
-    }
-  }
-
   Future<void> load({bool retried = false}) async {
     state = const CheckState(stage: CheckStage.loading);
     try {
@@ -141,12 +131,11 @@ class CheckController extends Notifier<CheckState> {
         state = const CheckState(stage: CheckStage.preparing);
         return;
       }
-      // A Lit check opens after the lesson. With no lesson written there is nothing to read, so record that step
-      // and try once more instead of leaving the lamp impossible to light.
+      // A Lit check opens after the lesson step. The Study Map never locks topics (R30), so when that step is the
+      // only blocker, record it and try once more instead of dead-ending the learner.
       if (e.code == 'CHECK_NOT_AVAILABLE' &&
           request.kind == CheckKind.lit &&
-          !retried &&
-          await _lessonMissing()) {
+          !retried) {
         if (!ref.mounted) return;
         final saved = await ref
             .read(studyRecorderProvider)

@@ -162,6 +162,18 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
           '/lesson/${widget.request.topicId}',
         ),
         onTryAnother: () => Navigator.of(context).maybePop(),
+        onPracticeTopic: () async {
+          final exam = await ref.read(mainExamCodeProvider.future);
+          if (!context.mounted) return;
+          if (exam == null) {
+            Navigator.of(context).maybePop();
+            return;
+          }
+          ref.read(routeOpenerProvider)(
+            context,
+            '/practice/${Uri.encodeComponent(exam)}?topicId=${widget.request.topicId}',
+          );
+        },
         calm: ref.watch(meProvider).value?.calmMode ?? false,
         topicTitle:
             widget.request.kind == CheckKind.lit &&
@@ -216,6 +228,7 @@ class CheckBody extends StatelessWidget {
     required this.onBack,
     required this.onSubmit,
     required this.onDone,
+    this.onPracticeTopic,
     this.timeLeft,
     this.calm = false,
     this.topicTitle,
@@ -243,6 +256,9 @@ class CheckBody extends StatelessWidget {
   final VoidCallback onDone;
   final VoidCallback onReadLesson;
   final VoidCallback onTryAnother;
+
+  /// Offered with Gold when the topic has no checked questions yet. Null hides the button.
+  final VoidCallback? onPracticeTopic;
 
   @override
   Widget build(BuildContext context) {
@@ -281,19 +297,28 @@ class CheckBody extends StatelessWidget {
       case CheckStage.loading:
         return const HmSkeletonList(count: 2, label: 'Loading the check');
       case CheckStage.preparing:
+        final gold = kind == CheckKind.gold;
         return ListView(
           padding: const EdgeInsets.all(HmSpace.lg),
           children: [
             HmEmptyView(
-              title: StudyCopy.preparingTitle,
-              message: StudyCopy.preparingBody,
-              actionLabel: StudyCopy.readLesson,
-              onAction: onReadLesson,
+              title: gold
+                  ? StudyCopy.goldPreparingTitle
+                  : StudyCopy.preparingTitle,
+              message: gold
+                  ? StudyCopy.goldPreparingBody
+                  : StudyCopy.preparingBody,
+              actionLabel: gold
+                  ? (onPracticeTopic == null
+                        ? null
+                        : StudyCopy.practiceThisTopic)
+                  : StudyCopy.readLesson,
+              onAction: gold ? onPracticeTopic : onReadLesson,
             ),
             const SizedBox(height: HmSpace.sm),
             HmSecondaryButton(
               key: const Key('check-try-another'),
-              label: StudyCopy.tryAnotherTopic,
+              label: gold ? StudyCopy.backToMap : StudyCopy.tryAnotherTopic,
               onPressed: onTryAnother,
             ),
           ],

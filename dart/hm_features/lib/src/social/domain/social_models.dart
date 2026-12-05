@@ -63,6 +63,7 @@ class NoticeView {
     required this.createdAt,
     required this.read,
     this.actorId,
+    this.actorAvatarKey,
     this.route,
     this.count = 1,
   });
@@ -71,6 +72,7 @@ class NoticeView {
     id: j['id'] as String,
     kind: j['kind'] as String,
     actorId: j['actorId'] as String?,
+    actorAvatarKey: j['actorAvatarKey'] as String?,
     title: j['title'] as String,
     body: j['body'] as String,
     createdAt: DateTime.parse(j['createdAt'] as String),
@@ -84,6 +86,7 @@ class NoticeView {
     id: id,
     kind: kind,
     actorId: actorId,
+    actorAvatarKey: actorAvatarKey,
     title: title,
     body: body,
     createdAt: createdAt,
@@ -95,6 +98,9 @@ class NoticeView {
   final String id;
   final String kind;
   final String? actorId;
+
+  /// DiceBear seed of the person who caused it; null when unknown (the tile then shows their initial).
+  final String? actorAvatarKey;
   final String title;
   final String body;
   final DateTime createdAt;

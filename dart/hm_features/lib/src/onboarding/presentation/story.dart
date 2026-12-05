@@ -6,8 +6,8 @@ import 'package:hm_design/hm_design.dart';
 /// top of an existing step and changes nothing about the step itself.
 enum StoryScene {
   darkHall(
-    'The dark hall',
-    "Tamil Nadu's study halls have gone dark. You are the new Lamplighter.",
+    'The quiet hall',
+    'A quiet study hall is waiting for its first light. You are the new Lamplighter.',
   ),
   chooseExam(
     'Choose your exam',
@@ -23,7 +23,7 @@ enum StoryScene {
   ),
   firstLamp(
     'Your first lamp',
-    'Light one lamp and the hall starts to glow. Lamps dim as you forget, and relighting them helps you remember.',
+    'Light one lamp and the hall starts to glow. A lamp softens when a topic needs another look, and relighting it helps you remember.',
   );
 
   const StoryScene(this.title, this.line);
@@ -31,7 +31,7 @@ enum StoryScene {
   final String title;
   final String line;
 
-  /// The lamp warms a little with each scene: dark in the first, lit in the last.
+  /// The lamp warms a little with each scene: soft in the first, bright in the last.
   double get glow => index / (StoryScene.values.length - 1);
 
   /// Mey's pose for this scene (BOLT-0117).
@@ -56,7 +56,7 @@ class StoryToggle extends Notifier<bool> {
 
 final storyOnProvider = NotifierProvider<StoryToggle, bool>(StoryToggle.new);
 
-/// One scene as a compact dark panel above an onboarding step, with "Skip story". Fades in over
+/// One scene as a compact panel above an onboarding step, with "Skip story". Fades in over
 /// 300 ms; still under reduce motion, Calm Mode and Lite Mode.
 class StorySceneCard extends ConsumerWidget {
   const StorySceneCard({super.key, required this.scene});

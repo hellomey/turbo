@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
@@ -7,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/feedback.dart';
 import '../../common/ports.dart';
+import '../application/data_export_files.dart';
 import '../application/device_notifications.dart';
 import '../application/engage_providers.dart';
 
@@ -162,7 +161,10 @@ class _ExportDataTileState extends ConsumerState<ExportDataTile> {
       final data = await ref.read(hmApiProvider).exportMyData();
       await ref
           .read(shareServiceProvider)
-          .shareText(const JsonEncoder.withIndent('  ').convert(data));
+          .shareFiles(
+            dataExportFiles(data, DateTime.now()),
+            subject: 'My HeyMey data',
+          );
     } on HmApiException catch (e) {
       if (e.statusCode == 404 && widget.onFallback != null) {
         toast.show(

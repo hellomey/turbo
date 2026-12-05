@@ -189,7 +189,7 @@ class PyqVaultBody extends StatelessWidget {
         else
           HmPrimaryButton(
             key: const Key('pyq-practise'),
-            label: 'Practise these',
+            label: 'Practice these',
             onPressed: onPractise,
           ),
         const SizedBox(height: 16),

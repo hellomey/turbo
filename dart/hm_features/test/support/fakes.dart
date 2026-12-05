@@ -369,9 +369,14 @@ class FakeLinks implements LinkOpener {
 
 class FakeShare implements ShareService {
   final shared = <String>[];
+  final files = <ShareFile>[];
 
   @override
   Future<void> shareText(String text) async => shared.add(text);
+
+  @override
+  Future<void> shareFiles(List<ShareFile> f, {String? subject}) async =>
+      files.addAll(f);
 }
 
 class FakeProfileRepository implements ProfileRepository {

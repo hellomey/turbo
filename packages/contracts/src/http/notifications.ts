@@ -42,6 +42,8 @@ export const Notice = z
     kind: z.enum(["new_follower", "nudge", "milestone", "follow_request", "follow_accepted", "post_reaction", "post_comment", "post_repost", "comment_reply", "comment_mention"]),
     /** The person who caused it, when there is one. The app opens their profile. */
     actorId: z.uuid().nullable(),
+    /** DiceBear seed of the person who caused it; null when there is no person or they have no avatar. Display data only. */
+    actorAvatarKey: z.string().nullable().optional(),
     title: z.string(),
     body: z.string(),
     createdAt: z.iso.datetime(),

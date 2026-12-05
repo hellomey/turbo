@@ -54,6 +54,13 @@ IconData noticeIcon(NoticeView n) => switch (n.kind) {
   _ => Icons.emoji_events_outlined,
 };
 
+/// New follower, follow request and follow accepted rows are about one person, so they show that person.
+bool isPersonNotice(NoticeView n) =>
+    n.actorId != null &&
+    (n.kind == 'new_follower' ||
+        n.kind == 'follow_request' ||
+        n.kind == 'follow_accepted');
+
 /// Where a tap on an activity row goes: a post, the requests list, a profile, or nowhere.
 void openNoticeTarget(BuildContext context, NoticeView n) {
   final route = n.route;
@@ -198,6 +205,23 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
     return null;
   }
 
+  /// Follow notices show the person; everything else keeps its kind icon.
+  Widget _leading(NoticeView n, HmPalette p) {
+    if (isPersonNotice(n)) {
+      return HmAvatar(
+        key: Key('notice-avatar-${n.id}'),
+        avatarKey: n.actorAvatarKey,
+        name: n.title,
+        size: 40,
+        ring: false,
+      );
+    }
+    return CircleAvatar(
+      backgroundColor: p.surface3,
+      child: Icon(noticeIcon(n), color: p.primaryText),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final n = widget.notice;
@@ -223,10 +247,7 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  backgroundColor: p.surface3,
-                  child: Icon(noticeIcon(n), color: p.primaryText),
-                ),
+                _leading(n, p),
                 const SizedBox(width: HmSpace.md),
                 Expanded(
                   child: Column(

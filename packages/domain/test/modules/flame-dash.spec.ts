@@ -93,6 +93,18 @@ describe("flame dash course", () => {
     expect(buildCourse("d", "e", longOpts)).toBeNull();
   });
 
+  it("keeps Flame Dash to quick-recall theory: no arithmetic, no number-crunching, no repeated question", () => {
+    const calc = [
+      "What is 17 x 23?", "Find 25% of 480", "Calculate the average of 4, 8 and 12", "Simplify 3/4 + 5/6",
+      "A train 120 m long runs at 54 km/h. Time to pass a pole?", "If 5 + 3 = 8, what is 8 + 9?", "Next in the series 2, 4, 8, ?",
+    ].map((stem, i) => pool(1, { stem, id: `0199f5a1-0000-7000-8000-00000000a0${i}` })[0] as DashQuestion);
+    expect(buildCourse("d", "e", [...pool(11), ...calc])).toBeNull(); // none of the maths items counted
+    expect(buildCourse("d", "e", [...pool(11), ...pool(1, { stem: "Which year did India become a republic?", options: [{ id: "a", text: "1950" }, { id: "b", text: "1947" }], id: "0199f5a1-0000-7000-8000-0000000000fe" })])).not.toBeNull();
+    const dup = (n: number) => pool(14).map((q, i) => ({ ...q, stem: i < n ? "Same stem?" : q.stem }));
+    expect((buildCourse("d", "e", dup(3)) ?? []).filter((g) => g.prompt === "Same stem?")).toHaveLength(1);
+    expect(buildCourse("d", "e", dup(4))).toBeNull(); // only 11 distinct questions
+  });
+
   it("never gives a client the right lane or the explanation", async () => {
     const s = setup();
     const c = await s.games.startFlameDash(U, "g4", false);
