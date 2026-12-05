@@ -75,8 +75,8 @@ describe("flame dash course", () => {
     expect(courseDigest(buildCourse("2026-12-04", "ssc-cgl", pool(18)) ?? [])).not.toBe(courseDigest(a));
   });
 
-  it("uses 12 to 20 gates with 2 or 3 lanes and one right lane", () => {
-    expect(buildCourse("2026-12-04", "g4", pool(40))).toHaveLength(20);
+  it("uses 12 to 15 gates with 2 or 3 lanes and one right lane", () => {
+    expect(buildCourse("2026-12-04", "g4", pool(40))).toHaveLength(15);
     for (const g of buildCourse("2026-12-04", "g4", pool(40)) ?? []) {
       expect([2, 3]).toContain(g.lanes.length);
       expect(g.lanes.filter((l) => l.id === g.correctLane)).toHaveLength(1);

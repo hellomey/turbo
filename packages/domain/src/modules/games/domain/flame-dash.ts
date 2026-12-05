@@ -10,7 +10,7 @@ export const DASH_RULES = Object.freeze({
   openingMs: 3_000,
   tailMs: 2_000,
   gatesMin: 12,
-  gatesMax: 20,
+  gatesMax: 15,
   lanesMin: 2,
   lanesMax: 3,
   maxStemChars: 90,
