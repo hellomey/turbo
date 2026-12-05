@@ -35,7 +35,7 @@ void main() {
         readerSurfaceProvider.overrideWithValue(pdfrxSurface),
         liteModeProvider.overrideWith(
           (ref) => ref.watch(sessionProvider) == SessionStatus.signedIn
-              ? (ref.watch(meProvider).value?.liteMode ?? false)
+              ? ref.watch(meProvider.select((m) => m.value?.liteMode ?? false))
               : false,
         ),
       ],
@@ -66,7 +66,7 @@ class HeyMeyApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       // Calm Mode (§10.7) and Lite Mode (§10.8) switch off celebrations and decorative motion.
       builder: (context, child) => HmModes(
-        calm: ref.watch(meProvider).value?.calmMode ?? false,
+        calm: ref.watch(meProvider.select((m) => m.value?.calmMode ?? false)),
         lite: ref.watch(liteModeProvider),
         child: HmToaster(
           // Soft and hard updates, and the server's APP_UPDATE_REQUIRED answer (app_update.dart).

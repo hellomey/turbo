@@ -661,6 +661,7 @@ class _Photo extends StatelessWidget {
                   : Image.network(
                       url,
                       fit: BoxFit.cover,
+                      cacheWidth: 800,
                       loadingBuilder: (c, child, progress) => progress == null
                           ? child
                           : Container(
