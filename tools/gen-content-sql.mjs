@@ -20,7 +20,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(join(root, "content", "package.json"));
 const YAML = require("yaml");
 
-const OUT = join(root, "infra", "supabase", "sql", "024_content");
+// ONLY_QUESTIONS_PREFIX=r33 builds just the questions from content/questions/r33*.yaml into sql/<OUT_NAME> (no lessons),
+// so a new batch ships as its own small set of files instead of regenerating all of 024_content.
+const ONLY = process.env.ONLY_QUESTIONS_PREFIX ?? "";
+const OUT = join(root, "infra", "supabase", "sql", process.env.OUT_NAME ?? "024_content");
 const MAX_BYTES = 700_000; // keeps each file comfortably inside the Supabase SQL editor
 
 // Old TNPSC Group 4 syllabus ids -> production syllabus (016) topics.
@@ -64,9 +67,12 @@ const q = (s) => (s === null || s === undefined ? "NULL" : `'${String(s).replace
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9஀-௿]+/g, " ").trim();
 
 // ---- the production syllabus
-const syllabus = readFileSync(join(root, "infra", "supabase", "sql", "016_seed_syllabus.sql"), "utf8");
+// 016 is the base syllabus; 040 and 049 add the R29 and R30 official-syllabus topics (same statement shapes).
+const syllabus = ["016_seed_syllabus.sql", "040_r29_official_syllabus.sql", "049_r30_official_syllabus.sql"]
+  .map((f) => readFileSync(join(root, "infra", "supabase", "sql", f), "utf8"))
+  .join("\n");
 const topics = new Map();
-for (const m of syllabus.matchAll(/INSERT INTO "Topic" \("id","subjectId","code","name","order","level"\) VALUES \('([0-9a-f-]+)', \(SELECT "id" FROM "Subject" WHERE "code" = '([^']+)'\), '([^']+)'/g)) {
+for (const m of syllabus.matchAll(/INSERT INTO "Topic" \("id","subjectId","code","name","order","level"(?:,"retiredAt")?\) VALUES \('([0-9a-f-]+)', \(SELECT "id" FROM "Subject" WHERE "code" = '([^']+)'\), '([^']+)'/g)) {
   topics.set(m[1], { subject: m[2], code: m[3], exams: new Set() });
 }
 for (const m of syllabus.matchAll(/INSERT INTO "TopicExamTag" \("topicId","examCode","priority"\) SELECT '([0-9a-f-]+)', e, 0 FROM unnest\(ARRAY\[([^\]]*)\]\)/g)) {
@@ -84,7 +90,7 @@ const seenQuestionIds = new Set();
 // ---- questions
 const questionBlocks = []; // { file, sql }
 for (const file of readdirSync(join(root, "content", "questions")).filter((f) => f.endsWith(".yaml")).sort()) {
-  if (SKIP_FILES.has(file)) continue;
+  if (SKIP_FILES.has(file) || (ONLY && !file.startsWith(ONLY))) continue;
   const doc = YAML.parse(readFileSync(join(root, "content", "questions", file), "utf8"));
   const set = doc.set ?? file.replace(/\.yaml$/, "");
   const source = doc.source ?? {};
@@ -145,7 +151,7 @@ for (const file of readdirSync(join(root, "content", "questions")).filter((f) =>
 // ---- lessons (one per topic; the first file in name order wins)
 const lessonBlocks = [];
 const lessonTopics = new Set();
-for (const file of readdirSync(join(root, "content", "lessons")).filter((f) => f.endsWith(".yaml")).sort()) {
+for (const file of (ONLY ? [] : readdirSync(join(root, "content", "lessons"))).filter((f) => f.endsWith(".yaml")).sort()) {
   const doc = YAML.parse(readFileSync(join(root, "content", "lessons", file), "utf8"));
   const citation = doc.source_citation ?? doc.source?.citation ?? "HeyMey original lesson (in review).";
   const rows = [];
