@@ -109,7 +109,7 @@ export const ERROR_CODES = {
   NUDGE_TOO_SOON: "You nudged them recently. Try again later.",
   CHAT_NOT_ADMIN: "Only group admins can do this.",
   CHAT_DELETE_EXPIRED: "You can delete a message for everyone only for a short time after sending it.",
-  DM_NOT_ALLOWED: "You can message people who follow you and whom you follow, or who allow messages from anyone.",
+  DM_NOT_ALLOWED: "You can message someone when you follow each other, or when they allow messages from anyone.",
   FOCUS_NOT_RUNNING: "This focus session already ended.",
   CASE_NOT_FOUND: "We couldn't find that report.",
   CASE_ALREADY_DECIDED: "Someone already decided this. Open the next one.",
