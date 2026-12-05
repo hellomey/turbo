@@ -353,8 +353,8 @@ class _QuotaNote extends StatelessWidget {
             Expanded(
               child: Text(
                 alternatives
-                    ? 'We have reached today's email limit. You can still sign in right now:'
-                    : 'We have reached today's email limit. Try again tomorrow, or sign in with your password.',
+                    ? "We have reached today's email limit. You can still sign in right now:"
+                    : "We have reached today's email limit. Try again tomorrow, or sign in with your password.",
                 style: Theme.of(
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: p.onInfoTint),
