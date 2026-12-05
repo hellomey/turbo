@@ -194,6 +194,7 @@ class PracticeBody extends StatelessWidget {
                 ),
                 Graded(:final value) => FeedbackPanel(
                   graded: value.graded,
+                  question: q,
                   onRelight: onRelight == null
                       ? null
                       : () => onRelight!(value.graded.topicId),

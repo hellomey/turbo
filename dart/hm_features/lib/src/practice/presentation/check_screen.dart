@@ -425,6 +425,7 @@ class CheckBody extends StatelessWidget {
           calm: calm,
           topicTitle: topicTitle,
           nextStep: nextStep,
+          questions: state.check?.questions ?? const [],
         );
     }
   }
@@ -439,7 +440,11 @@ class CheckResultBody extends StatelessWidget {
     this.calm = false,
     this.topicTitle,
     this.nextStep,
+    this.questions = const [],
   });
+
+  /// The check's questions, so a wrong answer can show the right option.
+  final List<QuestionView> questions;
 
   final SaveOutcome<CheckResultView> outcome;
   final CheckKind kind;
@@ -522,7 +527,12 @@ class CheckResultBody extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           for (final g in value.graded.where((g) => !g.correct)) ...[
-            FeedbackPanel(graded: g),
+            FeedbackPanel(
+              graded: g,
+              question: questions
+                  .where((x) => x.id == g.questionId)
+                  .firstOrNull,
+            ),
             const SizedBox(height: 8),
           ],
           if (value.passed &&

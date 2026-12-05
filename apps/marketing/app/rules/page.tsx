@@ -92,9 +92,12 @@ export default function Page() {
         comes from what you know and how quickly you tap.
       </p>
       <ul className="st-list">
-        <li>Everyone studying the same exam gets the same course on the same day, made from published questions on your own exam&apos;s topics.</li>
-        <li>Each right answer scores 100, plus 10 for every step of your combo (up to 5 steps), plus up to 40 for a quick tap.</li>
-        <li>One scored run a day. After it, you can practise the same course as often as you like. Practice is never recorded and earns nothing.</li>
+        <li>No stake and no chance. Flame Dash is free, and the only prize is Points. It never pays Sparks, XP, cash or anything with money value.</li>
+        <li>How questions are chosen: only published, quick-recall questions (facts, definitions, &quot;which of these&quot;, true or false) with short answers and no pictures. Anything that needs a sum or working out is left out. A question never appears twice in one run.</li>
+        <li>Everyone studying the same exam gets the same course on the same day, made from published questions on your own exam&apos;s topics. If an exam has too few suitable questions, the game says so and stays closed for that exam until more are published.</li>
+        <li>Each right answer scores 100, plus 10 for every step of your combo (up to 5 steps), plus up to 40 for a quick tap. A wrong lane or a missed gate scores 0 and resets the combo. Nothing is taken away.</li>
+        <li>Fairness: the server keeps the clock, the course and the right answers. Your phone only sends which lane you tapped and when. A run that is too fast for a person, outside a gate&apos;s time window, ahead of the server clock or sent long after it ended is shown to you but is not counted.</li>
+        <li>One scored run a day. After it, you can practice the same course as often as you like. Practice is never recorded and earns nothing.</li>
         <li>Finishing a counted run earns 10 Points. This amount is set by HeyMey; the game screen always shows the current amount. Nothing else is paid, and it is never Sparks or money.</li>
         <li>Scores show only to your mates and squad mates who have also switched the friends board on. It is off until you turn it on. There is no public leaderboard.</li>
         <li>Top of your friends board for the day earns a flame trail for Mey the next day. It is a look only and changes no score or prize.</li>

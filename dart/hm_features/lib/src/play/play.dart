@@ -12,4 +12,5 @@ export 'presentation/confidence_duel_screen.dart';
 export 'presentation/daily_spin_screen.dart';
 export 'presentation/flame_dash_card.dart';
 export 'presentation/flame_dash_screen.dart';
+export 'presentation/how_games_work_screen.dart';
 export 'presentation/play_tab.dart';

@@ -24,6 +24,18 @@ model Squad {
   @@index([examCode, district])
 }
 
+/// A person's request to join a squad that is not open. The captain or an admin accepts or rejects it.
+model SquadJoinRequest {
+  squadId   String    @db.Uuid
+  userId    String    @db.Uuid
+  status    String    @default("pending") // pending | accepted | rejected
+  createdAt DateTime  @default(now())
+  decidedAt DateTime?
+
+  @@id([squadId, userId])
+  @@index([squadId, status])
+}
+
 model SquadMember {
   squadId           String    @db.Uuid
   userId            String    @db.Uuid

@@ -681,6 +681,7 @@ class OnboardingController extends Notifier<OnboardingState> {
     state = state.copyWith(busy: true, clearError: true);
     try {
       await _limit(_repo.startGuest());
+      isGuest = true;
       await _toConsent();
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);
@@ -711,6 +712,9 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// True only after this phone created the account (consent was just recorded). Signing in to an existing
   /// account never sets it, so those learners are not sent to plan setup again.
   bool newAccount = false;
+
+  /// True when this run went through "Try it now" (no email), so an invite code cannot be claimed yet.
+  bool isGuest = false;
 
   /// The free plan follows one exam, so a new learner who picked more than one would be stopped at the last step
   /// with LIMIT_REACHED. Keep the main exam and let sign-up finish; the others can be added with Pro.

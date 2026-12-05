@@ -88,7 +88,7 @@ describe("flame dash course", () => {
     expect(buildCourse("d", "e", pool(11))).toBeNull();
     const mixed = [...pool(11), ...pool(5, { stem: "x".repeat(91) }), ...pool(5, { imageUrl: "https://x/y.png" }), ...pool(5, { kind: "multiple_choice" }), ...pool(5, { correctOptionIds: ["a", "b"] })];
     expect(buildCourse("d", "e", mixed)).toBeNull();
-    expect(buildCourse("d", "e", [...mixed, ...pool(1).map((q) => ({ ...q, id: "0199f5a1-0000-7000-8000-0000000000ff" }))])).not.toBeNull();
+    expect(buildCourse("d", "e", [...mixed, ...pool(1).map((q) => ({ ...q, stem: "Capital of Kerala?", id: "0199f5a1-0000-7000-8000-0000000000ff" }))])).not.toBeNull();
     const longOpts = pool(14).map((q) => ({ ...q, options: [{ id: "a", text: "ok" }, { id: "b", text: "y".repeat(40) }] }));
     expect(buildCourse("d", "e", longOpts)).toBeNull();
   });

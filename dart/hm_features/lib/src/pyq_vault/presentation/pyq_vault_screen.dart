@@ -45,6 +45,7 @@ class PyqVaultScreen extends ConsumerWidget {
           onFilter: ref.read(pyqFilterProvider.notifier).set,
           onPractise: () => onPractise(filter),
           onSeePro: () => ref.read(routeOpenerProvider)(context, '/store'),
+          onOpenPapers: () => ref.read(routeOpenerProvider)(context, '/papers'),
           examCode: examCode,
         ),
       ),
@@ -60,6 +61,7 @@ class PyqVaultBody extends StatelessWidget {
     required this.onFilter,
     required this.onPractise,
     this.onSeePro,
+    this.onOpenPapers,
     this.page,
     this.loadingPage = false,
     this.pageError,
@@ -79,6 +81,9 @@ class PyqVaultBody extends StatelessWidget {
 
   /// R31: opens the Pro screen from a locked year. Null hides the button (tests).
   final VoidCallback? onSeePro;
+
+  /// Opens the question papers from an empty list. Null hides the button (tests).
+  final VoidCallback? onOpenPapers;
 
   @override
   Widget build(BuildContext context) {
@@ -199,11 +204,13 @@ class PyqVaultBody extends StatelessWidget {
             !loadingPage &&
             pageError == null &&
             page!.items.isEmpty)
-          const HmEmptyView(
-            key: Key('pyq-empty'),
+          HmEmptyView(
+            key: const Key('pyq-empty'),
             title: 'No questions here yet',
             message:
-                'Questions appear after our team checks each one against the official paper. Try another year or subject, or open the full papers from Question papers.',
+                'Questions appear after our team checks each one against the official paper. Try another year or subject, or read the full question papers now.',
+            actionLabel: onOpenPapers == null ? null : 'Open question papers',
+            onAction: onOpenPapers,
           ),
         for (final item in page?.items ?? const <PyqItemView>[])
           ListTile(
