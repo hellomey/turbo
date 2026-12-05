@@ -259,8 +259,14 @@ class FakeOnboardingRepository implements OnboardingRepository {
     List<String> otherExamCodes,
   ) async {
     calls.add('saveExams');
+    if (otherExamCodes.isNotEmpty && saveExamsLimitReached) {
+      throw const HmApiException('LIMIT_REACHED', 'Free plan limit.');
+    }
     savedExams = (mainExamCode, otherExamCodes);
   }
+
+  /// Makes saveExams fail with LIMIT_REACHED when more than the main exam is sent (free plan).
+  bool saveExamsLimitReached = false;
 
   String? savedAvatar;
   Object? saveAvatarError;

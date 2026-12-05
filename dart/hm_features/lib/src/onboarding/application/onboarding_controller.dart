@@ -690,6 +690,17 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// account never sets it, so those learners are not sent to plan setup again.
   bool newAccount = false;
 
+  /// The free plan follows one exam, so a new learner who picked more than one would be stopped at the last step
+  /// with LIMIT_REACHED. Keep the main exam and let sign-up finish; the others can be added with Pro.
+  Future<void> _saveExamsWithinPlan(String main) async {
+    try {
+      await _repo.saveExams(main, state.otherExams);
+    } on HmApiException catch (e) {
+      if (e.code != 'LIMIT_REACHED' || state.otherExams.isEmpty) rethrow;
+      await _repo.saveExams(main, const []);
+    }
+  }
+
   Future<void> acceptConsents() async {
     final notice = state.notice;
     if (notice == null || !state.requiredConsentsGiven || state.busy) return;
@@ -703,7 +714,7 @@ class OnboardingController extends Notifier<OnboardingState> {
       // of birth later (PROFILE_REQUIRED) and the exam in the shell.
       // The exam goes first: if the app closes or the profile save fails, the learner still has their exam.
       final main = state.mainExam;
-      if (main != null) await _repo.saveExams(main, state.otherExams);
+      if (main != null) await _saveExamsWithinPlan(main);
       if (state.draft.dateOfBirth != null) await _repo.saveProfile(state.draft);
       await _saveAvatar();
       newAccount = true;
