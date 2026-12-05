@@ -5,14 +5,58 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../../feed/domain/feed_models.dart' show PersonView;
 import '../application/direct_providers.dart';
 import '../domain/direct_models.dart';
 import 'direct_thread_screen.dart';
 
-/// Opens (or starts) the chat with [person] and shows it. A person who does not follow back and does not take
-/// messages from anyone gets a calm line instead of a dead end. Returns when the thread is closed.
+/// The reason the chat with [personName] could not open, in plain English. The server's own words win when it
+/// sent some; a bare "not allowed" gets the follow rule spelled out with the person's name.
+HmFailure directFailureOf(Object error, String personName) {
+  if (error is HmApiException &&
+      error.code == 'DM_NOT_ALLOWED' &&
+      (error.message.trim().isEmpty ||
+          error.message == HmApiException.unknownMessage)) {
+    return HmFailure(
+      HmToastKind.warning,
+      'You can message $personName once you follow each other, or if they allow messages from anyone.',
+    );
+  }
+  return failureOf(error);
+}
+
+/// Opens (or starts) the chat with [person] and shows it until the thread is closed. Returns null when it
+/// opened, or the reason it could not.
+Future<HmFailure?> tryStartDirectChat(
+  BuildContext context,
+  WidgetRef ref,
+  PersonView person, {
+  bool replace = false,
+}) async {
+  final nav = Navigator.of(context);
+  final DirectChatSummaryView chat;
+  try {
+    chat = DirectChatSummaryView.fromJson(
+      await ref.read(hmApiProvider).openDirectChat(person.id),
+    );
+  } on Object catch (e) {
+    return directFailureOf(e, person.name);
+  }
+  final route = MaterialPageRoute<void>(
+    builder: (_) =>
+        DirectThreadScreen(chatId: chat.chatId, person: chat.person),
+  );
+  if (replace) {
+    await nav.pushReplacement(route);
+  } else {
+    await nav.push(route);
+  }
+  return null;
+}
+
+/// [tryStartDirectChat] that tells the reason in a toast, with "Try again" when trying again can help.
 Future<void> startDirectChat(
   BuildContext context,
   WidgetRef ref,
@@ -20,29 +64,25 @@ Future<void> startDirectChat(
   bool replace = false,
 }) async {
   final toast = HmToast.of(context);
-  final nav = Navigator.of(context);
-  try {
-    final chat = DirectChatSummaryView.fromJson(
-      await ref.read(hmApiProvider).openDirectChat(person.id),
-    );
-    final route = MaterialPageRoute<void>(
-      builder: (_) =>
-          DirectThreadScreen(chatId: chat.chatId, person: chat.person),
-    );
-    if (replace) {
-      await nav.pushReplacement(route);
-    } else {
-      await nav.push(route);
-    }
-  } on Object catch (e) {
-    final notAllowed = e is HmApiException && e.code == 'DM_NOT_ALLOWED';
-    toast.show(
-      notAllowed
-          ? 'You can message ${person.name} once you follow each other, or if they allow messages from anyone.'
-          : messageOf(e),
-      kind: notAllowed ? HmToastKind.warning : HmToastKind.error,
-    );
-  }
+  final failure = await tryStartDirectChat(
+    context,
+    ref,
+    person,
+    replace: replace,
+  );
+  if (failure == null) return;
+  toast.show(
+    failure.message,
+    kind: failure.kind,
+    actionLabel: failure.retryable ? 'Try again' : null,
+    onAction: failure.retryable
+        ? () {
+            if (context.mounted) {
+              unawaited(startDirectChat(context, ref, person));
+            }
+          }
+        : null,
+  );
 }
 
 /// New message: people I followed most recently first, and a search for anyone else. Real people only.
@@ -61,6 +101,31 @@ class _NewMessageScreenState extends ConsumerState<NewMessageScreen> {
   bool _busy = false;
   Object? _error;
   int _seq = 0;
+
+  /// The person whose chat is opening now. While set, other taps do nothing.
+  String? _opening;
+
+  /// Why a chat did not open, shown under that person's row until the next try.
+  final Map<String, HmFailure> _blocked = {};
+
+  Future<void> _open(PersonView person) async {
+    if (_opening != null) return;
+    setState(() {
+      _opening = person.id;
+      _blocked.remove(person.id);
+    });
+    final failure = await tryStartDirectChat(
+      context,
+      ref,
+      person,
+      replace: true,
+    );
+    if (!mounted) return;
+    setState(() {
+      _opening = null;
+      if (failure != null) _blocked[person.id] = failure;
+    });
+  }
 
   @override
   void dispose() {
@@ -217,11 +282,35 @@ class _NewMessageScreenState extends ConsumerState<NewMessageScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            trailing: Icon(
-              Icons.chat_bubble_outline_rounded,
-              color: p.textMuted,
-            ),
-            onTap: () => startDirectChat(context, ref, person, replace: true),
+            subtitle: _blocked[person.id] == null
+                ? null
+                : Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _blocked[person.id]!.retryable
+                          ? '${_blocked[person.id]!.message} Tap to try again.'
+                          : _blocked[person.id]!.message,
+                      key: Key('new-message-reason-${person.id}'),
+                      style: text.bodySmall?.copyWith(color: p.textMuted),
+                    ),
+                  ),
+            trailing: _opening == person.id
+                ? const SizedBox(
+                    key: Key('new-message-busy'),
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      semanticsLabel: 'Opening chat',
+                    ),
+                  )
+                : Icon(
+                    _blocked[person.id] == null
+                        ? Icons.chat_bubble_outline_rounded
+                        : Icons.info_outline_rounded,
+                    color: p.textMuted,
+                  ),
+            onTap: _opening != null ? null : () => _open(person),
           ),
       ],
     );

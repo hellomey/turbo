@@ -5,6 +5,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../../social/application/direct_providers.dart';
 import '../../social/domain/direct_models.dart';
@@ -266,13 +267,17 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       body: loading
           ? const HmSkeletonList(label: 'Loading your chats')
           : squadsFailed && peopleFailed
-          ? HmErrorView(message: messageOf(squads.error!), onRetry: _refresh)
+          ? HmFailureView(error: squads.error!, onRetry: _refresh)
           : _content(
               squads.value?.items ?? const [],
               people.value?.items ?? const [],
               drafts,
               requests,
-              squadsFailed != peopleFailed,
+              partialFailure: squadsFailed
+                  ? (what: 'Squad chats', error: squads.error!)
+                  : peopleFailed
+                  ? (what: 'People chats', error: people.error!)
+                  : null,
             ),
     );
   }
@@ -281,9 +286,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     List<ChatPreview> squads,
     List<DirectChatView> people,
     Map<String, String> drafts,
-    int requests,
-    bool partialFailed,
-  ) {
+    int requests, {
+    required ({String what, Object error})? partialFailure,
+  }) {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final rows = filterChats(
@@ -345,7 +350,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
               ],
             ),
           ),
-          if (partialFailed)
+          if (partialFailure != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 HmSpace.lg,
@@ -356,9 +361,22 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Some chats could not load.',
-                      style: text.bodySmall?.copyWith(color: p.textMuted),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${partialFailure.what} could not load',
+                          key: const Key('chats-partial-title'),
+                          style: text.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          failureOf(partialFailure.error).message,
+                          key: const Key('chats-partial-reason'),
+                          style: text.bodySmall?.copyWith(color: p.textMuted),
+                        ),
+                      ],
                     ),
                   ),
                   TextButton(

@@ -53,6 +53,29 @@ HmFailure failureOf(Object error) {
       retryable: true,
     );
   }
+  if (e.code == 'DM_NOT_ALLOWED') {
+    return HmFailure(
+      HmToastKind.warning,
+      _hasOwnWords(e)
+          ? e.message
+          : 'You can message them once you follow each other, or if they allow messages from anyone.',
+    );
+  }
+  if (e.code == 'CHAT_PAUSED' ||
+      e.code == 'CHAT_UNAVAILABLE' ||
+      e.code == 'CHAT_ENCRYPTION_NOT_CONFIGURED') {
+    return const HmFailure(
+      HmToastKind.warning,
+      'People chats are paused on our side for now. Your account is fine. Try again a little later.',
+      retryable: true,
+    );
+  }
+  if (e.code == 'USER_NOT_FOUND') {
+    return const HmFailure(
+      HmToastKind.warning,
+      'We could not find that person. They may have left HeyMey.',
+    );
+  }
   if (status == 401 || e.code == 'UNAUTHENTICATED') {
     return const HmFailure(
       HmToastKind.permission,
@@ -74,7 +97,7 @@ HmFailure failureOf(Object error) {
   if (e.code == HmApiException.unknownError || status >= 500) {
     return const HmFailure(
       HmToastKind.error,
-      'We could not finish that just now. Nothing was lost. Try again in a minute.',
+      'This one is on our side, not yours. Nothing was lost. Try again in a minute.',
       retryable: true,
     );
   }
