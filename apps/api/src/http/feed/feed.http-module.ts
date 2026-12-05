@@ -70,7 +70,8 @@ const log = new Logger("feed");
               for (const h of handles) {
                 const hits = (await users.searchByNickname(h.replace(/[_.]+/g, " ").trim().split(" ")[0] ?? h, 25))
                   .filter((u) => !u.deletedAt && u.nickname && norm(u.nickname) === h);
-                if (hits.length === 1) out.set(h, person(hits[0]!));
+                const only = hits[0];
+                if (hits.length === 1 && only) out.set(h, person(only));
               }
               return out;
             },
