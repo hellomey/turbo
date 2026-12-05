@@ -157,7 +157,8 @@ List<TopicAction> topicActions({
     const TopicAction('Relight', CheckKind.relight),
   if (next == NextCheck.recall)
     const TopicAction('Start recall', CheckKind.recall),
-  if (next == NextCheck.lit)
+  // No lesson text yet: the learner can still light the lamp from the questions.
+  if (next == NextCheck.lit || (next == NextCheck.lesson && !hasLesson))
     const TopicAction('Take the Lit check', CheckKind.lit),
   if ((lamp.lit || next == NextCheck.gold) && !lamp.gold)
     const TopicAction('Try Gold', CheckKind.gold, needsConnection: true),

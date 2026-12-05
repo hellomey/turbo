@@ -69,7 +69,7 @@ The code is `dart/hm_core/lib/src/config/distribution.dart` (the switch), `dart/
 | `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS` | Talking in a study room, off by default | Runtime permission | Asked after a reason screen when the learner taps "Mic on" |
 | `DETECT_SCREEN_CAPTURE` | Expo Challenge screenshot detection (Android 14+) | Normal permission | Keep. `FLAG_SECURE` is set only on challenge screens |
 | `WRITE_EXTERNAL_STORAGE` | Removed with `tools:node="remove"` | | Removed |
-| `REQUEST_INSTALL_PACKAGES` | Not declared | Restricted on Play | Not used. The sideload build opens the APK link in the browser; the Play build never downloads APKs |
+| `REQUEST_INSTALL_PACKAGES` | Declared in the sideload APK only (`app/src/installer/AndroidManifest.xml`, added by `app/build.gradle.kts` unless the task is `bundle*`) | Restricted on Play | Not in the Play bundle. The sideload build downloads its own update inside the app and opens Android's installer; the Play build never downloads APKs |
 
 The `in_app_purchase` plugin adds `com.android.vending.BILLING` through manifest merge; that is expected.
 

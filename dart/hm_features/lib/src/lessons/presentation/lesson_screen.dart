@@ -21,9 +21,13 @@ class LessonScreen extends ConsumerWidget {
     required this.topicId,
     this.onFinished,
     this.onPractise,
+    this.onLitCheck,
   });
 
   final String topicId;
+
+  /// "Take the Lit check", offered when the topic has no lesson text yet.
+  final VoidCallback? onLitCheck;
 
   /// "Practise this topic", offered when the topic has no lesson text yet.
   final VoidCallback? onPractise;
@@ -41,13 +45,15 @@ class LessonScreen extends ConsumerWidget {
       body: lesson.when(
         loading: () => const HmSkeletonList(label: 'Loading the lesson'),
         error: (e, _) => e is HmApiException && e.code == 'LESSON_NOT_FOUND'
-            ? _NoLesson(onPractise: onPractise)
+            ? _NoLesson(onPractise: onPractise, onLitCheck: onLitCheck)
             : HmErrorView(
                 message: messageOf(e),
                 onRetry: () => ref.invalidate(lessonProvider(topicId)),
               ),
         data: (l) {
-          if (l.blocks.isEmpty) return _NoLesson(onPractise: onPractise);
+          if (l.blocks.isEmpty) {
+            return _NoLesson(onPractise: onPractise, onLitCheck: onLitCheck);
+          }
           _remember(ref, l);
           return LessonBody(lesson: l, onFinished: onFinished);
         },
@@ -58,21 +64,46 @@ class LessonScreen extends ConsumerWidget {
 
 /// No lesson text for this topic yet: say so and offer practice instead of a blank page.
 class _NoLesson extends StatelessWidget {
-  const _NoLesson({this.onPractise});
+  const _NoLesson({this.onPractise, this.onLitCheck});
 
   final VoidCallback? onPractise;
+  final VoidCallback? onLitCheck;
 
   @override
-  Widget build(BuildContext context) => HmEmptyView(
-    key: const Key('lesson-empty'),
-    art: null,
-    kind: HmIllustrationKind.book,
-    title: 'This lesson is not written yet',
-    message:
-        'Our team is still preparing it. You can practise questions on this topic now.',
-    actionLabel: onPractise == null ? null : 'Practise this topic',
-    onAction: onPractise,
-  );
+  Widget build(BuildContext context) {
+    final empty = HmEmptyView(
+      key: const Key('lesson-empty'),
+      art: null,
+      kind: HmIllustrationKind.book,
+      title: 'This lesson is not written yet',
+      message: onLitCheck != null
+          ? 'Our team is still preparing it. You can still test yourself on this topic and light its lamp.'
+          : 'Our team is still preparing it. You can practise questions on this topic now.',
+      actionLabel: onLitCheck != null
+          ? 'Take the Lit check'
+          : (onPractise == null ? null : 'Practise this topic'),
+      onAction: onLitCheck ?? onPractise,
+    );
+    if (onLitCheck == null || onPractise == null) return empty;
+    return Column(
+      children: [
+        Expanded(child: empty),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            HmSpace.xl,
+            0,
+            HmSpace.xl,
+            HmSpace.xl,
+          ),
+          child: HmSecondaryButton(
+            key: const Key('lesson-empty-practise'),
+            label: 'Practise this topic',
+            onPressed: onPractise,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// Saves this lesson as the place to continue from on Today (release 2.3) until its check is done.

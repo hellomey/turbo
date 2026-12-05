@@ -6,6 +6,7 @@ import {
   createDirectMessagesModule,
   parseChatKey,
 } from "../../src/modules/squads/index.js";
+import { DomainError } from "../../src/shared/index.js";
 import { id, MemStore } from "./direct-mem-store.js";
 
 const [A, B, C, MINOR] = [id(1), id(2), id(3), id(99)];
@@ -76,6 +77,10 @@ describe("starting a chat", () => {
   it("refuses a stranger with a calm code, unless they allow messages from anyone", async () => {
     await expect(setup({ follows: [[A, B]] }).api.open(A, B)).rejects.toMatchObject({ code: "DM_NOT_ALLOWED" });
     await expect(setup({ follows: [], open: [B] }).api.open(A, B)).resolves.toMatchObject({ person: { id: B } });
+  });
+  it("tells the app why a refusal happened: which side of the follow is missing", async () => {
+    const s = setup({ follows: [[A, B]] });
+    await expect(s.api.open(A, B)).rejects.toMatchObject({ code: "DM_NOT_ALLOWED", details: { reason: "not_mutual_follow" } });
   });
   it("treats an under-18 account as not existing, and refuses messaging yourself", async () => {
     const s = setup({ follows: [], open: [MINOR] });
@@ -239,5 +244,29 @@ describe("reports and the purge job", () => {
     await s.api.send(A, chat.chatId, "bye");
     expect(await s.api.forgetUser(A)).toBe(1);
     expect(s.store.chats).toEqual([]);
+  });
+});
+
+describe("chat list when messaging is paused", () => {
+  it("still lists chats, with the last line hidden, when there is no encryption key", async () => {
+    const s = setup();
+    const chat = await s.api.open(A, B);
+    await s.api.send(A, chat.chatId, "hello");
+    const paused = createDirectMessagesModule({
+      store: s.store,
+      cipher: { keyVersion: 1, encrypt: () => { throw new DomainError("FEATURE_PAUSED"); }, decrypt: () => { throw new DomainError("FEATURE_PAUSED"); } },
+      now: () => T0,
+      people: {
+        people: async (ids) => new Map(ids.map((i) => [i, { id: i, displayName: "N", avatarId: null, avatarKey: null }])),
+        isMinor: async () => false,
+        mutualFollow: async () => true,
+        allowsMessagesFromAnyone: async () => false,
+      },
+      moderation: { activeRestrictions: async () => [], actionedTargets: async () => new Set(), fileReport: async () => ({ caseId: "c", isNew: true }) },
+    });
+    const list = await paused.chats(B);
+    expect(list.items).toHaveLength(1);
+    expect(list.items[0]?.last?.body).toBeNull();
+    await expect(paused.send(B, chat.chatId, "reply")).rejects.toMatchObject({ code: "FEATURE_PAUSED" });
   });
 });

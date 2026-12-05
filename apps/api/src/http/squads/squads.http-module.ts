@@ -62,7 +62,7 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
       inject: [PRISMA, MODERATION_API, USERS_API, FEED_API, ENV, CLOCK],
       useFactory: (prisma: PrismaClient, moderation: ModerationApi, users: UsersApi, feed: FeedApi, env: ApiEnv, clock: Clock) => {
         const paused = (): never => {
-          throw new DomainError("FEATURE_PAUSED");
+          throw new DomainError("FEATURE_PAUSED", { feature: "direct_messages", reason: "chat_encryption_not_configured" });
         };
         const cipher: ChatCipher = env.CHAT_ENCRYPTION_KEY
           ? createChatCipher(env.CHAT_ENCRYPTION_KEY)
@@ -88,6 +88,7 @@ const displayNames = (users: UsersApi) => async (ids: string[]) => {
             },
             mutualFollow: async (a, b) => (await feed.relation(a, b)).mutual,
             allowsMessagesFromAnyone: (userId) => feed.allowsMessagesFromAnyone(userId),
+            relation: (a, b) => feed.relation(a, b),
           },
         });
       },

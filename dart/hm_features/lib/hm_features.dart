@@ -38,5 +38,8 @@ export 'src/staff_quick_actions/staff_quick_actions.dart';
 export 'src/engage/engage.dart';
 export 'src/common/ports.dart';
 export 'src/common/feedback.dart';
+export 'src/app_update/apk_installer.dart'
+    show ApkInstaller, ApkDownloadException;
 export 'src/app_update/app_update.dart';
+export 'src/app_update/update_download.dart';
 export 'src/reader/reader.dart';

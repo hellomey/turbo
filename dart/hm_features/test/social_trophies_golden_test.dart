@@ -172,7 +172,17 @@ void main() {
                   data: MediaQuery.of(
                     context,
                   ).copyWith(textScaler: TextScaler.linear(scale)),
-                  child: ProviderScope(child: build()),
+                  child: ProviderScope(
+                    overrides: [
+                      publicProfileProvider.overrideWith(
+                        (ref, id) async => ProfileView.fromJson({
+                          'id': id,
+                          'displayName': 'Asha',
+                        }),
+                      ),
+                    ],
+                    child: build(),
+                  ),
                 ),
               ),
               theme: theme,
