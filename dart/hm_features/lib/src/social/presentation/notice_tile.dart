@@ -12,6 +12,7 @@ import '../application/direct_providers.dart';
 import '../application/follow_state_provider.dart';
 import '../domain/social_models.dart';
 import '../../squad/presentation/join_requests_screen.dart';
+import '../../squad/presentation/chat/squad_chat_screen.dart';
 import 'follow_state_button.dart';
 
 /// Which block of the activity list a row belongs to.
@@ -92,11 +93,30 @@ void openNoticeTarget(BuildContext context, NoticeView n) {
     );
     return;
   }
+  if (n.kind == 'squad_join_declined') return;
+  if (n.kind == 'squad_join_accepted') {
+    final id = squadIdOfRoute(route);
+    if (id == null) return;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (c) =>
+            SquadChatScreen(id: id, onLeft: () => Navigator.of(c).pop()),
+      ),
+    );
+    return;
+  }
   final actor = n.actorId;
   if (actor == null) return;
   Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => PublicProfileScreen(userId: actor)),
   );
+}
+
+/// The squad id in a route such as `/squad/abc` or `/squad/abc/requests`; null for anything else.
+String? squadIdOfRoute(String? route) {
+  if (route == null || !route.startsWith('/squad/')) return null;
+  final segments = Uri.parse(route).pathSegments;
+  return segments.length >= 2 && segments[1].isNotEmpty ? segments[1] : null;
 }
 
 /// One activity row: icon, the sentence, the time, an unread dot, and when it helps a button right on the row:
@@ -116,6 +136,9 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
   String? _answered;
   var _busy = false;
 
+  /// Set once a squad request was answered here, so the unread dot goes at once.
+  var _markedRead = false;
+
   Future<void> _answer(bool accept) async {
     final actor = widget.notice.actorId;
     if (actor == null || _busy) return;
@@ -134,6 +157,35 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
       } else {
         toast.show(messageOf(e), kind: HmToastKind.error);
       }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Accept or Reject a request to join a squad, right on the row. On a failure the buttons stay so the learner can
+  /// try again; a request someone else already answered is shown as the answer the learner chose.
+  Future<void> _answerSquad(bool accept) async {
+    final actor = widget.notice.actorId;
+    final squadId = squadIdOfRoute(widget.notice.route);
+    if (actor == null || squadId == null || _busy) return;
+    setState(() => _busy = true);
+    final toast = HmToast.of(context);
+    final api = ref.read(hmApiProvider);
+    try {
+      await api.answerSquadJoinRequest(squadId, actor, accepted: accept);
+      if (mounted) {
+        setState(() {
+          _answered = accept ? 'accepted' : 'rejected';
+          _markedRead = true;
+        });
+      }
+      try {
+        await api.markNoticesRead();
+      } on Object {
+        // The dot is already gone here; the next refresh brings the server's count back.
+      }
+    } on Object catch (e) {
+      toast.show(messageOf(e), kind: HmToastKind.error);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -215,6 +267,33 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
         ],
       );
     }
+    if (n.kind == 'squad_join_request' &&
+        squadIdOfRoute(n.route) != null) {
+      final done = _answered;
+      if (done != null) {
+        return Text(
+          done == 'accepted' ? 'Accepted' : 'Rejected',
+          key: Key('notice-answered-${n.id}'),
+          style: Theme.of(context).textTheme.labelLarge,
+        );
+      }
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          FilledButton(
+            key: Key('notice-accept-${n.id}'),
+            onPressed: _busy ? null : () => _answerSquad(true),
+            child: const Text('Accept'),
+          ),
+          const SizedBox(width: HmSpace.sm),
+          OutlinedButton(
+            key: Key('notice-reject-${n.id}'),
+            onPressed: _busy ? null : () => _answerSquad(false),
+            child: const Text('Reject'),
+          ),
+        ],
+      );
+    }
     if (n.kind == 'new_follower') {
       return _followButton(actor, n.title, Key('notice-follow-${n.id}'));
     }
@@ -244,14 +323,17 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final action = _action(context);
-    final open = n.actorId == null && n.route == null
+    final read = n.read || _markedRead;
+    final open =
+        n.kind == 'squad_join_declined' ||
+            (n.actorId == null && n.route == null)
         ? null
         : () => openNoticeTarget(context, n);
     return Semantics(
       container: true,
-      label: '${n.body}${n.read ? '' : ' New.'}',
+      label: '${n.body}${read ? '' : ' New.'}',
       child: Material(
-        color: n.read ? Colors.transparent : p.primary.withValues(alpha: 0.08),
+        color: read ?Colors.transparent : p.primary.withValues(alpha: 0.08),
         child: InkWell(
           key: Key('notice-${n.id}'),
           onTap: open,
@@ -272,9 +354,7 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
                       Text(
                         n.body,
                         style: text.bodyLarge?.copyWith(
-                          fontWeight: n.read
-                              ? FontWeight.w500
-                              : FontWeight.w800,
+                          fontWeight: read ? FontWeight.w500 : FontWeight.w800,
                         ),
                       ),
                       Text(
@@ -289,7 +369,7 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
                     ],
                   ),
                 ),
-                if (!n.read)
+                if (!read)
                   Container(
                     key: Key('notice-dot-${n.id}'),
                     width: 10,

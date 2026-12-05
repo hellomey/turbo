@@ -44,6 +44,31 @@ class _Api implements HmApi {
     return {};
   }
 
+  final squadAnswers = <String>[];
+  var markedRead = 0;
+
+  /// How many squad answers fail before one works.
+  var squadFailures = 0;
+
+  @override
+  Future<void> answerSquadJoinRequest(
+    String squadId,
+    String userId, {
+    required bool accepted,
+  }) async {
+    if (squadFailures > 0) {
+      squadFailures -= 1;
+      throw Exception('offline');
+    }
+    squadAnswers.add('$squadId:$userId:$accepted');
+  }
+
+  @override
+  Future<Map<String, dynamic>> markNoticesRead() async {
+    markedRead += 1;
+    return {};
+  }
+
   @override
   Future<Map<String, dynamic>> follow(String userId, bool on) async => {
     'followState': on ? 'following' : 'none',
@@ -141,7 +166,77 @@ void main() {
     expect(find.text('Follow back'), findsNothing);
   });
 
-  testWidgets('an unread row shows a dot', (tester) async {
+  NoticeView squadNotice(String id, String kind, String? route) =>
+      NoticeView.fromJson({
+        'id': id,
+        'kind': kind,
+        'actorId': 'actor-$id',
+        'title': 'Request',
+        'body': 'Asha asked to join Group 4 Gang.',
+        'createdAt': DateTime(2026, 12, 4, 9).toUtc().toIso8601String(),
+        'read': false,
+        'route': route,
+      });
+
+  testWidgets('Accept on a squad request answers it and marks it read', (
+    tester,
+  ) async {
+    final api = _Api();
+    final n = squadNotice('s1', 'squad_join_request', '/squad/sq9/requests');
+    await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), api));
+    await tester.tap(find.byKey(const Key('notice-accept-s1')));
+    await tester.pumpAndSettle();
+    expect(api.squadAnswers, ['sq9:actor-s1:true']);
+    expect(find.text('Accepted'), findsOneWidget);
+    expect(find.byKey(const Key('notice-accept-s1')), findsNothing);
+    expect(find.byKey(const Key('notice-dot-s1')), findsNothing);
+    expect(api.markedRead, 1);
+  });
+
+  testWidgets('Reject on a squad request shows Rejected', (tester) async {
+    final api = _Api();
+    final n = squadNotice('s2', 'squad_join_request', '/squad/sq9/requests');
+    await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), api));
+    await tester.tap(find.byKey(const Key('notice-reject-s2')));
+    await tester.pumpAndSettle();
+    expect(api.squadAnswers, ['sq9:actor-s2:false']);
+    expect(find.text('Rejected'), findsOneWidget);
+  });
+
+  testWidgets('a failed squad answer keeps the buttons so it can be retried', (
+    tester,
+  ) async {
+    final api = _Api()..squadFailures = 1;
+    final n = squadNotice('s3', 'squad_join_request', '/squad/sq9/requests');
+    await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), api));
+    await tester.tap(find.byKey(const Key('notice-accept-s3')));
+    await tester.pumpAndSettle();
+    expect(api.squadAnswers, isEmpty);
+    expect(find.byKey(const Key('notice-accept-s3')), findsOneWidget);
+    expect(api.markedRead, 0);
+    await tester.tap(find.byKey(const Key('notice-accept-s3')));
+    await tester.pumpAndSettle();
+    expect(api.squadAnswers, ['sq9:actor-s3:true']);
+    expect(find.text('Accepted'), findsOneWidget);
+  });
+
+  testWidgets('a declined notice does nothing when tapped', (tester) async {
+    final n = squadNotice('s4', 'squad_join_declined', null);
+    await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), _Api()));
+    await tester.tap(find.byKey(const Key('notice-s4')));
+    await tester.pumpAndSettle();
+    expect(find.byType(Scaffold), findsOneWidget);
+    expect(find.byKey(const Key('notice-accept-s4')), findsNothing);
+  });
+
+  test('squadIdOfRoute reads the squad id', () {
+    expect(squadIdOfRoute('/squad/abc'), 'abc');
+    expect(squadIdOfRoute('/squad/abc/requests'), 'abc');
+    expect(squadIdOfRoute('/post/p1'), isNull);
+    expect(squadIdOfRoute(null), isNull);
+  });
+
+  testWidgets('an unread row shows a dot',(tester) async {
     final n = _n('p1', 'post_reaction', DateTime(2026, 12, 4, 9));
     await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), _Api()));
     expect(find.byKey(const Key('notice-dot-p1')), findsOneWidget);

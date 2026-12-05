@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 
 import '../../alerts/application/push_registration.dart';
+import '../../invite/application/invite_controller.dart';
 import '../../onboarding/data/sign_in_platform.dart';
 
 import '../data/profile_repository.dart';
@@ -214,6 +215,13 @@ class SaveProgressController extends Notifier<SaveProgressState> {
         merged: progress != 'not_merged',
       );
       ref.invalidate(meProvider);
+      // The guest kept the invite code until now; the account exists with an email, so claim it once.
+      // It never throws and keeps the code when the network fails, so it cannot break saving progress.
+      await claimPendingInviteCode(
+        pending: ref.read(pendingInviteCodeProvider),
+        api: ref.read(hmApiProvider),
+        isGuest: false,
+      );
     } on HmApiException catch (e) {
       state = SaveProgressState(
         step: SaveProgressStep.code,
