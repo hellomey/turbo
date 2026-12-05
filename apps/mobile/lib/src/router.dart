@@ -438,6 +438,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 exam == null ? '/my-exams' : '/practice/$exam?topicId=$id',
               );
             },
+            onLitCheck: () => context.pushReplacement('/check/$id/lit'),
             onFinished: () => context.pushReplacement('/check/$id/lit?done=1'),
           );
         },

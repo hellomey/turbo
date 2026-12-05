@@ -22,6 +22,19 @@ NoticeView _n(String id, String kind, DateTime at, {bool read = false}) =>
 class _Api implements HmApi {
   final answers = <String>[];
 
+  /// What the server says about each person: `none`, `following` or `requested`. Default `none`.
+  final states = <String, String>{};
+
+  @override
+  Future<Map<String, dynamic>> publicProfile(String userId) async => {
+    'id': userId,
+    'displayName': 'Asha',
+    'followState': states[userId] ?? 'none',
+    'followers': 0,
+    'following': 0,
+    'posts': 0,
+  };
+
   @override
   Future<Map<String, dynamic>> answerFollowRequest(
     String userId, {
@@ -86,11 +99,46 @@ void main() {
     final api = _Api();
     final n = _n('f1', 'new_follower', DateTime(2026, 12, 4, 9));
     await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), api));
+    await tester.pump();
     expect(find.text('Follow back'), findsOneWidget);
     await tester.tap(find.byKey(const Key('notice-follow-f1')));
     await tester.pump();
     await tester.pump();
     expect(find.text('Following'), findsOneWidget);
+  });
+
+  testWidgets('someone I already follow shows Following, not Follow back', (
+    tester,
+  ) async {
+    final api = _Api()..states['actor-f2'] = 'following';
+    final n = _n('f2', 'new_follower', DateTime(2026, 12, 4, 9));
+    await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), api));
+    await tester.pump();
+    expect(find.text('Follow back'), findsNothing);
+    expect(find.text('Following'), findsOneWidget);
+  });
+
+  testWidgets('after Accept the row offers Follow back', (tester) async {
+    final api = _Api();
+    final n = _n('r2', 'follow_request', DateTime(2026, 12, 4, 9));
+    await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), api));
+    await tester.tap(find.byKey(const Key('notice-accept-r2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notice-answered-r2')), findsOneWidget);
+    expect(find.text('Follow back'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('notice-follow-r2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Following'), findsOneWidget);
+  });
+
+  testWidgets('Reject leaves no Follow back', (tester) async {
+    final api = _Api();
+    final n = _n('r3', 'follow_request', DateTime(2026, 12, 4, 9));
+    await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), api));
+    await tester.tap(find.byKey(const Key('notice-reject-r3')));
+    await tester.pumpAndSettle();
+    expect(find.text('Removed'), findsOneWidget);
+    expect(find.text('Follow back'), findsNothing);
   });
 
   testWidgets('an unread row shows a dot', (tester) async {

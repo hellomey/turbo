@@ -664,6 +664,18 @@ void main() {
         'Read the lesson',
       ]);
       expect(labels(NextCheck.lesson, HmLampState.unlit), ['Read the lesson']);
+      // No lesson written yet: the lamp can still be lit from the questions.
+      expect(
+        [
+          for (final a in topicActions(
+            next: NextCheck.lesson,
+            lamp: HmLampState.unlit,
+            hasLesson: false,
+          ))
+            a.label,
+        ],
+        ['Take the Lit check'],
+      );
       expect(labels(NextCheck.none, const HmLampState(lit: true, gold: true)), [
         'Read the lesson',
       ]);

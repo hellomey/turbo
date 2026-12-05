@@ -8,6 +8,7 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../common/ports.dart';
+import 'update_download.dart';
 
 /// The app's Google Play listing. The Play build sends people here when Play's own update screen is unavailable.
 const playListingUrl =
@@ -404,6 +405,239 @@ class UpdateInstallSteps extends StatelessWidget {
   }
 }
 
+String _mb(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);
+
+/// True when "Update now" downloads inside the app: the sideload Android build.
+bool _installsInApp(WidgetRef ref) =>
+    ref.read(distributionProvider) == Distribution.sideload &&
+    ref.read(apkInstallerProvider).supported;
+
+/// Progress, the one-time install permission and the install hand-off, shared by the soft sheet and the hard screen.
+/// Coming back from Android's settings page carries on by itself.
+class UpdateProgressPanel extends ConsumerStatefulWidget {
+  const UpdateProgressPanel({
+    super.key,
+    required this.update,
+    this.onClose,
+  });
+
+  final AppUpdate update;
+
+  /// Soft update only: closes the sheet. A hard update has nothing to close to.
+  final VoidCallback? onClose;
+
+  @override
+  ConsumerState<UpdateProgressPanel> createState() =>
+      _UpdateProgressPanelState();
+}
+
+class _UpdateProgressPanelState extends ConsumerState<UpdateProgressPanel>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(ref.read(updateDownloadProvider.notifier).resume());
+    }
+  }
+
+  void _start() => unawaited(
+    ref.read(updateDownloadProvider.notifier).start(widget.update.downloadUrl),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final d = ref.watch(updateDownloadProvider);
+    final text = Theme.of(context).textTheme;
+    final p = context.hm;
+    final title = text.titleMedium?.copyWith(fontWeight: FontWeight.w800);
+    final muted = text.bodyMedium?.copyWith(color: p.textMuted);
+    final hard = widget.onClose == null;
+    switch (d.stage) {
+      case UpdateStage.idle:
+        return const SizedBox.shrink();
+      case UpdateStage.downloading:
+        final pct = d.fraction == null ? null : (d.fraction! * 100).round();
+        final size = d.total > 0
+            ? '${_mb(d.received)} of ${_mb(d.total)} MB'
+            : '${_mb(d.received)} MB';
+        return Column(
+          key: const Key('update-progress'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'Downloading the update',
+                textAlign: TextAlign.center,
+                style: title,
+              ),
+            ),
+            const SizedBox(height: HmSpace.md),
+            Semantics(
+              label: pct == null ? 'Downloading' : 'Downloading, $pct percent',
+              excludeSemantics: true,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(HmRadius.pill),
+                child: LinearProgressIndicator(
+                  value: d.fraction,
+                  minHeight: 12,
+                  backgroundColor: p.surface2,
+                  color: p.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: HmSpace.sm),
+            Text(
+              pct == null ? size : '$pct% · $size',
+              key: const Key('update-percent'),
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+            const SizedBox(height: HmSpace.xs),
+            Text(
+              'Keep HeyMey open. This takes a minute on most connections.',
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+            if (!hard) ...[
+              const SizedBox(height: HmSpace.lg),
+              HmSecondaryButton(
+                key: const Key('update-cancel'),
+                label: 'Cancel',
+                onPressed: () {
+                  ref.read(updateDownloadProvider.notifier).cancel();
+                  widget.onClose?.call();
+                },
+              ),
+            ],
+          ],
+        );
+      case UpdateStage.needsPermission:
+        return Column(
+          key: const Key('update-permission'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'One quick permission',
+                textAlign: TextAlign.center,
+                style: title,
+              ),
+            ),
+            const SizedBox(height: HmSpace.xs),
+            Text(
+              'The update is downloaded. Android needs your OK once to install it: '
+              'turn on "Allow from this source", then come back. HeyMey carries on by itself.',
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+            const SizedBox(height: HmSpace.lg),
+            HmPrimaryButton(
+              key: const Key('update-allow'),
+              label: 'Open settings',
+              onPressed: () => unawaited(
+                ref
+                    .read(updateDownloadProvider.notifier)
+                    .openPermissionSettings(),
+              ),
+            ),
+          ],
+        );
+      case UpdateStage.installing:
+        return Column(
+          key: const Key('update-installing'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'Ready to install',
+                textAlign: TextAlign.center,
+                style: title,
+              ),
+            ),
+            const SizedBox(height: HmSpace.xs),
+            Text(
+              'Tap Install on the next screen. Your account, lamps and plan stay as they are.',
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+            const SizedBox(height: HmSpace.lg),
+            HmPrimaryButton(
+              key: const Key('update-install-again'),
+              label: 'Install',
+              onPressed: _start,
+            ),
+            if (!hard) ...[
+              const SizedBox(height: HmSpace.sm),
+              HmSecondaryButton(
+                key: const Key('update-done'),
+                label: 'Close',
+                onPressed: widget.onClose,
+              ),
+            ],
+          ],
+        );
+      case UpdateStage.failed:
+        return Column(
+          key: const Key('update-failed'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                'The update did not finish',
+                textAlign: TextAlign.center,
+                style: title,
+              ),
+            ),
+            const SizedBox(height: HmSpace.xs),
+            Text(
+              d.message ?? 'Please try again.',
+              textAlign: TextAlign.center,
+              style: muted,
+            ),
+            const SizedBox(height: HmSpace.lg),
+            HmPrimaryButton(
+              key: const Key('update-retry'),
+              label: 'Try again',
+              onPressed: _start,
+            ),
+            const SizedBox(height: HmSpace.sm),
+            HmSecondaryButton(
+              key: const Key('update-open-link'),
+              label: 'Download in the browser',
+              onPressed: () => unawaited(
+                ref.read(linkOpenerProvider).open(widget.update.downloadUrl),
+              ),
+            ),
+            if (!hard) ...[
+              const SizedBox(height: HmSpace.sm),
+              HmSecondaryButton(
+                key: const Key('update-close'),
+                label: 'Close',
+                onPressed: widget.onClose,
+              ),
+            ],
+          ],
+        );
+    }
+  }
+}
+
 /// Soft update: a sheet with Mey, what changed, "Update now" and "Later". On the GitHub APK, "Update now" starts the
 /// download and the sheet turns into the three install steps; on the Play build it hands over to Google Play.
 class UpdateSheet extends ConsumerStatefulWidget {
@@ -421,8 +655,20 @@ class UpdateSheet extends ConsumerStatefulWidget {
 class _UpdateSheetState extends ConsumerState<UpdateSheet> {
   late bool _started = widget.started;
 
+  /// "Update now" downloaded inside the app (sideload Android): the sheet shows progress instead of install steps.
+  bool _inApp = false;
+
   void _update() {
     final play = ref.read(distributionProvider) == Distribution.play;
+    if (_installsInApp(ref)) {
+      unawaited(
+        ref
+            .read(updateDownloadProvider.notifier)
+            .start(widget.update.downloadUrl),
+      );
+      setState(() => _inApp = true);
+      return;
+    }
     unawaited(ref.read(updateInstallerProvider)(widget.update));
     if (play) {
       Navigator.of(context).pop(true);
@@ -443,7 +689,16 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: _started
+        children: _inApp
+            ? [
+                const Center(child: HmMey(HmPic.meyThumbs, size: 96)),
+                const SizedBox(height: HmSpace.md),
+                UpdateProgressPanel(
+                  update: widget.update,
+                  onClose: () => Navigator.of(context).pop(true),
+                ),
+              ]
+            : _started
             ? [
                 const Center(child: HmMey(HmPic.meyThumbs, size: 96)),
                 const SizedBox(height: HmSpace.md),
@@ -530,6 +785,9 @@ class UpdateRequiredScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
     final play = ref.watch(distributionProvider) == Distribution.play;
+    final inApp =
+        !play && ref.watch(apkInstallerProvider).supported;
+    final stage = ref.watch(updateDownloadProvider).stage;
     return Scaffold(
       key: const Key('update-required'),
       backgroundColor: p.background,
@@ -566,16 +824,28 @@ class UpdateRequiredScreen extends ConsumerWidget {
                   const SizedBox(height: HmSpace.lg),
                   _WhatsNew(update),
                   const SizedBox(height: HmSpace.xl),
-                  HmPrimaryButton(
-                    key: const Key('update-required-now'),
-                    label: play
-                        ? 'Update on Google Play'
-                        : 'Download the update',
-                    onPressed: () => ref.read(updateInstallerProvider)(update),
-                  ),
-                  if (!play) ...[
-                    const SizedBox(height: HmSpace.xl),
-                    const UpdateInstallSteps(),
+                  if (inApp && stage != UpdateStage.idle)
+                    UpdateProgressPanel(update: update)
+                  else ...[
+                    HmPrimaryButton(
+                      key: const Key('update-required-now'),
+                      label: play
+                          ? 'Update on Google Play'
+                          : inApp
+                          ? 'Update now'
+                          : 'Download the update',
+                      onPressed: () => inApp
+                          ? unawaited(
+                              ref
+                                  .read(updateDownloadProvider.notifier)
+                                  .start(update.downloadUrl),
+                            )
+                          : ref.read(updateInstallerProvider)(update),
+                    ),
+                    if (!play && !inApp) ...[
+                      const SizedBox(height: HmSpace.xl),
+                      const UpdateInstallSteps(),
+                    ],
                   ],
                   const SizedBox(height: HmSpace.lg),
                   HmSecondaryButton(

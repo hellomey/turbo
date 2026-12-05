@@ -4,6 +4,8 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart' show messageOf;
+import '../../feed/application/feed_controller.dart'
+    show publicProfileProvider;
 import '../../feed/domain/feed_models.dart' show FollowState, ago;
 import '../../feed/presentation/feed_screens.dart'
     show PostScreen, PublicProfileScreen;
@@ -118,11 +120,33 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
   Future<void> _followBack(String actor) async {
     final toast = HmToast.of(context);
     final n = ref.read(followStatesProvider.notifier);
+    final known =
+        ref.read(publicProfileProvider(actor)).value?.followState ??
+        FollowState.none;
     try {
-      await n.toggle(actor, n.of(actor, FollowState.none));
+      await n.toggle(actor, n.of(actor, known));
     } on Object catch (e) {
       toast.show(messageOf(e), kind: HmToastKind.error);
     }
+  }
+
+  /// "Follow back", "Requested" or "Following", from the person's real state (the profile) until the learner acts.
+  /// While that loads nothing is shown, so an account the learner already follows never flashes "Follow back".
+  Widget? _followButton(String actor, String name, Key key) {
+    final mine = ref.watch(followStatesProvider)[actor];
+    final profile = ref.watch(publicProfileProvider(actor));
+    final state =
+        mine ??
+        (profile.hasError ? FollowState.none : profile.value?.followState);
+    if (state == null) return null;
+    return FollowStateButton(
+      key: key,
+      state: state,
+      name: name,
+      busy: ref.read(followStatesProvider.notifier).isBusy(actor),
+      text: state == FollowState.none ? 'Follow back' : null,
+      onPressed: () => _followBack(actor),
+    );
   }
 
   Widget? _action(BuildContext context) {
@@ -132,11 +156,21 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
     if (n.kind == 'follow_request') {
       final done = _answered;
       if (done != null) {
-        return Text(
+        final label = Text(
           done == 'accepted' ? 'Accepted' : 'Removed',
           key: Key('notice-answered-${n.id}'),
           style: Theme.of(context).textTheme.labelLarge,
         );
+        // Like Instagram: once you accept, you can follow them back right here.
+        final back = done == 'accepted'
+            ? _followButton(actor, n.title, Key('notice-follow-${n.id}'))
+            : null;
+        return back == null
+            ? label
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [label, const SizedBox(width: HmSpace.md), back],
+              );
       }
       return Row(
         mainAxisSize: MainAxisSize.min,
@@ -156,14 +190,7 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
       );
     }
     if (n.kind == 'new_follower') {
-      final state = ref.watch(followStatesProvider)[actor] ?? FollowState.none;
-      return FollowStateButton(
-        key: Key('notice-follow-${n.id}'),
-        state: state,
-        name: n.title,
-        text: state == FollowState.none ? 'Follow back' : null,
-        onPressed: () => _followBack(actor),
-      );
+      return _followButton(actor, n.title, Key('notice-follow-${n.id}'));
     }
     return null;
   }

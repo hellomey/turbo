@@ -21,6 +21,7 @@ import android.os.Looper
 import android.os.Process
 import android.provider.CalendarContract
 import android.provider.Settings
+import androidx.core.content.FileProvider
 import android.view.WindowManager
 import android.provider.Telephony
 import android.telecom.TelecomManager
@@ -78,6 +79,24 @@ class MainActivity : FlutterActivity() {
         // Passkeys are offered from Android 11 only, so the app asks for the API level.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "heymey/device").setMethodCallHandler { call, result ->
             if (call.method == "sdkInt") result.success(Build.VERSION.SDK_INT) else result.notImplemented()
+        }
+        // In-app updates (sideload build): where to save the APK, whether Android allows installing it from HeyMey,
+        // the settings page for that, and the install screen. Files live in the app's own cache, shared through a
+        // FileProvider, so no storage permission is needed.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, INSTALLER_CHANNEL).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "updateDir" -> result.success(File(cacheDir, UPDATE_DIR).apply { mkdirs() }.absolutePath)
+                "canInstall" -> result.success(
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls(),
+                )
+                "openInstallSettings" -> {
+                    val open = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    result.success(runCatching { startActivity(open) }.isSuccess)
+                }
+                "install" -> result.success(installApk(call.argument<String>("path")))
+                else -> result.notImplemented()
+            }
         }
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
         channel = ch
@@ -214,6 +233,26 @@ class MainActivity : FlutterActivity() {
             }
         }
         reportBlocked(intent)
+    }
+
+    /** Opens Android's install screen for a downloaded update. Only files in our own update folder are accepted. */
+    private fun installApk(path: String?): Boolean {
+        if (path == null) return false
+        val dir = File(cacheDir, UPDATE_DIR).canonicalFile
+        val file = File(path).canonicalFile
+        if (file.parentFile != dir || !file.isFile) return false
+        return try {
+            val uri = FileProvider.getUriForFile(this, "$packageName.updates", file)
+            val intent = Intent(Intent.ACTION_VIEW)
+                .setDataAndType(uri, "application/vnd.android.package-archive")
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        } catch (e: IllegalArgumentException) {
+            false
+        }
     }
 
     /** "granted", "denied" or "prompt" (Android 13+ and not asked yet). */
@@ -446,6 +485,8 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         const val CHANNEL = "app.heymey/focus"
+        const val INSTALLER_CHANNEL = "app.heymey/installer"
+        private const val UPDATE_DIR = "updates"
         const val CALENDAR_CHANNEL = "app.heymey/calendar"
         const val SECURE_CHANNEL = "app.heymey/secure"
         const val NOTIFY_CHANNEL = "app.heymey/notify"

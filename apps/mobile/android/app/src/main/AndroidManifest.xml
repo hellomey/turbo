@@ -59,6 +59,16 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps distracting apps closed during a study focus session the user started."/>
         </service>
+        <!-- In-app updates (sideload build): the downloaded APK is handed to Android's installer through this provider. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_file_paths"/>
+        </provider>
         <!-- Release 2.3: the daily study reminder at the time the learner chose. Not exported. -->
         <receiver android:name=".ReminderReceiver" android:exported="false"/>
         <!-- Don't delete the meta-data below.

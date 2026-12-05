@@ -41,6 +41,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // In-app updates: the sideload APK declares REQUEST_INSTALL_PACKAGES so it can open Android's installer for its own
+    // update. The Google Play bundle (task bundleRelease) never does; Play updates the app itself.
+    val buildingPlayBundle = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+    sourceSets {
+        if (!buildingPlayBundle) {
+            getByName("release").manifest.srcFile("src/installer/AndroidManifest.xml")
+        }
+    }
+
     signingConfigs {
         if (hasReleaseKey) {
             create("release") {
@@ -61,6 +70,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+}
+
+dependencies {
+    // FileProvider, for handing the downloaded update APK to Android's installer.
+    implementation("androidx.core:core:1.13.1")
 }
 
 kotlin {
