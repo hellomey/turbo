@@ -22,7 +22,11 @@ String lampWords(HmLampState s) {
 
 /// The lamp as it was before a passed check of [kind] gave [after], so the result can show it moving up a level.
 /// A failed check changes nothing, so [after] comes back.
-HmLampState lampBefore(CheckKind kind, HmLampState after, {required bool passed}) {
+HmLampState lampBefore(
+  CheckKind kind,
+  HmLampState after, {
+  required bool passed,
+}) {
   if (!passed) return after;
   return switch (kind) {
     CheckKind.lit => HmLampState.unlit,

@@ -49,7 +49,8 @@ Widget _screen(_Api api) => ProviderScope(
   overrides: <Override>[
     hmApiProvider.overrideWithValue(api),
     chatInboxProvider.overrideWith(
-      (ref) => Stream.value(const ChatInboxView(items: [_squad], totalUnread: 0)),
+      (ref) =>
+          Stream.value(const ChatInboxView(items: [_squad], totalUnread: 0)),
     ),
     directInboxProvider.overrideWith(
       (ref) => Stream.value(DirectInboxView(items: [_person], totalUnread: 0)),

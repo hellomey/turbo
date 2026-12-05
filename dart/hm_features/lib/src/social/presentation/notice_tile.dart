@@ -81,7 +81,9 @@ void openNoticeTarget(BuildContext context, NoticeView n) {
     );
     return;
   }
-  if (route != null && route.startsWith('/squad/') && route.endsWith('/requests')) {
+  if (route != null &&
+      route.startsWith('/squad/') &&
+      route.endsWith('/requests')) {
     final id = Uri.parse(route).pathSegments[1];
     Navigator.of(context).push(
       MaterialPageRoute<void>(

@@ -668,7 +668,10 @@ void main() {
         'Take the Lit check',
       ]);
       // Even if the server says gold, a lamp that is not lit never leads with Gold.
-      expect(labels(NextCheck.gold, HmLampState.unlit).first, 'Read the lesson');
+      expect(
+        labels(NextCheck.gold, HmLampState.unlit).first,
+        'Read the lesson',
+      );
       // No lesson written yet: the lamp can still be lit from the questions.
       expect(
         [

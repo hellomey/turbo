@@ -42,11 +42,7 @@ void main() {
   group('lamp progression', () {
     test('lampBefore steps back one level for a passed check', () {
       expect(
-        lampBefore(
-          CheckKind.lit,
-          const HmLampState(lit: true),
-          passed: true,
-        ),
+        lampBefore(CheckKind.lit, const HmLampState(lit: true), passed: true),
         HmLampState.unlit,
       );
       expect(

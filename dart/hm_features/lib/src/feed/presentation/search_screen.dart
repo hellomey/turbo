@@ -313,7 +313,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
         await api.joinSquad(squadId: g.id);
         ref.invalidate(chatInboxProvider);
         if (mounted) {
-          setState(() => _groups = [for (final x in _groups) if (x.id != g.id) x]);
+          setState(
+            () => _groups = [
+              for (final x in _groups)
+                if (x.id != g.id) x,
+            ],
+          );
         }
         toast.success('You joined ${g.name}.');
       } else {

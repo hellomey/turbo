@@ -73,7 +73,10 @@ class _SquadJoinRequestsScreenState
                 key: const Key('join-requests-list'),
                 children: [
                   for (final r in items)
-                    _tile('${r['userId']}', '${r['displayName'] ?? 'A learner'}'),
+                    _tile(
+                      '${r['userId']}',
+                      '${r['displayName'] ?? 'A learner'}',
+                    ),
                 ],
               ),
       ),

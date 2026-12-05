@@ -743,7 +743,8 @@ class OnboardingController extends Notifier<OnboardingState> {
       // The exam goes first: if the app closes or the profile save fails, the learner still has their exam.
       final main = state.mainExam;
       if (main != null) await _limit(_saveExamsWithinPlan(main));
-      if (state.draft.dateOfBirth != null) await _limit(_repo.saveProfile(state.draft));
+      if (state.draft.dateOfBirth != null)
+        await _limit(_repo.saveProfile(state.draft));
       await _saveAvatar();
       newAccount = true;
       state = state.copyWith(step: OnboardingStep.done, busy: false);

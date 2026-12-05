@@ -80,7 +80,8 @@ class HowGamesWorkScreen extends StatelessWidget {
                 formula: [
                   'Every prize and its exact chance is listed in Rules & odds',
                 ],
-                footer: 'Spin again on the same day and you see the same prize.',
+                footer:
+                    'Spin again on the same day and you see the same prize.',
               ),
               _GameGuide(
                 key: Key('how-more'),

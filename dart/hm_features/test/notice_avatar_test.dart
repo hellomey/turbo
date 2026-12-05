@@ -31,7 +31,10 @@ Widget _tile(NoticeView n) => ProviderScope(
 
 void main() {
   test('the model reads the actor avatar seed', () {
-    expect(_notice('follow_accepted', avatar: 'seed-1').actorAvatarKey, 'seed-1');
+    expect(
+      _notice('follow_accepted', avatar: 'seed-1').actorAvatarKey,
+      'seed-1',
+    );
     expect(_notice('follow_accepted').actorAvatarKey, isNull);
   });
 

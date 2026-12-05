@@ -93,7 +93,10 @@ void main() {
     await t.tap(find.byKey(const Key('search-group-join-priv1')));
     await t.pumpAndSettle();
     expect(api.calls, ['request:priv1']);
-    expect(find.byKey(const Key('search-group-requested-priv1')), findsOneWidget);
+    expect(
+      find.byKey(const Key('search-group-requested-priv1')),
+      findsOneWidget,
+    );
     await t.tap(find.byKey(const Key('search-group-join-open1')));
     await t.pumpAndSettle();
     expect(api.calls, ['request:priv1', 'join:open1']);
