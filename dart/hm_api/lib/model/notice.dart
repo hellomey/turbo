@@ -208,6 +208,8 @@ class NoticeKindEnum {
   static const postReaction = NoticeKindEnum._(r'post_reaction');
   static const postComment = NoticeKindEnum._(r'post_comment');
   static const postRepost = NoticeKindEnum._(r'post_repost');
+  static const commentReply = NoticeKindEnum._(r'comment_reply');
+  static const commentMention = NoticeKindEnum._(r'comment_mention');
 
   /// List of all possible values in this [enum][NoticeKindEnum].
   static const values = <NoticeKindEnum>[
@@ -219,6 +221,8 @@ class NoticeKindEnum {
     postReaction,
     postComment,
     postRepost,
+    commentReply,
+    commentMention,
   ];
 
   static NoticeKindEnum? fromJson(dynamic value) => NoticeKindEnumTypeTransformer().decode(value);
@@ -265,6 +269,8 @@ class NoticeKindEnumTypeTransformer {
         case r'post_reaction': return NoticeKindEnum.postReaction;
         case r'post_comment': return NoticeKindEnum.postComment;
         case r'post_repost': return NoticeKindEnum.postRepost;
+        case r'comment_reply': return NoticeKindEnum.commentReply;
+        case r'comment_mention': return NoticeKindEnum.commentMention;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');

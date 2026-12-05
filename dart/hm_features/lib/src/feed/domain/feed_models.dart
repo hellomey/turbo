@@ -263,6 +263,13 @@ class CommentView {
     required this.author,
     required this.createdAt,
     this.isMine = false,
+    this.parentCommentId,
+    this.replyTo,
+    this.replyCount = 0,
+    this.likeCount = 0,
+    this.likedByMe = false,
+    this.isPostAuthor = false,
+    this.canDelete = false,
   });
 
   final String id;
@@ -271,13 +278,67 @@ class CommentView {
   final DateTime createdAt;
   final bool isMine;
 
-  static CommentView fromJson(Map<String, dynamic> j) => CommentView(
-    id: '${j['id']}',
-    body: '${j['body']}',
-    author: PersonView.fromJson(Map<String, dynamic>.from(j['author'] as Map)),
-    createdAt: DateTime.tryParse('${j['createdAt']}') ?? DateTime.now(),
-    isMine: j['isMine'] == true,
-  );
+  /// The top-level comment this sits under; null on a top-level comment.
+  final String? parentCommentId;
+
+  /// Who this answers (shown as "@name"); null on a top-level comment.
+  final PersonView? replyTo;
+  final int replyCount;
+  final int likeCount;
+  final bool likedByMe;
+
+  /// True when the post's author wrote it: shows the "Author" badge.
+  final bool isPostAuthor;
+
+  /// Mine, or any comment on my own post.
+  final bool canDelete;
+
+  bool get isReply => parentCommentId != null;
+
+  CommentView copyWith({int? replyCount, int? likeCount, bool? likedByMe}) =>
+      CommentView(
+        id: id,
+        body: body,
+        author: author,
+        createdAt: createdAt,
+        isMine: isMine,
+        parentCommentId: parentCommentId,
+        replyTo: replyTo,
+        replyCount: replyCount ?? this.replyCount,
+        likeCount: likeCount ?? this.likeCount,
+        likedByMe: likedByMe ?? this.likedByMe,
+        isPostAuthor: isPostAuthor,
+        canDelete: canDelete,
+      );
+
+  /// The name as written after "@": spaces become underscores, like the server's handle.
+  static String handleOf(String name) =>
+      name.trim().replaceAll(RegExp(r'\s+'), '_');
+
+  static CommentView fromJson(Map<String, dynamic> j) {
+    final to = j['replyTo'];
+    return CommentView(
+      id: '${j['id']}',
+      body: '${j['body']}',
+      author: PersonView.fromJson(
+        Map<String, dynamic>.from(j['author'] as Map),
+      ),
+      createdAt: DateTime.tryParse('${j['createdAt']}') ?? DateTime.now(),
+      isMine: j['isMine'] == true,
+      parentCommentId: j['parentCommentId'] as String?,
+      replyTo: to is Map
+          ? PersonView(
+              id: '${to['id']}',
+              name: '${to['displayName'] ?? 'Learner'}',
+            )
+          : null,
+      replyCount: (j['replyCount'] as num?)?.toInt() ?? 0,
+      likeCount: (j['likeCount'] as num?)?.toInt() ?? 0,
+      likedByMe: j['likedByMe'] == true,
+      isPostAuthor: j['isPostAuthor'] == true,
+      canDelete: j['canDelete'] == true || j['isMine'] == true,
+    );
+  }
 }
 
 @immutable

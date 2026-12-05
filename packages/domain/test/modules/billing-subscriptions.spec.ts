@@ -73,6 +73,10 @@ class MemSubs implements SubscriptionStore {
   async setPlanId(productId: string, planId: string | null) {
     this.products.catalogue.find((p) => p.id === productId)!.razorpayPlanId = planId;
   }
+  async setPlanFor(productId: string, key: string, planId: string) {
+    const p = this.products.catalogue.find((x) => x.id === productId)!;
+    p.razorpayPlans = { ...(p.razorpayPlans ?? {}), [key]: planId };
+  }
   async createSubscription(r: Omit<SubscriptionRow, "id" | "updatedAt">) {
     const row: SubscriptionRow = { ...r, id: `0199f5a0-0000-7000-8000-00000000000${this.rows.length}`, updatedAt: r.createdAt };
     this.rows.push(row);
@@ -181,7 +185,7 @@ describe("UPI Autopay subscriptions: creating", () => {
     expect(c).toMatchObject({ subscriptionId: "sub_2", amountPaise: 12_900, currency: "INR", keyId: "rzp_test_subs1234", prefillEmail: "a@example.test" });
     expect(c.mandateTerms).toContain("Rs 129");
     expect(c.mandateTerms).toContain("pre-debit notice");
-    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBe("test:plan_1");
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlans).toEqual({ "test:12900": "plan_1" });
   });
 
   it("a plan id from the environment wins and no plan is created", async () => {
@@ -196,7 +200,7 @@ describe("UPI Autopay subscriptions: creating", () => {
     h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId = "plan_old"; // legacy row, written in test mode
     await subscribed(h);
     expect(h.rp.calls.filter((c) => c.path === "/plans")).toHaveLength(1);
-    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBe("live:plan_1");
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlans).toEqual({ "live:12900": "plan_1" });
     await subscribed(h, "pro_sub_1m", V);
     expect(h.rp.calls.filter((c) => c.path === "/plans")).toHaveLength(1);
   });
@@ -251,11 +255,12 @@ describe("UPI Autopay subscriptions: creating", () => {
     expect(h.subs.rows.find((r) => r.id === first.id)!.status).toBe("cancelled");
   });
 
-  it("a price change on Desk drops the cached plan so the next sale makes a new one", async () => {
+  it("a price change on Desk makes the next sale use a new plan at the new amount; the old amount keeps its plan", async () => {
     const h = harness();
     await subscribed(h);
     await h.billing.updateProduct({ userId: "0199f5a0-0000-7000-8000-0000000000ad", role: "ADMIN" }, "pro_sub_1m", { pricePaise: 19_900, confirm: "pro_sub_1m" });
-    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlanId).toBeNull();
+    await subscribed(h, "pro_sub_1m", V);
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlans).toEqual({ "test:12900": "plan_1", "test:19900": "plan_3" });
   });
 });
 
@@ -559,5 +564,220 @@ describe("RAZORPAY_PLAN_IDS", () => {
   it("parses product=plan pairs and drops anything that is not a plan id", () => {
     expect(planIdsFromEnv(" pro_sub_1m=plan_Abc1 , pro_sub_3m=nope,=plan_x,pro_sub_12m=plan_Z9")).toEqual({ pro_sub_1m: "plan_Abc1", pro_sub_12m: "plan_Z9" });
     expect(planIdsFromEnv(undefined)).toEqual({});
+  });
+});
+
+const ADMIN = { userId: "0199f5a0-0000-7000-8000-0000000000ad", role: "ADMIN" } as const;
+const HOUR = 3_600_000;
+const later = (h: ReturnType<typeof harness>, ms: number) => new Date(h.clock.now().getTime() + ms);
+const promo = (h: ReturnType<typeof harness>, id: string, o: { list?: number; price?: number; ms?: number | null; label?: string | null } = {}) =>
+  h.billing.setPromo(ADMIN, id, {
+    listPricePaise: o.list ?? 12_900,
+    pricePaise: o.price ?? 9_900,
+    label: o.label === undefined ? "Launch price" : o.label,
+    endsAt: o.ms === null ? null : later(h, o.ms ?? 48 * HOUR),
+    confirm: id,
+  });
+const shown = async (h: ReturnType<typeof harness>, id: string) => (await h.billing.products()).items.find((p) => p.id === id)!;
+
+describe("real promos: what is shown", () => {
+  it("shows no promo, no list price and no timer when none is set", async () => {
+    const h = harness();
+    const p = await shown(h, "pro_sub_1m");
+    expect(p).toMatchObject({ pricePaise: 12_900, promo: null, perMonthPaise: 12_900 });
+  });
+
+  it("an active promo shows the list price, percent off computed from the two prices, the label and the end time", async () => {
+    const h = harness();
+    await promo(h, "pro_sub_3m", { list: 33_900, price: 25_000, label: " Launch price " });
+    const p = await shown(h, "pro_sub_3m");
+    expect(p.pricePaise).toBe(25_000);
+    expect(p.promo).toEqual({ listPricePaise: 33_900, percentOff: 26, label: "Launch price", endsAt: later(h, 48 * HOUR).toISOString(), listPerMonthPaise: 11_300 });
+    expect(p.perMonthPaise).toBe(8_333);
+  });
+
+  it("a promo with no end time is shown with endsAt null", async () => {
+    const h = harness();
+    await promo(h, "sparks_100", { list: 2_900, price: 2_400, ms: null });
+    expect((await shown(h, "sparks_100")).promo).toMatchObject({ percentOff: 17, endsAt: null });
+  });
+
+  it("the end instant itself is over: price returns to the list price, promo hidden", async () => {
+    const h = harness();
+    await promo(h, "pro_1m", { ms: 2 * HOUR });
+    h.clock.advance(2 * HOUR - 1);
+    expect((await shown(h, "pro_1m")).promo).not.toBeNull();
+    h.clock.advance(1);
+    const p = await shown(h, "pro_1m");
+    expect(p.promo).toBeNull();
+    expect(p.pricePaise).toBe(12_900);
+  });
+
+  it("serverNow is the server clock", async () => {
+    const h = harness();
+    expect((await h.billing.products()).serverNow).toBe(h.clock.now().toISOString());
+  });
+
+  it("Desk sees the stored price, the effective price and whether the promo is active", async () => {
+    const h = harness();
+    await promo(h, "pro_1m", { ms: HOUR });
+    let row = (await h.billing.deskProducts()).items.find((p) => p.id === "pro_1m")!;
+    expect(row).toMatchObject({ pricePaise: 9_900, effectivePricePaise: 9_900, listPricePaise: 12_900, promoActive: true });
+    h.clock.advance(HOUR);
+    row = (await h.billing.deskProducts()).items.find((p) => p.id === "pro_1m")!;
+    expect(row).toMatchObject({ pricePaise: 9_900, effectivePricePaise: 12_900, promoActive: false });
+  });
+});
+
+describe("real promos: Desk validation and audit", () => {
+  const bad = (h: ReturnType<typeof harness>, o: Parameters<typeof promo>[2], field: string) =>
+    expect(promo(h, "pro_1m", o)).rejects.toMatchObject({ code: "VALIDATION_FAILED", details: expect.objectContaining({ field }) });
+
+  it("rejects a list price that is not higher than the current price", async () => {
+    const h = harness();
+    await bad(h, { list: 9_900, price: 9_900 }, "listPricePaise");
+    await bad(h, { list: 8_000, price: 9_900 }, "listPricePaise");
+  });
+
+  it("rejects a discount under 1%, a past end time, a long label and out-of-range prices", async () => {
+    const h = harness();
+    await bad(h, { list: 12_900, price: 12_899 }, "pricePaise");
+    await bad(h, { ms: 0 }, "endsAt");
+    await bad(h, { ms: -HOUR }, "endsAt");
+    await bad(h, { label: "x".repeat(31) }, "label");
+    await bad(h, { price: 50 }, "pricePaise");
+    await bad(h, { list: 10_000_001 }, "listPricePaise");
+    await bad(h, { price: 99.5 }, "pricePaise");
+  });
+
+  it("needs ADMIN, the product code typed back, and a real product", async () => {
+    const h = harness();
+    await expect(h.billing.setPromo({ userId: "u9", role: "FINANCE" }, "pro_1m", { listPricePaise: 12_900, pricePaise: 9_900, label: null, endsAt: null, confirm: "pro_1m" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(h.billing.setPromo(ADMIN, "pro_1m", { listPricePaise: 12_900, pricePaise: 9_900, label: null, endsAt: null })).rejects.toMatchObject({ code: "PRICE_CONFIRMATION_REQUIRED" });
+    await expect(h.billing.setPromo(ADMIN, "nope", { listPricePaise: 12_900, pricePaise: 9_900, label: null, endsAt: null, confirm: "nope" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(h.billing.endPromo({ userId: "u9", role: "FINANCE" }, "pro_1m")).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(h.billing.endPromo(ADMIN, "nope")).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("every promo start and end is audited with before and after", async () => {
+    const h = harness();
+    await promo(h, "pro_1m");
+    await h.billing.endPromo(ADMIN, "pro_1m");
+    expect(h.audits.map((a) => a.action)).toEqual(["billing.promo_set", "billing.promo_ended"]);
+  });
+
+  it("one click ends a promo: back to the list price, no promo fields left; ending twice is refused", async () => {
+    const h = harness();
+    await promo(h, "pro_1m");
+    const r = await h.billing.endPromo(ADMIN, "pro_1m");
+    expect(r).toMatchObject({ pricePaise: 12_900, listPricePaise: null, promoLabel: null, promoEndsAt: null, promoActive: false });
+    expect((await shown(h, "pro_1m")).promo).toBeNull();
+    await expect(h.billing.endPromo(ADMIN, "pro_1m")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+
+  it("the plain price editor refuses while a promo is set", async () => {
+    const h = harness();
+    await promo(h, "pro_1m");
+    await expect(h.billing.updateProduct(ADMIN, "pro_1m", { pricePaise: 11_900, confirm: "pro_1m" })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+  });
+});
+
+describe("real promos: what Razorpay charges", () => {
+  it("a one-time order charges the promo price while it runs and the list price after it ends", async () => {
+    const h = harness();
+    await promo(h, "pro_1m", { ms: HOUR });
+    const a = await h.billing.createOrder(U, "pro_1m");
+    expect(a.amountPaise).toBe(9_900);
+    expect(h.rp.calls.filter((c) => c.path === "/orders").at(-1)!.body).toMatchObject({ amount: 9_900 });
+    h.clock.advance(HOUR);
+    const b = await h.billing.createOrder(U, "pro_1m");
+    expect(b.amountPaise).toBe(12_900);
+    expect(h.store.rows.find((r) => r.orderId === b.orderId)!.amountPaise).toBe(12_900);
+  });
+
+  it("a checkout already started keeps its price when the promo ends or changes, and is granted at that amount", async () => {
+    const h = harness();
+    await promo(h, "pro_1m", { ms: HOUR });
+    const o = await h.billing.createOrder(U, "pro_1m");
+    await h.billing.endPromo(ADMIN, "pro_1m");
+    expect(h.store.rows.find((r) => r.orderId === o.orderId)!.amountPaise).toBe(9_900);
+    const raw = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_p1", order_id: o.orderId, amount: 9_900, currency: "INR" } } } });
+    await h.billing.webhook(raw, sign(raw));
+    expect(h.store.rows.find((r) => r.orderId === o.orderId)).toMatchObject({ status: "paid", amountPaise: 9_900 });
+    expect(proEnds(h)).toHaveLength(1);
+  });
+
+  it("a payment of the list price against a promo order is not granted (amount must match what was shown)", async () => {
+    const h = harness();
+    await promo(h, "pro_1m");
+    const o = await h.billing.createOrder(U, "pro_1m");
+    const raw = JSON.stringify({ event: "payment.captured", payload: { payment: { entity: { id: "pay_p2", order_id: o.orderId, amount: 12_900, currency: "INR" } } } });
+    await h.billing.webhook(raw, sign(raw));
+    expect(h.store.rows.find((r) => r.orderId === o.orderId)!.status).not.toBe("paid");
+    expect(proEnds(h)).toHaveLength(0);
+  });
+
+  it("a promo price gets its own Razorpay plan and the normal price keeps its plan", async () => {
+    const h = harness();
+    await subscribed(h); // 12 900, plan_1
+    await promo(h, "pro_sub_1m");
+    await subscribed(h, "pro_sub_1m", V); // 9 900, new plan
+    expect(h.rp.calls.filter((c) => c.path === "/plans").map((c) => (c.body as { item: { amount: number } }).item.amount)).toEqual([12_900, 9_900]);
+    expect(h.store.catalogue.find((p) => p.id === "pro_sub_1m")!.razorpayPlans).toEqual({ "test:12900": "plan_1", "test:9900": "plan_3" });
+    await h.billing.endPromo(ADMIN, "pro_sub_1m");
+    await subscribed(h, "pro_sub_1m", { userId: "u3", email: "c@example.test", isGuest: false });
+    expect(h.rp.calls.filter((c) => c.path === "/plans")).toHaveLength(2); // back on plan_1, nothing new
+    expect(h.rp.calls.filter((c) => c.path === "/subscriptions").at(-1)!.body).toMatchObject({ plan_id: "plan_1" });
+  });
+
+  it("the second buyer at the same promo price reuses the promo plan", async () => {
+    const h = harness();
+    await promo(h, "pro_sub_1m");
+    await subscribed(h);
+    await subscribed(h, "pro_sub_1m", V);
+    expect(h.rp.calls.filter((c) => c.path === "/plans")).toHaveLength(1);
+  });
+
+  it("subscription checkout, row, mandate terms and audit all carry the price actually charged", async () => {
+    const h = harness();
+    await promo(h, "pro_sub_1m");
+    const c = await subscribed(h);
+    expect(c.amountPaise).toBe(9_900);
+    expect(c.mandateTerms).toContain("Rs 99 every month");
+    expect(c.mandateTerms).toContain("stays Rs 99 for as long as this subscription runs");
+    expect(h.subs.rows[0]!.amountPaise).toBe(9_900);
+    expect(h.audits.find((a) => a.action === "billing.subscription_created")).toBeTruthy();
+  });
+
+  it("an existing subscriber keeps the price they subscribed at: a renewal at it is granted when the price changes, and a different amount is not", async () => {
+    const h = harness();
+    const c = await subscribed(h); // subscribed at 12 900
+    await promo(h, "pro_sub_1m", { price: 9_900 });
+    const ok = chargedEvent(c.subscriptionId, "pay_r1", 12_900);
+    await h.billing.webhook(ok, sign(ok));
+    expect(h.subs.rows[0]!.amountPaise).toBe(12_900);
+    expect(proEnds(h)).toHaveLength(1);
+    const odd = chargedEvent(c.subscriptionId, "pay_r2", 9_900);
+    await h.billing.webhook(odd, sign(odd));
+    expect(proEnds(h)).toHaveLength(1);
+  });
+
+  it("a subscription checkout left open at the old price is replaced when the price has changed", async () => {
+    const h = harness();
+    const first = await subscribed(h);
+    await promo(h, "pro_sub_1m");
+    const second = await subscribed(h);
+    expect(second.subscriptionId).not.toBe(first.subscriptionId);
+    expect(second.amountPaise).toBe(9_900);
+    expect(h.subs.rows.find((r) => r.id === first.id)!.status).toBe("cancelled");
+  });
+
+  it("a pinned environment plan is used only while the product has no promo set", async () => {
+    const h = harness({ planIds: { pro_sub_1m: "plan_env1" } });
+    await subscribed(h);
+    expect(h.rp.calls.find((c) => c.path === "/subscriptions")!.body).toMatchObject({ plan_id: "plan_env1" });
+    await promo(h, "pro_sub_1m");
+    await subscribed(h, "pro_sub_1m", V);
+    expect(h.rp.calls.filter((c) => c.path === "/subscriptions").at(-1)!.body).not.toMatchObject({ plan_id: "plan_env1" });
   });
 });

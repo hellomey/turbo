@@ -2,7 +2,7 @@ import { logGatewayFailure } from "./gateway-log.js";
 import { DomainError } from "../../../shared/errors.js";
 import type { Actor, Clock, SettingsPort } from "../../../shared/index.js";
 import { issueCreditNote, issueInvoice, type InvoiceDeps } from "./invoices.js";
-import { DEFAULT_PRO_FEATURES, PRICE_NOTE, PRICE_MAX_PAISE, PRO_FEATURES_MAX, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
+import { DEFAULT_PRO_FEATURES, PRICE_NOTE, PROMO_LABEL_MAX, effectivePricePaise, percentOffOf, perMonthPaise, promoOf, type PromoInput, PRICE_MAX_PAISE, PRO_FEATURES_MAX, PRICE_MIN_PAISE, SEAT_PLAN_PRODUCT, isRecurring, type ProductDef, type ProductPatch } from "../domain/catalogue.js";
 import { SUB_SOURCE, subscriptionView, type SubscriptionGateway, type SubscriptionStore } from "./subscription-model.js";
 import type { RefundGateway, RefundReason } from "./finance-desk.js";
 
@@ -127,17 +127,27 @@ export interface BillingDeps {
 /** Razorpay live keys start with rzp_live_; test keys with rzp_test_. */
 export const isLiveKey = (keyId: string) => keyId.startsWith("rzp_live_");
 
-const publicProduct = (p: ProductDef) => ({
-  id: p.id,
-  kind: p.kind,
-  title: p.title,
-  description: p.description,
-  pricePaise: p.pricePaise,
-  days: p.days,
-  sparks: p.sparks,
-  badge: p.badge,
-  recurring: isRecurring(p.kind),
-});
+const publicProduct = (p: ProductDef, now: Date) => {
+  const promo = promoOf(p, now);
+  const price = effectivePricePaise(p, now);
+  return {
+    id: p.id,
+    kind: p.kind,
+    title: p.title,
+    description: p.description,
+    /** The price charged now. */
+    pricePaise: price,
+    days: p.days,
+    sparks: p.sparks,
+    badge: p.badge,
+    recurring: isRecurring(p.kind),
+    perMonthPaise: perMonthPaise(price, p.days),
+    /** Set only while a real promo runs; every figure is derived from the two stored prices. */
+    promo: promo
+      ? { listPricePaise: promo.listPricePaise, percentOff: promo.percentOff, label: promo.label, endsAt: promo.endsAt ? promo.endsAt.toISOString() : null, listPerMonthPaise: perMonthPaise(promo.listPricePaise, p.days) }
+      : null,
+  };
+};
 
 const sorted = (rows: ProductDef[]) => [...rows].sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
 
@@ -152,7 +162,9 @@ export async function listProducts(d: BillingDeps) {
     d.settings.text("billing.pro_features", DEFAULT_PRO_FEATURES.join("\n")),
   ]);
   return {
-    items: sorted(rows.filter((p) => p.active)).map(publicProduct),
+    items: sorted(rows.filter((p) => p.active)).map((p) => publicProduct(p, d.clock.now())),
+    /** Server time, so the client counts down against the real clock and not a device clock. */
+    serverNow: d.clock.now().toISOString(),
     currency: "INR" as const,
     priceNote,
     /** What Pro gives, from the `billing.pro_features` setting (one per line), so Desk can edit it without a release. */
@@ -165,7 +177,21 @@ export async function listProducts(d: BillingDeps) {
 export async function deskProducts(d: BillingDeps) {
   const [rows, priceNote] = await Promise.all([d.store.products(), d.settings.text("billing.price_note", PRICE_NOTE)]);
   return {
-    items: sorted(rows).map((p) => ({ ...publicProduct(p), active: p.active, sortOrder: p.sortOrder, updatedBy: p.updatedBy, updatedAt: p.updatedAt, razorpayPlanId: p.razorpayPlanId ?? null })),
+    items: sorted(rows).map((p) => ({
+      ...publicProduct(p, d.clock.now()),
+      /** Desk shows the stored current price; `effectivePricePaise` is what is charged now. */
+      pricePaise: p.pricePaise,
+      effectivePricePaise: effectivePricePaise(p, d.clock.now()),
+      listPricePaise: p.listPricePaise ?? null,
+      promoLabel: p.promoLabel ?? null,
+      promoEndsAt: p.promoEndsAt ?? null,
+      promoActive: promoOf(p, d.clock.now()) !== null,
+      active: p.active,
+      sortOrder: p.sortOrder,
+      updatedBy: p.updatedBy,
+      updatedAt: p.updatedAt,
+      razorpayPlanId: p.razorpayPlanId ?? null,
+    })),
     priceNote,
   };
 }
@@ -182,6 +208,8 @@ export async function updateProduct(d: BillingDeps, actor: Actor, id: string, pa
     const p = change.pricePaise;
     if (!Number.isInteger(p) || p < PRICE_MIN_PAISE || p > PRICE_MAX_PAISE) throw new DomainError("VALIDATION_FAILED", { field: "pricePaise" });
     if (confirm !== id) throw new DomainError("PRICE_CONFIRMATION_REQUIRED");
+    // With a promo set, the current price is part of it: change it in the promo editor or end the promo first.
+    if (current.listPricePaise != null) throw new DomainError("VALIDATION_FAILED", { field: "pricePaise", reason: "end the promo first" });
   }
   const clean: Omit<ProductPatch, "confirm"> = {
     ...(change.title !== undefined ? { title: change.title.trim() } : {}),
@@ -206,6 +234,55 @@ export async function updateProduct(d: BillingDeps, actor: Actor, id: string, pa
   const updated = (await deskProducts(d)).items.find((p) => p.id === id);
   if (!updated) throw new DomainError("NOT_FOUND");
   return updated;
+}
+
+const promoFields = ["pricePaise", "listPricePaise", "promoLabel", "promoEndsAt"] as const;
+
+async function writePromo(d: BillingDeps, actor: Actor & { userId: string }, current: ProductDef, change: Pick<ProductPatch, "pricePaise" | "listPricePaise" | "promoLabel" | "promoEndsAt">, action: string) {
+  await d.store.updateProduct(current.id, change, actor.userId, d.clock.now());
+  d.catalogue.invalidate();
+  await d.audit.record({
+    actor,
+    action,
+    target: `product:${current.id}`,
+    before: Object.fromEntries(promoFields.map((k) => [k, current[k] ?? null])),
+    after: change,
+  });
+  const updated = (await deskProducts(d)).items.find((p) => p.id === current.id);
+  if (!updated) throw new DomainError("NOT_FOUND");
+  return updated;
+}
+
+/**
+ * ADMIN starts or changes a real promo: the original price, the current price, an optional label and an optional end
+ * time. The list price must be higher by at least 1%, and the end time must be ahead. Needs the product id typed back.
+ * Orders and subscriptions already created keep their amount; new ones read the price when they are created.
+ */
+export async function setPromo(d: BillingDeps, actor: Actor, id: string, input: PromoInput) {
+  if (actor.role !== "ADMIN" || !actor.userId) throw new DomainError("FORBIDDEN");
+  const current = (await d.store.products()).find((p) => p.id === id);
+  if (!current) throw new DomainError("NOT_FOUND");
+  const bad = (field: string, reason?: string) => new DomainError("VALIDATION_FAILED", { field, ...(reason ? { reason } : {}) });
+  const inRange = (n: number) => Number.isInteger(n) && n >= PRICE_MIN_PAISE && n <= PRICE_MAX_PAISE;
+  if (!inRange(input.listPricePaise)) throw bad("listPricePaise");
+  if (!inRange(input.pricePaise)) throw bad("pricePaise");
+  if (!(input.listPricePaise > input.pricePaise)) throw bad("listPricePaise", "list price must be higher than the current price");
+  if (percentOffOf(input.listPricePaise, input.pricePaise) < 1) throw bad("pricePaise", "a promo must be at least 1% off");
+  if (input.endsAt && !(input.endsAt.getTime() > d.clock.now().getTime())) throw bad("endsAt", "end time must be in the future");
+  const label = input.label?.trim() || null;
+  if (label && label.length > PROMO_LABEL_MAX) throw bad("label");
+  if (input.confirm !== id) throw new DomainError("PRICE_CONFIRMATION_REQUIRED");
+  return writePromo(d, actor as Actor & { userId: string }, current, { pricePaise: input.pricePaise, listPricePaise: input.listPricePaise, promoLabel: label, promoEndsAt: input.endsAt }, "billing.promo_set");
+}
+
+/** ADMIN ends a promo now: the product goes back to its list price, with no promo fields left. One click, audited. */
+export async function endPromo(d: BillingDeps, actor: Actor, id: string) {
+  if (actor.role !== "ADMIN" || !actor.userId) throw new DomainError("FORBIDDEN");
+  const current = (await d.store.products()).find((p) => p.id === id);
+  if (!current) throw new DomainError("NOT_FOUND");
+  if (current.listPricePaise == null) throw new DomainError("VALIDATION_FAILED", { field: "promo", reason: "no promo to end" });
+  const back = Math.max(current.listPricePaise, current.pricePaise);
+  return writePromo(d, actor as Actor & { userId: string }, current, { pricePaise: back, listPricePaise: null, promoLabel: null, promoEndsAt: null }, "billing.promo_ended");
 }
 
 /** Pro (or Exam Pass) is active now; the latest end date wins. The track add-on is not Pro. */
@@ -326,13 +403,15 @@ export async function createOrder(
   const product = await productOf(d, productId);
   // Auto-renewing products go through POST /v1/billing/subscriptions, never a one-time order.
   if (!product?.active || isRecurring(product.kind)) throw new DomainError("VALIDATION_FAILED", { field: "productId" });
+  // The price is read once, here, and recorded on the purchase: a later price or promo change never alters this checkout.
+  const price = effectivePricePaise(product, d.clock.now());
   // Razorpay refuses orders under 100 paise; fail here with a clear code instead of a gateway error.
-  if (!Number.isInteger(product.pricePaise) || product.pricePaise < PRICE_MIN_PAISE) throw new DomainError("VALIDATION_FAILED", { field: "pricePaise" });
+  if (!Number.isInteger(price) || price < PRICE_MIN_PAISE) throw new DomainError("VALIDATION_FAILED", { field: "pricePaise" });
   const now = d.clock.now();
   let order: { id: string };
   try {
     order = await d.gateway.createOrder({
-      amountPaise: product.pricePaise,
+      amountPaise: price,
       receipt: `hm_${now.getTime().toString(36)}`,
       notes: { userId: user.userId, productId: product.id },
     });
@@ -340,11 +419,11 @@ export async function createOrder(
     logGatewayFailure("createOrder", e);
     throw new DomainError("PAYMENT_GATEWAY_ERROR");
   }
-  await d.store.createPending({ userId: user.userId, productId: product.id, orderId: order.id, amountPaise: product.pricePaise, at: now });
+  await d.store.createPending({ userId: user.userId, productId: product.id, orderId: order.id, amountPaise: price, at: now });
   return {
     orderId: order.id,
     productId: product.id,
-    amountPaise: product.pricePaise,
+    amountPaise: price,
     currency: "INR" as const,
     keyId: d.gateway.keyId,
     name: "HeyMey",

@@ -16,7 +16,7 @@ import { createSparksWallet, PrismaSparksStore } from "../economy/index.js";
 import { isLiveKey } from "./application/payments.js";
 import * as payments from "./application/payments.js";
 import type { BillingDeps, BillingStore, PaymentGateway, PurchaseStatus } from "./application/payments.js";
-import type { ProductDef, ProductPatch } from "./domain/catalogue.js";
+import type { ProductDef, ProductPatch, PromoInput } from "./domain/catalogue.js";
 import * as invoices from "./application/invoices.js";
 import * as subscriptions from "./application/subscriptions.js";
 import type { SubscriptionGateway, SubscriptionStore } from "./application/subscriptions.js";
@@ -39,7 +39,7 @@ export { selfRefundCheck, type SelfRefundFacts, type SelfRefundCheck } from "./a
 export { PRE_DEBIT_NOTICE } from "./application/payments.js";
 export type { GatewaySubscription, SubscriptionGateway, SubscriptionRow, SubscriptionStore, SubStatus } from "./application/subscriptions.js";
 export { SUB_SOURCE } from "./application/subscriptions.js";
-export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, PRICE_NOTE, DEFAULT_PRO_FEATURES, PRICE_MAX_PAISE, PRICE_MIN_PAISE, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
+export { CATALOGUE, RECURRING_SEED, RECURRING_KINDS, SEAT_PLAN_PRODUCT, isRecurring, planPeriodOf, PRICE_NOTE, DEFAULT_PRO_FEATURES, PRICE_MAX_PAISE, PRICE_MIN_PAISE, effectivePricePaise, promoOf, percentOffOf, perMonthPaise, type PromoInput, type PromoState, type ProductDef, type ProductId, type ProductKind, type ProductPatch } from "./domain/catalogue.js";
 export type { InvoiceStore } from "./application/invoices.js";
 export * from "./domain/invoice.js";
 export { RazorpayGateway } from "./infrastructure/razorpay-gateway.js";
@@ -50,6 +50,8 @@ export interface BillingApi extends EntitlementReader {
   products(): ReturnType<typeof payments.listProducts>;
   deskProducts(): ReturnType<typeof payments.deskProducts>;
   updateProduct(actor: Actor, id: string, patch: ProductPatch): ReturnType<typeof payments.updateProduct>;
+  setPromo(actor: Actor, id: string, input: PromoInput): ReturnType<typeof payments.setPromo>;
+  endPromo(actor: Actor, id: string): ReturnType<typeof payments.endPromo>;
   createOrder(user: { userId: string; email: string | null; isGuest: boolean }, productId: string): ReturnType<typeof payments.createOrder>;
   verify(userId: string, orderId: string, paymentId: string, signature: string): ReturnType<typeof payments.verifyPayment>;
   webhook(rawBody: string, signature: string): Promise<{ ok: true }>;
@@ -164,6 +166,8 @@ export function createBilling(
     products: () => payments.listProducts(d),
     deskProducts: () => payments.deskProducts(d),
     updateProduct: (actor, id, patch) => payments.updateProduct(d, actor, id, patch),
+    setPromo: (actor, id, input) => payments.setPromo(d, actor, id, input),
+    endPromo: (actor, id) => payments.endPromo(d, actor, id),
     createOrder: (user, productId) => payments.createOrder(d, user, productId),
     verify: (userId, orderId, paymentId, signature) => payments.verifyPayment(d, userId, orderId, paymentId, signature),
     webhook: (raw, sig) =>

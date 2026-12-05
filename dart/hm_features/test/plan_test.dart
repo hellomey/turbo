@@ -190,7 +190,8 @@ void main() {
       expect(find.byKey(const Key('today-open-plan')), findsNothing);
       expect(find.byKey(const Key('today-card')), findsOneWidget);
       expect(find.byKey(const Key('today-relight')), findsOneWidget);
-      expect(find.byKey(const Key('today-open-map')), findsOneWidget);
+      // The Study Map shortcut is gone: it repeated the hero (R32).
+      expect(find.byKey(const Key('today-open-map')), findsNothing);
     });
 
     testWidgets('no plan shows a simple line', (tester) async {

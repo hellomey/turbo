@@ -22,6 +22,8 @@ class Product {
     required this.sparks,
     required this.badge,
     required this.recurring,
+    required this.perMonthPaise,
+    required this.promo,
   });
 
   String id;
@@ -42,6 +44,10 @@ class Product {
 
   bool recurring;
 
+  int? perMonthPaise;
+
+  ProductPromo? promo;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is Product &&
     other.id == id &&
@@ -52,7 +58,9 @@ class Product {
     other.days == days &&
     other.sparks == sparks &&
     other.badge == badge &&
-    other.recurring == recurring;
+    other.recurring == recurring &&
+    other.perMonthPaise == perMonthPaise &&
+    other.promo == promo;
 
   @override
   int get hashCode =>
@@ -65,10 +73,12 @@ class Product {
     (days == null ? 0 : days!.hashCode) +
     (sparks == null ? 0 : sparks!.hashCode) +
     (badge == null ? 0 : badge!.hashCode) +
-    (recurring.hashCode);
+    (recurring.hashCode) +
+    (perMonthPaise == null ? 0 : perMonthPaise!.hashCode) +
+    (promo.hashCode);
 
   @override
-  String toString() => 'Product[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring]';
+  String toString() => 'Product[id=$id, kind=$kind, title=$title, description=$description, pricePaise=$pricePaise, days=$days, sparks=$sparks, badge=$badge, recurring=$recurring, perMonthPaise=$perMonthPaise, promo=$promo]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -93,6 +103,12 @@ class Product {
       json[r'badge'] = null;
     }
       json[r'recurring'] = this.recurring;
+    if (this.perMonthPaise != null) {
+      json[r'perMonthPaise'] = this.perMonthPaise;
+    } else {
+      json[r'perMonthPaise'] = null;
+    }
+      json[r'promo'] = this.promo;
     return json;
   }
 
@@ -130,6 +146,8 @@ class Product {
         sparks: mapValueOfType<int>(json, r'sparks'),
         badge: mapValueOfType<String>(json, r'badge'),
         recurring: mapValueOfType<bool>(json, r'recurring')!,
+        perMonthPaise: mapValueOfType<int>(json, r'perMonthPaise'),
+        promo: ProductPromo.fromJson(json[r'promo']),
       );
     }
     return null;
@@ -186,6 +204,8 @@ class Product {
     'sparks',
     'badge',
     'recurring',
+    'perMonthPaise',
+    'promo',
   };
 }
 

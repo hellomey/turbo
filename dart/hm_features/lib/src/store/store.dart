@@ -10,5 +10,6 @@ export 'domain/cosmetic_models.dart';
 export 'domain/store_models.dart';
 export 'presentation/sparks_shelf.dart';
 export 'presentation/pricing/pro_plan_carousel.dart';
+export 'presentation/pricing/promo_price.dart';
 export 'presentation/cosmetics_screen.dart';
 export 'presentation/store_screens.dart';

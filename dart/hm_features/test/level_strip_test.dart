@@ -37,7 +37,8 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Basics  1/1'), findsOneWidget);
+    expect(find.text('Basics'), findsOneWidget);
+    expect(find.text('1/1'), findsOneWidget);
     final p = levelProgress([_t('a', 'basics'), _t('b', 'core')]);
     expect(p.length, 2);
   });

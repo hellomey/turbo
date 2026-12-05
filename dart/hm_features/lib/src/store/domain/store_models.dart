@@ -1,5 +1,9 @@
 import 'package:flutter/foundation.dart';
 
+/// The clock the store screens use for promo end times. Tests replace it; the app uses the device clock, corrected by the
+/// server time the catalogue sends (see [StoreCatalogue.fromJson]).
+DateTime Function() storeClock = DateTime.now;
+
 @immutable
 class ProductView {
   const ProductView({
@@ -12,6 +16,12 @@ class ProductView {
     this.sparks,
     this.badge,
     this.recurring = false,
+    this.listPricePaise,
+    this.percentOff,
+    this.promoLabel,
+    this.promoEndsAt,
+    this.listPerMonthPaise,
+    this.serverOffset = Duration.zero,
   });
 
   final String id;
@@ -28,30 +38,86 @@ class ProductView {
   /// Auto-renews by UPI Autopay or card until stopped (Razorpay subscription).
   final bool recurring;
 
+  /// The real original price, sent only while the server has a promo running. Null means: show the price alone.
+  final int? listPricePaise;
+
+  /// Whole percent off, worked out on the server from the two prices.
+  final int? percentOff;
+  final String? promoLabel;
+
+  /// When the promo ends. Null when it has no end time.
+  final DateTime? promoEndsAt;
+  final int? listPerMonthPaise;
+
+  /// Server time minus device time when the catalogue was fetched, so a wrong phone clock cannot start or stop a promo.
+  final Duration serverOffset;
+
+  DateTime get _now => storeClock().add(serverOffset);
+
+  /// A real promo is running now: the server sent a list price above the price, and the end time (if any) has not passed.
+  bool get promoActive {
+    final l = listPricePaise;
+    if (l == null || l <= pricePaise) return false;
+    final e = promoEndsAt;
+    return e == null || e.isAfter(_now);
+  }
+
+  /// What the server will charge now. When the promo has ended on screen this is the list price, the same rule the
+  /// server applies when the order is created.
+  int get chargePaise {
+    final l = listPricePaise;
+    if (promoActive || l == null || l <= pricePaise) return pricePaise;
+    return l;
+  }
+
+  /// "₹169" for the struck-through original price, or null when no promo is active.
+  String? get listPrice => promoActive ? rupees(listPricePaise!) : null;
+
+  /// Time left, only when the promo has an end time that has not passed.
+  Duration? get promoRemaining {
+    final e = promoEndsAt;
+    if (!promoActive || e == null) return null;
+    return e.difference(_now);
+  }
+
   bool get isPro => kind == 'pro' || kind == 'exam_pass' || kind == 'pro_sub';
 
   /// "₹149" or "₹149.50".
-  String get price => rupees(pricePaise);
+  String get price => rupees(chargePaise);
 
-  /// Honest per-month figure for longer Pro plans (no strike-through "was" prices).
+  /// Per-month figure for longer Pro plans, from the price charged now.
   String? get perMonth {
     if ((kind != 'pro' && kind != 'pro_sub') || days == null || days! <= 31) {
       return null;
     }
-    return '${rupees(_wholeRupees(pricePaise / monthsIn(days!)))} a month';
+    return '${rupees(_wholeRupees(chargePaise / monthsIn(days!)))} a month';
   }
 
-  static ProductView fromJson(Map<String, dynamic> j) => ProductView(
-    id: '${j['id']}',
-    kind: '${j['kind']}',
-    title: '${j['title']}',
-    description: '${j['description']}',
-    pricePaise: (j['pricePaise'] as num?)?.toInt() ?? 0,
-    days: (j['days'] as num?)?.toInt(),
-    sparks: (j['sparks'] as num?)?.toInt(),
-    badge: j['badge'] as String?,
-    recurring: j['recurring'] == true,
-  );
+  static ProductView fromJson(
+    Map<String, dynamic> j, {
+    Duration serverOffset = Duration.zero,
+  }) {
+    final promo = j['promo'] is Map
+        ? Map<String, dynamic>.from(j['promo'] as Map)
+        : null;
+    return ProductView(
+      id: '${j['id']}',
+      kind: '${j['kind']}',
+      title: '${j['title']}',
+      description: '${j['description']}',
+      pricePaise: (j['pricePaise'] as num?)?.toInt() ?? 0,
+      days: (j['days'] as num?)?.toInt(),
+      sparks: (j['sparks'] as num?)?.toInt(),
+      badge: j['badge'] as String?,
+      recurring: j['recurring'] == true,
+      listPricePaise: (promo?['listPricePaise'] as num?)?.toInt(),
+      percentOff: (promo?['percentOff'] as num?)?.toInt(),
+      promoLabel: promo?['label'] as String?,
+      promoEndsAt: DateTime.tryParse('${promo?['endsAt']}'),
+      listPerMonthPaise: (promo?['listPerMonthPaise'] as num?)?.toInt(),
+      serverOffset: serverOffset,
+    );
+  }
 }
 
 /// Whole months a plan of [days] covers: 30 is 1, 90 is 3, 365 is 12.
@@ -207,17 +273,29 @@ class StoreCatalogue {
   /// False while Razorpay runs in test mode. The screen says so plainly.
   final bool live;
 
-  static StoreCatalogue fromJson(Map<String, dynamic> j) => StoreCatalogue(
-    products: [
-      for (final p in (j['items'] as List? ?? const []))
-        ProductView.fromJson(Map<String, dynamic>.from(p as Map)),
-    ],
-    priceNote: '${j['priceNote'] ?? ''}',
-    live: j['live'] == true,
-    proFeatures: [
-      for (final f in (j['proFeatures'] as List? ?? const [])) '$f',
-    ],
-  );
+  static StoreCatalogue fromJson(Map<String, dynamic> j) {
+    final serverNow = DateTime.tryParse('${j['serverNow']}');
+    final offset = serverNow == null
+        ? Duration.zero
+        : serverNow.difference(storeClock());
+    return _catalogue(j, offset);
+  }
+
+  static StoreCatalogue _catalogue(Map<String, dynamic> j, Duration offset) =>
+      StoreCatalogue(
+        products: [
+          for (final p in (j['items'] as List? ?? const []))
+            ProductView.fromJson(
+              Map<String, dynamic>.from(p as Map),
+              serverOffset: offset,
+            ),
+        ],
+        priceNote: '${j['priceNote'] ?? ''}',
+        live: j['live'] == true,
+        proFeatures: [
+          for (final f in (j['proFeatures'] as List? ?? const [])) '$f',
+        ],
+      );
 }
 
 /// One auto-renewing plan (Razorpay subscription with a UPI Autopay or card mandate).
@@ -300,7 +378,7 @@ class ProPlan {
   String? get perMonth {
     final d = days;
     if (d == null || any.kind == 'exam_pass' || monthsIn(d) <= 1) return null;
-    return '${rupees(_wholeRupees(any.pricePaise / monthsIn(d)))} a month';
+    return '${rupees(_wholeRupees(any.chargePaise / monthsIn(d)))} a month';
   }
 }
 
@@ -325,10 +403,10 @@ List<ProPlan> proPlans(List<ProductView> products) {
 /// shortest plan is missing or the longer plan is not cheaper.
 int? savingsPaise(ProPlan plan, ProPlan? monthly) {
   final d = plan.days;
-  final m = monthly?.any.pricePaise;
+  final m = monthly?.any.chargePaise;
   if (d == null || m == null || plan.any.kind == 'exam_pass') return null;
   final months = monthsIn(d);
   if (months <= 1) return null;
-  final saved = m * months - plan.any.pricePaise;
+  final saved = m * months - plan.any.chargePaise;
   return saved > 0 ? saved : null;
 }

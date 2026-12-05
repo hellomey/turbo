@@ -1,4 +1,4 @@
-import type { FeedStore, ImageRow, ImageStorage, PostRow, ReactionType, UploadRow } from "../../src/modules/feed/index.js";
+import type { CommentRow, FeedStore, ImageRow, ImageStorage, PostRow, ReactionType, UploadRow } from "../../src/modules/feed/index.js";
 
 /** A whole in-memory FeedStore for release 2.1 feed tests (reactions, images, uploads, views, search). */
 export class MemFeedStore implements FeedStore {
@@ -112,10 +112,39 @@ export class MemFeedStore implements FeedStore {
   async repostIdOf() { return null; }
   async edit(id: string, body: string, at: Date) { const p = this.posts.find((x) => x.id === id); if (p) Object.assign(p, { body, editedAt: at }); }
   async saved() { return []; }
-  async addComment(): Promise<never> { throw new Error("not used"); }
-  async comments() { return []; }
-  async comment() { return null; }
-  async hideComment() {}
+  cmts: CommentRow[] = [];
+  commentLikes = new Set<string>(); // `${commentId}|${userId}`
+  private cseq = 0;
+  async addComment(c: { postId: string; authorId: string; body: string; createdAt: Date; parentCommentId?: string | null; replyToUserId?: string | null }) {
+    const row: CommentRow = { id: `c${++this.cseq}`, hiddenAt: null, parentCommentId: null, replyToUserId: null, likeCount: 0, replyCount: 0, ...c };
+    this.cmts.push(row);
+    const post = await this.get(c.postId);
+    if (post) post.commentCount++;
+    if (row.parentCommentId) { const p = this.cmts.find((x) => x.id === row.parentCommentId); if (p) p.replyCount++; }
+    return row;
+  }
+  async comments(postId: string, _after: unknown, limit: number) { return this.cmts.filter((c) => c.postId === postId && !c.parentCommentId && !c.hiddenAt).slice(0, limit); }
+  async replies(parentId: string, _after: unknown, limit: number) { return this.cmts.filter((c) => c.parentCommentId === parentId && !c.hiddenAt).slice(0, limit); }
+  async comment(id: string) { return this.cmts.find((c) => c.id === id) ?? null; }
+  async hideComment(id: string, at: Date) {
+    const c = this.cmts.find((x) => x.id === id);
+    if (!c) return;
+    c.hiddenAt = at;
+    let gone = 1;
+    if (c.parentCommentId) { const p = this.cmts.find((x) => x.id === c.parentCommentId); if (p && p.replyCount > 0) p.replyCount--; }
+    else for (const r of this.cmts) if (r.parentCommentId === id && !r.hiddenAt) { r.hiddenAt = at; gone++; }
+    const post = await this.get(c.postId);
+    if (post) post.commentCount = Math.max(0, post.commentCount - gone);
+  }
+  async setCommentLike(commentId: string, userId: string, on: boolean) {
+    const k = `${commentId}|${userId}`;
+    const c = this.cmts.find((x) => x.id === commentId);
+    if (on) { if (this.commentLikes.has(k)) return false; this.commentLikes.add(k); if (c) c.likeCount++; return true; }
+    if (!this.commentLikes.delete(k)) return false;
+    if (c && c.likeCount > 0) c.likeCount--;
+    return true;
+  }
+  async likedComments(userId: string, ids: string[]) { return new Set(ids.filter((i) => this.commentLikes.has(`${i}|${userId}`))); }
   follows: { followerId: string; followeeId: string; createdAt: Date }[] = [];
   private tick = 0;
   async follow(followerId: string, followeeId: string) {

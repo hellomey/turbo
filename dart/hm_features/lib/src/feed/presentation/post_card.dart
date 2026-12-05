@@ -114,29 +114,36 @@ class PostCard extends ConsumerWidget {
             ],
             const SizedBox(height: HmSpace.xs),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ReactionButton(
-                  key: Key('like-${post.id}'),
-                  mine: t.myReaction,
-                  total: t.likeCount,
-                  onReact: (r) async => say(await actions.react(post, r)),
+                Expanded(
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      ReactionButton(
+                        key: Key('like-${post.id}'),
+                        mine: t.myReaction,
+                        total: t.likeCount,
+                        onReact: (r) async => say(await actions.react(post, r)),
+                      ),
+                      HmIconButton(
+                        key: Key('comment-${post.id}'),
+                        name: HmIconName.comment,
+                        count: t.commentCount,
+                        burst: false,
+                        onTap: open,
+                      ),
+                      HmIconButton(
+                        key: Key('repost-${post.id}'),
+                        name: HmIconName.repost,
+                        active: t.repostedByMe,
+                        count: t.repostCount,
+                        label: t.repostedByMe ? 'Undo repost' : 'Repost',
+                        onTap: () async => say(await actions.repost(post)),
+                      ),
+                    ],
+                  ),
                 ),
-                HmIconButton(
-                  key: Key('comment-${post.id}'),
-                  name: HmIconName.comment,
-                  count: t.commentCount,
-                  burst: false,
-                  onTap: open,
-                ),
-                HmIconButton(
-                  key: Key('repost-${post.id}'),
-                  name: HmIconName.repost,
-                  active: t.repostedByMe,
-                  count: t.repostCount,
-                  label: t.repostedByMe ? 'Undo repost' : 'Repost',
-                  onTap: () async => say(await actions.repost(post)),
-                ),
-                const Spacer(),
                 HmIconButton(
                   key: Key('save-${post.id}'),
                   name: HmIconName.save,

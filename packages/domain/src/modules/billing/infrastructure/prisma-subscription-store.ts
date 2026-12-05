@@ -13,6 +13,12 @@ export class PrismaSubscriptionStore implements SubscriptionStore {
     await this.prisma.product.update({ where: { id: productId }, data: { razorpayPlanId: planId } });
   }
 
+  async setPlanFor(productId: string, key: string, planId: string) {
+    const p = await this.prisma.product.findUnique({ where: { id: productId }, select: { razorpayPlans: true } });
+    const plans = { ...((p?.razorpayPlans as Record<string, string> | null) ?? {}), [key]: planId };
+    await this.prisma.product.update({ where: { id: productId }, data: { razorpayPlans: plans } });
+  }
+
   async createSubscription(r: Omit<SubscriptionRow, "id" | "updatedAt">) {
     return toRow(await this.prisma.subscription.create({ data: { ...r, updatedAt: r.createdAt } }));
   }

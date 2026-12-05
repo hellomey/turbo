@@ -208,7 +208,14 @@ class ProfileSideSheet extends ConsumerWidget {
               key: const Key('sheet-profile'),
               onTap: () => go(links.onProfile),
               child: Container(
-                color: context.tint(HmTint.amber),
+                key: const Key('sheet-banner'),
+                decoration: BoxDecoration(
+                  color: context.tint(HmTint.amber),
+                  gradient: ref
+                      .watch(myAvatarDecorProvider)
+                      ?.background
+                      ?.softGradient(),
+                ),
                 padding: const EdgeInsets.all(HmSpace.lg),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -776,7 +783,7 @@ class _TodayFeedScrollState extends ConsumerState<TodayFeedScroll> {
           ),
           const SliverToBoxAdapter(child: SizedBox(height: HmSpace.sm)),
           FeedSliver(tab: _tab, onWrite: widget.onWritePost),
-          const SliverToBoxAdapter(child: SizedBox(height: HmSpace.xxl)),
+          const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
       ),
     );

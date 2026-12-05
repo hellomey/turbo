@@ -109,21 +109,49 @@ Future<_Api> _pump(
 
 void main() {
   proBackgroundTests();
-  testWidgets('shows owned, buyable and locked items with plain reasons', (
+  testWidgets('shows owned, buyable and locked items with one action each', (
     t,
   ) async {
     await _pump(t, () async => _cat());
-    expect(find.byKey(const Key('equip-frame_free')), findsOneWidget);
-    expect(find.text('Take off'), findsOneWidget);
-    expect(find.byKey(const Key('buy-frame_pts')), findsOneWidget);
-    expect(find.text('Reach level 5'), findsOneWidget);
-    // 10 Sparks against a 50 Sparks price: the button is off and the gap is said plainly.
-    expect(find.byKey(const Key('short-theme_sp')), findsOneWidget);
+    expect(find.text('Equipped'), findsOneWidget);
+    expect(find.byKey(const Key('act-frame_pts')), findsOneWidget);
+    expect(find.text('Get'), findsOneWidget);
+    expect(find.text('Locked'), findsOneWidget);
+    expect(find.text('150 Points'), findsOneWidget);
+  });
+
+  testWidgets('every card is exactly the same size', (t) async {
+    await _pump(t, () async => _cat());
+    final sizes = {
+      for (final k in ['frame_free', 'frame_pts', 'frame_lvl'])
+        t.getSize(find.byKey(Key('item-$k'))),
+    };
+    expect(sizes, hasLength(1));
+  });
+
+  testWidgets('items are sorted by rarity, then name', (t) async {
+    final sorted = sortedByRarity([
+      for (final (n, r) in const [
+        ('b', 'common'),
+        ('a', 'common'),
+        ('z', 'legendary'),
+        ('m', 'rare'),
+      ])
+        CosmeticItemView(
+          key: n,
+          kind: 'frame',
+          name: n,
+          description: '',
+          rarity: r,
+          unlockRule: 'free',
+        ),
+    ]);
+    expect([for (final i in sorted) i.name], ['z', 'm', 'a', 'b']);
   });
 
   testWidgets('buying with Points calls the server once', (t) async {
     final api = await _pump(t, () async => _cat());
-    await t.tap(find.byKey(const Key('buy-frame_pts')));
+    await t.tap(find.byKey(const Key('act-frame_pts')));
     await t.pumpAndSettle();
     expect(api.calls, ['buy:frame_pts']);
   });
@@ -132,23 +160,51 @@ void main() {
     t,
   ) async {
     final api = await _pump(t, () async => _cat(sparks: 80));
-    await t.tap(find.byKey(const Key('buy-theme_sp')));
+    await t.tap(find.byKey(const Key('shelf-skins')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('act-theme_sp')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('sparks-not-now')));
     await t.pumpAndSettle();
     expect(api.calls, isEmpty);
-    await t.tap(find.byKey(const Key('buy-theme_sp')));
+    await t.tap(find.byKey(const Key('act-theme_sp')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('sparks-confirm')));
     await t.pumpAndSettle();
     expect(api.calls, ['buy:theme_sp']);
   });
 
-  testWidgets('taking an item off sends a null key', (t) async {
+  testWidgets('not enough Sparks: the card button is off, the sheet says why', (
+    t,
+  ) async {
     final api = await _pump(t, () async => _cat());
-    await t.tap(find.byKey(const Key('equip-frame_free')));
+    await t.tap(find.byKey(const Key('shelf-skins')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('act-theme_sp')));
+    await t.pumpAndSettle();
+    expect(api.calls, isEmpty);
+    await t.tap(find.byKey(const Key('open-theme_sp')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('short-theme_sp')), findsOneWidget);
+  });
+
+  testWidgets('tapping a card opens the try-on sheet and equips from it', (
+    t,
+  ) async {
+    final api = await _pump(t, () async => _cat());
+    await t.tap(find.byKey(const Key('open-frame_free')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('tryon-avatar')), findsOneWidget);
+    await t.tap(find.byKey(const Key('tryon-action')));
     await t.pumpAndSettle();
     expect(api.calls, ['equip:frame:null']);
+  });
+
+  testWidgets('a shelf with nothing in it says so', (t) async {
+    await _pump(t, () async => _cat());
+    await t.tap(find.byKey(const Key('shelf-backgrounds')));
+    await t.pumpAndSettle();
+    expect(find.text('Nothing here yet'), findsOneWidget);
   });
 
   testWidgets('an offline load shows a retry, not a blank screen', (t) async {
@@ -198,18 +254,22 @@ CosmeticCatalogueView _withBackgrounds({required bool pro}) =>
     });
 
 void proBackgroundTests() {
-  testWidgets('a Pro background shows a Pro badge and a tier mark', (t) async {
+  testWidgets('a Pro background shows Part of Pro and a tier mark', (t) async {
     await _pump(t, () async => _withBackgrounds(pro: false));
-    expect(find.byKey(const Key('pro-badge')), findsOneWidget);
-    expect(find.text('Legendary'), findsOneWidget);
-    expect(find.text('Backgrounds'), findsOneWidget);
+    await t.tap(find.byKey(const Key('shelf-backgrounds')));
+    await t.pumpAndSettle();
+    expect(find.text('Part of Pro'), findsOneWidget);
+    expect(find.text('Epic'), findsOneWidget);
+    expect(find.text('Get Pro'), findsOneWidget);
   });
 
   testWidgets(
     'a free learner is offered Pro, can say Not now, and nothing is sent',
     (t) async {
       final api = await _pump(t, () async => _withBackgrounds(pro: false));
-      await t.tap(find.byKey(const Key('get-pro-bg_aurora')));
+      await t.tap(find.byKey(const Key('shelf-backgrounds')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('act-bg_aurora')));
       await t.pumpAndSettle();
       expect(find.text('Aurora ink is part of Pro'), findsOneWidget);
       await t.tap(find.byKey(const Key('pro-ask-not-now')));
@@ -221,22 +281,28 @@ void proBackgroundTests() {
 
   testWidgets('a Pro learner puts a background on with one tap', (t) async {
     final api = await _pump(t, () async => _withBackgrounds(pro: true));
-    await t.tap(find.byKey(const Key('equip-bg_aurora')));
+    await t.tap(find.byKey(const Key('shelf-backgrounds')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('act-bg_aurora')));
     await t.pumpAndSettle();
     expect(api.calls, ['equip:background:bg_aurora']);
   });
 
-  testWidgets('try on previews on the hero avatar and sends nothing', (
-    t,
-  ) async {
+  testWidgets('try on previews on the avatar and sends nothing', (t) async {
     final api = await _pump(t, () async => _withBackgrounds(pro: false));
-    await t.tap(find.byKey(const Key('tryon-bg_aurora')));
+    await t.tap(find.byKey(const Key('shelf-backgrounds')));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('trying-on')), findsOneWidget);
-    expect(find.text('Trying on Aurora ink'), findsOneWidget);
-    await t.tap(find.byKey(const Key('tryon-bg_aurora')));
+    await t.tap(find.byKey(const Key('open-bg_aurora')));
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('trying-on')), findsNothing);
+    expect(find.byKey(const Key('tryon-avatar')), findsOneWidget);
+    // The background sits in the avatar's round disc, never a square.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('tryon-avatar')),
+        matching: find.byKey(const Key('hm-avatar-disc')),
+      ),
+      findsOneWidget,
+    );
     expect(api.calls, isEmpty);
   });
 }

@@ -63,6 +63,18 @@ const log = new Logger("feed");
               return out;
             },
             search: async (q, limit) => (await users.searchByNickname(q, limit)).map(person),
+            // @handles are nicknames with spaces written as underscores. Only an exact, single match counts.
+            byHandles: async (handles) => {
+              const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, "_");
+              const out = new Map<string, Person>();
+              for (const h of handles) {
+                const hits = (await users.searchByNickname(h.replace(/[_.]+/g, " ").trim().split(" ")[0] ?? h, 25))
+                  .filter((u) => !u.deletedAt && u.nickname && norm(u.nickname) === h);
+                const only = hits[0];
+                if (hits.length === 1 && only) out.set(h, person(only));
+              }
+              return out;
+            },
             trackOf: async (userId) => (await exams.getMyExams(userId)).main?.code ?? null,
             isMinor: async (userId) => {
               const u = await users.getById(userId);
@@ -106,6 +118,14 @@ const log = new Logger("feed");
                 await notifications.notifyPostActivity({ ...a, actorName: actor?.nickname?.trim() || "A learner" });
               } catch (e) {
                 log.warn(`post activity notice failed error=${e instanceof Error ? e.name : "unknown"}`);
+              }
+            },
+            onCommentActivity: async (a) => {
+              try {
+                const actor = await users.getById(a.actorId);
+                await notifications.notifyCommentActivity({ ...a, actorName: actor?.nickname?.trim() || "A learner" });
+              } catch (e) {
+                log.warn(`comment activity notice failed error=${e instanceof Error ? e.name : "unknown"}`);
               }
             },
             onPosted: async (userId) => {

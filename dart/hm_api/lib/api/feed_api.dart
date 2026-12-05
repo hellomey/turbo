@@ -74,6 +74,69 @@ class FeedApi {
     return null;
   }
 
+  /// Reply to a comment or to a reply (it attaches to the top-level comment). @name mentions notify real accounts once.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] commentId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [CommentBody] commentBody:
+  Future<Response> addReplyWithHttpInfo(String commentId, String idempotencyKey, { CommentBody? commentBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/comments/{commentId}/replies'
+      .replaceAll('{commentId}', commentId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = commentBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Reply to a comment or to a reply (it attaches to the top-level comment). @name mentions notify real accounts once.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] commentId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [CommentBody] commentBody:
+  Future<PostComment?> addReply(String commentId, String idempotencyKey, { CommentBody? commentBody, }) async {
+    final response = await addReplyWithHttpInfo(commentId, idempotencyKey,  commentBody: commentBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PostComment',) as PostComment;
+    
+    }
+    return null;
+  }
+
   /// Accept (they become my follower) or reject a follow request.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -969,6 +1032,64 @@ class FeedApi {
     return null;
   }
 
+  /// Performs an HTTP 'POST /v1/comments/{commentId}/like' operation and returns the [Response].
+  /// Parameters:
+  ///
+  /// * [String] commentId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ToggleBody] toggleBody:
+  Future<Response> likeCommentWithHttpInfo(String commentId, String idempotencyKey, { ToggleBody? toggleBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/comments/{commentId}/like'
+      .replaceAll('{commentId}', commentId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = toggleBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Parameters:
+  ///
+  /// * [String] commentId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [ToggleBody] toggleBody:
+  Future<CommentLikeState?> likeComment(String commentId, String idempotencyKey, { ToggleBody? toggleBody, }) async {
+    final response = await likeCommentWithHttpInfo(commentId, idempotencyKey,  toggleBody: toggleBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CommentLikeState',) as CommentLikeState;
+    
+    }
+    return null;
+  }
+
   /// Performs an HTTP 'POST /v1/posts/{postId}/like' operation and returns the [Response].
   /// Parameters:
   ///
@@ -1388,6 +1509,59 @@ class FeedApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PersonPage',) as PersonPage;
+    
+    }
+    return null;
+  }
+
+  /// Replies under a top-level comment, oldest first, paged with a cursor. Private accounts' posts only for followers.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] commentId (required):
+  Future<Response> listRepliesWithHttpInfo(String commentId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/comments/{commentId}/replies'
+      .replaceAll('{commentId}', commentId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Replies under a top-level comment, oldest first, paged with a cursor. Private accounts' posts only for followers.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] commentId (required):
+  Future<CommentPage?> listReplies(String commentId,) async {
+    final response = await listRepliesWithHttpInfo(commentId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'CommentPage',) as CommentPage;
     
     }
     return null;

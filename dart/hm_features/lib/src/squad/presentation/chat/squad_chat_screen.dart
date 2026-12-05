@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
@@ -13,7 +12,9 @@ import '../../application/chat_models.dart';
 import '../../application/squad_chat_controller.dart';
 import '../rooms_screens.dart';
 import '../squads_screens.dart';
+import 'chat_actions.dart';
 import 'chat_extras_screens.dart';
+import 'chat_timeline.dart';
 import 'chat_widgets.dart';
 import 'message_bubble.dart';
 import 'squad_icons.dart';
@@ -157,120 +158,12 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
     );
   }
 
-  Future<void> _attach(SquadChatController c, {bool camera = false}) async {
-    final picker = ref.read(photoPickerProvider);
-    final toast = HmToast.of(context);
-    PickedPhoto? photo;
-    try {
-      if (camera) {
-        photo = await picker.takePhoto();
-      } else {
-        photo = (await picker.pickFromGallery(1)).firstOrNull;
-      }
-    } on PhotoProblem catch (e) {
-      toast.show(e.message, kind: HmToastKind.permission);
-      return;
-    }
-    if (photo == null || !mounted) return;
-    final caption = await _previewPhoto(photo);
-    if (caption == null || !mounted) return;
-    try {
-      await c.sendPhoto(photo, caption: caption);
-    } on PhotoProblem catch (e) {
-      toast.show(e.message, kind: HmToastKind.warning);
-    } on Object catch (e) {
-      if (e is HmApiException && e.code == 'IMAGE_UPLOADS_DISABLED') {
-        toast.show(
-          'Photos in chat are switched off for now. You can still send text.',
-          kind: HmToastKind.warning,
-        );
-      } else {
-        toast.failure(e);
-      }
-    }
-  }
-
-  Future<String?> _previewPhoto(PickedPhoto photo) {
-    final caption = TextEditingController();
-    return showHmSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      builder: (c) => Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(c).bottom),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(HmSpace.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 320),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(HmRadius.md),
-                    child: Image.memory(photo.bytes, fit: BoxFit.contain),
-                  ),
-                ),
-                const SizedBox(height: HmSpace.md),
-                TextField(
-                  key: const Key('photo-caption'),
-                  controller: caption,
-                  maxLength: 300,
-                  decoration: const InputDecoration(hintText: 'Add a caption'),
-                ),
-                const SizedBox(height: HmSpace.sm),
-                Row(
-                  children: [
-                    Expanded(
-                      child: HmSecondaryButton(
-                        label: 'Cancel',
-                        onPressed: () => Navigator.pop(c),
-                      ),
-                    ),
-                    const SizedBox(width: HmSpace.md),
-                    Expanded(
-                      child: HmPrimaryButton(
-                        key: const Key('photo-send'),
-                        label: 'Send photo',
-                        icon: Icons.send_rounded,
-                        onPressed: () => Navigator.pop(c, caption.text),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Future<void> _attach(SquadChatController c, {bool camera = false}) =>
+      sendPhotoFlow(context, ref, c, camera: camera);
 
   Future<void> _showAttachSheet(SquadChatController c) async {
-    final canCamera = ref.read(photoPickerProvider).canUseCamera;
-    final choice = await showHmSheet<AttachChoice>(
-      context: context,
-      builder: (s) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              key: const Key('attach-gallery'),
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('Photo from your gallery'),
-              onTap: () => Navigator.pop(s, AttachChoice.gallery),
-            ),
-            if (canCamera)
-              ListTile(
-                key: const Key('attach-camera'),
-                leading: const Icon(Icons.photo_camera_outlined),
-                title: const Text('Take a photo'),
-                onTap: () => Navigator.pop(s, AttachChoice.camera),
-              ),
-          ],
-        ),
-      ),
-    );
-    if (choice == null) return;
+    final choice = await chooseAttachment(context, ref);
+    if (choice == null || !mounted) return;
     await _attach(c, camera: choice == AttachChoice.camera);
   }
 
@@ -306,46 +199,14 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
     final canEveryone =
         sel.every((m) => !m.isSystem && !m.deleted) &&
         (isAdmin || sel.every((m) => m.mine));
-    final scope = await showHmSheet<String>(
-      context: context,
-      builder: (s) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(
-                sel.length == 1
-                    ? 'Delete this message?'
-                    : 'Delete ${sel.length} messages?',
-                style: const TextStyle(fontWeight: FontWeight.w900),
-              ),
-            ),
-            if (canEveryone)
-              ListTile(
-                key: const Key('delete-everyone'),
-                leading: const Icon(Icons.delete_forever_outlined),
-                title: const Text('Delete for everyone'),
-                subtitle: Text(
-                  isAdmin
-                      ? 'Everyone in the squad sees "This message was deleted".'
-                      : 'You can do this for 48 hours after sending.',
-                ),
-                onTap: () => Navigator.pop(s, 'everyone'),
-              ),
-            ListTile(
-              key: const Key('delete-me'),
-              leading: const Icon(Icons.delete_outline_rounded),
-              title: const Text('Delete for me'),
-              subtitle: const Text('Others in the squad still see it.'),
-              onTap: () => Navigator.pop(s, 'me'),
-            ),
-            ListTile(
-              title: const Text('Cancel'),
-              onTap: () => Navigator.pop(s),
-            ),
-          ],
-        ),
-      ),
+    final scope = await chooseDeleteScope(
+      context,
+      count: sel.length,
+      canEveryone: canEveryone,
+      everyoneHint: isAdmin
+          ? 'Everyone in the squad sees "This message was deleted".'
+          : 'You can do this for 48 hours after sending.',
+      meHint: 'Others in the squad still see it.',
     );
     if (scope == null || !mounted) return;
     final toast = HmToast.of(context);
@@ -357,15 +218,7 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
   }
 
   void _copy(List<ChatMsg> sel) {
-    final text = sel
-        .where((m) => !m.gone && !m.isSystem)
-        .map((m) => m.kind == 'share' ? (m.share?.title ?? '') : (m.body ?? ''))
-        .where((t) => t.isNotEmpty)
-        .join('\n');
-    if (text.isNotEmpty) {
-      unawaited(Clipboard.setData(ClipboardData(text: text)));
-      HmToast.of(context).success('Copied.');
-    }
+    copyMessagesToClipboard(context, sel);
     _c?.clearSelection();
   }
 
@@ -386,30 +239,7 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
   }
 
   Future<void> _report(ChatMsg m) async {
-    final reason = await showHmSheet<String>(
-      context: context,
-      builder: (c) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const ListTile(title: Text('Why are you reporting this?')),
-            for (final r in const [
-              ('harassment', 'Bullying or insults'),
-              ('hate', 'Hate against a community'),
-              ('spam', 'Spam or ads'),
-              ('cheating', 'Sharing answers during a test'),
-              ('self_harm', 'Someone may be at risk'),
-              ('other', 'Something else'),
-            ])
-              ListTile(
-                key: Key('report-${r.$1}'),
-                title: Text(r.$2),
-                onTap: () => Navigator.pop(c, r.$1),
-              ),
-          ],
-        ),
-      ),
-    );
+    final reason = await askReportReason(context);
     _c?.clearSelection();
     if (reason == null || !mounted) return;
     final toast = HmToast.of(context);
@@ -633,9 +463,9 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
         body: HmContentColumn(
           child: Column(
             children: [
-              if (c.offline) const _OfflineBanner(),
+              if (c.offline) const ChatOfflineBanner(),
               if (c.pinned != null && !c.selecting)
-                _PinnedBanner(
+                ChatPinnedBanner(
                   message: c.pinned!,
                   onTap: () => _jumpTo(c.pinned!.id),
                 ),
@@ -665,17 +495,7 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
                   color: context.hm.surface,
                   child: EmojiGrid(
                     height: 240,
-                    onPick: (e) {
-                      final t = _input.text;
-                      final s = _input.selection;
-                      final at = s.isValid ? s.start : t.length;
-                      _input.value = TextEditingValue(
-                        text: t.replaceRange(at, s.isValid ? s.end : at, e),
-                        selection: TextSelection.collapsed(
-                          offset: at + e.length,
-                        ),
-                      );
-                    },
+                    onPick: (e) => insertEmoji(_input, e),
                   ),
                 ),
             ],
@@ -727,47 +547,35 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
         ),
       );
     }
-    DateTime? lastDay;
-    for (final m in c.messages) {
-      final day = DateTime(
-        m.createdAt.year,
-        m.createdAt.month,
-        m.createdAt.day,
-      );
-      if (lastDay != day) {
-        items.add(ChatSystemLine(text: messageDay(m.createdAt, now)));
-        lastDay = day;
-      }
-      if (m.isSystem) {
-        items.add(
-          ChatSystemLine(
-            key: _keys.putIfAbsent(m.id, GlobalKey.new),
-            text: m.body ?? '',
+    items.addAll(
+      chatTimelineItems(
+        messages: c.messages,
+        now: now,
+        keyOf: (id) => _keys.putIfAbsent(id, GlobalKey.new),
+        bubble: (m, first) => ChatBubble(
+          message: m,
+          firstInRun: first,
+          avatar: (x) => HmAvatar(
+            avatarKey: null,
+            name: x.displayName,
+            size: 28,
+            ring: false,
           ),
-        );
-        continue;
-      }
-      items.add(
-        KeyedSubtree(
-          key: _keys.putIfAbsent(m.id, GlobalKey.new),
-          child: ChatBubble(
-            message: m,
-            selected: c.selected.contains(m.id),
-            selecting: c.selecting,
-            onLongPress: () {
-              if (!m.pending) c.toggleSelect(m.id);
-            },
-            onTap: () {
-              if (c.selecting) c.toggleSelect(m.id);
-            },
-            onOpenImage: _openImage,
-            onJumpTo: _jumpTo,
-            onReactionTap: (e) => _react(c, m.id, e),
-            onSwipeReply: () => c.setReply(m),
-          ),
+          selected: c.selected.contains(m.id),
+          selecting: c.selecting,
+          onLongPress: () {
+            if (!m.pending) c.toggleSelect(m.id);
+          },
+          onTap: () {
+            if (c.selecting) c.toggleSelect(m.id);
+          },
+          onOpenImage: _openImage,
+          onJumpTo: _jumpTo,
+          onReactionTap: (e) => _react(c, m.id, e),
+          onSwipeReply: () => c.setReply(m),
         ),
-      );
-    }
+      ),
+    );
     final showBar = one != null && one.actionable;
     return Stack(
       children: [
@@ -794,76 +602,6 @@ class _SquadChatScreenState extends ConsumerState<SquadChatScreen>
             ),
           ),
       ],
-    );
-  }
-}
-
-class _OfflineBanner extends StatelessWidget {
-  const _OfflineBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.hm;
-    return Container(
-      key: const Key('chat-offline'),
-      width: double.infinity,
-      color: p.infoTint,
-      padding: const EdgeInsets.symmetric(
-        horizontal: HmSpace.md,
-        vertical: HmSpace.sm,
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.cloud_off_rounded, size: 18, color: p.onInfoTint),
-          const SizedBox(width: HmSpace.sm),
-          Expanded(
-            child: Text(
-              'You are offline. The chat updates when you are back.',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: p.onInfoTint),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PinnedBanner extends StatelessWidget {
-  const _PinnedBanner({required this.message, required this.onTap});
-  final ChatMsg message;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.hm;
-    return Material(
-      color: p.surface2,
-      child: InkWell(
-        key: const Key('pinned-banner'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: HmSpace.md,
-            vertical: HmSpace.sm,
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.push_pin_rounded, size: 18, color: p.primary),
-              const SizedBox(width: HmSpace.sm),
-              Expanded(
-                child: Text(
-                  'Pinned: ${message.preview}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

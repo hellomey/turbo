@@ -14,25 +14,73 @@ class SendDirectMessageBody {
   /// Returns a new [SendDirectMessageBody] instance.
   SendDirectMessageBody({
     required this.body,
+    this.replyToId,
+    this.imageId,
+    this.forwarded,
   });
 
   String body;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? replyToId;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? imageId;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  bool? forwarded;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is SendDirectMessageBody &&
-    other.body == body;
+    other.body == body &&
+    other.replyToId == replyToId &&
+    other.imageId == imageId &&
+    other.forwarded == forwarded;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
-    (body.hashCode);
+    (body.hashCode) +
+    (replyToId == null ? 0 : replyToId!.hashCode) +
+    (imageId == null ? 0 : imageId!.hashCode) +
+    (forwarded == null ? 0 : forwarded!.hashCode);
 
   @override
-  String toString() => 'SendDirectMessageBody[body=$body]';
+  String toString() => 'SendDirectMessageBody[body=$body, replyToId=$replyToId, imageId=$imageId, forwarded=$forwarded]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'body'] = this.body;
+    if (this.replyToId != null) {
+      json[r'replyToId'] = this.replyToId;
+    } else {
+      json[r'replyToId'] = null;
+    }
+    if (this.imageId != null) {
+      json[r'imageId'] = this.imageId;
+    } else {
+      json[r'imageId'] = null;
+    }
+    if (this.forwarded != null) {
+      json[r'forwarded'] = this.forwarded;
+    } else {
+      json[r'forwarded'] = null;
+    }
     return json;
   }
 
@@ -57,6 +105,9 @@ class SendDirectMessageBody {
 
       return SendDirectMessageBody(
         body: mapValueOfType<String>(json, r'body')!,
+        replyToId: mapValueOfType<String>(json, r'replyToId'),
+        imageId: mapValueOfType<String>(json, r'imageId'),
+        forwarded: mapValueOfType<bool>(json, r'forwarded'),
       );
     }
     return null;

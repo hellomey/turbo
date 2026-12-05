@@ -62,6 +62,12 @@ model Product {
   /// Razorpay plan of a recurring product (pro_sub, track_addon), created through the Plans API on first use.
   /// Cleared when the price changes, because a Razorpay plan's amount can never change.
   razorpayPlanId String?
+  /// Razorpay plans by "<mode>:<amountPaise>": a promo price has its own plan, the normal price keeps its plan.
+  razorpayPlans  Json      @default("{}")
+  /// The real original price; a promo runs only while this is above pricePaise and promoEndsAt (if set) is ahead.
+  listPricePaise Int?
+  promoLabel     String?
+  promoEndsAt    DateTime?
 }
 
 /// A UPI Autopay or card mandate subscription at Razorpay (plan v2 §7). The webhook is the source of truth. Each successful
