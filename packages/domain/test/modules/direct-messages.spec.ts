@@ -127,7 +127,7 @@ describe("sending and disappearing", () => {
     const s = setup();
     const chat = await s.api.open(A, B);
     await expect(s.api.send(A, chat.chatId, "call me 9876543210")).rejects.toMatchObject({ code: "SQUAD_MESSAGE_BLOCKED" });
-    await expect(s.api.send(A, chat.chatId, "   ")).rejects.toMatchObject({ code: "SQUAD_MESSAGE_BLOCKED" });
+    await expect(s.api.send(A, chat.chatId, "   ")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     const stranger = setup({ follows: [[A, B], [B, A]] });
     const c2 = await stranger.api.open(A, B);
     // B unfollows A: the existing chat can be read but not written to.
