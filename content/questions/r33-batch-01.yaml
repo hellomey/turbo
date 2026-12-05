@@ -1,0 +1,440 @@
+# R33 lit-check questions, batch 01. Original questions written for HeyMey. Shown as "practice set, not official".
+set: r33-batch-01
+review_status: in_review
+source:
+  kind: original
+  citation: "HeyMey original practice question (R33 draft, in review), written from the official syllabus topic names."
+  url: https://www.heymey.app/
+  retrieved_at: 2026-12-05
+  exam: cma, tnpsc-group-4, upsc-cse, ca-final
+questions:
+  - id: 5e330000-0001-4000-8000-000000000001
+    topic_id: 809280b2-d5f2-7860-8d1f-e50ad76bd087
+    difficulty: 1
+    stem: "Under the Indian Contract Act, 1872, an agreement that is enforceable by law is called a:"
+    options:
+      - { id: a, text: "Proposal" }
+      - { id: b, text: "Contract" }
+      - { id: c, text: "Promise" }
+      - { id: d, text: "Consideration" }
+    correct: b
+    explanation: "Section 2(h) of the Act defines a contract as an agreement enforceable by law."
+  - id: 5e330000-0001-4000-8000-000000000002
+    topic_id: 809280b2-d5f2-7860-8d1f-e50ad76bd087
+    difficulty: 2
+    stem: "Which of the following makes a party's consent NOT free under the Indian Contract Act, 1872?"
+    options:
+      - { id: a, text: "Coercion" }
+      - { id: b, text: "A lawful offer" }
+      - { id: c, text: "Proper acceptance" }
+      - { id: d, text: "Lawful consideration" }
+    correct: a
+    explanation: "Consent is not free when it is caused by coercion, undue influence, fraud, misrepresentation or mistake."
+  - id: 5e330000-0001-4000-8000-000000000003
+    topic_id: 809280b2-d5f2-7860-8d1f-e50ad76bd087
+    difficulty: 3
+    stem: "Under the Indian Contract Act, 1872, an agreement with a minor is:"
+    options:
+      - { id: a, text: "Valid" }
+      - { id: b, text: "Voidable at the minor's option" }
+      - { id: c, text: "Void from the beginning" }
+      - { id: d, text: "Valid once the minor ratifies it on becoming an adult" }
+    correct: c
+    explanation: "A minor's agreement is void ab initio, and it cannot be ratified later on attaining majority."
+  - id: 5e330000-0001-4000-8000-000000000004
+    topic_id: b8d6e7c3-7c00-77d0-866f-55d2ae984ffd
+    difficulty: 1
+    stem: "The basic accounting equation is:"
+    options:
+      - { id: a, text: "Assets = Capital - Liabilities" }
+      - { id: b, text: "Assets = Liabilities - Capital" }
+      - { id: c, text: "Assets = Liabilities + Capital" }
+      - { id: d, text: "Assets + Liabilities = Capital" }
+    correct: c
+    explanation: "Everything a business owns is financed either by outsiders (liabilities) or by the owner (capital)."
+  - id: 5e330000-0001-4000-8000-000000000005
+    topic_id: b8d6e7c3-7c00-77d0-866f-55d2ae984ffd
+    difficulty: 2
+    stem: "The rule 'debit the receiver, credit the giver' applies to which type of account?"
+    options:
+      - { id: a, text: "Real account" }
+      - { id: b, text: "Nominal account" }
+      - { id: c, text: "Valuation account" }
+      - { id: d, text: "Personal account" }
+    correct: d
+    explanation: "The traditional rule for personal accounts is to debit the receiver and credit the giver."
+  - id: 5e330000-0001-4000-8000-000000000006
+    topic_id: b8d6e7c3-7c00-77d0-866f-55d2ae984ffd
+    difficulty: 3
+    stem: "Opening stock is 40,000, purchases are 3,00,000, closing stock is 60,000 and sales are 5,00,000. The gross profit is:"
+    options:
+      - { id: a, text: "2,00,000" }
+      - { id: b, text: "2,20,000" }
+      - { id: c, text: "1,80,000" }
+      - { id: d, text: "2,40,000" }
+    correct: b
+    explanation: "Cost of goods sold = 40,000 + 3,00,000 - 60,000 = 2,80,000, so gross profit = 5,00,000 - 2,80,000 = 2,20,000."
+  - id: 5e330000-0001-4000-8000-000000000007
+    topic_id: 9fe935af-1be8-7416-8fa6-baf5f9fbc05c
+    difficulty: 1
+    stem: "The arithmetic mean of 2, 4, 6, 8 and 10 is:"
+    options:
+      - { id: a, text: "5" }
+      - { id: b, text: "6" }
+      - { id: c, text: "7" }
+      - { id: d, text: "30" }
+    correct: b
+    explanation: "The sum is 30 and there are 5 values, so the mean is 30 / 5 = 6."
+  - id: 5e330000-0001-4000-8000-000000000008
+    topic_id: 9fe935af-1be8-7416-8fa6-baf5f9fbc05c
+    difficulty: 2
+    stem: "The median of the data 7, 3, 9, 1, 5 is:"
+    options:
+      - { id: a, text: "3" }
+      - { id: b, text: "7" }
+      - { id: c, text: "5" }
+      - { id: d, text: "9" }
+    correct: c
+    explanation: "Arranged in order the data is 1, 3, 5, 7, 9, and the middle value is 5."
+  - id: 5e330000-0001-4000-8000-000000000009
+    topic_id: 9fe935af-1be8-7416-8fa6-baf5f9fbc05c
+    difficulty: 3
+    stem: "The compound interest on 10,000 at 10% per annum for 2 years, compounded yearly, is:"
+    options:
+      - { id: a, text: "2,000" }
+      - { id: b, text: "2,200" }
+      - { id: c, text: "1,100" }
+      - { id: d, text: "2,100" }
+    correct: d
+    explanation: "The amount is 10,000 x 1.1 x 1.1 = 12,100, so the interest is 12,100 - 10,000 = 2,100."
+  - id: 5e330000-0001-4000-8000-000000000010
+    topic_id: dd836d98-6fc1-718e-8c53-7849f4d4be71
+    difficulty: 1
+    stem: "According to the law of demand, when the price of a good rises and other things stay the same, the quantity demanded:"
+    options:
+      - { id: a, text: "Rises" }
+      - { id: b, text: "Falls" }
+      - { id: c, text: "Remains constant" }
+      - { id: d, text: "Becomes infinite" }
+    correct: b
+    explanation: "The law of demand states an inverse relationship between price and quantity demanded."
+  - id: 5e330000-0001-4000-8000-000000000011
+    topic_id: dd836d98-6fc1-718e-8c53-7849f4d4be71
+    difficulty: 2
+    stem: "If the percentage change in quantity demanded is greater than the percentage change in price, demand is said to be:"
+    options:
+      - { id: a, text: "Elastic" }
+      - { id: b, text: "Inelastic" }
+      - { id: c, text: "Unitary elastic" }
+      - { id: d, text: "Perfectly inelastic" }
+    correct: a
+    explanation: "Price elasticity greater than 1 means quantity responds more than proportionately, which is called elastic demand."
+  - id: 5e330000-0001-4000-8000-000000000012
+    topic_id: dd836d98-6fc1-718e-8c53-7849f4d4be71
+    difficulty: 3
+    stem: "In Fayol's principles of management, 'unity of command' means that an employee should:"
+    options:
+      - { id: a, text: "Work under a single department head for life" }
+      - { id: b, text: "Be paid the same as every colleague" }
+      - { id: c, text: "Receive orders from only one superior" }
+      - { id: d, text: "Follow the same working method as everyone else" }
+    correct: c
+    explanation: "Unity of command means each employee takes orders from one superior only, which avoids conflicting instructions."
+  - id: 5e330000-0001-4000-8000-000000000013
+    topic_id: 9686ac9e-54c8-7ded-8dab-e9709f0f6ad7
+    difficulty: 1
+    stem: "Under the Sale of Goods Act, 1930, goods identified and agreed upon at the time the contract of sale is made are called:"
+    options:
+      - { id: a, text: "Future goods" }
+      - { id: b, text: "Specific goods" }
+      - { id: c, text: "Generic goods" }
+      - { id: d, text: "Contingent goods" }
+    correct: b
+    explanation: "The Act defines specific goods as goods identified and agreed upon at the time the contract of sale is made."
+  - id: 5e330000-0001-4000-8000-000000000014
+    topic_id: 9686ac9e-54c8-7ded-8dab-e9709f0f6ad7
+    difficulty: 2
+    stem: "Under the Companies Act, 2013, the minimum number of members needed to form a public company is:"
+    options:
+      - { id: a, text: "2" }
+      - { id: b, text: "5" }
+      - { id: c, text: "3" }
+      - { id: d, text: "7" }
+    correct: d
+    explanation: "A public company needs at least seven members, while a private company needs at least two."
+  - id: 5e330000-0001-4000-8000-000000000015
+    topic_id: 9686ac9e-54c8-7ded-8dab-e9709f0f6ad7
+    difficulty: 3
+    stem: "Which of the following is NOT a negotiable instrument under the Negotiable Instruments Act, 1881?"
+    options:
+      - { id: a, text: "Promissory note" }
+      - { id: b, text: "Insurance policy" }
+      - { id: c, text: "Bill of exchange" }
+      - { id: d, text: "Cheque" }
+    correct: b
+    explanation: "The Act covers promissory notes, bills of exchange and cheques; an insurance policy is not one of them."
+  - id: 5e330000-0001-4000-8000-000000000016
+    topic_id: ee6b6359-b433-764e-8db6-058fbc023664
+    difficulty: 1
+    stem: "Depreciation is best described as:"
+    options:
+      - { id: a, text: "The rise in the market value of an asset" }
+      - { id: b, text: "Cash kept aside to replace an asset" }
+      - { id: c, text: "The systematic allocation of the depreciable cost of an asset over its useful life" }
+      - { id: d, text: "The cost of repairing an asset" }
+    correct: c
+    explanation: "Depreciation spreads the cost of a tangible asset, less residual value, over the years it is used."
+  - id: 5e330000-0001-4000-8000-000000000017
+    topic_id: ee6b6359-b433-764e-8db6-058fbc023664
+    difficulty: 2
+    stem: "Under Indian accounting standards, inventories are generally valued at:"
+    options:
+      - { id: a, text: "The lower of cost and net realisable value" }
+      - { id: b, text: "Selling price" }
+      - { id: c, text: "The higher of cost and net realisable value" }
+      - { id: d, text: "Replacement cost" }
+    correct: a
+    explanation: "Inventories are measured at the lower of cost and net realisable value so that assets are not overstated."
+  - id: 5e330000-0001-4000-8000-000000000018
+    topic_id: ee6b6359-b433-764e-8db6-058fbc023664
+    difficulty: 3
+    stem: "The cash book shows a bank balance of 50,000 (debit). A cheque of 5,000 issued by the firm has not yet been presented to the bank. The balance as per the pass book is:"
+    options:
+      - { id: a, text: "45,000" }
+      - { id: b, text: "50,000" }
+      - { id: c, text: "5,000" }
+      - { id: d, text: "55,000" }
+    correct: d
+    explanation: "The bank has not yet deducted the unpresented cheque, so the pass book balance is higher: 50,000 + 5,000 = 55,000."
+  - id: 5e330000-0001-4000-8000-000000000019
+    topic_id: c1c0345e-cc5e-7157-8b91-2156d0c5c77e
+    difficulty: 1
+    stem: "GST was introduced in India with effect from:"
+    options:
+      - { id: a, text: "1 April 2016" }
+      - { id: b, text: "1 July 2017" }
+      - { id: c, text: "1 January 2018" }
+      - { id: d, text: "1 April 2017" }
+    correct: b
+    explanation: "The Goods and Services Tax came into force on 1 July 2017."
+  - id: 5e330000-0001-4000-8000-000000000020
+    topic_id: c1c0345e-cc5e-7157-8b91-2156d0c5c77e
+    difficulty: 2
+    stem: "Under the Income-tax Act, 1961, the year in which the income of the previous year is assessed is called the:"
+    options:
+      - { id: a, text: "Previous year" }
+      - { id: b, text: "Block year" }
+      - { id: c, text: "Assessment year" }
+      - { id: d, text: "Calendar year" }
+    correct: c
+    explanation: "Income earned in the previous year is taxed in the following assessment year."
+  - id: 5e330000-0001-4000-8000-000000000021
+    topic_id: c1c0345e-cc5e-7157-8b91-2156d0c5c77e
+    difficulty: 3
+    stem: "Which GST levy applies to the inter-state supply of goods?"
+    options:
+      - { id: a, text: "IGST" }
+      - { id: b, text: "CGST" }
+      - { id: c, text: "SGST" }
+      - { id: d, text: "Customs duty" }
+    correct: a
+    explanation: "Inter-state supplies attract the Integrated GST, while intra-state supplies attract CGST and SGST."
+  - id: 5e330000-0001-4000-8000-000000000022
+    topic_id: 7105699a-ac43-7c18-88eb-71c4ec3d4b01
+    difficulty: 1
+    stem: "For a furniture maker, which of the following is an indirect cost of making a table?"
+    options:
+      - { id: a, text: "Wood used in the table" }
+      - { id: b, text: "Wages of the carpenter who makes the table" }
+      - { id: c, text: "Rent of the factory building" }
+      - { id: d, text: "Polish used only on that table" }
+    correct: c
+    explanation: "Factory rent cannot be traced to a single table, so it is an indirect cost (overhead)."
+  - id: 5e330000-0001-4000-8000-000000000023
+    topic_id: 7105699a-ac43-7c18-88eb-71c4ec3d4b01
+    difficulty: 2
+    stem: "When production rises within the relevant range, fixed cost per unit:"
+    options:
+      - { id: a, text: "Rises" }
+      - { id: b, text: "Stays the same" }
+      - { id: c, text: "Becomes zero" }
+      - { id: d, text: "Falls" }
+    correct: d
+    explanation: "Total fixed cost stays the same, so it is spread over more units and the cost per unit falls."
+  - id: 5e330000-0001-4000-8000-000000000024
+    topic_id: 7105699a-ac43-7c18-88eb-71c4ec3d4b01
+    difficulty: 3
+    stem: "Under the FIFO method of pricing material issues, materials are issued at the cost of:"
+    options:
+      - { id: a, text: "The oldest lot still in stock" }
+      - { id: b, text: "The most recent purchase" }
+      - { id: c, text: "The simple average of all lots" }
+      - { id: d, text: "The current market price" }
+    correct: a
+    explanation: "FIFO means first in, first out, so issues are priced at the cost of the earliest lot that remains."
+  - id: 5e330000-0001-4000-8000-000000000025
+    topic_id: e789c128-eca1-7a25-8176-1e748c77599b
+    difficulty: 1
+    stem: "In a SWOT analysis, which of the following is an external factor?"
+    options:
+      - { id: a, text: "Strengths" }
+      - { id: b, text: "Opportunities" }
+      - { id: c, text: "Weaknesses" }
+      - { id: d, text: "Brand reputation" }
+    correct: b
+    explanation: "Strengths and weaknesses are internal, while opportunities and threats come from the external environment."
+  - id: 5e330000-0001-4000-8000-000000000026
+    topic_id: e789c128-eca1-7a25-8176-1e748c77599b
+    difficulty: 2
+    stem: "Which of the following is one of Porter's five forces?"
+    options:
+      - { id: a, text: "Employee turnover" }
+      - { id: b, text: "Product pricing policy" }
+      - { id: c, text: "Bargaining power of buyers" }
+      - { id: d, text: "Quality of top management" }
+    correct: c
+    explanation: "Porter's five forces include the bargaining power of buyers, along with suppliers, new entrants, substitutes and rivalry."
+  - id: 5e330000-0001-4000-8000-000000000027
+    topic_id: e789c128-eca1-7a25-8176-1e748c77599b
+    difficulty: 3
+    stem: "Annual demand is 1,600 units, ordering cost is 50 per order and carrying cost is 4 per unit per year. The economic order quantity is:"
+    options:
+      - { id: a, text: "100 units" }
+      - { id: b, text: "400 units" }
+      - { id: c, text: "800 units" }
+      - { id: d, text: "200 units" }
+    correct: d
+    explanation: "EOQ = square root of (2 x 1,600 x 50 / 4) = square root of 40,000 = 200 units."
+  - id: 5e330000-0001-4000-8000-000000000028
+    topic_id: 2f9cacaf-feb3-71bb-86d5-23d6531fbbac
+    difficulty: 1
+    stem: "Auditing is best described as:"
+    options:
+      - { id: a, text: "Preparing the final accounts" }
+      - { id: b, text: "An independent examination of financial statements to express an opinion on them" }
+      - { id: c, text: "Recording daily transactions" }
+      - { id: d, text: "Computing income tax" }
+    correct: b
+    explanation: "An audit is an independent check of the books and statements, ending in an opinion."
+  - id: 5e330000-0001-4000-8000-000000000029
+    topic_id: 2f9cacaf-feb3-71bb-86d5-23d6531fbbac
+    difficulty: 2
+    stem: "Vouching in auditing means:"
+    options:
+      - { id: a, text: "Examining the documentary evidence that supports entries in the books" }
+      - { id: b, text: "Counting the physical stock" }
+      - { id: c, text: "Valuing goodwill" }
+      - { id: d, text: "Appointing the auditor" }
+    correct: a
+    explanation: "Vouching checks entries against supporting documents such as invoices and receipts."
+  - id: 5e330000-0001-4000-8000-000000000030
+    topic_id: 2f9cacaf-feb3-71bb-86d5-23d6531fbbac
+    difficulty: 3
+    stem: "A company issues 5,000 shares of face value 10 each at 12 per share. The amount credited to the securities premium account is:"
+    options:
+      - { id: a, text: "60,000" }
+      - { id: b, text: "10,000" }
+      - { id: c, text: "2,000" }
+      - { id: d, text: "50,000" }
+    correct: b
+    explanation: "The premium is 12 - 10 = 2 per share, and 5,000 x 2 = 10,000."
+  - id: 5e330000-0001-4000-8000-000000000031
+    topic_id: fe97fad1-58f3-7e2c-8f53-06e54aada826
+    difficulty: 1
+    stem: "Descriptive analytics mainly answers which question?"
+    options:
+      - { id: a, text: "What will happen next?" }
+      - { id: b, text: "Which action is best?" }
+      - { id: c, text: "Who is responsible?" }
+      - { id: d, text: "What happened?" }
+    correct: d
+    explanation: "Descriptive analytics summarises past data to show what has happened."
+  - id: 5e330000-0001-4000-8000-000000000032
+    topic_id: fe97fad1-58f3-7e2c-8f53-06e54aada826
+    difficulty: 2
+    stem: "The primary goal of financial management in a company is generally taken to be:"
+    options:
+      - { id: a, text: "Maximising sales" }
+      - { id: b, text: "Increasing the number of staff" }
+      - { id: c, text: "Maximising shareholders' wealth" }
+      - { id: d, text: "Minimising dividends" }
+    correct: c
+    explanation: "Wealth maximisation takes account of risk and the timing of returns, so it is the accepted goal."
+  - id: 5e330000-0001-4000-8000-000000000033
+    topic_id: fe97fad1-58f3-7e2c-8f53-06e54aada826
+    difficulty: 3
+    stem: "The present value of 1,100 receivable after one year, at a discount rate of 10% per annum, is:"
+    options:
+      - { id: a, text: "1,000" }
+      - { id: b, text: "990" }
+      - { id: c, text: "1,210" }
+      - { id: d, text: "1,100" }
+    correct: a
+    explanation: "Present value = 1,100 / 1.10 = 1,000."
+  - id: 5e330000-0001-4000-8000-000000000034
+    topic_id: 5f689693-d940-72ac-8b82-6a948546360d
+    difficulty: 1
+    stem: "Contribution is equal to:"
+    options:
+      - { id: a, text: "Sales minus fixed cost" }
+      - { id: b, text: "Sales minus total cost" }
+      - { id: c, text: "Sales minus variable cost" }
+      - { id: d, text: "Variable cost minus fixed cost" }
+    correct: c
+    explanation: "Contribution is what remains from sales after meeting variable costs, and it goes towards fixed costs and profit."
+  - id: 5e330000-0001-4000-8000-000000000035
+    topic_id: 5f689693-d940-72ac-8b82-6a948546360d
+    difficulty: 2
+    stem: "A budget that is designed to change with the level of activity actually reached is called a:"
+    options:
+      - { id: a, text: "Fixed budget" }
+      - { id: b, text: "Cash budget" }
+      - { id: c, text: "Master budget" }
+      - { id: d, text: "Flexible budget" }
+    correct: d
+    explanation: "A flexible budget is recast for the actual activity level, unlike a fixed budget."
+  - id: 5e330000-0001-4000-8000-000000000036
+    topic_id: 5f689693-d940-72ac-8b82-6a948546360d
+    difficulty: 3
+    stem: "Fixed costs are 60,000 and the profit-volume ratio is 40%. The break-even sales are:"
+    options:
+      - { id: a, text: "24,000" }
+      - { id: b, text: "1,50,000" }
+      - { id: c, text: "1,00,000" }
+      - { id: d, text: "2,40,000" }
+    correct: b
+    explanation: "Break-even sales = fixed cost / P/V ratio = 60,000 / 0.40 = 1,50,000."
+  - id: 5e330000-0001-4000-8000-000000000037
+    topic_id: 51d5b8d8-a38b-7756-855e-14e0b61d71dd
+    difficulty: 1
+    stem: "How many members does a One Person Company under the Companies Act, 2013 have?"
+    options:
+      - { id: a, text: "One" }
+      - { id: b, text: "Two" }
+      - { id: c, text: "Three" }
+      - { id: d, text: "Seven" }
+    correct: a
+    explanation: "A One Person Company has a single member, who is its sole owner."
+  - id: 5e330000-0001-4000-8000-000000000038
+    topic_id: 51d5b8d8-a38b-7756-855e-14e0b61d71dd
+    difficulty: 2
+    stem: "Which body was set up under the Competition Act, 2002 to prevent practices that harm competition in India?"
+    options:
+      - { id: a, text: "SEBI" }
+      - { id: b, text: "RBI" }
+      - { id: c, text: "Competition Commission of India" }
+      - { id: d, text: "NCLAT" }
+    correct: c
+    explanation: "The Competition Commission of India is the regulator established under the Competition Act, 2002."
+  - id: 5e330000-0001-4000-8000-000000000039
+    topic_id: 51d5b8d8-a38b-7756-855e-14e0b61d71dd
+    difficulty: 3
+    stem: "Under the Insolvency and Bankruptcy Code, 2016, the adjudicating authority for corporate persons is the:"
+    options:
+      - { id: a, text: "High Court" }
+      - { id: b, text: "Debt Recovery Tribunal" }
+      - { id: c, text: "Securities Appellate Tribunal" }
+      - { id: d, text: "National Company Law Tribunal" }
+    correct: d
+    explanation: "The NCLT handles corporate insolvency, while the Debt Recovery Tribunal handles individuals and partnership firms."
+# END
