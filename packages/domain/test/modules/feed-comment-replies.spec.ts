@@ -17,8 +17,8 @@ class MemSocial implements SocialStore {
   async save() { return { bio: "", isPrivate: false, allowDmFromAnyone: false }; }
   async addRequest() { return true; }
   async removeRequest() { return true; }
-  async hasRequest() { return false; }
-  async requestsFor() { return []; }
+  async requestPage() { return []; }
+  async forgetUser() {}
   async requestCount() { return 0; }
   async requestedAmong() { return new Set<string>(); }
 }
