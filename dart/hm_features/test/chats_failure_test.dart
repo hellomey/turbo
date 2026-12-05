@@ -7,12 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
-import 'package:hm_features/src/feed/domain/feed_models.dart' show PersonView;
-import 'package:hm_features/src/social/application/direct_providers.dart';
-import 'package:hm_features/src/social/domain/direct_models.dart';
-import 'package:hm_features/src/social/presentation/new_message_screen.dart';
-import 'package:hm_features/src/squad/application/chats_provider.dart';
-import 'package:hm_features/src/squad/presentation/chats_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _squad = ChatPreview(
