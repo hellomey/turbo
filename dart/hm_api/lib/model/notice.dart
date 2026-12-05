@@ -16,6 +16,7 @@ class Notice {
     required this.id,
     required this.kind,
     required this.actorId,
+    this.actorAvatarKey,
     required this.title,
     required this.body,
     required this.createdAt,
@@ -29,6 +30,8 @@ class Notice {
   NoticeKindEnum kind;
 
   String? actorId;
+
+  String? actorAvatarKey;
 
   String title;
 
@@ -48,6 +51,7 @@ class Notice {
     other.id == id &&
     other.kind == kind &&
     other.actorId == actorId &&
+    other.actorAvatarKey == actorAvatarKey &&
     other.title == title &&
     other.body == body &&
     other.createdAt == createdAt &&
@@ -61,6 +65,7 @@ class Notice {
     (id.hashCode) +
     (kind.hashCode) +
     (actorId == null ? 0 : actorId!.hashCode) +
+    (actorAvatarKey == null ? 0 : actorAvatarKey!.hashCode) +
     (title.hashCode) +
     (body.hashCode) +
     (createdAt.hashCode) +
@@ -69,7 +74,7 @@ class Notice {
     (count.hashCode);
 
   @override
-  String toString() => 'Notice[id=$id, kind=$kind, actorId=$actorId, title=$title, body=$body, createdAt=$createdAt, read=$read, route=$route, count=$count]';
+  String toString() => 'Notice[id=$id, kind=$kind, actorId=$actorId, actorAvatarKey=$actorAvatarKey, title=$title, body=$body, createdAt=$createdAt, read=$read, route=$route, count=$count]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -79,6 +84,11 @@ class Notice {
       json[r'actorId'] = this.actorId;
     } else {
       json[r'actorId'] = null;
+    }
+    if (this.actorAvatarKey != null) {
+      json[r'actorAvatarKey'] = this.actorAvatarKey;
+    } else {
+      json[r'actorAvatarKey'] = null;
     }
       json[r'title'] = this.title;
       json[r'body'] = this.body;
@@ -122,6 +132,7 @@ class Notice {
         id: mapValueOfType<String>(json, r'id')!,
         kind: NoticeKindEnum.fromJson(json[r'kind'])!,
         actorId: mapValueOfType<String>(json, r'actorId'),
+        actorAvatarKey: mapValueOfType<String>(json, r'actorAvatarKey'),
         title: mapValueOfType<String>(json, r'title')!,
         body: mapValueOfType<String>(json, r'body')!,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
@@ -210,6 +221,9 @@ class NoticeKindEnum {
   static const postRepost = NoticeKindEnum._(r'post_repost');
   static const commentReply = NoticeKindEnum._(r'comment_reply');
   static const commentMention = NoticeKindEnum._(r'comment_mention');
+  static const squadJoinRequest = NoticeKindEnum._(r'squad_join_request');
+  static const squadJoinAccepted = NoticeKindEnum._(r'squad_join_accepted');
+  static const squadJoinDeclined = NoticeKindEnum._(r'squad_join_declined');
 
   /// List of all possible values in this [enum][NoticeKindEnum].
   static const values = <NoticeKindEnum>[
@@ -223,6 +237,9 @@ class NoticeKindEnum {
     postRepost,
     commentReply,
     commentMention,
+    squadJoinRequest,
+    squadJoinAccepted,
+    squadJoinDeclined,
   ];
 
   static NoticeKindEnum? fromJson(dynamic value) => NoticeKindEnumTypeTransformer().decode(value);
@@ -271,6 +288,9 @@ class NoticeKindEnumTypeTransformer {
         case r'post_repost': return NoticeKindEnum.postRepost;
         case r'comment_reply': return NoticeKindEnum.commentReply;
         case r'comment_mention': return NoticeKindEnum.commentMention;
+        case r'squad_join_request': return NoticeKindEnum.squadJoinRequest;
+        case r'squad_join_accepted': return NoticeKindEnum.squadJoinAccepted;
+        case r'squad_join_declined': return NoticeKindEnum.squadJoinDeclined;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
