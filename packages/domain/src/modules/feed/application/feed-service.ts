@@ -791,7 +791,7 @@ const MENTION_MAX = 5;
 export function parseMentions(body: string): string[] {
   const out: string[] = [];
   for (const m of body.matchAll(/(?<![\w@])@([A-Za-z0-9][A-Za-z0-9_.]{1,23})/g)) {
-    const h = m[1]!.replace(/[._]+$/, "").toLowerCase();
+    const h = (m[1] ?? "").replace(/[._]+$/, "").toLowerCase();
     if (h.length >= 2 && !out.includes(h)) out.push(h);
   }
   return out.slice(0, MENTION_MAX);

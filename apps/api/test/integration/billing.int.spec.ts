@@ -219,7 +219,7 @@ describe("Razorpay over HTTP (r24)", () => {
       item: { amount: amountPaise, currency: "INR" },
     });
     const stored = await prisma.product.findUniqueOrThrow({ where: { id: "pro_sub_1m" } });
-    expect(JSON.stringify(stored.razorpayPlans)).toMatch(/test:plan_/);
+    expect(JSON.stringify(stored.razorpayPlans)).toMatch(/"test:d+":"plan_/);
 
     const end = Math.floor(Date.now() / 1000) + 30 * 86_400;
     const charged = {
