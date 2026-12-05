@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **id** | **String** |  | 
 **kind** | **String** |  | 
 **actorId** | **String** |  | 
+**actorAvatarKey** | **String** |  | [optional] 
 **title** | **String** |  | 
 **body** | **String** |  | 
 **createdAt** | [**DateTime**](DateTime.md) |  | 

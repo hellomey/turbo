@@ -16,10 +16,14 @@ const LINKS: { href: string; label: string }[] = [
   { href: "/contact", label: "Contact" },
 ];
 
+/**
+ * NOTE: the legal text on these pages is pending lawyer review (owner: Kaaval, founder sign-off before the first live
+ * payment). The pending state is deliberately not shown in the UI. Pass `draft` only for a visible banner.
+ */
 export function LegalPage({
   title,
   updated,
-  draft = true,
+  draft = false,
   children,
 }: {
   title: string;

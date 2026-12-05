@@ -2145,6 +2145,17 @@ CREATE TABLE "Squad" (
 );
 
 -- CreateTable
+CREATE TABLE "SquadJoinRequest" (
+    "squadId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "decidedAt" TIMESTAMP(3),
+
+    CONSTRAINT "SquadJoinRequest_pkey" PRIMARY KEY ("squadId","userId")
+);
+
+-- CreateTable
 CREATE TABLE "SquadMember" (
     "squadId" UUID NOT NULL,
     "userId" UUID NOT NULL,
@@ -3024,6 +3035,9 @@ CREATE UNIQUE INDEX "Squad_inviteCode_key" ON "Squad"("inviteCode");
 
 -- CreateIndex
 CREATE INDEX "Squad_examCode_district_idx" ON "Squad"("examCode", "district");
+
+-- CreateIndex
+CREATE INDEX "SquadJoinRequest_squadId_status_idx" ON "SquadJoinRequest"("squadId", "status");
 
 -- CreateIndex
 CREATE INDEX "SquadMember_userId_idx" ON "SquadMember"("userId");

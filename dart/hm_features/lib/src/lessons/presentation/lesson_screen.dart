@@ -29,7 +29,7 @@ class LessonScreen extends ConsumerWidget {
   /// "Take the Lit check", offered when the topic has no lesson text yet.
   final VoidCallback? onLitCheck;
 
-  /// "Practise this topic", offered when the topic has no lesson text yet.
+  /// "Practice this topic", offered when the topic has no lesson text yet.
   final VoidCallback? onPractise;
 
   /// "I've finished" → the 3-question Lit check (§5.1, INT-002-S01, BOLT-0017).
@@ -78,10 +78,10 @@ class _NoLesson extends StatelessWidget {
       title: 'This lesson is not written yet',
       message: onLitCheck != null
           ? 'Our team is still preparing it. You can still test yourself on this topic and light its lamp.'
-          : 'Our team is still preparing it. You can practise questions on this topic now.',
+          : 'Our team is still preparing it. You can practice questions on this topic now.',
       actionLabel: onLitCheck != null
           ? 'Take the Lit check'
-          : (onPractise == null ? null : 'Practise this topic'),
+          : (onPractise == null ? null : 'Practice this topic'),
       onAction: onLitCheck ?? onPractise,
     );
     if (onLitCheck == null || onPractise == null) return empty;
@@ -97,7 +97,7 @@ class _NoLesson extends StatelessWidget {
           ),
           child: HmSecondaryButton(
             key: const Key('lesson-empty-practise'),
-            label: 'Practise this topic',
+            label: 'Practice this topic',
             onPressed: onPractise,
           ),
         ),

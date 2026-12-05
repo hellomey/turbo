@@ -19,7 +19,7 @@ const _story = [
   StoryStep(
     HmPic.meyCheer,
     'Same course for everyone',
-    'Everyone on your exam gets the same course each day. You get one scored run, then you can practise it as often as you like.',
+    'Everyone on your exam gets the same course each day. You get one scored run, then you can practice it as often as you like.',
   ),
 ];
 
@@ -273,7 +273,7 @@ class _RulesCard extends StatelessWidget {
       'Each right answer scores ${s.correctPoints}. A combo adds ${s.comboBonusPerStep} for each step, up to ${s.comboStepsMax} steps. A quick tap adds up to ${s.speedBonusMax}.',
       'A wrong lane scores 0 for that gate and nothing else happens.',
       'Finish your one scored run today and earn ${s.finishPoints} Points. Points only, never money.',
-      'After your run you can practise the same course as often as you like. Practice is not recorded and earns nothing.',
+      'After your run you can practice the same course as often as you like. Practice is not recorded and earns nothing.',
     ];
     return HmCard(
       key: const Key('dash-rules'),
@@ -405,7 +405,7 @@ class _ResultView extends StatelessWidget {
         if (onPractice != null && !r.practice)
           HmChunkyButton(
             key: const Key('dash-practice'),
-            label: 'Practise this course',
+            label: 'Practice this course',
             tone: HmButtonTone.secondary,
             busy: busy,
             onPressed: busy ? null : onPractice,
@@ -413,7 +413,7 @@ class _ResultView extends StatelessWidget {
         if (onPractice != null && r.practice)
           HmChunkyButton(
             key: const Key('dash-practice'),
-            label: 'Practise again',
+            label: 'Practice again',
             tone: HmButtonTone.secondary,
             busy: busy,
             onPressed: busy ? null : onPractice,

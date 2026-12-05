@@ -282,9 +282,9 @@ class StudyMapTab extends ConsumerWidget {
                   title: 'Your syllabus map is being prepared',
                   message:
                       'Our team is mapping this exam from its official '
-                      'syllabus. Meanwhile, you can practise exam questions '
+                      'syllabus. Meanwhile, you can practice exam questions '
                       'that are already checked.',
-                  actionLabel: actions == null ? null : 'Practise questions',
+                  actionLabel: actions == null ? null : 'Practice questions',
                   onAction: actions == null
                       ? null
                       : () => actions!.onPractice(code),
@@ -625,7 +625,7 @@ class StudyActionsRow extends StatelessWidget {
       ),
       _ActionSpec(
         const Key('study-practice'),
-        'Practise',
+        'Practice',
         Icons.edit_rounded,
         context.tint(HmTint.amber),
         () => actions.onPractice(examCode),

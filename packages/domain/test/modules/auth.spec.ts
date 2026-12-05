@@ -34,7 +34,7 @@ describe("auth: email rules", () => {
 
   it("composes emails without links", () => {
     const login = composeOtpEmail("login", "482913");
-    expect(login.subject).toBe("Your HeyMey code");
+    expect(login.subject).toBe("Your HeyMey sign-in code: 482913");
     expect(login.text).toContain("Your HeyMey code is 482913.");
     expect(login.text).toContain("It expires in 10 minutes.");
     const del = composeOtpEmail("delete_account", "482913");

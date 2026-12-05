@@ -242,7 +242,7 @@ class _ResetPasswordStepState extends ConsumerState<ResetPasswordStep> {
           onPressed: state.busy ? null : c.resendResetCode,
         ),
         Text(
-          'Saving signs you out on every other device.',
+          'Saving also signs you out of your other devices.',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
@@ -353,8 +353,8 @@ class _QuotaNote extends StatelessWidget {
             Expanded(
               child: Text(
                 alternatives
-                    ? 'We have sent all the email codes we can for today. You can still get in right now:'
-                    : 'We have sent all the email codes we can for today. Please try again tomorrow, or sign in with your password.',
+                    ? "We have reached today's email limit. You can still sign in right now:"
+                    : "We have reached today's email limit. Try again tomorrow, or sign in with your password.",
                 style: Theme.of(
                   context,
                 ).textTheme.bodyMedium?.copyWith(color: p.onInfoTint),

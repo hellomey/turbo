@@ -407,6 +407,10 @@ doc/InvoiceView.md
 doc/InvoiceViewRefundReceipt.md
 doc/JobResult.md
 doc/JoinInstituteBody.md
+doc/JoinRequestDecision.md
+doc/JoinRequestList.md
+doc/JoinRequestResult.md
+doc/JoinRequestView.md
 doc/JoinRoomBody.md
 doc/JoinSquadBody.md
 doc/KnownPapers.md
@@ -752,6 +756,9 @@ doc/SquadList.md
 doc/SquadMemberView.md
 doc/SquadRanking.md
 doc/SquadRankingItemsInner.md
+doc/SquadSearchHit.md
+doc/SquadSearchHitSquad.md
+doc/SquadSearchResult.md
 doc/SquadsApi.md
 doc/StaffEnabledSet.md
 doc/StaffList.md
@@ -1295,6 +1302,10 @@ lib/model/invoice_view.dart
 lib/model/invoice_view_refund_receipt.dart
 lib/model/job_result.dart
 lib/model/join_institute_body.dart
+lib/model/join_request_decision.dart
+lib/model/join_request_list.dart
+lib/model/join_request_result.dart
+lib/model/join_request_view.dart
 lib/model/join_room_body.dart
 lib/model/join_squad_body.dart
 lib/model/known_papers.dart
@@ -1628,6 +1639,9 @@ lib/model/squad_list.dart
 lib/model/squad_member_view.dart
 lib/model/squad_ranking.dart
 lib/model/squad_ranking_items_inner.dart
+lib/model/squad_search_hit.dart
+lib/model/squad_search_hit_squad.dart
+lib/model/squad_search_result.dart
 lib/model/staff_enabled_set.dart
 lib/model/staff_list.dart
 lib/model/staff_member.dart
@@ -2136,6 +2150,10 @@ test/invoice_view_refund_receipt_test.dart
 test/invoice_view_test.dart
 test/job_result_test.dart
 test/join_institute_body_test.dart
+test/join_request_decision_test.dart
+test/join_request_list_test.dart
+test/join_request_result_test.dart
+test/join_request_view_test.dart
 test/join_room_body_test.dart
 test/join_squad_body_test.dart
 test/known_papers_test.dart
@@ -2480,6 +2498,9 @@ test/squad_list_test.dart
 test/squad_member_view_test.dart
 test/squad_ranking_items_inner_test.dart
 test/squad_ranking_test.dart
+test/squad_search_hit_squad_test.dart
+test/squad_search_hit_test.dart
+test/squad_search_result_test.dart
 test/squad_test.dart
 test/squads_api_test.dart
 test/staff_enabled_set_test.dart

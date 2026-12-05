@@ -48,7 +48,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(find.byKey(const Key('lesson-empty')), findsOneWidget);
-        await tester.tap(find.text('Practise this topic'));
+        await tester.tap(find.text('Practice this topic'));
         expect(practised, isTrue);
       },
     );

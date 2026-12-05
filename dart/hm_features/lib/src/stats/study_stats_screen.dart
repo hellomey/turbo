@@ -723,7 +723,7 @@ class _PracticeTrend extends StatelessWidget {
               key: const Key('stats-practice'),
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: onPractice,
-              child: const Text('Practise now'),
+              child: const Text('Practice now'),
             ),
         ],
       );

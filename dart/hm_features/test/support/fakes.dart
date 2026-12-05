@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -144,6 +146,7 @@ class FakeOnboardingRepository implements OnboardingRepository {
   @override
   Future<int> requestCode(String email) async {
     calls.add('requestCode:$email');
+    await requestCodeGate?.future;
     final e = requestCodeError;
     if (e != null) throw e;
     return 60;
@@ -166,6 +169,9 @@ class FakeOnboardingRepository implements OnboardingRepository {
   SignInResult googleResult = (isNewUser: false, needsPassword: false);
   HmApiException? signInError;
   HmApiException? requestCodeError;
+
+  /// When set, requestCode waits for this to complete, so a test can hold a request in flight.
+  Completer<void>? requestCodeGate;
   SignInMethodsInfo methods = (google: true, passkey: true);
   String? savedPassword;
   (String, String, String)? resetWith;
@@ -369,9 +375,14 @@ class FakeLinks implements LinkOpener {
 
 class FakeShare implements ShareService {
   final shared = <String>[];
+  final files = <ShareFile>[];
 
   @override
   Future<void> shareText(String text) async => shared.add(text);
+
+  @override
+  Future<void> shareFiles(List<ShareFile> f, {String? subject}) async =>
+      files.addAll(f);
 }
 
 class FakeProfileRepository implements ProfileRepository {

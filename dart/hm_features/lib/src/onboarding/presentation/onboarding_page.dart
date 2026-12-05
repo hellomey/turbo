@@ -37,11 +37,14 @@ class OnboardingPage extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            // The Scaffold above already shrinks the body for the keyboard (viewInsets is then zero here);
+            // this covers a host that does not, so the main button can always be scrolled into view.
+            padding: EdgeInsets.fromLTRB(
               HmSpace.xl,
               HmSpace.sm,
               HmSpace.xl,
-              HmSpace.xxl,
+              HmSpace.xxl + MediaQuery.viewInsetsOf(context).bottom,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
