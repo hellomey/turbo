@@ -1,5 +1,4 @@
 // Follow notices show the person's avatar, with their initial as the fallback, instead of a generic icon.
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_design/hm_design.dart';

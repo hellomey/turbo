@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_features/hm_features.dart';
-import 'package:hm_features/src/practice/presentation/study_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 Widget _app(Widget child, {double scale = 1, double width = 360}) =>
@@ -88,9 +87,9 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: HmTheme.light(),
-          home: MediaQuery(
-            data: const MediaQueryData(disableAnimations: true),
-            child: const Scaffold(
+          home: const MediaQuery(
+            data: MediaQueryData(disableAnimations: true),
+            child: Scaffold(
               body: HmLampAdvance(
                 label: 'This lamp',
                 from: HmLampState.unlit,

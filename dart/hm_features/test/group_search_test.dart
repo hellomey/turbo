@@ -1,5 +1,4 @@
 // Group search results: a public group offers Join, a private one offers Request to join.
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_core/hm_core.dart';

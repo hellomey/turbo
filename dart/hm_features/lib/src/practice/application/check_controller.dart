@@ -4,7 +4,6 @@ import 'package:hm_core/hm_core.dart';
 
 import '../domain/practice_models.dart';
 import '../domain/study_rules.dart';
-import '../../study_map/application/study_providers.dart';
 import 'practice_providers.dart';
 
 /// Which check for which lamp (§5.1). [lessonStep] = show "I've finished the lesson" first (Lit, INT-002-S01).
