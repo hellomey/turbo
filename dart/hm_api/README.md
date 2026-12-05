@@ -594,6 +594,7 @@ Class | Method | HTTP request | Description
 *RoomsApi* | [**reportRoom**](doc//RoomsApi.md#reportroom) | **POST** /v1/rooms/{roomId}/report | Report a room to moderators and leave it. A room a moderator acts on is hidden and closed to new joins.
 *RoomsApi* | [**sendRoomSignal**](doc//RoomsApi.md#sendroomsignal) | **POST** /v1/rooms/{roomId}/signals | Send an offer, answer, ICE candidate or bye to one person in the room (at most 8 KB). Relayed as text, never stored after 10 minutes.
 *SquadsApi* | [**addSquadMembers**](doc//SquadsApi.md#addsquadmembers) | **POST** /v1/squads/{squadId}/members | Admins: add people I follow and who follow me back. Others are skipped with a reason.
+*SquadsApi* | [**answerSquadJoinRequest**](doc//SquadsApi.md#answersquadjoinrequest) | **POST** /v1/squads/{squadId}/join-requests/{userId} | Accept or reject one request. The person is told. Captain and admins only.
 *SquadsApi* | [**createChatImageUpload**](doc//SquadsApi.md#createchatimageupload) | **POST** /v1/squads/{squadId}/images | A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.
 *SquadsApi* | [**createSquad**](doc//SquadsApi.md#createsquad) | **POST** /v1/squads | Start a squad. I become its captain.
 *SquadsApi* | [**deleteSquad**](doc//SquadsApi.md#deletesquad) | **POST** /v1/squads/{squadId}/delete | Admins: delete the squad for everyone, with its messages and photos.
@@ -615,6 +616,8 @@ Class | Method | HTTP request | Description
 *SquadsApi* | [**reactToSquadMessage**](doc//SquadsApi.md#reacttosquadmessage) | **POST** /v1/squads/messages/{messageId}/react | React with an emoji. The same emoji again, or null, takes it back.
 *SquadsApi* | [**removeSquadMember**](doc//SquadsApi.md#removesquadmember) | **POST** /v1/squads/{squadId}/members/{userId}/remove | Admins: remove a member. Only the captain can remove another admin.
 *SquadsApi* | [**reportSquadMessage**](doc//SquadsApi.md#reportsquadmessage) | **POST** /v1/squads/messages/{messageId}/report | Report a message to the moderators.
+*SquadsApi* | [**requestJoinSquad**](doc//SquadsApi.md#requestjoinsquad) | **POST** /v1/squads/{squadId}/join-requests | Ask to join a private group. The captain and admins are told.
+*SquadsApi* | [**searchSquads**](doc//SquadsApi.md#searchsquads) | **GET** /v1/squads/search | Find groups by name or topic. Open and private groups show; nothing about members.
 *SquadsApi* | [**seenNudges**](doc//SquadsApi.md#seennudges) | **POST** /v1/me/nudges/seen | Mark my nudges as seen.
 *SquadsApi* | [**setChatPrivacy**](doc//SquadsApi.md#setchatprivacy) | **POST** /v1/chats/privacy | Choose who sees my last seen (everyone, my contacts, nobody) and turn read receipts on or off.
 *SquadsApi* | [**setSquadAdmin**](doc//SquadsApi.md#setsquadadmin) | **POST** /v1/squads/{squadId}/members/{userId}/admin | Admins: make a member an admin, or take admin back.
@@ -622,6 +625,7 @@ Class | Method | HTTP request | Description
 *SquadsApi* | [**shareToChat**](doc//SquadsApi.md#sharetochat) | **POST** /v1/chats/share | Share a post, doubt or any object into a squad or one-to-one chat as a preview card. Not for under-18 accounts.
 *SquadsApi* | [**squadChats**](doc//SquadsApi.md#squadchats) | **GET** /v1/squads/chats | My squad chats: last message and unread count each, newest first. Polled about once a minute.
 *SquadsApi* | [**squadDetail**](doc//SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
+*SquadsApi* | [**squadJoinRequests**](doc//SquadsApi.md#squadjoinrequests) | **GET** /v1/squads/{squadId}/join-requests | People waiting to join. Captain and admins only.
 *SquadsApi* | [**squadMessageInfo**](doc//SquadsApi.md#squadmessageinfo) | **GET** /v1/squads/messages/{messageId}/info | Message info for my own message: who has it and who has seen it (seen only with read receipts on).
 *SquadsApi* | [**squadMessages**](doc//SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
 *SquadsApi* | [**squadRanking**](doc//SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
@@ -1057,6 +1061,10 @@ Class | Method | HTTP request | Description
  - [InvoiceViewRefundReceipt](doc//InvoiceViewRefundReceipt.md)
  - [JobResult](doc//JobResult.md)
  - [JoinInstituteBody](doc//JoinInstituteBody.md)
+ - [JoinRequestDecision](doc//JoinRequestDecision.md)
+ - [JoinRequestList](doc//JoinRequestList.md)
+ - [JoinRequestResult](doc//JoinRequestResult.md)
+ - [JoinRequestView](doc//JoinRequestView.md)
  - [JoinRoomBody](doc//JoinRoomBody.md)
  - [JoinSquadBody](doc//JoinSquadBody.md)
  - [KnownPapers](doc//KnownPapers.md)
@@ -1390,6 +1398,9 @@ Class | Method | HTTP request | Description
  - [SquadMemberView](doc//SquadMemberView.md)
  - [SquadRanking](doc//SquadRanking.md)
  - [SquadRankingItemsInner](doc//SquadRankingItemsInner.md)
+ - [SquadSearchHit](doc//SquadSearchHit.md)
+ - [SquadSearchHitSquad](doc//SquadSearchHitSquad.md)
+ - [SquadSearchResult](doc//SquadSearchResult.md)
  - [StaffEnabledSet](doc//StaffEnabledSet.md)
  - [StaffList](doc//StaffList.md)
  - [StaffMember](doc//StaffMember.md)

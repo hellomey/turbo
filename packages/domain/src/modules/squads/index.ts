@@ -10,11 +10,12 @@ import * as chat from "./application/chat-service.js";
 import { PrismaChatStore } from "./infrastructure/prisma-chat-store.js";
 import type { ChatCipher } from "./domain/chat-crypto.js";
 import { PrismaDirectStore } from "./infrastructure/prisma-direct-store.js";
+import { PrismaJoinRequestStore } from "./infrastructure/prisma-join-request-store.js";
 import { PrismaSquadStore } from "./infrastructure/prisma-squad-store.js";
 
 export const SquadsModule = { name: "squads" } as const;
 
-export type { MemberRow, MessageRow, ModerationPort, NudgeRow, SquadRow, SquadStore } from "./application/squads-service.js";
+export type { JoinRequestRow, JoinRequestStatus, JoinRequestStore, JoinState, MemberRow, MessageRow, ModerationPort, NudgeRow, SquadRow, SquadStore } from "./application/squads-service.js";
 export type { DirectChatRow, DirectDeps, DirectMemberRow, DirectMessageRow, DirectPerson, DirectPrivacyRow, DirectSendInput, DirectMessageView, DirectStore } from "./application/direct-messages.js";
 export { DEFAULT_DISAPPEAR_SECONDS, DISAPPEAR_CHOICES, SHARE_PREFIX, directProblem } from "./application/direct-messages.js";
 export type {
@@ -47,6 +48,12 @@ export interface SquadsApi {
   chats(userId: string): ReturnType<typeof svc.chats>;
   /** Mark a squad chat read up to now. */
   markRead(userId: string, squadId: string): Promise<{ ok: boolean }>;
+  /** Groups by name, open or private, with whether I already asked to join. */
+  find(userId: string, q: string): ReturnType<typeof svc.findSquads>;
+  /** Ask to join a squad that is not open. `admins` are the people to tell. */
+  requestJoin(userId: string, squadId: string): ReturnType<typeof svc.requestJoin>;
+  pendingRequests(userId: string, squadId: string): ReturnType<typeof svc.pendingRequests>;
+  decideRequest(userId: string, squadId: string, requesterId: string, accept: boolean): ReturnType<typeof svc.decideRequest>;
 }
 
 /** 8 characters from an alphabet without look-alikes (no 0/O, 1/I/L). */
@@ -62,6 +69,7 @@ export function createSquadsModule(
     now?: () => Date;
     inviteCode?: () => string;
     capacityFor?: (userId: string) => Promise<number>;
+    requests?: svc.JoinRequestStore;
   },
 ): SquadsApi {
   const d: svc.SquadDeps = {
@@ -71,8 +79,13 @@ export function createSquadsModule(
     now: deps.now ?? (() => new Date()),
     inviteCode: deps.inviteCode ?? (() => newInviteCode()),
     ...(deps.capacityFor ? { capacityFor: deps.capacityFor } : {}),
+    ...(deps.requests ? { requests: deps.requests } : "prisma" in deps ? { requests: new PrismaJoinRequestStore(deps.prisma) } : {}),
   };
   return {
+    find: (u, q) => svc.findSquads(d, u, q),
+    requestJoin: (u, s) => svc.requestJoin(d, u, s),
+    pendingRequests: (u, s) => svc.pendingRequests(d, u, s),
+    decideRequest: (u, s, r, a) => svc.decideRequest(d, u, s, r, a),
     discover: (u, p, s, q) => svc.discover(d, u, p, s, q),
     create: (u, i) => svc.create(d, u, i),
     join: (u, b, o) => svc.join(d, u, b, o),

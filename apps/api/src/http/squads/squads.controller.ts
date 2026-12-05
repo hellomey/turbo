@@ -7,7 +7,9 @@ import {
   FinishFocusBody,
   FocusGoalBody,
   FocusStatsQuery,
+  JoinRequestDecision,
   JoinSquadBody,
+  SquadSearchQuery,
   NudgeBody,
   PostChatBody,
   ReportChatBody,
@@ -20,12 +22,13 @@ import {
 import type { ExamsApi } from "@heymey/domain/modules/exams";
 import type { FocusApi, SessionRow, TaskRow } from "@heymey/domain/modules/focus";
 import type { ChatApi, SquadRow, SquadsApi } from "@heymey/domain/modules/squads";
+import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import { type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
 import { chatView } from "./chat.controller.js";
-import { CHAT_API, CLOCK, EXAMS_API, FOCUS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
-import type { Clock } from "@heymey/domain/shared";
+import { CHAT_API, CLOCK, EXAMS_API, FOCUS_API, NOTIFICATIONS_API, SQUADS_API, USERS_API } from "../../platform/tokens.js";
+import { DomainError, type Clock } from "@heymey/domain/shared";
 
 const Uuid = z.uuid();
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
@@ -76,6 +79,7 @@ export class SquadsController {
     @Inject(USERS_API) private readonly users: UsersApi,
     @Inject(EXAMS_API) private readonly exams: ExamsApi,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(NOTIFICATIONS_API) private readonly notifications: NotificationsApi,
   ) {}
 
   private async pref(userId: string) {
@@ -90,6 +94,52 @@ export class SquadsController {
     const q = parse(DiscoverQuery, query);
     const rows = await this.squads.discover(userId, await this.pref(userId), q.scope, q.q ?? null);
     return { items: rows.map((s) => squad(s)) };
+  }
+
+  @Get("v1/squads/search")
+  async search(@Req() req: HmRequest, @Query() query: unknown) {
+    const userId = requireAuth(req).userId;
+    const q = parse(SquadSearchQuery, query);
+    const rows = await this.squads.find(userId, q.q);
+    return { items: rows.map((r) => ({ squad: squad(r.squad), joinState: r.joinState })) };
+  }
+
+  @Post("v1/squads/:squadId/join-requests")
+  @HttpCode(200)
+  async requestJoin(@Req() req: HmRequest, @Param("squadId") id: string) {
+    const auth = requireAuth(req);
+    // An approved under-18 account joins only with an invite code, so it cannot ask either.
+    if (auth.isMinor === true) throw new DomainError("MINOR_RESTRICTED", { reason: "group_invite_only" });
+    const r = await this.squads.requestJoin(auth.userId, parse(Uuid, id));
+    if (r.created && r.admins.length) {
+      const name = (await this.users.getById(auth.userId))?.nickname ?? "A learner";
+      await this.notifications.notifySquadJoinRequest({
+        requesterId: auth.userId,
+        adminIds: r.admins,
+        squadId: r.squad.id,
+        squadName: r.squad.name,
+        requesterName: name,
+        at: r.requestedAt ?? this.clock.now(),
+      });
+    }
+    return { status: "pending" as const };
+  }
+
+  @Get("v1/squads/:squadId/join-requests")
+  async joinRequests(@Req() req: HmRequest, @Param("squadId") id: string) {
+    const rows = await this.squads.pendingRequests(requireAuth(req).userId, parse(Uuid, id));
+    return { items: rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })) };
+  }
+
+  @Post("v1/squads/:squadId/join-requests/:userId")
+  @HttpCode(200)
+  async answerJoinRequest(@Req() req: HmRequest, @Param("squadId") id: string, @Param("userId") who: string, @Body() body: unknown) {
+    const auth = requireAuth(req);
+    const b = parse(JoinRequestDecision, body);
+    const squadId = parse(Uuid, id);
+    const r = await this.squads.decideRequest(auth.userId, squadId, parse(Uuid, who), b.accepted);
+    await this.notifications.notifySquadJoinDecision({ requesterId: r.requesterId, deciderId: auth.userId, squadId, squadName: r.squadName, accepted: r.accepted });
+    return { accepted: r.accepted };
   }
 
   @Get("v1/squads/mine")

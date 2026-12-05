@@ -231,6 +231,16 @@ CREATE TABLE IF NOT EXISTS "Squad" (
     CONSTRAINT "Squad_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE IF NOT EXISTS "SquadJoinRequest" (
+    "squadId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'pending',
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "decidedAt" TIMESTAMP(3),
+
+    CONSTRAINT "SquadJoinRequest_pkey" PRIMARY KEY ("squadId","userId")
+);
+
 CREATE TABLE IF NOT EXISTS "SquadMember" (
     "squadId" UUID NOT NULL,
     "userId" UUID NOT NULL,
@@ -439,6 +449,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS "Appeal_sanctionId_key" ON "Appeal"("sanctionI
 CREATE INDEX IF NOT EXISTS "Appeal_status_createdAt_idx" ON "Appeal"("status", "createdAt");
 CREATE UNIQUE INDEX IF NOT EXISTS "Squad_inviteCode_key" ON "Squad"("inviteCode");
 CREATE INDEX IF NOT EXISTS "Squad_examCode_district_idx" ON "Squad"("examCode", "district");
+CREATE INDEX IF NOT EXISTS "SquadJoinRequest_squadId_status_idx" ON "SquadJoinRequest"("squadId", "status");
 CREATE INDEX IF NOT EXISTS "SquadMember_userId_idx" ON "SquadMember"("userId");
 CREATE INDEX IF NOT EXISTS "ChatMessage_squadId_createdAt_idx" ON "ChatMessage"("squadId", "createdAt");
 CREATE INDEX IF NOT EXISTS "ChatMessageStar_userId_createdAt_idx" ON "ChatMessageStar"("userId", "createdAt");
@@ -476,6 +487,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '007_social_feed' AS file, 32 AS expected_tables,
-  32 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Post', 'PostComment', 'PostCommentLike', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'PostBoost', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'ChatMessageReaction', 'ChatMessageStar', 'ChatMessageHidden', 'ChatPrivacy', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply', 'TicketImage']::text[]) AS t;
+SELECT '007_social_feed' AS file, 33 AS expected_tables,
+  33 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Post', 'PostComment', 'PostCommentLike', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'PostBoost', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadJoinRequest', 'SquadMember', 'ChatMessage', 'ChatMessageReaction', 'ChatMessageStar', 'ChatMessageHidden', 'ChatPrivacy', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply', 'TicketImage']::text[]) AS t;

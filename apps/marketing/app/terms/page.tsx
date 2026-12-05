@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "../../components/stall/Legal";
+import { LegalPage } from "../../components/stall/Legal";
 
 export const metadata: Metadata = {
   title: "Terms of use | HeyMey",
@@ -89,7 +89,7 @@ export default function Page() {
         To the extent the law allows, we are not liable for indirect or consequential loss, or for exam results or
         missed opportunities. Our total liability to you for any claim is limited to the amount you paid us in the 12
         months before the claim. Nothing here limits your rights under the Consumer Protection Act, 2019 or any
-        liability that the law does not allow us to limit. <Ph>Lawyer to confirm this clause</Ph>
+        liability that the law does not allow us to limit.
       </p>
 
       <h2>Ending your use</h2>
@@ -100,7 +100,7 @@ export default function Page() {
 
       <h2>Governing law and disputes</h2>
       <p>
-        These terms are governed by the laws of India. Courts at <Ph>city and state, per lawyer</Ph> have
+        These terms are governed by the laws of India. Indian courts have
         jurisdiction, subject to any right you have to bring a consumer complaint where you live. Please write to us
         first, using the <a className="st-link" href="/contact">contact page</a>, and we will try to settle it.
       </p>
@@ -113,7 +113,7 @@ export default function Page() {
 
       <h2>Who we are</h2>
       <p>
-        HeyMey Technologies, <Ph>registered address</Ph>. MSME (Udyam) registration: UDYAM-TN-03-0218546.
+        HeyMey Technologies. MSME (Udyam) registration: UDYAM-TN-03-0218546.
       </p>
     </LegalPage>
   );

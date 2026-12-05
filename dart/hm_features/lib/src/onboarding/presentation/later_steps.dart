@@ -41,7 +41,7 @@ class ResultStep extends ConsumerWidget {
 
 /// Step 4: main exam + up to 2 more.
 /// The exam picture in the picker (design/ui/03, BOLT-0117): book for Group 4, office for Group 2/2A,
-/// gopuram for Group 1, book again for anything else.
+/// tower for Group 1, book again for anything else.
 HmPic examPic(String code) => code.contains('group-1') || code.endsWith('g1')
     ? HmPic.icGroup1
     : code.contains('group-2') || code.contains('g2')

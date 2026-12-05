@@ -208,7 +208,7 @@ class _ProHero extends StatelessWidget {
                   child: Text(
                     isPro
                         ? 'You have Pro'
-                        : 'Practise as much as your exam needs',
+                        : 'Practice as much as your exam needs',
                     style: text.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w900,
                     ),
@@ -341,7 +341,7 @@ String meyProLine(ProProgress v) {
     );
   } else {
     parts.add(
-      'With Pro you can practise past the daily limit on any topic in '
+      'With Pro you can practice past the daily limit on any topic in '
       'your syllabus.',
     );
   }

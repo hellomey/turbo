@@ -71,7 +71,7 @@ class _AnswersStepState extends ConsumerState<AnswersStep> {
         d.askTn ? 'Your community' : 'Your category',
         d.askTn
             ? 'Which community are you in? We use it only for age limits and reserved seats.'
-            : 'Which category are you in? Age limits are higher for some categories. We use it only for that.',
+            : 'Which category are you in? Some categories get a higher age limit. We use it only for that.',
         HmPic.meyWave,
         <Widget>[
           _Options(

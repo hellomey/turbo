@@ -121,9 +121,30 @@ class _Option extends StatelessWidget {
 
 /// Right / wrong with the explanation and source (§19.4 Q32, Q38).
 class FeedbackPanel extends StatelessWidget {
-  const FeedbackPanel({super.key, required this.graded, this.onRelight});
+  const FeedbackPanel({
+    super.key,
+    required this.graded,
+    this.onRelight,
+    this.question,
+  });
 
   final GradedView graded;
+
+  /// The question this answer belongs to. With it, a wrong answer also spells out the right option.
+  final QuestionView? question;
+
+  /// "B. The option text" for each right option, or null when the question is not known.
+  String? _rightAnswer() {
+    final q = question;
+    if (q == null) return null;
+    final parts = <String>[];
+    for (final (i, o) in q.options.indexed) {
+      if (graded.correctOptionIds.contains(o.id)) {
+        parts.add('${String.fromCharCode(65 + i)}. ${o.text}');
+      }
+    }
+    return parts.isEmpty ? null : parts.join(', ');
+  }
 
   /// Shown after a wrong answer: the lamp to relight (§19.4 Q38).
   final VoidCallback? onRelight;
@@ -166,15 +187,30 @@ class FeedbackPanel extends StatelessWidget {
             Text('Why yours was wrong', style: text.labelLarge),
             Text(graded.whyChosenIsWrong!, style: text.bodyMedium),
           ],
-          const SizedBox(height: 8),
-          Text(
-            'Why this is right',
-            style: text.labelLarge?.copyWith(color: ink),
-          ),
-          Text(
-            graded.explanation,
-            style: text.bodyMedium?.copyWith(color: ink),
-          ),
+          if (!graded.correct && _rightAnswer() != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'The right answer',
+              key: const Key('feedback-right-answer-label'),
+              style: text.labelLarge?.copyWith(color: ink),
+            ),
+            Text(
+              _rightAnswer()!,
+              key: const Key('feedback-right-answer'),
+              style: text.bodyMedium?.copyWith(color: ink),
+            ),
+          ],
+          if (graded.explanation.trim().isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Why this is right',
+              style: text.labelLarge?.copyWith(color: ink),
+            ),
+            Text(
+              graded.explanation,
+              style: text.bodyMedium?.copyWith(color: ink),
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             'Source: ${graded.source.line}',

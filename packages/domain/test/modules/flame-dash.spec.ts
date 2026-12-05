@@ -75,8 +75,8 @@ describe("flame dash course", () => {
     expect(courseDigest(buildCourse("2026-12-04", "ssc-cgl", pool(18)) ?? [])).not.toBe(courseDigest(a));
   });
 
-  it("uses 12 to 20 gates with 2 or 3 lanes and one right lane", () => {
-    expect(buildCourse("2026-12-04", "g4", pool(40))).toHaveLength(20);
+  it("uses 12 to 15 gates with 2 or 3 lanes and one right lane", () => {
+    expect(buildCourse("2026-12-04", "g4", pool(40))).toHaveLength(15);
     for (const g of buildCourse("2026-12-04", "g4", pool(40)) ?? []) {
       expect([2, 3]).toContain(g.lanes.length);
       expect(g.lanes.filter((l) => l.id === g.correctLane)).toHaveLength(1);
@@ -88,9 +88,21 @@ describe("flame dash course", () => {
     expect(buildCourse("d", "e", pool(11))).toBeNull();
     const mixed = [...pool(11), ...pool(5, { stem: "x".repeat(91) }), ...pool(5, { imageUrl: "https://x/y.png" }), ...pool(5, { kind: "multiple_choice" }), ...pool(5, { correctOptionIds: ["a", "b"] })];
     expect(buildCourse("d", "e", mixed)).toBeNull();
-    expect(buildCourse("d", "e", [...mixed, ...pool(1).map((q) => ({ ...q, id: "0199f5a1-0000-7000-8000-0000000000ff" }))])).not.toBeNull();
+    expect(buildCourse("d", "e", [...mixed, ...pool(1).map((q) => ({ ...q, stem: "Capital of Kerala?", id: "0199f5a1-0000-7000-8000-0000000000ff" }))])).not.toBeNull();
     const longOpts = pool(14).map((q) => ({ ...q, options: [{ id: "a", text: "ok" }, { id: "b", text: "y".repeat(40) }] }));
     expect(buildCourse("d", "e", longOpts)).toBeNull();
+  });
+
+  it("keeps Flame Dash to quick-recall theory: no arithmetic, no number-crunching, no repeated question", () => {
+    const calc = [
+      "What is 17 x 23?", "Find 25% of 480", "Calculate the average of 4, 8 and 12", "Simplify 3/4 + 5/6",
+      "A train 120 m long runs at 54 km/h. Time to pass a pole?", "If 5 + 3 = 8, what is 8 + 9?", "Next in the series 2, 4, 8, ?",
+    ].map((stem, i) => pool(1, { stem, id: `0199f5a1-0000-7000-8000-00000000a0${i}` })[0] as DashQuestion);
+    expect(buildCourse("d", "e", [...pool(11), ...calc])).toBeNull(); // none of the maths items counted
+    expect(buildCourse("d", "e", [...pool(11), ...pool(1, { stem: "Which year did India become a republic?", options: [{ id: "a", text: "1950" }, { id: "b", text: "1947" }], id: "0199f5a1-0000-7000-8000-0000000000fe" })])).not.toBeNull();
+    const dup = (n: number) => pool(14).map((q, i) => ({ ...q, stem: i < n ? "Same stem?" : q.stem }));
+    expect((buildCourse("d", "e", dup(3)) ?? []).filter((g) => g.prompt === "Same stem?")).toHaveLength(1);
+    expect(buildCourse("d", "e", dup(4))).toBeNull(); // only 11 distinct questions
   });
 
   it("never gives a client the right lane or the explanation", async () => {

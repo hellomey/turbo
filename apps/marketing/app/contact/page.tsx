@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "../../components/stall/Legal";
+import { LegalPage } from "../../components/stall/Legal";
 
 export const metadata: Metadata = {
   title: "Contact | HeyMey",
@@ -11,11 +11,7 @@ export default function Page() {
     <LegalPage title="Contact" updated="30 November 2026">
       <h2>HeyMey Technologies</h2>
       <p>
-        Registered address: <Ph>address</Ph>
-        <br />
-        Email: <Ph>support email</Ph>
-        <br />
-        Phone: <Ph>phone number and hours</Ph>
+        Email: <a className="st-link" href="mailto:support@heymey.app">support@heymey.app</a>
         <br />
         MSME (Udyam) registration: UDYAM-TN-03-0218546
       </p>
@@ -30,14 +26,9 @@ export default function Page() {
       <p>
         For privacy requests, complaints about content and anything under the IT Rules, 2021:
         <br />
-        Name: <Ph>officer name</Ph>
+        Grievance Officer, HeyMey Technologies
         <br />
-        Email: <Ph>grievance email</Ph>
-        <br />
-        Address: <Ph>address</Ph>
-      </p>
-      <p>
-        We acknowledge a complaint within <Ph>number of hours</Ph> and resolve it within <Ph>number of days</Ph>.
+        Email: <a className="st-link" href="mailto:grievance@heymey.app">grievance@heymey.app</a>
       </p>
     </LegalPage>
   );

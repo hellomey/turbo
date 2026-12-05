@@ -20,6 +20,35 @@ String lampWords(HmLampState s) {
   return 'Not lit yet';
 }
 
+/// The lamp as it was before a passed check of [kind] gave [after], so the result can show it moving up a level.
+/// A failed check changes nothing, so [after] comes back.
+HmLampState lampBefore(
+  CheckKind kind,
+  HmLampState after, {
+  required bool passed,
+}) {
+  if (!passed) return after;
+  return switch (kind) {
+    CheckKind.lit => HmLampState.unlit,
+    CheckKind.gold => HmLampState(
+      lit: true,
+      steadyLevel: after.steadyLevel,
+      dim: after.dim,
+    ),
+    CheckKind.recall => HmLampState(
+      lit: after.lit,
+      steadyLevel: after.steadyLevel > 0 ? after.steadyLevel - 1 : 0,
+      gold: after.gold,
+    ),
+    CheckKind.relight => HmLampState(
+      lit: after.lit,
+      steadyLevel: after.steadyLevel,
+      gold: after.gold,
+      dim: HmLampDim.dim,
+    ),
+  };
+}
+
 /// The limit sheet appears at most once per IST day (§13, invariant 12): the server flag from the last usage it
 /// sent, plus a guard on this phone for the same IST day.
 bool shouldShowLimitSheet({
@@ -39,6 +68,11 @@ abstract final class StudyCopy {
       'We are still preparing questions for this topic';
   static const preparingBody =
       'Your lesson is ready. The questions will follow soon.';
+  static const goldPreparingTitle = 'Gold uses checked questions only';
+  static const goldPreparingBody =
+      'This topic does not have enough checked questions yet. Practice it now. Gold opens as more are checked.';
+  static const practiceThisTopic = 'Practice this topic';
+  static const backToMap = 'Back to the map';
   static const readLesson = 'Read the lesson';
   static const tryAnotherTopic = 'Try another topic';
   static String limitTitle(int? limit) => limit == null
@@ -146,21 +180,25 @@ class TopicAction {
   final bool needsConnection;
 }
 
-/// The lamp sheet's actions, the server's next check first (one clear next action, §10.1):
-/// "Start recall" when a recall is due; "Try Gold" when the lamp is Lit or above (online only, §5.1).
+/// The lamp sheet's actions in the order a learner really takes them (one clear next action, §10.1):
+/// a lamp that is not lit yet goes lesson, then Lit check; Gold is offered only once the lamp is Lit
+/// (online only, §5.1). A due recall or relight comes first for a lit lamp. Topics are never locked (R30).
 List<TopicAction> topicActions({
   required NextCheck next,
   required HmLampState lamp,
   required bool hasLesson,
-}) => [
-  if (next == NextCheck.relight || lamp.dim != HmLampDim.bright)
-    const TopicAction('Relight', CheckKind.relight),
-  if (next == NextCheck.recall)
-    const TopicAction('Start recall', CheckKind.recall),
-  // No lesson text yet: the learner can still light the lamp from the questions.
-  if (next == NextCheck.lit || (next == NextCheck.lesson && !hasLesson))
-    const TopicAction('Take the Lit check', CheckKind.lit),
-  if ((lamp.lit || next == NextCheck.gold) && !lamp.gold)
-    const TopicAction('Try Gold', CheckKind.gold, needsConnection: true),
-  if (hasLesson) const TopicAction('Read the lesson', null),
-];
+}) {
+  final unlit = !lamp.lit && !lamp.gold && lamp.steadyLevel == 0;
+  return [
+    if (next == NextCheck.relight || lamp.dim != HmLampDim.bright)
+      const TopicAction('Relight', CheckKind.relight),
+    if (next == NextCheck.recall)
+      const TopicAction('Start recall', CheckKind.recall),
+    // Not lit yet: read first when there is a lesson, then take the check. No lesson text: go straight to it.
+    if (unlit && hasLesson) const TopicAction('Read the lesson', null),
+    if (unlit) const TopicAction('Take the Lit check', CheckKind.lit),
+    if (!unlit && !lamp.gold)
+      const TopicAction('Try Gold', CheckKind.gold, needsConnection: true),
+    if (!unlit && hasLesson) const TopicAction('Read the lesson', null),
+  ];
+}

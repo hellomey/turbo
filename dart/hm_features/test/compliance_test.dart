@@ -77,8 +77,8 @@ void main() {
     await tester.tap(find.byKey(const Key('privacy-link')));
     await tester.tap(find.byKey(const Key('terms-link')));
     expect(h.links.opened, [
-      'https://heymey.app/legal/privacy',
-      'https://heymey.app/legal/terms',
+      'https://heymey.app/privacy',
+      'https://heymey.app/terms',
     ]);
   });
 

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -43,10 +45,40 @@ class UrlLauncherLinkOpener implements LinkOpener {
 /// Shares plain text through the phone's share sheet.
 abstract interface class ShareService {
   Future<void> shareText(String text);
+
+  /// Shares files (save to Files, Drive, email, WhatsApp...) through the share sheet.
+  Future<void> shareFiles(List<ShareFile> files, {String? subject});
+}
+
+/// A small in-memory file for [ShareService.shareFiles].
+class ShareFile {
+  const ShareFile({
+    required this.name,
+    required this.mimeType,
+    required this.bytes,
+  });
+
+  final String name;
+  final String mimeType;
+  final Uint8List bytes;
 }
 
 class SharePlusService implements ShareService {
   const SharePlusService();
+
+  @override
+  Future<void> shareFiles(List<ShareFile> files, {String? subject}) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        subject: subject,
+        files: [
+          for (final f in files)
+            XFile.fromData(f.bytes, mimeType: f.mimeType, name: f.name),
+        ],
+        fileNameOverrides: [for (final f in files) f.name],
+      ),
+    );
+  }
 
   @override
   Future<void> shareText(String text) async {
@@ -68,5 +100,5 @@ String messageOf(Object error) => failureOf(error).message;
 
 /// Grievance contact and legal pages (DPDP, blueprint §23, §30).
 const grievanceEmail = 'grievance@heymey.app';
-const privacyUrl = 'https://heymey.app/legal/privacy';
-const termsUrl = 'https://heymey.app/legal/terms';
+const privacyUrl = 'https://heymey.app/privacy';
+const termsUrl = 'https://heymey.app/terms';

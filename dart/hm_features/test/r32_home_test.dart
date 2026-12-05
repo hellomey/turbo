@@ -67,7 +67,7 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'no overflow');
       _noMidWordBreak(tester, [
         'Relight',
-        'Practise',
+        'Practice',
         'Mistakes',
         'PYQ',
         'Syllabus',

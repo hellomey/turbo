@@ -3,14 +3,18 @@ import { NoticesQuery, PutAlertSettingsBody, RegisterPushTokenBody, z } from "@h
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import { type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { NOTIFICATIONS_API } from "../../platform/tokens.js";
+import type { UsersApi } from "@heymey/domain/modules/users";
+import { NOTIFICATIONS_API, USERS_API } from "../../platform/tokens.js";
 
 const DeviceId = z.string().min(8).max(128);
 
 /** Push tokens + alert settings (blueprint §17.1 step 11, §19.8 Q78, §6). Thin: contract parse -> one use case. */
 @Controller()
 export class NotificationsController {
-  constructor(@Inject(NOTIFICATIONS_API) private readonly notifications: NotificationsApi) {}
+  constructor(
+    @Inject(NOTIFICATIONS_API) private readonly notifications: NotificationsApi,
+    @Inject(USERS_API) private readonly users: UsersApi,
+  ) {}
 
   @Post("v1/me/push-tokens")
   @HttpCode(200)
@@ -26,9 +30,13 @@ export class NotificationsController {
   }
 
   @Get("v1/me/notices")
-  notices(@Req() req: HmRequest, @Query() query: unknown) {
+  async notices(@Req() req: HmRequest, @Query() query: unknown) {
     const q = parse(NoticesQuery, query);
-    return this.notifications.notices(requireAuth(req).userId, { cursor: q.cursor ?? null, limit: q.limit, all: q.all === "true" });
+    const page = await this.notifications.notices(requireAuth(req).userId, { cursor: q.cursor ?? null, limit: q.limit, all: q.all === "true" });
+    // Each row carries the actor's avatar seed so the app can draw the person, not a generic icon.
+    const actors = [...new Set(page.items.flatMap((i) => (i.actorId ? [i.actorId] : [])))];
+    const keys = new Map(await Promise.all(actors.map(async (id) => [id, (await this.users.getById(id))?.avatarKey ?? null] as const)));
+    return { ...page, items: page.items.map((i) => ({ ...i, actorAvatarKey: i.actorId ? (keys.get(i.actorId) ?? null) : null })) };
   }
 
   @Post("v1/me/notices/:noticeId/open")

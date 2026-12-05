@@ -104,7 +104,7 @@ class MockListBody extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   'A mock appears here once there are enough reviewed '
-                  'questions to fill the paper. Until then, you can practise '
+                  'questions to fill the paper. Until then, you can practice '
                   'topic by topic from your Study Map.',
                   style: text.bodyLarge,
                 ),

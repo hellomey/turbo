@@ -952,6 +952,14 @@ class ApiClient {
           return JobResult.fromJson(value);
         case 'JoinInstituteBody':
           return JoinInstituteBody.fromJson(value);
+        case 'JoinRequestDecision':
+          return JoinRequestDecision.fromJson(value);
+        case 'JoinRequestList':
+          return JoinRequestList.fromJson(value);
+        case 'JoinRequestResult':
+          return JoinRequestResult.fromJson(value);
+        case 'JoinRequestView':
+          return JoinRequestView.fromJson(value);
         case 'JoinRoomBody':
           return JoinRoomBody.fromJson(value);
         case 'JoinSquadBody':
@@ -1618,6 +1626,12 @@ class ApiClient {
           return SquadRanking.fromJson(value);
         case 'SquadRankingItemsInner':
           return SquadRankingItemsInner.fromJson(value);
+        case 'SquadSearchHit':
+          return SquadSearchHit.fromJson(value);
+        case 'SquadSearchHitSquad':
+          return SquadSearchHitSquad.fromJson(value);
+        case 'SquadSearchResult':
+          return SquadSearchResult.fromJson(value);
         case 'StaffEnabledSet':
           return StaffEnabledSet.fromJson(value);
         case 'StaffList':

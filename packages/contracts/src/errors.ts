@@ -104,6 +104,7 @@ export const ERROR_CODES = {
   SQUAD_FULL: "This squad is full. Try another one.",
   SQUAD_LIMIT: "You can be in up to 3 squads. Leave one to join another.",
   SQUAD_INVITE_ONLY: "This squad is invite only. Ask for the invite code.",
+  JOIN_REQUEST_DECLINED: "The group has not accepted your request. You can ask again in a week.",
   SQUAD_MESSAGE_BLOCKED: "That message can't be sent.",
   SQUAD_RESTRICTED: "You can't do this right now because of a limit on your account. See Warnings and appeals.",
   NUDGE_TOO_SOON: "You nudged them recently. Try again later.",

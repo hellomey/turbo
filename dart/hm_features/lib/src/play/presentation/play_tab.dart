@@ -11,6 +11,7 @@ import '../application/play_controller.dart';
 import 'confidence_duel_screen.dart';
 import 'flame_dash_card.dart';
 import 'daily_spin_screen.dart';
+import 'how_games_work_screen.dart';
 
 /// Play hub (§10.5, BOLT-0115, design/ui/19): Daily Spin is the amber hero, Confidence Duel and Rules & odds sit
 /// side by side, and the Points card shows the live balance. Games are free; prizes are Points only.
@@ -206,7 +207,44 @@ class PlayTab extends ConsumerWidget {
                         const SizedBox(height: HmSpace.md),
                         HmEnter(index: 3, child: pointsCard),
                         const SizedBox(height: HmSpace.md),
-                        HmEnter(index: 4, child: expo),
+                        HmEnter(
+                          index: 4,
+                          child: HmCard(
+                            key: const Key('play-how'),
+                            color: context.tint(HmTint.mint),
+                            onTap: () =>
+                                _open(context, ref, const HowGamesWorkScreen()),
+                            semanticLabel:
+                                'How the games work and how scores are calculated',
+                            child: Row(
+                              children: [
+                                const Icon(Icons.menu_book_rounded),
+                                const SizedBox(width: HmSpace.md),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'How the games work',
+                                        style: text.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                      Text(
+                                        'Steps and the exact score for each game.',
+                                        style: text.bodySmall,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(Icons.chevron_right_rounded),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: HmSpace.md),
+                        HmEnter(index: 5, child: expo),
                       ],
                     ),
                   ),
@@ -455,6 +493,25 @@ class GameRulesScreen extends ConsumerWidget {
                   icon: Icons.bolt_rounded,
                 ),
                 DuelRulesCard(rules: g.duel),
+                const HmSectionTitle(
+                  'Flame Dash',
+                  icon: Icons.local_fire_department_rounded,
+                ),
+                HmCard(
+                  key: const Key('rules-flame-dash'),
+                  child: Text(
+                    'A 60-second run of quick-recall questions: facts and '
+                    'definitions from your exam, never sums. Each right answer '
+                    'scores 100, plus 10 for each combo step (up to 5), plus up '
+                    'to 40 for a quick tap. There is no chance element and no '
+                    'stake. One scored run a day; practice after it earns '
+                    'nothing. Finishing a counted run earns Points only, never '
+                    'Sparks or money. Everyone on the same exam gets the same '
+                    'course, the server keeps the clock, and a run sent faster '
+                    'than a person could play is not counted.',
+                    style: text.bodyMedium,
+                  ),
+                ),
                 const SizedBox(height: HmSpace.md),
                 HmCard(
                   child: Row(

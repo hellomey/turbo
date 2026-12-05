@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 import { composeOtpEmail, type OtpMailer } from "@heymey/domain/modules/auth";
 import { DomainError } from "@heymey/domain/shared";
 import type { ApiEnv } from "./env.js";
+import { buildBrevoPayload, buildResendPayload, buildSmtpMail } from "./mail-builder.js";
 
 type MailEnv = Pick<
   ApiEnv,
@@ -32,9 +33,7 @@ async function viaSmtp(env: MailEnv, m: Message): Promise<void> {
     socketTimeout: 8000,
   });
   try {
-    // Gmail only sends as the signed-in account (or a verified alias), so SMTP uses SMTP_FROM, else SMTP_USER.
-    const from = env.SMTP_FROM ?? env.SMTP_USER;
-    await transport.sendMail({ from: `${env.EMAIL_FROM_NAME} <${from}>`, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}) });
+    await transport.sendMail(buildSmtpMail(env, m));
   } finally {
     transport.close();
   }
@@ -45,7 +44,7 @@ async function viaBrevo(env: MailEnv, m: Message, fetchImpl: typeof fetch): Prom
   const res = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { email: env.EMAIL_FROM, name: env.EMAIL_FROM_NAME }, to: [{ email: m.to }], subject: m.subject, textContent: m.text, ...(m.html ? { htmlContent: m.html } : {}) }),
+    body: JSON.stringify(buildBrevoPayload(env, m)),
   });
   if (!res.ok) throw new Error(`mailer: brevo responded ${res.status}`);
 }
@@ -55,7 +54,7 @@ async function viaResend(env: MailEnv, m: Message, fetchImpl: typeof fetch): Pro
   const res = await fetchImpl("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: `${env.EMAIL_FROM_NAME} <${env.EMAIL_FROM}>`, to: [m.to], subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}) }),
+    body: JSON.stringify(buildResendPayload(env, m)),
   });
   if (!res.ok) throw new Error(`mailer: resend responded ${res.status}`);
 }
@@ -75,7 +74,7 @@ export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: Em
 }
 
 /** Any message (guardian approval emails, institution invitations) with an optional HTML part, through the same primary and fallback providers. */
-export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota): { send(m: Message): Promise<void> } {
+export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota, log: (line: string) => void = (l) => console.info(l)): { send(m: Message): Promise<void> } {
   const limit: Record<Provider, number> = {
     brevo: env.BREVO_DAILY_LIMIT ?? 300,
     smtp: env.SMTP_DAILY_LIMIT ?? 500,
@@ -92,6 +91,8 @@ export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: 
           if (p === "smtp") await viaSmtp(env, m);
           else if (p === "brevo") await viaBrevo(env, m, doFetch);
           else await viaResend(env, m, doFetch);
+          // Only the provider name: never the address or the code. A provider that answered OK is the end of the chain, so a message is never sent twice.
+          log(`mailer: sent via ${p}${errors.length ? ` after ${errors.length} failed attempt(s)` : ""}`);
           return;
         } catch (err) {
           errors.push(`${p}: ${err instanceof Error ? err.message.replace(/[\w.+-]+@[\w.-]+/g, "<email>") : "failed"}`);
