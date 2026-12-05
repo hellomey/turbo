@@ -23,6 +23,7 @@ from dataclasses import dataclass, field
 import pdfplumber
 import pypdfium2 as pdfium
 
+from .keyparse import KeyParse, merge_sections, parse_key_detail, parse_key_readings
 from .layout import dominant_script, split_script, words_to_lines
 
 MAX_IMAGE_WIDTH = 1000
@@ -289,37 +290,30 @@ def paper_confidence(all_qs: list[ParsedQuestion], valid: list[ParsedQuestion]) 
 
 # ---------------------------------------------------------------- answer keys
 
-_KEY_PAIR = re.compile(r"(?<![\w])(\d{1,3})\s*[.:\-)]?\s*\(?([A-Da-d])\)?(?![A-Za-z0-9])")
-_KEY_PAIR_DIGIT = re.compile(r"(?<![\w])(\d{1,3})\s*[.:\-)]?\s*\(?([1-5])\)?(?![A-Za-z0-9])")
-
-
-def _key_pairs(text: str) -> list[tuple[int, str]]:
-    pairs = [(int(n), x.upper()) for n, x in _KEY_PAIR.findall(text)]
-    if len(pairs) < 5:
-        digits = [(int(n), LETTERS[int(x) - 1]) for n, x in _KEY_PAIR_DIGIT.findall(text)]
-        if len(digits) >= 5:
-            return digits
-    return pairs
-
-
 def parse_key(text: str) -> dict[int, str]:
-    """{question number: letter} from an official answer key's text. First entry for a number wins."""
-    out: dict[int, str] = {}
-    for n, letter in _key_pairs(text):
-        out.setdefault(n, letter)
-    return out
+    """{question number: letter} from an official answer key's text. A number the key gives two answers for is left out."""
+    return merge_sections(parse_key_detail(text).sections)[0]
 
 
 def parse_key_sections(text: str) -> list[dict[int, str]]:
-    """One {number: letter} per section. Numbering that starts again at 1 after five or more answers opens a new section."""
-    sections: list[dict[int, str]] = [{}]
-    for n, letter in _key_pairs(text):
-        cur = sections[-1]
-        if n == 1 and 1 in cur and len(cur) >= 5:
-            sections.append({})
-            cur = sections[-1]
-        cur.setdefault(n, letter)
-    return [s for s in sections if s]
+    """One {number: letter} per section (see keyparse.py for the layouts read and how sections are told apart)."""
+    return parse_key_detail(text).sections
+
+
+def key_text_tables(pdf_bytes: bytes, max_pages: int = 60) -> str:
+    """The same key read as ruled tables, one row per line (a second reading for keys whose text comes out column by column)."""
+    rows: list[str] = []
+    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
+        for i, p in enumerate(pdf.pages):
+            if i >= max_pages:
+                break
+            try:
+                for table in p.extract_tables():
+                    rows.extend(" ".join((c or "").replace("\n", " ").strip() for c in row if c and c.strip()) for row in table)
+            except Exception:  # a page pdfplumber cannot lay out as a table is simply not read this way
+                pass
+            p.flush_cache()
+    return "\n".join(rows)
 
 
 def key_text(pdf_bytes: bytes, max_pages: int = 60) -> str:
@@ -331,6 +325,28 @@ def key_text(pdf_bytes: bytes, max_pages: int = 60) -> str:
             parts.append(p.extract_text() or "")
             p.flush_cache()
         return "\n".join(parts)
+
+
+def read_key(pdf_bytes: bytes, ocr_lines: dict[int, list[dict]] | None = None, max_pages: int = 60) -> KeyParse:
+    """A key PDF read from its text layer and from OCR text. The readings are parsed separately and compared, never mixed."""
+    try:
+        text = key_text(pdf_bytes, max_pages)
+    except Exception:  # a damaged PDF has no text layer to read; OCR text may still exist
+        text = ""
+    ocr = lines_text([ln for ls in (ocr_lines or {}).values() for ln in ls])
+    readings = list(dict.fromkeys(r for r in (text + "\n" + ocr, text, ocr) if r.strip()))
+    kp = parse_key_readings(readings)
+    if not kp.readable:
+        try:
+            tables = key_text_tables(pdf_bytes, max_pages)
+        except Exception:
+            tables = ""
+        if tables.strip():
+            alt = parse_key_readings([tables])
+            if alt.readable:
+                alt.flags.append("key_from_tables")
+                return alt
+    return kp
 
 
 def lines_text(lines: list[dict]) -> str:
@@ -346,10 +362,7 @@ def apply_key(questions: list[ParsedQuestion], sections: list[dict[int, str]]) -
     if len(sections) == len(paper_sections):
         pick = lambda q: sections[q.section].get(q.number)  # noqa: E731
     elif len(paper_sections) == 1:
-        merged: dict[int, str] = {}
-        for s in sections:
-            for n, a in s.items():
-                merged.setdefault(n, a)
+        merged, _ = merge_sections(sections)
         pick = lambda q: merged.get(q.number)  # noqa: E731
     else:
         return 0

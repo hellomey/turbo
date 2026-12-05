@@ -26,7 +26,7 @@ from pathlib import Path
 from . import jobs, ocr
 from .adapters import discover_source
 from .crawler import PoliteSession
-from .questions import extract_paper, key_text, parse_key, parse_key_sections
+from .questions import extract_paper, key_text, parse_key, read_key
 from .registry import SEED, Source, seed_sql
 
 
@@ -94,7 +94,8 @@ def cmd_parse_file(a: argparse.Namespace) -> int:
 
 
 def cmd_key(a: argparse.Namespace) -> int:
-    print(json.dumps(parse_key_sections(key_text(Path(a.pdf).read_bytes())), indent=2))
+    kp = read_key(Path(a.pdf).read_bytes())
+    print(json.dumps({"readable": kp.readable, "answers": kp.answers, "flags": kp.flags, "series": kp.series, "sections": kp.sections}, indent=2))
     return 0
 
 

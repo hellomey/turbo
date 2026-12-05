@@ -185,6 +185,27 @@ class Store:
     def sibling_files(self, exam: str, year: int | None, kind: tuple[str, ...]) -> list[dict]:
         return self.q('SELECT * FROM "PaperFile" WHERE "examCode" = %s AND "year" IS NOT DISTINCT FROM %s AND "kind" = ANY(%s)', (exam, year, list(kind)))
 
+    def key_candidates(self, exam: str, year: int | None, kind: tuple[str, ...]) -> list[dict]:
+        """Key files of this exam from the paper's year, plus keys whose year is unknown (pairing treats those with care)."""
+        return self.q(
+            'SELECT * FROM "PaperFile" WHERE "examCode" = %s AND "kind" = ANY(%s) AND ("year" IS NOT DISTINCT FROM %s OR "year" IS NULL)',
+            (exam, list(kind), year),
+        )
+
+    def papers_for_key(self, exam: str, year: int | None) -> list[dict]:
+        """Question papers a key may belong to: the same year, or every year when the key has none."""
+        return self.q(
+            'SELECT * FROM "PaperFile" WHERE "examCode" = %s AND "kind" = \'question_paper\' AND (%s::int IS NULL OR "year" IS NOT DISTINCT FROM %s)',
+            (exam, year, year),
+        )
+
+    def files_with_flag(self, kinds: tuple[str, ...], flag: str, limit: int) -> list[dict]:
+        return self.q('SELECT * FROM "PaperFile" WHERE "kind" = ANY(%s) AND %s = ANY("flags") ORDER BY "updatedAt" LIMIT %s', (list(kinds), flag, limit))
+
+    def page_count_text(self, file_id: str) -> int:
+        row = self.one('SELECT count(*)::int AS n FROM "PaperPageText" WHERE "fileId" = %s', (file_id,))
+        return int(row["n"]) if row else 0
+
     # ------------------------------------------------------------ jobs
     def enqueue(self, kind: str, ref: str, source_id: str | None = None, payload: dict | None = None, priority: int = 5,
                 key: str | None = None, delay_seconds: int = 0) -> bool:

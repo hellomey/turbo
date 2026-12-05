@@ -22,13 +22,14 @@ from urllib.parse import urlparse
 
 import requests
 
-from . import autocheck, bilingual, cleanup, descriptive, memory
+from . import autocheck, bilingual, cleanup, descriptive, memory, pairing
 from . import ocr as ocrmod
 from .adapters import discover_source
 from .assign import UNPLACED
 from .assign import suggest as suggest_exam
 from .crawler import PaperLink, PoliteSession, describe
 from .dedupe import DupIndex, stem_hash
+from .keyparse import PARSER_VERSION, merge_sections
 from .llm import OpenRouterClient
 from .mapping import METHOD, TopicMapper
 from .questions import (
@@ -37,7 +38,7 @@ from .questions import (
     extract_paper,
     key_text,
     lines_text,
-    parse_key_sections,
+    read_key,
 )
 from .registry import Source
 from .store import Job, Store
@@ -322,6 +323,8 @@ def run_ocr(env: Env, job: Job) -> None:
         env.store.update_file(job.ref, status="needs_ocr_tool", flags=["ocr_unavailable"])
         return
     start = int(job.payload.get("from", 0))
+    again = {"rekey": job.payload["rekey"]} if job.payload.get("rekey") else {}  # a re-opened scan carries its tag to every job after it
+    suffix = f":rekey:{again['rekey']}" if again else ""
     total = min(int(f["pages"] or 0), c["max_pages_per_file"])
     data = env.fetch_stored(f["storageUrl"])
     window = [p for p in range(start, min(total, start + c["ocr_pages_per_job"]))]
@@ -332,13 +335,13 @@ def run_ocr(env: Env, job: Job) -> None:
         env.store.save_page_text(job.ref, page.page, page.lines, True, page.mean_conf)
     nxt = start + c["ocr_pages_per_job"]
     if nxt < total:
-        env.store.enqueue("ocr", job.ref, f["sourceId"], {"from": nxt}, priority=5, key=f"ocr:{job.ref}:{nxt}")
+        env.store.enqueue("ocr", job.ref, f["sourceId"], {"from": nxt, **again}, priority=5, key=f"ocr:{job.ref}:{nxt}{suffix}")
     else:
-        flags = list(f["flags"] or [])
+        flags = [x for x in (f["flags"] or []) if x != "ocr_unavailable"]
         if int(f["pages"] or 0) > total:
             flags.append("truncated_pages")
         env.store.update_file(job.ref, status="ocr", flags=sorted(set(flags)))
-        env.store.enqueue("parse", job.ref, f["sourceId"], {}, priority=4)
+        env.store.enqueue("parse", job.ref, f["sourceId"], dict(again), priority=4, key=f"parse:{job.ref}{suffix}")
 
 
 def run_parse(env: Env, job: Job) -> None:
@@ -349,15 +352,19 @@ def run_parse(env: Env, job: Job) -> None:
     data = env.fetch_stored(f["storageUrl"])
     ocr_lines = env.store.page_text(job.ref)
     if f["kind"] in KEY_KINDS:
-        text = key_text(data, c["max_pages_per_file"]) + "\n" + lines_text([ln for ls in ocr_lines.values() for ln in ls])
-        sections = parse_key_sections(text)
-        n = env.store.save_key(job.ref, sections)
-        if n < 5:
-            env.store.update_file(job.ref, status="parsed", flags=sorted(set(f["flags"] or []) | {"key_unreadable"}), question_count=n)
+        kp = read_key(data, ocr_lines, c["max_pages_per_file"])
+        usable = kp.readable
+        n = env.store.save_key(job.ref, kp.sections if usable else [])
+        kept_flags = {x for x in (f["flags"] or []) if not x.startswith("key_")}
+        if not usable:
+            env.store.update_file(job.ref, status="parsed", flags=sorted(kept_flags | set(kp.flags) | {"key_unreadable"}), question_count=n)
             return
-        env.store.update_file(job.ref, status="mapped", question_count=n)
-        for paper in env.store.sibling_files(f["examCode"], f["year"], ("question_paper",)):
-            env.store.enqueue("map", str(paper["id"]), f["sourceId"], {}, priority=6, key=f"map:{paper['id']}:{job.ref}")
+        env.store.update_file(
+            job.ref, status="mapped", question_count=n, flags=sorted(kept_flags | {x for x in kp.flags if not x.startswith("key_reason")}),
+        )
+        again = f":rekey:{job.payload['rekey']}" if job.payload.get("rekey") else ""  # a re-read key must re-map its papers
+        for paper in env.store.papers_for_key(f["examCode"], f["year"]):
+            env.store.enqueue("map", str(paper["id"]), f["sourceId"], {}, priority=6, key=f"map:{paper['id']}:{job.ref}{again}")
         return
     if f["kind"] != "question_paper":
         env.store.update_file(job.ref, status="parsed")
@@ -513,18 +520,21 @@ def pair_languages(env: Env, f: dict) -> int:
 
 
 def _best_key(store: Store, paper: dict) -> tuple[dict | None, str]:
-    keys = store.sibling_files(paper["examCode"], paper["year"], KEY_KINDS)
-    keys = [k for k in keys if store.key(str(k["id"]))]
-    if not keys:
-        return None, "no_key"
+    """The key file for this paper and why, or (None, "no_key" | "ambiguous_key"). See pairing.choose_key."""
+    keys = store.key_candidates(paper["examCode"], paper["year"], KEY_KINDS)
     papers = store.sibling_files(paper["examCode"], paper["year"], ("question_paper",))
-    scored = sorted(((key_match(paper["paperKey"], k["paperKey"]), k["kind"] == "final_key", k) for k in keys), key=lambda t: (-t[0], not t[1]))
-    best = scored[0]
-    if len(keys) == 1 and len(papers) == 1:
-        return best[2], "only_pair"
-    if best[0] >= 0.5 and (len(scored) == 1 or best[0] - scored[1][0] >= 0.15 or (best[1] and not scored[1][1])):
-        return best[2], "name_match"
-    return None, "ambiguous_key"
+    cache: dict[str, list[dict[int, str]]] = {}
+
+    def entries_of(k: dict) -> list[dict[int, str]]:
+        kid = str(k["id"])
+        if kid not in cache:
+            cache[kid] = store.key(kid)
+        return cache[kid]
+
+    return pairing.choose_key(paper, keys, papers, entries_of)
+
+
+KEY_PAIRING_FLAGS = ("no_key", "ambiguous_key", "key_paired_by_exam_and_year_only", "key_year_unconfirmed", "key_paired_equivalent_keys", "key_series_unresolved")
 
 
 def cleanup_drafts(env: Env, metas: list[dict], exam: str | None = None) -> None:
@@ -565,17 +575,25 @@ def run_map(env: Env, job: Job) -> None:
     flags = set(f["flags"] or [])
     answers: dict[str, str] = {}
     key_file, why = _best_key(env.store, f)
+    unresolved_series = False
     if key_file is not None:
         sections = env.store.key(str(key_file["id"]))
+        series = next((x.split(":", 1)[1] for x in (key_file["flags"] or []) if x.startswith("key_series:")), "")
+        mine = pairing.signature(f)["series"]
+        if series and len(series) == len(sections) and mine and mine.upper() in series:
+            sections = [sections[series.index(mine.upper())]]  # the paper's own series: nothing to guess
+        elif series and len(series) == len(sections):
+            unresolved_series = True  # a key with several series and a paper that does not say which one it is
         paper_sections = {m["section"] for m in metas}
+        merged, _bad = merge_sections(sections) if len(paper_sections) == 1 else ({}, 0)
         for m in metas:
             row = rows.get(m["questionNo"])
             if not row or row["status"] != "pending":
                 continue
-            if len(sections) == len(paper_sections):
+            if len(sections) == len(paper_sections) and not unresolved_series:
                 ans = sections[m["section"]].get(m["number"])
             elif len(paper_sections) == 1:
-                ans = next((s[m["number"]] for s in sections if m["number"] in s), None)
+                ans = merged.get(m["number"])  # a number the sections disagree on has no answer
             else:
                 ans = None
             if ans and any(o["id"] == ans for o in row["options"]):
@@ -594,11 +612,18 @@ def run_map(env: Env, job: Job) -> None:
                     })
             for i in range(0, len(batch), 50):
                 env.report_questions(batch[i : i + 50])
-        flags.discard("no_key")
-        flags.discard("ambiguous_key")
-        if why == "only_pair":
+        flags -= set(KEY_PAIRING_FLAGS)
+        reasons = why.split(",")
+        if "only_pair" in reasons:
             flags.add("key_paired_by_exam_and_year_only")
+        if "year_unconfirmed" in reasons:
+            flags.add("key_year_unconfirmed")
+        if "equivalent_keys" in reasons:
+            flags.add("key_paired_equivalent_keys")
+        if unresolved_series:
+            flags.add("key_series_unresolved")
     else:
+        flags -= set(KEY_PAIRING_FLAGS)
         flags.add(why)
     # Duplicates and topics.
     index = DupIndex()
@@ -635,6 +660,39 @@ def run_map(env: Env, job: Job) -> None:
     paired = pair_languages(env, f)
     env.store.update_file(job.ref, status="mapped", flags=sorted(flags))
     env.log(f"map {f['sourceUrl']}: answers {len(answers)}, auto-checked {auto_count}, duplicates {dup_count}, topics {topic_count}, tamil pairs {paired}")
+
+
+ALL_KINDS = ("question_paper", "answer_key", "final_key", "suggested_answer")
+
+
+def rekey(env: Env, limit: int = 300, force: bool = False) -> dict:
+    """Re-open files stuck on keys, safely and idempotently (KEY_PARSING.md). Does no parsing itself: it queues jobs that the
+    normal tick runs. Each job has a dedupe key that carries PARSER_VERSION, so calling this again does nothing until the reading
+    rules change (or `force`, which adds today's date to the key). It queues
+      * OCR for scanned files stored while Tesseract was missing (flag ocr_unavailable),
+      * a new parse for key files flagged key_unreadable (OCR first when the file is a scan without OCR text),
+      * a new map for papers flagged no_key or ambiguous_key.
+    Reading and pairing only ever add answers that an official key gives; nothing is published by this."""
+    tag = f"{PARSER_VERSION}:{_now().strftime('%Y%m%d')}" if force else PARSER_VERSION
+    n: Counter = Counter()
+    can_ocr = ocrmod.available()
+    for f in env.store.files_with_flag(ALL_KINDS, "ocr_unavailable", limit):
+        if can_ocr and env.store.enqueue("ocr", str(f["id"]), f["sourceId"], {"from": 0, "rekey": tag}, priority=5, key=f"ocr:{f['id']}:rekey:{tag}"):
+            env.store.update_file(str(f["id"]), status="ocr")
+            n["ocr"] += 1
+    for f in env.store.files_with_flag(KEY_KINDS, "key_unreadable", limit):
+        fid = str(f["id"])
+        scan_without_ocr = not f["hasTextLayer"] and env.store.page_count_text(fid) == 0
+        if scan_without_ocr and can_ocr:
+            if env.store.enqueue("ocr", fid, f["sourceId"], {"from": 0, "rekey": tag}, priority=5, key=f"ocr:{fid}:rekey:{tag}"):
+                n["ocr"] += 1
+        elif env.store.enqueue("parse", fid, f["sourceId"], {"rekey": tag}, priority=4, key=f"parse:{fid}:rekey:{tag}"):
+            n["parse"] += 1
+    for flag in ("no_key", "ambiguous_key"):
+        for f in env.store.files_with_flag(("question_paper",), flag, limit):
+            if env.store.enqueue("map", str(f["id"]), f["sourceId"], {}, priority=6, key=f"map:{f['id']}:rekey:{tag}"):
+                n["map"] += 1
+    return dict(n)
 
 
 HANDLERS: dict[str, Callable[[Env, Job], None]] = {
