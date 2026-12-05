@@ -72,7 +72,7 @@ const syllabus = ["016_seed_syllabus.sql", "040_r29_official_syllabus.sql", "049
   .map((f) => readFileSync(join(root, "infra", "supabase", "sql", f), "utf8"))
   .join("\n");
 const topics = new Map();
-for (const m of syllabus.matchAll(/INSERT INTO "Topic" \("id","subjectId","code","name","order","level"\) VALUES \('([0-9a-f-]+)', \(SELECT "id" FROM "Subject" WHERE "code" = '([^']+)'\), '([^']+)'/g)) {
+for (const m of syllabus.matchAll(/INSERT INTO "Topic" \("id","subjectId","code","name","order","level"(?:,"retiredAt")?\) VALUES \('([0-9a-f-]+)', \(SELECT "id" FROM "Subject" WHERE "code" = '([^']+)'\), '([^']+)'/g)) {
   topics.set(m[1], { subject: m[2], code: m[3], exams: new Set() });
 }
 for (const m of syllabus.matchAll(/INSERT INTO "TopicExamTag" \("topicId","examCode","priority"\) SELECT '([0-9a-f-]+)', e, 0 FROM unnest\(ARRAY\[([^\]]*)\]\)/g)) {

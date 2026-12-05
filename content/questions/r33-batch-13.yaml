@@ -471,7 +471,7 @@ questions:
     correct: b
     explanation: "Bandura's social learning theory says children learn by observing and imitating models such as teachers."
   - id: 5e330000-0013-4000-8000-000000000043
-    topic_id: 3c1b089c-b471-76bf-848c-2f7d82b92eab
+    topic_id: 3c1b089c-b471-76bb-848c-2f7d82b92eab
     difficulty: 1
     stem: "Which is the first stage in Piaget's theory of cognitive development?"
     options:
@@ -482,7 +482,7 @@ questions:
     correct: a
     explanation: "Piaget's stages run sensorimotor, preoperational, concrete operational and formal operational."
   - id: 5e330000-0013-4000-8000-000000000044
-    topic_id: 3c1b089c-b471-76bf-848c-2f7d82b92eab
+    topic_id: 3c1b089c-b471-76bb-848c-2f7d82b92eab
     difficulty: 2
     stem: "The gap between what a child can do alone and what the child can do with help from a more able person is called"
     options:
@@ -493,7 +493,7 @@ questions:
     correct: b
     explanation: "Vygotsky named this gap the zone of proximal development."
   - id: 5e330000-0013-4000-8000-000000000045
-    topic_id: 3c1b089c-b471-76bf-848c-2f7d82b92eab
+    topic_id: 3c1b089c-b471-76bb-848c-2f7d82b92eab
     difficulty: 3
     stem: "Carol Gilligan's criticism of Kohlberg's theory of moral development was that it"
     options:

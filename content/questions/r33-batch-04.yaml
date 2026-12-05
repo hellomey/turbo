@@ -240,7 +240,7 @@ questions:
     correct: a
     explanation: "Section 25 makes every partner liable jointly with all the others and also severally for the acts of the firm."
   - id: 5e330000-0004-4000-8000-000000000022
-    topic_id: 25ac5336-1b00-7f63-8365-f6e7caadd949
+    topic_id: 5f6d9809-58a8-7742-8302-c59dff4c5ac5
     difficulty: 1
     stem: "What is the legal status of a Limited Liability Partnership (LLP) under the LLP Act, 2008?"
     options:
@@ -251,7 +251,7 @@ questions:
     correct: d
     explanation: "Section 3 of the LLP Act makes an LLP a body corporate and a legal entity separate from its partners."
   - id: 5e330000-0004-4000-8000-000000000023
-    topic_id: 25ac5336-1b00-7f63-8365-f6e7caadd949
+    topic_id: 5f6d9809-58a8-7742-8302-c59dff4c5ac5
     difficulty: 2
     stem: "Which document sets out the mutual rights and duties of the partners of an LLP?"
     options:
@@ -262,7 +262,7 @@ questions:
     correct: b
     explanation: "The LLP agreement governs the mutual rights and duties of the partners and of the LLP and its partners."
   - id: 5e330000-0004-4000-8000-000000000024
-    topic_id: 25ac5336-1b00-7f63-8365-f6e7caadd949
+    topic_id: 5f6d9809-58a8-7742-8302-c59dff4c5ac5
     difficulty: 3
     stem: "At least one designated partner of an LLP must be:"
     options:
