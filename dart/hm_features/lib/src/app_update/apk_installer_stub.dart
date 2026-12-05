@@ -20,7 +20,9 @@ class _NoInstaller implements ApkInstaller {
     String url, {
     required void Function(int received, int total) onProgress,
     required bool Function() isCancelled,
-  }) => throw const ApkDownloadException('Updates install from the app store here.');
+  }) => throw const ApkDownloadException(
+    'Updates install from the app store here.',
+  );
 
   @override
   Future<void> install(String path) async {}

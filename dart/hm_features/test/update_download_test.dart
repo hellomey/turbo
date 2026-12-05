@@ -69,38 +69,52 @@ void main() {
       expect(i.installed, ['/cache/updates/heymey-update.apk']);
     });
 
-    test('asks for the install permission first, then carries on by itself', () async {
-      final i = _Installer()..allowed = false;
-      final c = container(i);
-      final n = c.read(updateDownloadProvider.notifier);
-      await n.start(_url);
-      expect(c.read(updateDownloadProvider).stage, UpdateStage.needsPermission);
-      expect(i.installed, isEmpty);
-      await n.openPermissionSettings();
-      expect(i.settingsOpened, 1);
-      // Still not allowed: nothing happens on return.
-      await n.resume();
-      expect(c.read(updateDownloadProvider).stage, UpdateStage.needsPermission);
-      i.allowed = true;
-      await n.resume();
-      expect(c.read(updateDownloadProvider).stage, UpdateStage.installing);
-      expect(i.installed, hasLength(1));
-    });
+    test(
+      'asks for the install permission first, then carries on by itself',
+      () async {
+        final i = _Installer()..allowed = false;
+        final c = container(i);
+        final n = c.read(updateDownloadProvider.notifier);
+        await n.start(_url);
+        expect(
+          c.read(updateDownloadProvider).stage,
+          UpdateStage.needsPermission,
+        );
+        expect(i.installed, isEmpty);
+        await n.openPermissionSettings();
+        expect(i.settingsOpened, 1);
+        // Still not allowed: nothing happens on return.
+        await n.resume();
+        expect(
+          c.read(updateDownloadProvider).stage,
+          UpdateStage.needsPermission,
+        );
+        i.allowed = true;
+        await n.resume();
+        expect(c.read(updateDownloadProvider).stage, UpdateStage.installing);
+        expect(i.installed, hasLength(1));
+      },
+    );
 
-    test('a failed download says why and can be retried without losing the file rules', () async {
-      final i = _Installer()
-        ..failWith = const ApkDownloadException('No internet connection. Connect and try again.');
-      final c = container(i);
-      final n = c.read(updateDownloadProvider.notifier);
-      await n.start(_url);
-      var d = c.read(updateDownloadProvider);
-      expect(d.stage, UpdateStage.failed);
-      expect(d.message, 'No internet connection. Connect and try again.');
-      i.failWith = null;
-      await n.start(_url);
-      d = c.read(updateDownloadProvider);
-      expect(d.stage, UpdateStage.installing);
-    });
+    test(
+      'a failed download says why and can be retried without losing the file rules',
+      () async {
+        final i = _Installer()
+          ..failWith = const ApkDownloadException(
+            'No internet connection. Connect and try again.',
+          );
+        final c = container(i);
+        final n = c.read(updateDownloadProvider.notifier);
+        await n.start(_url);
+        var d = c.read(updateDownloadProvider);
+        expect(d.stage, UpdateStage.failed);
+        expect(d.message, 'No internet connection. Connect and try again.');
+        i.failWith = null;
+        await n.start(_url);
+        d = c.read(updateDownloadProvider);
+        expect(d.stage, UpdateStage.installing);
+      },
+    );
 
     test('cancel stops the download and goes back to the start', () async {
       final i = _Installer()..hold = true;
@@ -168,21 +182,24 @@ void main() {
       return i;
     }
 
-    testWidgets('soft: Update now shows progress, then Ready to install, with no browser', (
+    testWidgets(
+      'soft: Update now shows progress, then Ready to install, with no browser',
+      (tester) async {
+        final i = await pump(tester, UpdateSheet(update: update));
+        await tester.tap(find.byKey(const Key('update-now')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('update-installing')), findsOneWidget);
+        expect(find.byKey(const Key('update-steps')), findsNothing);
+        expect(i.installed, hasLength(1));
+        await tester.tap(find.byKey(const Key('update-install-again')));
+        await tester.pumpAndSettle();
+        expect(i.installed, hasLength(2));
+      },
+    );
+
+    testWidgets('soft: the permission step offers Open settings', (
       tester,
     ) async {
-      final i = await pump(tester, UpdateSheet(update: update));
-      await tester.tap(find.byKey(const Key('update-now')));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('update-installing')), findsOneWidget);
-      expect(find.byKey(const Key('update-steps')), findsNothing);
-      expect(i.installed, hasLength(1));
-      await tester.tap(find.byKey(const Key('update-install-again')));
-      await tester.pumpAndSettle();
-      expect(i.installed, hasLength(2));
-    });
-
-    testWidgets('soft: the permission step offers Open settings', (tester) async {
       final i = await pump(
         tester,
         UpdateSheet(update: update),

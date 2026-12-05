@@ -415,11 +415,7 @@ bool _installsInApp(WidgetRef ref) =>
 /// Progress, the one-time install permission and the install hand-off, shared by the soft sheet and the hard screen.
 /// Coming back from Android's settings page carries on by itself.
 class UpdateProgressPanel extends ConsumerStatefulWidget {
-  const UpdateProgressPanel({
-    super.key,
-    required this.update,
-    this.onClose,
-  });
+  const UpdateProgressPanel({super.key, required this.update, this.onClose});
 
   final AppUpdate update;
 
@@ -785,8 +781,7 @@ class UpdateRequiredScreen extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
     final play = ref.watch(distributionProvider) == Distribution.play;
-    final inApp =
-        !play && ref.watch(apkInstallerProvider).supported;
+    final inApp = !play && ref.watch(apkInstallerProvider).supported;
     final stage = ref.watch(updateDownloadProvider).stage;
     return Scaffold(
       key: const Key('update-required'),

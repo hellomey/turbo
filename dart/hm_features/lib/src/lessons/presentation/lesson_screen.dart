@@ -51,7 +51,8 @@ class LessonScreen extends ConsumerWidget {
                 onRetry: () => ref.invalidate(lessonProvider(topicId)),
               ),
         data: (l) {
-          if (l.blocks.isEmpty) return _NoLesson(onPractise: onPractise, onLitCheck: onLitCheck);
+          if (l.blocks.isEmpty)
+            return _NoLesson(onPractise: onPractise, onLitCheck: onLitCheck);
           _remember(ref, l);
           return LessonBody(lesson: l, onFinished: onFinished);
         },

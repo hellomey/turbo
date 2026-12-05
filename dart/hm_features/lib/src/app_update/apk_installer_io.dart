@@ -139,10 +139,9 @@ class AndroidApkInstaller implements ApkInstaller {
 
   /// An APK is a zip file: it starts with "PK".
   Future<bool> _looksLikeApk(File f) async {
-    final head = await f.openRead(0, 4).fold<List<int>>(
-      <int>[],
-      (a, b) => a..addAll(b),
-    );
+    final head = await f
+        .openRead(0, 4)
+        .fold<List<int>>(<int>[], (a, b) => a..addAll(b));
     return head.length >= 4 &&
         head[0] == 0x50 &&
         head[1] == 0x4B &&

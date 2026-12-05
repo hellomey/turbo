@@ -4,8 +4,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart' show messageOf;
-import '../../feed/application/feed_controller.dart'
-    show publicProfileProvider;
+import '../../feed/application/feed_controller.dart' show publicProfileProvider;
 import '../../feed/domain/feed_models.dart' show FollowState, ago;
 import '../../feed/presentation/feed_screens.dart'
     show PostScreen, PublicProfileScreen;
@@ -169,7 +168,11 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
             ? label
             : Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [label, const SizedBox(width: HmSpace.md), back],
+                children: [
+                  label,
+                  const SizedBox(width: HmSpace.md),
+                  back,
+                ],
               );
       }
       return Row(
