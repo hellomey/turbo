@@ -12,7 +12,7 @@ describe("email.otp processor", () => {
   it("sends the login code email as text plus HTML", async () => {
     await run({ to: "asha@example.com", code: "482913", purpose: "login" });
     const m = sent.at(-1)!; // eslint-disable-line @typescript-eslint/no-non-null-assertion
-    expect(m).toMatchObject({ from: "HeyMey <no-reply@mail.heymey.app>", to: "asha@example.com", subject: "Your HeyMey code" });
+    expect(m).toMatchObject({ from: "HeyMey <no-reply@mail.heymey.app>", to: "asha@example.com", subject: "Your HeyMey sign-in code: 482913" });
     expect(m.text).toContain("Your HeyMey code is 482913.");
     expect(m.html).toContain(">482913<");
   });
