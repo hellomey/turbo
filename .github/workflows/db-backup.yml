@@ -64,7 +64,9 @@ jobs:
         run: |
           set -euo pipefail
           psql "$BACKUP_DIRECT_URL" -v ON_ERROR_STOP=1 -qc "drop schema if exists public cascade; create schema public;"
-          pg_restore --no-owner --exit-on-error -d "$BACKUP_DIRECT_URL" "heymey-$STAMP.dump"
+          # Newer pg_dump versions put CREATE SCHEMA public in the dump; we create it above, so leave that entry out.
+          pg_restore -l "heymey-$STAMP.dump" | grep -v -E "[0-9]+ SCHEMA - public " > restore.list || true
+          pg_restore --no-owner --exit-on-error -L restore.list -d "$BACKUP_DIRECT_URL" "heymey-$STAMP.dump"
           psql "$BACKUP_DIRECT_URL" -Atc "select count(*) || ' tables restored' from information_schema.tables where table_schema = 'public'"
 
       - name: Upload artifact (7 days)
