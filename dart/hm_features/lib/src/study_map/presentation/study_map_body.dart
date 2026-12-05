@@ -694,9 +694,11 @@ class StudyActionsRow extends StatelessWidget {
           const gap = HmSpace.sm;
           final each = (box.maxWidth - gap * (items.length - 1)) / items.length;
           // A tile needs room for its longest label ("Mistakes", "Syllabus") at the current text size.
+          // Tiles are one line tall, so they never need to stretch: a stretched Row or an IntrinsicHeight inside
+          // the Study Map list gets unbounded height and fails to lay out.
           if (each >= 70 * scale) {
             return Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final (i, a) in items.indexed) ...[
                   if (i > 0) const SizedBox(width: gap),
@@ -709,16 +711,14 @@ class StudyActionsRow extends StatelessWidget {
           return SingleChildScrollView(
             key: const Key('study-actions-scroll'),
             scrollDirection: Axis.horizontal,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, a) in items.indexed) ...[
-                    if (i > 0) const SizedBox(width: gap),
-                    SizedBox(width: width, child: tile(a)),
-                  ],
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, a) in items.indexed) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  SizedBox(width: width, child: tile(a)),
                 ],
-              ),
+              ],
             ),
           );
         },
