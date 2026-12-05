@@ -11,6 +11,7 @@ import '../../feed/presentation/feed_screens.dart'
 import '../application/direct_providers.dart';
 import '../application/follow_state_provider.dart';
 import '../domain/social_models.dart';
+import '../../squad/presentation/join_requests_screen.dart';
 import 'follow_state_button.dart';
 
 /// Which block of the activity list a row belongs to.
@@ -51,6 +52,9 @@ IconData noticeIcon(NoticeView n) => switch (n.kind) {
   'post_comment' || 'comment_reply' => Icons.mode_comment_outlined,
   'comment_mention' => Icons.alternate_email_rounded,
   'post_repost' => Icons.repeat_rounded,
+  'squad_join_request' ||
+  'squad_join_accepted' ||
+  'squad_join_declined' => Icons.group_add_outlined,
   _ => Icons.emoji_events_outlined,
 };
 
@@ -59,7 +63,8 @@ bool isPersonNotice(NoticeView n) =>
     n.actorId != null &&
     (n.kind == 'new_follower' ||
         n.kind == 'follow_request' ||
-        n.kind == 'follow_accepted');
+        n.kind == 'follow_accepted' ||
+        n.kind == 'squad_join_request');
 
 /// Where a tap on an activity row goes: a post, the requests list, a profile, or nowhere.
 void openNoticeTarget(BuildContext context, NoticeView n) {
@@ -72,6 +77,15 @@ void openNoticeTarget(BuildContext context, NoticeView n) {
           postId: target.pathSegments.last,
           focusCommentId: target.queryParameters['comment'],
         ),
+      ),
+    );
+    return;
+  }
+  if (route != null && route.startsWith('/squad/') && route.endsWith('/requests')) {
+    final id = Uri.parse(route).pathSegments[1];
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SquadJoinRequestsScreen(squadId: id),
       ),
     );
     return;

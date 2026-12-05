@@ -1042,7 +1042,7 @@ export const routes: HmRoute[] = [
     rateLimit: [{ scope: "user", limit: 20, windowSeconds: 600 }],
     summary: "Ask to join a private group. The captain and admins are told.",
     request: { params: uuidParam("squadId"), headers: idempotency },
-    responses: { 200: { description: "Requested", ...json(JoinRequestResult) }, 404: err("SQUAD_NOT_FOUND"), 409: err("SQUAD_FULL"), 403: err("JOIN_REQUEST_DECLINED"), ...authErrors },
+    responses: { 200: { description: "Requested", ...json(JoinRequestResult) }, 404: err("SQUAD_NOT_FOUND"), 409: err("SQUAD_FULL"), ...authErrors },
   },
   {
     method: "get", path: "/v1/squads/{squadId}/join-requests", tags: ["squads"], operationId: "squadJoinRequests",

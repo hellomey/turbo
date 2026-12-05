@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../common/feedback.dart';
 import '../../../common/ports.dart';
 import '../../../tracks/application/tracks_provider.dart';
+import '../join_requests_screen.dart';
 import '../squads_screens.dart';
 import 'chat_extras_screens.dart';
 import 'squad_icons.dart';
@@ -427,6 +428,20 @@ class _SquadInfoScreenState extends ConsumerState<SquadInfoScreen> {
                 ),
             ],
           ),
+          if (isAdmin)
+            ListTile(
+              key: const Key('squad-join-requests'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.how_to_reg_outlined),
+              title: const Text('Join requests'),
+              subtitle: const Text('Accept or reject people who asked to join'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SquadJoinRequestsScreen(squadId: widget.id),
+                ),
+              ),
+            ),
           for (final m in members)
             _memberTile(m, isAdmin: isAdmin, amCaptain: amCaptain),
           const SizedBox(height: HmSpace.lg),

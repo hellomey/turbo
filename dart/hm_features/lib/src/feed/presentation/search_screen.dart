@@ -14,14 +14,62 @@ import '../../study_map/application/study_providers.dart';
 import '../../study_map/domain/study_map_view.dart';
 import 'feed_screens.dart';
 import 'post_card.dart';
+import '../../squad/application/chats_provider.dart' show chatInboxProvider;
+import '../../squad/presentation/chat/squad_icons.dart';
 
-/// Search (release 2.1): People by display name and Posts by words or exam, in two tabs. Results come as you
+/// One group in search results: what a stranger may see (name, icon, size, privacy) and whether I already asked.
+class GroupHit {
+  const GroupHit({
+    required this.id,
+    required this.name,
+    required this.iconKey,
+    required this.memberCount,
+    required this.isOpen,
+    this.requested = false,
+    this.description = '',
+  });
+
+  factory GroupHit.fromJson(Map<String, dynamic> j) {
+    final s = j['squad'] is Map
+        ? Map<String, dynamic>.from(j['squad'] as Map)
+        : <String, dynamic>{};
+    return GroupHit(
+      id: '${s['id']}',
+      name: '${s['name'] ?? ''}',
+      iconKey: '${s['iconKey'] ?? 'lamp'}',
+      memberCount: (s['memberCount'] as num?)?.toInt() ?? 0,
+      isOpen: s['isOpen'] != false,
+      requested: j['joinState'] == 'pending',
+      description: '${s['description'] ?? ''}',
+    );
+  }
+
+  final String id;
+  final String name;
+  final String iconKey;
+  final int memberCount;
+  final bool isOpen;
+  final bool requested;
+  final String description;
+
+  GroupHit asRequested() => GroupHit(
+    id: id,
+    name: name,
+    iconKey: iconKey,
+    memberCount: memberCount,
+    isOpen: isOpen,
+    requested: true,
+    description: description,
+  );
+}
+
+/// Search (release 2.1): People by display name, Posts by words or exam, and Groups by name or topic, in three tabs. Results come as you
 /// type (after 2 letters, with a short pause so every key press is not a request). Each tab keeps its own
 /// loading, empty, error and offline state.
 class SearchScreen extends ConsumerStatefulWidget {
   const SearchScreen({super.key, this.initialTab = 0});
 
-  /// 0 People, 1 Posts.
+  /// 0 People, 1 Posts, 2 Groups.
   final int initialTab;
 
   @override
@@ -32,12 +80,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     with SingleTickerProviderStateMixin {
   final _q = TextEditingController();
   late final _tabs = TabController(
-    length: 2,
+    length: 3,
     vsync: this,
     initialIndex: widget.initialTab,
   );
   Timer? _debounce;
   SearchResults _results = const SearchResults();
+  List<GroupHit> _groups = const [];
+  final _joining = <String>{};
   String _searched = '';
   bool _busy = false;
   Object? _error;
@@ -59,6 +109,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
     if (term.length < 2) {
       setState(() {
         _results = const SearchResults();
+        _groups = const [];
         _searched = '';
         _error = null;
         _busy = false;
@@ -75,12 +126,21 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       _error = null;
     });
     try {
-      final r = SearchResults.fromJson(
-        await ref.read(hmApiProvider).search(term),
-      );
+      final api = ref.read(hmApiProvider);
+      final found = await Future.wait<Object>([
+        api.search(term),
+        // Groups failing must not hide people and posts.
+        _findGroups(term),
+      ]);
+      final r = SearchResults.fromJson(found[0] as Map<String, dynamic>);
+      final g = [
+        for (final j in (found[1] as List<Map<String, dynamic>>))
+          GroupHit.fromJson(j),
+      ];
       if (!mounted || mine != _seq) return;
       setState(() {
         _results = r;
+        _groups = g;
         _searched = term;
       });
     } on Object catch (e) {
@@ -106,7 +166,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
             if (v.trim().length >= 2) _run(v.trim());
           },
           decoration: const InputDecoration(
-            hintText: 'Search learners and posts',
+            hintText: 'Search learners, posts and groups',
             border: InputBorder.none,
           ),
         ),
@@ -127,6 +187,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           tabs: [
             Tab(text: _count('People', _results.people.length, short)),
             Tab(text: _count('Posts', _results.posts.length, short)),
+            Tab(text: _count('Groups', _groups.length, short)),
           ],
         ),
       ),
@@ -139,7 +200,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
           Expanded(
             child: TabBarView(
               controller: _tabs,
-              children: [_people(short), _posts(short)],
+              children: [_people(short), _posts(short), _groupsTab(short)],
             ),
           ),
         ],
@@ -233,6 +294,100 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
       ],
     );
   }
+
+  Future<List<Map<String, dynamic>>> _findGroups(String term) async {
+    try {
+      return await ref.read(hmApiProvider).searchSquads(term);
+    } on Object {
+      return const <Map<String, dynamic>>[];
+    }
+  }
+
+  Future<void> _joinGroup(GroupHit g) async {
+    if (_joining.contains(g.id)) return;
+    setState(() => _joining.add(g.id));
+    final toast = HmToast.of(context);
+    final api = ref.read(hmApiProvider);
+    try {
+      if (g.isOpen) {
+        await api.joinSquad(squadId: g.id);
+        ref.invalidate(chatInboxProvider);
+        if (mounted) {
+          setState(() => _groups = [for (final x in _groups) if (x.id != g.id) x]);
+        }
+        toast.success('You joined ${g.name}.');
+      } else {
+        await api.requestJoinSquad(g.id);
+        if (mounted) {
+          setState(
+            () => _groups = [
+              for (final x in _groups) x.id == g.id ? x.asRequested() : x,
+            ],
+          );
+        }
+        toast.success('Request sent. The group admins will see it.');
+      }
+    } on Object catch (e) {
+      toast.show(messageOf(e), kind: HmToastKind.error);
+    } finally {
+      if (mounted) setState(() => _joining.remove(g.id));
+    }
+  }
+
+  Widget _groupsTab(bool short) {
+    final list = _groups;
+    if (short) {
+      return const SearchSuggestions(
+        title: 'Find a group',
+        message: 'Type at least 2 letters of a group name or topic.',
+        onPick: _noop,
+      );
+    }
+    if (_error != null && list.isEmpty) {
+      return HmErrorView(
+        message: messageOf(_error!),
+        onRetry: () => _run(_q.text.trim()),
+      );
+    }
+    if (list.isEmpty && !_busy && _searched.isNotEmpty) {
+      return const SearchSuggestions(
+        title: 'No groups found',
+        message: 'Try a shorter word or another topic.',
+        onPick: _noop,
+      );
+    }
+    final text = Theme.of(context).textTheme;
+    return ListView(
+      key: const Key('search-groups'),
+      children: [
+        for (final g in list)
+          ListTile(
+            key: Key('search-group-${g.id}'),
+            leading: SquadIconAvatar(iconKey: g.iconKey, size: 40),
+            title: Text(g.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+              '${g.memberCount} ${g.memberCount == 1 ? 'member' : 'members'} · ${g.isOpen ? 'Public' : 'Private'}',
+              style: text.bodySmall?.copyWith(color: context.hm.textMuted),
+            ),
+            trailing: g.requested
+                ? OutlinedButton(
+                    key: Key('search-group-requested-${g.id}'),
+                    onPressed: null,
+                    child: const Text('Requested'),
+                  )
+                : FilledButton(
+                    key: Key('search-group-join-${g.id}'),
+                    onPressed: _joining.contains(g.id)
+                        ? null
+                        : () => _joinGroup(g),
+                    child: Text(g.isOpen ? 'Join' : 'Request to join'),
+                  ),
+          ),
+      ],
+    );
+  }
+
+  static void _noop(String _) {}
 
   Widget _posts(bool short) {
     final list = _results.posts;
