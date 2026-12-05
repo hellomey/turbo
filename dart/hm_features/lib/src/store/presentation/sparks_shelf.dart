@@ -4,6 +4,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/store_models.dart';
+import 'pricing/promo_price.dart';
 
 /// Sparks packs as polished cards. Sparks are cosmetic only: they buy avatar frames, themes and Map skins, and no
 /// game ever pays them out. Packs and prices come from the server.
@@ -127,10 +128,18 @@ class SparksCard extends StatelessWidget {
     final badge = pack.badge;
     final price = busy
         ? const SizedBox.square(dimension: 22, child: HmSpinner())
+        : pack.promoActive
+        ? PromoPrice(
+            product: pack,
+            alignEnd: !tall,
+            price: _PricePill(label: pack.price),
+          )
         : _PricePill(label: pack.price);
     return HmCard(
       onTap: enabled ? onTap : null,
-      semanticLabel: '${pack.sparks} Sparks, ${pack.price}',
+      semanticLabel:
+          '${pack.sparks} Sparks, ${pack.price}'
+          '${pack.promoActive ? ', was ${pack.listPrice}' : ''}',
       color: Color.alphaBlend(p.gold.withValues(alpha: 0.12), p.surface),
       child: tall
           ? Column(

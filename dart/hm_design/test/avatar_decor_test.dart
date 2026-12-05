@@ -107,6 +107,33 @@ void main() {
       expect(find.text('M'), findsOneWidget);
     });
 
+    testWidgets('the background is clipped to a circle, never a square', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        app(
+          const HmAvatar(
+            name: 'Meena',
+            size: 120,
+            decor: HmAvatarDecor(background: bg),
+          ),
+        ),
+      );
+      final disc = find.byKey(const Key('hm-avatar-disc'));
+      expect(tester.widget(disc), isA<ClipOval>());
+      // The background paints inside the disc, and the disc is square-boxed only by layout: its clip is an oval.
+      expect(
+        find.descendant(
+          of: disc,
+          matching: find.byKey(const Key('hm-avatar-background')),
+        ),
+        findsOneWidget,
+      );
+      final size = tester.getSize(disc);
+      expect(size.width, size.height);
+      expect(size.width, lessThan(120));
+    });
+
     testWidgets('epic frames animate, and stop under reduce-motion', (
       tester,
     ) async {

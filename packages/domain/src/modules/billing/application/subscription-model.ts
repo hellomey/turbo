@@ -27,6 +27,8 @@ export type SubPatch = Partial<Pick<SubscriptionRow, "status" | "currentPeriodEn
 
 export interface SubscriptionStore {
   setPlanId(productId: string, planId: string | null): Promise<void>;
+  /** Remember the Razorpay plan for one `<mode>:<amountPaise>` of a product. */
+  setPlanFor(productId: string, key: string, planId: string): Promise<void>;
   createSubscription(r: Omit<SubscriptionRow, "id" | "updatedAt">): Promise<SubscriptionRow>;
   subscription(id: string): Promise<SubscriptionRow | null>;
   byRazorpayId(razorpaySubscriptionId: string): Promise<SubscriptionRow | null>;

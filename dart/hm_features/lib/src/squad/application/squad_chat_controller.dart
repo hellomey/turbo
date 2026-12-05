@@ -5,20 +5,31 @@ import 'package:flutter/services.dart';
 import 'package:hm_core/hm_core.dart';
 
 import '../../feed/application/post_images.dart';
+import 'chat_backend.dart';
 import 'chat_models.dart';
 
-/// State and actions of one squad chat. The server owns order, ticks, reactions and moderation; this class polls
+/// State and actions of one chat (a squad, or a one-to-one chat through [DirectChatBackend]). The server owns order, ticks, reactions and moderation; this class polls
 /// for them, shows my own messages at once, and keeps the selection of messages the long-press started.
 class SquadChatController extends ChangeNotifier {
   SquadChatController({
     required this.api,
-    required this.squadId,
+    this.squadId = '',
+    ChatBackend? backend,
     required this.myUserId,
     this.pollEvery = const Duration(seconds: 5),
-  });
+  }) : backend = backend ?? SquadChatBackend(api, squadId);
 
   final HmApi api;
   final String squadId;
+  final ChatBackend backend;
+
+  /// One-to-one chats: whether the other person is active now, and when they were last seen (as they allow).
+  bool? peerOnline;
+  DateTime? peerLastSeenAt;
+
+  /// One-to-one chats: mute and the disappearing timer, as the server last said.
+  bool? directMuted;
+  int? directDisappear;
   final String myUserId;
   final Duration pollEvery;
 
@@ -78,12 +89,12 @@ class SquadChatController extends ChangeNotifier {
     error = null;
     _notify();
     try {
-      final page = await api.squadChat(squadId);
+      final page = await backend.page();
       _apply(page, replaceAll: true);
       offline = false;
       loading = false;
       _notify();
-      unawaited(api.markSquadRead(squadId).catchError((Object _) {}));
+      unawaited(backend.markRead().catchError((Object _) {}));
     } on Object catch (e) {
       loading = false;
       if (messages.isEmpty) error = e;
@@ -96,13 +107,13 @@ class SquadChatController extends ChangeNotifier {
   Future<void> poll() async {
     if (loading || _disposed) return;
     try {
-      final page = await api.squadChat(squadId);
+      final page = await backend.page();
       final before = messages.length;
       _apply(page);
       offline = false;
       _notify();
       if (messages.length != before) {
-        unawaited(api.markSquadRead(squadId).catchError((Object _) {}));
+        unawaited(backend.markRead().catchError((Object _) {}));
       }
     } on Object catch (e) {
       if (!offline) {
@@ -113,16 +124,20 @@ class SquadChatController extends ChangeNotifier {
   }
 
   Future<void> loadOlder() async {
-    if (loadingOlder || !hasOlder || messages.isEmpty) return;
+    if (loadingOlder ||
+        !hasOlder ||
+        messages.isEmpty ||
+        !backend.supportsOlder) {
+      return;
+    }
     loadingOlder = true;
     _notify();
     try {
       final first = messages.firstWhere((m) => !m.pending);
-      final page = await api.squadChat(
-        squadId,
+      final page = await backend.page(
         before: first.createdAt.toUtc().toIso8601String(),
       );
-      final rows = _items(page);
+      final rows = page.items;
       hasOlder = rows.length >= pageSize;
       final known = {for (final m in messages) m.id};
       messages = [...rows.where((r) => !known.contains(r.id)), ...messages];
@@ -134,16 +149,16 @@ class SquadChatController extends ChangeNotifier {
     }
   }
 
-  List<ChatMsg> _items(Map<String, dynamic> page) => [
-    for (final i in (page['items'] as List? ?? const []))
-      if (i is Map) ChatMsg.fromJson(i.cast<String, dynamic>()),
-  ];
-
-  void _apply(Map<String, dynamic> page, {bool replaceAll = false}) {
-    final fresh = _items(page);
-    final p = page['pinned'];
-    pinned = p is Map ? ChatMsg.fromJson(p.cast<String, dynamic>()) : null;
-    if (replaceAll) hasOlder = fresh.length >= pageSize;
+  void _apply(ChatPageData page, {bool replaceAll = false}) {
+    final fresh = page.items;
+    pinned = page.pinned;
+    peerOnline = page.peerOnline;
+    peerLastSeenAt = page.peerLastSeenAt;
+    directMuted = page.muted;
+    directDisappear = page.disappearSeconds;
+    if (replaceAll) {
+      hasOlder = backend.supportsOlder && fresh.length >= pageSize;
+    }
     final pending = messages.where((m) => m.pending).toList();
     final freshIds = {for (final m in fresh) m.id};
     // Keep older pages the learner scrolled to; the newest page comes from the server.
@@ -190,9 +205,7 @@ class SquadChatController extends ChangeNotifier {
     replyTo = null;
     _notify();
     try {
-      final sent = ChatMsg.fromJson(
-        await api.postSquadChat(squadId, body: body, replyToId: reply?.id),
-      );
+      final sent = await backend.post(body: body, replyToId: reply?.id);
       messages = [
         for (final m in messages)
           if (m.id == localId) sent else m,
@@ -215,23 +228,17 @@ class SquadChatController extends ChangeNotifier {
     _notify();
     try {
       final prepared = await preparePhoto(photo.bytes);
-      final ticket = await api.createChatImageUpload(
-        squadId,
-        prepared.contentType,
-      );
+      final ticket = await backend.imageTicket(prepared.contentType);
       await api.putSignedUpload(
         '${ticket['uploadUrl']}',
         prepared.bytes,
         prepared.contentType,
       );
       final reply = replyTo;
-      final sent = ChatMsg.fromJson(
-        await api.postSquadChat(
-          squadId,
-          body: caption.trim(),
-          replyToId: reply?.id,
-          imageId: '${ticket['imageId']}',
-        ),
+      final sent = await backend.post(
+        body: caption.trim(),
+        replyToId: reply?.id,
+        imageId: '${ticket['imageId']}',
       );
       replyTo = null;
       messages = [...messages, sent];
@@ -308,7 +315,7 @@ class SquadChatController extends ChangeNotifier {
     selected.clear();
     _notify();
     try {
-      await api.reactToSquadMessage(id, emoji);
+      await backend.react(id, emoji);
     } on Object {
       _replace(id, (x) => x.copyWith(reactions: before));
       _notify();
@@ -326,7 +333,7 @@ class SquadChatController extends ChangeNotifier {
     _notify();
     try {
       for (final m in targets) {
-        await api.starSquadMessage(m.id, on);
+        await backend.star(m.id, on);
       }
     } on Object {
       for (final m in targets) {
@@ -341,7 +348,7 @@ class SquadChatController extends ChangeNotifier {
     selected.clear();
     _notify();
     for (final m in targets) {
-      await api.deleteSquadMessage(m.id, scope);
+      await backend.delete(m.id, scope);
     }
     await poll();
     if (scope == 'me') {
@@ -357,7 +364,7 @@ class SquadChatController extends ChangeNotifier {
   Future<void> pin(String? messageId) async {
     selected.clear();
     _notify();
-    await api.pinSquadMessage(squadId, messageId);
+    await backend.pin(messageId);
     await poll();
   }
 }

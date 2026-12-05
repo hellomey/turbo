@@ -2,6 +2,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/store_models.dart';
+import 'promo_price.dart';
 
 /// What the Pro screen lists when the catalogue sends no `proFeatures` line. Desk edits the real list; this only keeps
 /// the screen useful on a fresh database. Plain words, no numbers we cannot back up.
@@ -27,7 +28,7 @@ ProPlan? bestValuePlan(List<ProPlan> plans) {
   if (length.length < 2) return null;
   final monthly = length.where((p) => monthsIn(p.days!) == 1).firstOrNull;
   if (monthly == null) return null;
-  double rate(ProPlan p) => p.any.pricePaise / monthsIn(p.days!);
+  double rate(ProPlan p) => p.any.chargePaise / monthsIn(p.days!);
   ProPlan? best;
   for (final p in length) {
     if (monthsIn(p.days!) <= 1 || rate(p) >= rate(monthly)) continue;
@@ -50,6 +51,7 @@ class ProPlanCarousel extends StatelessWidget {
     this.excluded = const [],
     this.onBuy,
     this.isPro = false,
+    this.onPromoEnded,
   });
 
   final List<ProPlan> plans;
@@ -64,6 +66,9 @@ class ProPlanCarousel extends StatelessWidget {
   final List<String> excluded;
   final void Function(ProductView product)? onBuy;
   final bool isPro;
+
+  /// Called once when a promo end time passes on screen, so the caller can reload the catalogue.
+  final VoidCallback? onPromoEnded;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +100,7 @@ class ProPlanCarousel extends StatelessWidget {
           onTap: () => onPick(plan.key),
           onBuy: onBuy,
           isPro: isPro,
+          onPromoEnded: onPromoEnded,
         );
       },
     );
@@ -116,6 +122,7 @@ class ProPlanTile extends StatelessWidget {
     this.savingPaise,
     this.onBuy,
     this.isPro = false,
+    this.onPromoEnded,
   });
 
   final ProPlan plan;
@@ -128,6 +135,7 @@ class ProPlanTile extends StatelessWidget {
   final VoidCallback onTap;
   final void Function(ProductView product)? onBuy;
   final bool isPro;
+  final VoidCallback? onPromoEnded;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +147,7 @@ class ProPlanTile extends StatelessWidget {
         : product.recurring
         ? 'renews every ${plan.every}'
         : 'one time';
-    final hint = plan.perMonth;
+    final hint = plan.perMonth ?? _monthlyHint(plan, product);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final top = Color.alphaBlend(
       p.primary.withValues(alpha: dark ? 0.16 : 0.10),
@@ -151,6 +159,7 @@ class ProPlanTile extends StatelessWidget {
     );
     final label =
         '${plan.title}, ${product.price}, $cadence.'
+        '${product.promoActive ? ' ${product.percentOff ?? 0} percent off, was ${product.listPrice}.' : ''}'
         '${best ? ' Best value.' : ''}${selected ? ' Selected.' : ''}';
     return Semantics(
       container: true,
@@ -221,11 +230,15 @@ class ProPlanTile extends StatelessWidget {
                     for (final line in excluded)
                       _Line(text: line, included: false),
                     const SizedBox(height: HmSpace.lg),
-                    Text(
-                      product.price,
-                      key: Key('price-${plan.key}'),
-                      style: text.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w900,
+                    PromoPrice(
+                      product: product,
+                      onEnded: onPromoEnded,
+                      price: Text(
+                        product.price,
+                        key: Key('price-${plan.key}'),
+                        style: text.displaySmall?.copyWith(
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                     Text(
@@ -239,6 +252,11 @@ class ProPlanTile extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
+                    Text(
+                      priceTodayNote,
+                      key: Key('price-note-${plan.key}'),
+                      style: text.bodySmall?.copyWith(color: p.textMuted),
+                    ),
                     if (savingPaise != null)
                       Text(
                         'Saves ${rupees(savingPaise!)} against paying monthly',
@@ -263,6 +281,13 @@ class ProPlanTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// One-month plans have no longer length to compare, so their per-month line is the price itself.
+String? _monthlyHint(ProPlan plan, ProductView product) {
+  final d = plan.days;
+  if (d == null || product.kind == 'exam_pass' || monthsIn(d) != 1) return null;
+  return '${product.price} a month';
 }
 
 class _Line extends StatelessWidget {

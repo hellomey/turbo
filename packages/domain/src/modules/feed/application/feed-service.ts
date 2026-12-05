@@ -105,6 +105,13 @@ export interface CommentRow {
   body: string;
   hiddenAt: Date | null;
   createdAt: Date;
+  /** The top-level comment this replies under; null on a top-level comment. */
+  parentCommentId: string | null;
+  /** Who this answers; null on a top-level comment. */
+  replyToUserId: string | null;
+  likeCount: number;
+  /** Live replies, kept on the top-level comment. */
+  replyCount: number;
 }
 
 export interface Cursor {
@@ -166,10 +173,18 @@ export interface FeedStore {
   /** The id of this person's live repost of [originalId], if any. */
   repostIdOf(userId: string, originalId: string): Promise<string | null>;
   saved(userId: string, before: Cursor | null, limit: number): Promise<PostRow[]>;
-  addComment(c: { postId: string; authorId: string; body: string; createdAt: Date }): Promise<CommentRow>;
+  /** A reply carries the top-level comment it sits under and who it answers; the store raises that comment's replyCount. */
+  addComment(c: { postId: string; authorId: string; body: string; createdAt: Date; parentCommentId?: string | null; replyToUserId?: string | null }): Promise<CommentRow>;
+  /** Top-level comments only, oldest first. */
   comments(postId: string, after: Cursor | null, limit: number): Promise<CommentRow[]>;
+  /** Replies under one top-level comment, oldest first. */
+  replies(parentCommentId: string, after: Cursor | null, limit: number): Promise<CommentRow[]>;
   comment(id: string): Promise<CommentRow | null>;
+  /** Hides a comment. A reply lowers its parent's replyCount; a top-level comment lowers the post's count by itself plus its live replies. */
   hideComment(id: string, at: Date): Promise<void>;
+  /** True when the like was new (or the unlike removed one). Keeps likeCount in step. */
+  setCommentLike(commentId: string, userId: string, on: boolean): Promise<boolean>;
+  likedComments(userId: string, commentIds: string[]): Promise<Set<string>>;
   follow(followerId: string, followeeId: string): Promise<boolean>;
   unfollow(followerId: string, followeeId: string): Promise<boolean>;
   following(userId: string): Promise<string[]>;
@@ -223,6 +238,8 @@ export interface FeedDeps {
   people: {
     people(ids: string[]): Promise<Map<string, Person>>;
     search(q: string, limit: number): Promise<Person[]>;
+    /** Real accounts for @handles (a nickname with spaces written as underscores), keyed by lower-case handle. A handle that matches nobody, or more than one person, is left out. */
+    byHandles?(handles: string[]): Promise<Map<string, Person>>;
     trackOf(userId: string): Promise<string | null>;
     /** True for an approved under-18 account. Such people are never followable or listed (CLAUDE.md rule 3). */
     isMinor?(userId: string): Promise<boolean>;
@@ -239,6 +256,8 @@ export interface FeedDeps {
     onPosted?(userId: string): Promise<void>;
     /** Someone reacted to, commented on or reposted a post of someone else. `ref` makes the notice idempotent. */
     onPostActivity?(a: { kind: "reaction" | "comment" | "repost"; actorId: string; ownerId: string; postId: string; ref: string }): Promise<void>;
+    /** Someone answered a comment of mine (`reply`) or @mentioned me in a comment (`mention`). One call per person per comment. */
+    onCommentActivity?(a: { kind: "reply" | "mention"; actorId: string; recipientId: string; postId: string; commentId: string; snippet: string }): Promise<void>;
   };
   moderation: {
     activeRestrictions(userId: string): Promise<{ kind: string }[]>;
@@ -701,54 +720,190 @@ export async function saved(d: FeedDeps, userId: string, q: { cursor?: string | 
   return { items: await present(d, userId, page), nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.id }) : null };
 }
 
+/** A viewer's view of comments: replies carry who they answer; the Author badge and delete right are worked out here. */
+async function presentComments(d: FeedDeps, viewer: string, post: PostRow, rows: CommentRow[]) {
+  const ids = rows.map((c) => c.id);
+  const peopleIds = [...new Set(rows.flatMap((c) => (c.replyToUserId ? [c.authorId, c.replyToUserId] : [c.authorId])))];
+  const [people, actioned, liked] = await Promise.all([
+    d.people.people(peopleIds),
+    d.moderation.actionedTargets("post_comment", ids),
+    d.store.likedComments(viewer, ids),
+  ]);
+  return rows
+    .filter((c) => !c.hiddenAt && !actioned.has(c.id) && people.has(c.authorId))
+    .map((c) => {
+      const a = people.get(c.authorId);
+      const to = c.replyToUserId ? people.get(c.replyToUserId) : undefined;
+      return {
+        id: c.id,
+        body: c.body,
+        author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarKey: a?.avatarKey ?? null },
+        isMine: c.authorId === viewer,
+        createdAt: c.createdAt.toISOString(),
+        parentCommentId: c.parentCommentId,
+        replyTo: c.replyToUserId ? { id: c.replyToUserId, displayName: to?.displayName ?? "Learner" } : null,
+        replyCount: c.parentCommentId ? 0 : Math.max(0, c.replyCount),
+        likeCount: Math.max(0, c.likeCount),
+        likedByMe: liked.has(c.id),
+        isPostAuthor: c.authorId === post.authorId,
+        canDelete: c.authorId === viewer || post.authorId === viewer,
+      };
+    });
+}
+
 export async function comments(d: FeedDeps, viewer: string, postId: string, q: { cursor?: string | null; limit: number }) {
-  await visible(d, postId, viewer);
+  const post = await visible(d, postId, viewer);
   const rows = await d.store.comments(postId, decodeCursor(q.cursor), q.limit + 1);
   const page = rows.slice(0, q.limit);
-  const [people, actioned] = await Promise.all([
-    d.people.people([...new Set(page.map((c) => c.authorId))]),
-    d.moderation.actionedTargets("post_comment", page.map((c) => c.id)),
-  ]);
   const last = page.at(-1);
   return {
-    items: page
-      .filter((c) => !c.hiddenAt && !actioned.has(c.id) && people.has(c.authorId))
-      .map((c) => {
-        const a = people.get(c.authorId);
-        return {
-          id: c.id,
-          body: c.body,
-          author: { id: c.authorId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarKey: a?.avatarKey ?? null},
-          isMine: c.authorId === viewer,
-          createdAt: c.createdAt.toISOString(),
-        };
-      }),
+    items: await presentComments(d, viewer, post, page),
     nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.id }) : null,
   };
 }
 
-export async function addComment(d: FeedDeps, userId: string, postId: string, body: string) {
-  const commentTarget = await visible(d, postId, userId);
+/** A live comment on a post the viewer may see, or POST_NOT_FOUND (a private account's post shows only to followers). */
+async function liveComment(d: FeedDeps, viewer: string, commentId: string) {
+  const c = await d.store.comment(commentId);
+  if (!c || c.hiddenAt) throw new DomainError("POST_NOT_FOUND");
+  if ((await d.moderation.actionedTargets("post_comment", [c.id])).has(c.id)) throw new DomainError("POST_NOT_FOUND");
+  const post = await visible(d, c.postId, viewer);
+  return { c, post };
+}
+
+/** Replies under a top-level comment, oldest first, paged. Asking for the replies of a reply gives its thread's. */
+export async function replies(d: FeedDeps, viewer: string, commentId: string, q: { cursor?: string | null; limit: number }) {
+  const { c, post } = await liveComment(d, viewer, commentId);
+  const rootId = c.parentCommentId ?? c.id;
+  if (rootId !== c.id) await liveComment(d, viewer, rootId);
+  const rows = await d.store.replies(rootId, decodeCursor(q.cursor), q.limit + 1);
+  const page = rows.slice(0, q.limit);
+  const last = page.at(-1);
+  return {
+    items: await presentComments(d, viewer, post, page),
+    nextCursor: rows.length > q.limit && last ? encodeCursor({ at: last.createdAt, id: last.id }) : null,
+  };
+}
+
+const MENTION_MAX = 5;
+
+/** `@handle` tokens in a comment, lower-cased, in order, no repeats. Not preceded by a word character, so emails never match. */
+export function parseMentions(body: string): string[] {
+  const out: string[] = [];
+  for (const m of body.matchAll(/(?<![\w@])@([A-Za-z0-9][A-Za-z0-9_.]{1,23})/g)) {
+    const h = (m[1] ?? "").replace(/[._]+$/, "").toLowerCase();
+    if (h.length >= 2 && !out.includes(h)) out.push(h);
+  }
+  return out.slice(0, MENTION_MAX);
+}
+
+/** The @handle for a display name: runs of spaces become one underscore. */
+export const handleOf = (displayName: string) => displayName.trim().replace(/\s+/g, "_");
+
+const snippetOf = (body: string) => {
+  const t = body.replace(/\s+/g, " ").trim();
+  return t.length > 80 ? `${t.slice(0, 79)}…` : t;
+};
+
+export async function addComment(d: FeedDeps, userId: string, postId: string, body: string, replyToCommentId?: string) {
+  const post = await visible(d, postId, userId);
+  let parent: CommentRow | null = null;
+  if (replyToCommentId) {
+    const found = await liveComment(d, userId, replyToCommentId);
+    if (found.post.id !== postId) throw new DomainError("POST_NOT_FOUND");
+    parent = found.c;
+  }
   check(body, await d.settings.int("feed.comment_max_length", MAX_COMMENT));
   await assertCanPost(d, userId);
-  const c = await d.store.addComment({ postId, authorId: userId, body: body.trim(), createdAt: d.now() });
-  if (commentTarget.authorId !== userId) await notify(() => d.hooks?.onPostActivity?.({ kind: "comment", actorId: userId, ownerId: commentTarget.authorId, postId, ref: c.id }));
-  const people = await d.people.people([userId]);
-  const a = people.get(userId);
+  // One level only: a reply to a reply sits under the same top-level comment and names who it answers.
+  let rootId: string | null = null;
+  if (parent) {
+    rootId = parent.parentCommentId ?? parent.id;
+    if (rootId !== parent.id) await liveComment(d, userId, rootId);
+  }
+  const c = await d.store.addComment({
+    postId,
+    authorId: userId,
+    body: body.trim(),
+    createdAt: d.now(),
+    ...(parent ? { parentCommentId: rootId, replyToUserId: parent.authorId } : {}),
+  });
+  await tellAboutComment(d, userId, post, c, parent);
+  const view = (await presentComments(d, userId, post, [c]))[0];
+  if (view) return view;
+  const a = (await d.people.people([userId])).get(userId);
   return {
     id: c.id,
     body: c.body,
-    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarKey: a?.avatarKey ?? null},
+    author: { id: userId, displayName: a?.displayName ?? "Learner", avatarId: a?.avatarId ?? null, avatarKey: a?.avatarKey ?? null },
     isMine: true,
     createdAt: c.createdAt.toISOString(),
+    parentCommentId: c.parentCommentId,
+    replyTo: null,
+    replyCount: 0,
+    likeCount: 0,
+    likedByMe: false,
+    isPostAuthor: post.authorId === userId,
+    canDelete: true,
   };
+}
+
+/**
+ * Who hears about a new comment. Each person gets one notice at most, the most specific first: a reply to their comment,
+ * then an @mention, then (the post author only) a plain comment. Never the writer. Mentions go only to real accounts that
+ * may see the post (a private account's post: the owner and followers) and never to under-18 accounts.
+ */
+async function tellAboutComment(d: FeedDeps, actor: string, post: PostRow, c: CommentRow, parent: CommentRow | null) {
+  if (!d.hooks) return;
+  const told = new Set<string>([actor]);
+  const snippet = snippetOf(c.body);
+  if (parent && !told.has(parent.authorId)) {
+    told.add(parent.authorId);
+    await notify(() => d.hooks?.onCommentActivity?.({ kind: "reply", actorId: actor, recipientId: parent.authorId, postId: post.id, commentId: c.id, snippet }));
+  }
+  const handles = parseMentions(c.body);
+  if (handles.length && d.people.byHandles) {
+    let found = new Map<string, Person>();
+    try {
+      found = await d.people.byHandles(handles);
+    } catch {
+      // A failed lookup only means no mention notices; the comment is already saved.
+    }
+    for (const h of handles) {
+      const person = found.get(h);
+      if (!person || told.has(person.id)) continue;
+      if (d.people.isMinor && (await d.people.isMinor(person.id))) continue;
+      if ((await hiddenAuthors(d, person.id, [post.authorId])).has(post.authorId)) continue;
+      told.add(person.id);
+      await notify(() => d.hooks?.onCommentActivity?.({ kind: "mention", actorId: actor, recipientId: person.id, postId: post.id, commentId: c.id, snippet }));
+    }
+  }
+  if (!told.has(post.authorId)) {
+    await notify(() => d.hooks?.onPostActivity?.({ kind: "comment", actorId: actor, ownerId: post.authorId, postId: post.id, ref: c.id }));
+  }
+}
+
+/** Reply to a comment or to a reply: the post is the comment's own. */
+export async function replyTo(d: FeedDeps, userId: string, commentId: string, body: string) {
+  const c = await d.store.comment(commentId);
+  if (!c || c.hiddenAt) throw new DomainError("POST_NOT_FOUND");
+  return addComment(d, userId, c.postId, body, commentId);
+}
+
+/** Like or unlike a comment or reply. Anyone who can see the post may; the counts are the server's. */
+export async function setCommentLike(d: FeedDeps, userId: string, commentId: string, on: boolean) {
+  const { c } = await liveComment(d, userId, commentId);
+  if (on) await assertNotSuspended(d, userId);
+  await d.store.setCommentLike(commentId, userId, on);
+  const fresh = (await d.store.comment(commentId)) ?? c;
+  return { likeCount: Math.max(0, fresh.likeCount), likedByMe: on };
 }
 
 export async function deleteComment(d: FeedDeps, userId: string, commentId: string) {
   const c = await d.store.comment(commentId);
   if (!c || c.hiddenAt) throw new DomainError("POST_NOT_FOUND");
   const post = await d.store.get(c.postId);
-  // The comment's author or the post's author may remove it.
+  // The comment's author or the post's author may remove it. Removing a top-level comment takes its replies with it.
   if (c.authorId !== userId && post?.authorId !== userId) throw new DomainError("FORBIDDEN");
   await d.store.hideComment(commentId, d.now());
   return { deleted: true };
@@ -768,8 +923,7 @@ export async function report(
     snapshot = await postSnapshot(d, p);
     author = p.authorId;
   } else {
-    const c = await d.store.comment(target.id);
-    if (!c || c.hiddenAt) throw new DomainError("POST_NOT_FOUND");
+    const { c } = await liveComment(d, userId, target.id);
     snapshot = c.body;
     author = c.authorId;
   }

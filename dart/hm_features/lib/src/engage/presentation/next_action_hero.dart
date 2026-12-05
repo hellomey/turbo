@@ -3,9 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/next_action.dart';
 
-/// Today's one big action (engagement step 1, "lazy thumb"): the next step with its reason and a full-width
-/// button at the bottom of the card, where the thumb rests, plus a two-minute option for low-energy days.
-/// One tap starts the activity itself, not a menu.
+/// Today's one hero (engagement step 1): the next step in a compact card, with one Start button where the
+/// thumb rests and a small two-minute option for low-energy days. One tap starts the activity itself.
 class NextActionHero extends StatelessWidget {
   const NextActionHero({
     super.key,
@@ -26,7 +25,7 @@ class NextActionHero extends StatelessWidget {
     final quick = next.quick;
     final m = a.minutesLabel;
     final resume = a.kind == NextActionKind.resume;
-    return HmBentoHero(
+    return HmCompactHero(
       key: const Key('today-next'),
       eyebrow: resume ? 'Pick up where you stopped' : 'Your next step',
       title: resume ? 'Continue: ${a.title}' : a.title,
@@ -37,11 +36,9 @@ class NextActionHero extends StatelessWidget {
         NextActionKind.map => HmPic.meyHoldLamp,
         _ => HmPic.meyReading,
       },
-      footer: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (note != null) ...[
-            Semantics(
+      banner: note == null
+          ? null
+          : Semantics(
               liveRegion: true,
               child: Row(
                 children: [
@@ -51,28 +48,21 @@ class NextActionHero extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: HmSpace.md),
-          ],
-          HmPrimaryButton(
-            key: const Key('today-next-start'),
-            label: m == null ? a.verb : '${a.verb} · $m',
-            semanticLabel: '${a.verb} ${a.title}${m == null ? '' : ', $m'}',
-            icon: Icons.play_arrow_rounded,
-            onPressed: () => onOpen(a),
+      primaryKey: const Key('today-next-start'),
+      primaryLabel: m == null ? a.verb : '${a.verb} · $m',
+      primarySemanticLabel: '${a.verb} ${a.title}${m == null ? '' : ', $m'}',
+      primaryIcon: Icons.play_arrow_rounded,
+      onPrimary: () => onOpen(a),
+      actions: [
+        if (quick != null)
+          HmGhostButton(
+            key: const Key('today-next-quick'),
+            label: '2-minute session',
+            semanticLabel: '2-minute session: ${quick.title}. ${quick.reason}',
+            icon: Icons.bolt_rounded,
+            onPressed: () => onOpen(quick),
           ),
-          if (quick != null) ...[
-            const SizedBox(height: HmSpace.sm),
-            HmSecondaryButton(
-              key: const Key('today-next-quick'),
-              label: '2-minute session',
-              semanticLabel:
-                  '2-minute session: ${quick.title}. ${quick.reason}',
-              icon: Icons.bolt_rounded,
-              onPressed: () => onOpen(quick),
-            ),
-          ],
-        ],
-      ),
+      ],
     );
   }
 }

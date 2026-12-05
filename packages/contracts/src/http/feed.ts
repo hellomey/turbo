@@ -132,8 +132,28 @@ export const PostViewsRecorded = z.object({ recorded: z.int() }).openapi("PostVi
 export const ToggleBody = z.object({ on: z.boolean() }).strict().openapi("ToggleBody");
 
 export const PostComment = z
-  .object({ id: z.uuid(), body: z.string(), author: PostAuthor, isMine: z.boolean(), createdAt: z.iso.datetime() })
+  .object({
+    id: z.uuid(),
+    body: z.string(),
+    author: PostAuthor,
+    isMine: z.boolean(),
+    createdAt: z.iso.datetime(),
+    /** The top-level comment this sits under; null for a top-level comment. Threads are one level deep. */
+    parentCommentId: z.uuid().nullable(),
+    /** Who this answers, shown as "@name"; null for a top-level comment. */
+    replyTo: z.object({ id: z.uuid(), displayName: z.string() }).nullable(),
+    /** Live replies under a top-level comment; 0 on a reply. */
+    replyCount: z.int().min(0),
+    likeCount: z.int().min(0),
+    likedByMe: z.boolean(),
+    /** True when the comment is by the author of the post ("Author" badge). */
+    isPostAuthor: z.boolean(),
+    /** The viewer may delete it: their own, or any comment on their own post. */
+    canDelete: z.boolean(),
+  })
   .openapi("PostComment");
+
+export const CommentLikeState = z.object({ likeCount: z.int().min(0), likedByMe: z.boolean() }).openapi("CommentLikeState");
 
 export const CommentPage = z
   .object({ items: z.array(PostComment), nextCursor: z.string().nullable() })

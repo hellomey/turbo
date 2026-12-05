@@ -202,6 +202,24 @@ export class FeedController {
     return this.feed.comment(requireAuth(req).userId, parse(Uuid, id), parse(CommentBody, body).body);
   }
 
+  @Get("v1/comments/:commentId/replies")
+  replies(@Req() req: HmRequest, @Param("commentId") id: string, @Query() query: unknown) {
+    const q = parse(PageQuery, query);
+    return this.feed.replies(requireAuth(req).userId, parse(Uuid, id), { cursor: q.cursor ?? null, limit: q.limit });
+  }
+
+  @Post("v1/comments/:commentId/replies")
+  @HttpCode(200)
+  reply(@Req() req: HmRequest, @Param("commentId") id: string, @Body() body: unknown) {
+    return this.feed.reply(requireAuth(req).userId, parse(Uuid, id), parse(CommentBody, body).body);
+  }
+
+  @Post("v1/comments/:commentId/like")
+  @HttpCode(200)
+  likeComment(@Req() req: HmRequest, @Param("commentId") id: string, @Body() body: unknown) {
+    return this.feed.likeComment(requireAuth(req).userId, parse(Uuid, id), parse(ToggleBody, body).on);
+  }
+
   @Delete("v1/comments/:commentId")
   removeComment(@Req() req: HmRequest, @Param("commentId") id: string) {
     return this.feed.removeComment(requireAuth(req).userId, parse(Uuid, id));

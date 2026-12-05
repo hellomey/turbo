@@ -14,6 +14,7 @@ Method | HTTP request | Description
 [**createInvoiceLink**](BillingApi.md#createinvoicelink) | **POST** /v1/me/invoices/{id}/link | A 10 minute signed link to the printable receipt page, so the phone's browser can open it (print or save as PDF there).
 [**createOrder**](BillingApi.md#createorder) | **POST** /v1/billing/orders | Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
 [**createSubscription**](BillingApi.md#createsubscription) | **POST** /v1/billing/subscriptions | Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.
+[**endDeskProductPromo**](BillingApi.md#enddeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo/end | End a promo now: the product returns to its list price. Role ADMIN. Audited.
 [**exportFinancePayments**](BillingApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
 [**getFinanceAttention**](BillingApi.md#getfinanceattention) | **GET** /v1/desk/finance/attention | Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
 [**getFinancePayment**](BillingApi.md#getfinancepayment) | **GET** /v1/desk/finance/payments/{purchaseId} | One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
@@ -30,6 +31,7 @@ Method | HTTP request | Description
 [**razorpayWebhook**](BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
 [**refundFinancePayment**](BillingApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
 [**requestSelfRefund**](BillingApi.md#requestselfrefund) | **POST** /v1/me/purchases/{id}/refund | Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+[**setDeskProductPromo**](BillingApi.md#setdeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo | Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
 [**updateDeskProduct**](BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 [**verifyPayment**](BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 [**verifyPlayPurchase**](BillingApi.md#verifyplaypurchase) | **POST** /v1/billing/play/verify | Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
@@ -280,6 +282,55 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **endDeskProductPromo**
+> DeskProduct endDeskProductPromo(productId, idempotencyKey)
+
+End a promo now: the product returns to its list price. Role ADMIN. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = BillingApi();
+final productId = productId_example; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.endDeskProductPromo(productId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling BillingApi->endDeskProductPromo: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **productId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**DeskProduct**](DeskProduct.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -1020,6 +1071,57 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **setDeskProductPromo**
+> DeskProduct setDeskProductPromo(productId, idempotencyKey, setPromoBody)
+
+Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = BillingApi();
+final productId = productId_example; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final setPromoBody = SetPromoBody(); // SetPromoBody | 
+
+try {
+    final result = api_instance.setDeskProductPromo(productId, idempotencyKey, setPromoBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling BillingApi->setDeskProductPromo: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **productId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **setPromoBody** | [**SetPromoBody**](SetPromoBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskProduct**](DeskProduct.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

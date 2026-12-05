@@ -392,3 +392,79 @@ class ChatSelectionBar extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 }
+
+/// "You are offline" strip at the top of a chat.
+class ChatOfflineBanner extends StatelessWidget {
+  const ChatOfflineBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hm;
+    return Container(
+      key: const Key('chat-offline'),
+      width: double.infinity,
+      color: p.infoTint,
+      padding: const EdgeInsets.symmetric(
+        horizontal: HmSpace.md,
+        vertical: HmSpace.sm,
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.cloud_off_rounded, size: 18, color: p.onInfoTint),
+          const SizedBox(width: HmSpace.sm),
+          Expanded(
+            child: Text(
+              'You are offline. The chat updates when you are back.',
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: p.onInfoTint),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The pinned message under the app bar.
+class ChatPinnedBanner extends StatelessWidget {
+  const ChatPinnedBanner({
+    super.key,
+    required this.message,
+    required this.onTap,
+  });
+  final ChatMsg message;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hm;
+    return Material(
+      color: p.surface2,
+      child: InkWell(
+        key: const Key('pinned-banner'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: HmSpace.md,
+            vertical: HmSpace.sm,
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.push_pin_rounded, size: 18, color: p.primary),
+              const SizedBox(width: HmSpace.sm),
+              Expanded(
+                child: Text(
+                  'Pinned: ${message.preview}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

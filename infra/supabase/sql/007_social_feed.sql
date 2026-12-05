@@ -31,8 +31,20 @@ CREATE TABLE IF NOT EXISTS "PostComment" (
     "body" TEXT NOT NULL,
     "hiddenAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "parentCommentId" UUID,
+    "replyToUserId" UUID,
+    "likeCount" INTEGER NOT NULL DEFAULT 0,
+    "replyCount" INTEGER NOT NULL DEFAULT 0,
 
     CONSTRAINT "PostComment_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE IF NOT EXISTS "PostCommentLike" (
+    "commentId" UUID NOT NULL,
+    "userId" UUID NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "PostCommentLike_pkey" PRIMARY KEY ("commentId","userId")
 );
 
 CREATE TABLE IF NOT EXISTS "PostLike" (
@@ -307,6 +319,7 @@ CREATE TABLE IF NOT EXISTS "DirectChat" (
     "disappearSeconds" INTEGER NOT NULL DEFAULT 604800,
     "lastMessageAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "pinnedMessageId" UUID,
 
     CONSTRAINT "DirectChat_pkey" PRIMARY KEY ("id")
 );
@@ -317,6 +330,8 @@ CREATE TABLE IF NOT EXISTS "DirectChatMember" (
     "mutedAt" TIMESTAMP(3),
     "clearedAt" TIMESTAMP(3),
     "lastReadAt" TIMESTAMP(3),
+    "lastDeliveredAt" TIMESTAMP(3),
+    "lastSeenReceiptAt" TIMESTAMP(3),
 
     CONSTRAINT "DirectChatMember_pkey" PRIMARY KEY ("chatId","userId")
 );
@@ -331,6 +346,11 @@ CREATE TABLE IF NOT EXISTS "DirectMessage" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "expiresAt" TIMESTAMP(3),
     "hiddenAt" TIMESTAMP(3),
+    "replyToId" UUID,
+    "forwarded" BOOLEAN NOT NULL DEFAULT false,
+    "imagePath" TEXT,
+    "deletedAt" TIMESTAMP(3),
+    "deletedBy" UUID,
 
     CONSTRAINT "DirectMessage_pkey" PRIMARY KEY ("id")
 );
@@ -393,6 +413,8 @@ CREATE INDEX IF NOT EXISTS "Post_createdAt_idx" ON "Post"("createdAt");
 CREATE INDEX IF NOT EXISTS "Post_trackCode_createdAt_idx" ON "Post"("trackCode", "createdAt");
 CREATE INDEX IF NOT EXISTS "Post_authorId_createdAt_idx" ON "Post"("authorId", "createdAt");
 CREATE INDEX IF NOT EXISTS "PostComment_postId_createdAt_idx" ON "PostComment"("postId", "createdAt");
+CREATE INDEX IF NOT EXISTS "PostComment_parentCommentId_createdAt_idx" ON "PostComment"("parentCommentId", "createdAt");
+CREATE INDEX IF NOT EXISTS "PostCommentLike_userId_idx" ON "PostCommentLike"("userId");
 CREATE INDEX IF NOT EXISTS "PostLike_userId_idx" ON "PostLike"("userId");
 CREATE INDEX IF NOT EXISTS "PostSave_userId_createdAt_idx" ON "PostSave"("userId", "createdAt");
 CREATE INDEX IF NOT EXISTS "Follow_followeeId_createdAt_idx" ON "Follow"("followeeId", "createdAt");
@@ -454,6 +476,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '007_social_feed' AS file, 31 AS expected_tables,
-  31 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['Post', 'PostComment', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'PostBoost', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'ChatMessageReaction', 'ChatMessageStar', 'ChatMessageHidden', 'ChatPrivacy', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply', 'TicketImage']::text[]) AS t;
+SELECT '007_social_feed' AS file, 32 AS expected_tables,
+  32 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['Post', 'PostComment', 'PostCommentLike', 'PostLike', 'PostSave', 'Follow', 'PostReaction', 'PostUpload', 'PostImage', 'PostView', 'UserSocial', 'FollowRequest', 'PostBoost', 'ModerationCase', 'CaseReport', 'Sanction', 'Appeal', 'Squad', 'SquadMember', 'ChatMessage', 'ChatMessageReaction', 'ChatMessageStar', 'ChatMessageHidden', 'ChatPrivacy', 'SquadNudge', 'DirectChat', 'DirectChatMember', 'DirectMessage', 'Ticket', 'TicketMessage', 'SavedReply', 'TicketImage']::text[]) AS t;

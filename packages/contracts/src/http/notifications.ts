@@ -39,7 +39,7 @@ export const Notice = z
   .object({
     id: z.uuid(),
     /** Apps before r23 get only new_follower; newer apps pass all=true and also get nudge and milestone rows. */
-    kind: z.enum(["new_follower", "nudge", "milestone", "follow_request", "follow_accepted", "post_reaction", "post_comment", "post_repost"]),
+    kind: z.enum(["new_follower", "nudge", "milestone", "follow_request", "follow_accepted", "post_reaction", "post_comment", "post_repost", "comment_reply", "comment_mention"]),
     /** The person who caused it, when there is one. The app opens their profile. */
     actorId: z.uuid().nullable(),
     title: z.string(),

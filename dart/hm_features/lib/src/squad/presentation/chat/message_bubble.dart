@@ -36,19 +36,28 @@ String messageDay(DateTime t, DateTime now) {
 
 /// One tick sent, two delivered, two yellow ticks when the server says everyone has seen it.
 class ChatTicks extends StatelessWidget {
-  const ChatTicks({super.key, required this.tick, required this.pending});
+  const ChatTicks({
+    super.key,
+    required this.tick,
+    required this.pending,
+    this.mutedColor,
+  });
 
   final ChatTick? tick;
   final bool pending;
 
+  /// The grey of the sent and delivered ticks; defaults to the muted text colour. Seen is always gold.
+  final Color? mutedColor;
+
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
+    final grey = mutedColor ?? p.textMuted;
     if (pending) {
       return Icon(
         Icons.schedule_rounded,
         size: 14,
-        color: p.textMuted,
+        color: grey,
         semanticLabel: 'Sending',
       );
     }
@@ -56,13 +65,13 @@ class ChatTicks extends StatelessWidget {
       ChatTick.sent => Icon(
         Icons.done_rounded,
         size: 16,
-        color: p.textMuted,
+        color: grey,
         semanticLabel: 'Sent',
       ),
       ChatTick.delivered => Icon(
         Icons.done_all_rounded,
         size: 16,
-        color: p.textMuted,
+        color: grey,
         semanticLabel: 'Delivered',
       ),
       ChatTick.seen => Icon(
@@ -187,7 +196,8 @@ class ChatShareCard extends ConsumerWidget {
   }
 }
 
-/// The reply quote at the top of a bubble (and above the input while composing).
+/// The reply quote at the top of a bubble (and above the input while composing). [onBubble] draws it for use inside
+/// one of my own (brand coloured) bubbles.
 class ChatQuoteBlock extends StatelessWidget {
   const ChatQuoteBlock({
     super.key,
@@ -195,17 +205,21 @@ class ChatQuoteBlock extends StatelessWidget {
     required this.snippet,
     this.onTap,
     this.onClose,
+    this.onBubble = false,
   });
 
   final String name;
   final String snippet;
   final VoidCallback? onTap;
   final VoidCallback? onClose;
+  final bool onBubble;
 
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
+    final accent = onBubble ? p.onPrimary : p.primary;
+    final muted = onBubble ? p.onPrimary.withValues(alpha: 0.8) : p.textMuted;
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(HmRadius.sm),
@@ -217,9 +231,11 @@ class ChatQuoteBlock extends StatelessWidget {
           HmSpace.xs,
         ),
         decoration: BoxDecoration(
-          color: p.background.withValues(alpha: 0.55),
+          color: onBubble
+              ? Colors.black.withValues(alpha: 0.16)
+              : p.background.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(HmRadius.sm),
-          border: Border(left: BorderSide(color: p.primary, width: 3)),
+          border: Border(left: BorderSide(color: accent, width: 3)),
         ),
         child: Row(
           children: [
@@ -233,14 +249,14 @@ class ChatQuoteBlock extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: text.labelMedium?.copyWith(
                       fontWeight: FontWeight.w900,
-                      color: p.primary,
+                      color: accent,
                     ),
                   ),
                   Text(
                     snippet,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: text.bodySmall?.copyWith(color: p.textMuted),
+                    style: text.bodySmall?.copyWith(color: muted),
                   ),
                 ],
               ),
@@ -260,7 +276,22 @@ class ChatQuoteBlock extends StatelessWidget {
   }
 }
 
-/// One message bubble. Selection, the reaction bar and the long-press are handled by the screen; this only draws.
+/// Share of the width a bubble may take, like WhatsApp. Never full width.
+const chatBubbleMaxFraction = 0.78;
+
+/// Tight spacing inside a run of messages from one sender, and the gap between runs.
+const chatGapInRun = 2.0;
+const chatGapBetweenRuns = 10.0;
+
+/// The widest a photo gets inside a bubble.
+const chatPhotoMaxWidth = 260.0;
+
+/// One message bubble. Mine sit on the right in the brand colour, other people's on the left in a neutral colour.
+/// Selection, the reaction bar and the long-press are handled by the screen; this only draws.
+///
+/// [firstInRun] and [lastInRun] come from [ChatTimeline]: the first bubble of a run has the small tail and the gap
+/// above it, [showSender] puts the sender's name on the first bubble of another person's run (squad chats), and
+/// [avatar] draws the sender's picture there (the other bubbles of the run keep the same left gutter).
 class ChatBubble extends StatelessWidget {
   const ChatBubble({
     super.key,
@@ -273,6 +304,9 @@ class ChatBubble extends StatelessWidget {
     required this.onJumpTo,
     required this.onReactionTap,
     required this.onSwipeReply,
+    this.firstInRun = true,
+    this.showSender = true,
+    this.avatar,
   });
 
   final ChatMsg message;
@@ -284,6 +318,13 @@ class ChatBubble extends StatelessWidget {
   final void Function(String id) onJumpTo;
   final void Function(String emoji) onReactionTap;
   final VoidCallback onSwipeReply;
+  final bool firstInRun;
+  final bool showSender;
+
+  /// Builds the sender's picture for the first bubble of another person's run. Null: no picture gutter.
+  final Widget Function(ChatMsg)? avatar;
+
+  static const _avatarSlot = 28.0 + HmSpace.xs;
 
   @override
   Widget build(BuildContext context) {
@@ -291,20 +332,27 @@ class ChatBubble extends StatelessWidget {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final mine = m.mine;
-    final bubbleColor = mine ? p.primary.withValues(alpha: 0.18) : p.surface;
+    final bubbleColor = mine ? p.primary : p.surface;
+    final fg = mine ? p.onPrimary : p.text;
+    final sub = mine ? p.onPrimary.withValues(alpha: 0.78) : p.textMuted;
+    final gutter = !mine && avatar != null ? _avatarSlot : 0.0;
+    const radius = Radius.circular(HmRadius.lg);
+    const tail = Radius.circular(4);
 
-    Widget content() {
+    Widget content(double photoWidth) {
       if (m.deleted) {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.block_rounded, size: 16, color: p.textMuted),
+            Icon(Icons.block_rounded, size: 16, color: sub),
             const SizedBox(width: HmSpace.xs),
-            Text(
-              'This message was deleted',
-              style: text.bodyMedium?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: p.textMuted,
+            Flexible(
+              child: Text(
+                'This message was deleted',
+                style: text.bodyMedium?.copyWith(
+                  fontStyle: FontStyle.italic,
+                  color: sub,
+                ),
               ),
             ),
           ],
@@ -315,7 +363,7 @@ class ChatBubble extends StatelessWidget {
           'Removed by a moderator',
           style: text.bodyMedium?.copyWith(
             fontStyle: FontStyle.italic,
-            color: p.textMuted,
+            color: sub,
           ),
         );
       }
@@ -329,13 +377,13 @@ class ChatBubble extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.shortcut_rounded, size: 14, color: p.textMuted),
+                  Icon(Icons.shortcut_rounded, size: 14, color: sub),
                   const SizedBox(width: HmSpace.xs),
                   Text(
                     'Forwarded',
                     style: text.labelSmall?.copyWith(
                       fontStyle: FontStyle.italic,
-                      color: p.textMuted,
+                      color: sub,
                     ),
                   ),
                 ],
@@ -347,86 +395,26 @@ class ChatBubble extends StatelessWidget {
               child: ChatQuoteBlock(
                 name: m.replyTo!.displayName,
                 snippet: m.replyTo!.snippet,
+                onBubble: mine,
                 onTap: () => onJumpTo(m.replyTo!.id),
               ),
             ),
-          if (m.kind == 'image') _Photo(message: m, onOpen: onOpenImage),
+          if (m.kind == 'image')
+            _Photo(message: m, onOpen: onOpenImage, width: photoWidth),
           if (m.kind == 'share' && m.share != null)
             ChatShareCard(share: m.share!),
           if ((m.body ?? '').isNotEmpty)
             Padding(
               padding: EdgeInsets.only(top: m.kind == 'text' ? 0 : HmSpace.xs),
-              child: Text(m.body!, style: text.bodyLarge),
+              child: Text(
+                m.body!,
+                softWrap: true,
+                style: text.bodyLarge?.copyWith(color: fg),
+              ),
             ),
         ],
       );
     }
-
-    final bubble = Container(
-      key: Key('msg-${m.id}'),
-      constraints: const BoxConstraints(maxWidth: 420),
-      padding: const EdgeInsets.fromLTRB(
-        HmSpace.md,
-        HmSpace.sm,
-        HmSpace.md,
-        HmSpace.xs,
-      ),
-      decoration: BoxDecoration(
-        color: bubbleColor,
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(HmRadius.md),
-          topRight: const Radius.circular(HmRadius.md),
-          bottomLeft: Radius.circular(mine ? HmRadius.md : 4),
-          bottomRight: Radius.circular(mine ? 4 : HmRadius.md),
-        ),
-        border: Border.all(color: p.outline.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!mine && !m.gone)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2),
-              child: Text(
-                m.displayName,
-                style: text.labelMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: p.primary,
-                ),
-              ),
-            ),
-          content(),
-          const SizedBox(height: 2),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (m.starred)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 4),
-                    child: Icon(
-                      Icons.star_rounded,
-                      size: 13,
-                      color: p.gold,
-                      semanticLabel: 'Starred',
-                    ),
-                  ),
-                Text(
-                  messageClock(m.createdAt),
-                  style: text.labelSmall?.copyWith(color: p.textMuted),
-                ),
-                if (mine && !m.gone) ...[
-                  const SizedBox(width: 4),
-                  ChatTicks(tick: m.tick, pending: m.pending),
-                ],
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
 
     final reactions = m.reactions.isEmpty
         ? const SizedBox.shrink()
@@ -470,6 +458,114 @@ class ChatBubble extends StatelessWidget {
             ),
           );
 
+    final row = LayoutBuilder(
+      builder: (context, box) {
+        // 78% of the room the row has, less the picture gutter. Never the full width, at any text size.
+        final maxBubble = (box.maxWidth - gutter) * chatBubbleMaxFraction;
+        final photoWidth = (maxBubble - HmSpace.md * 2).clamp(
+          80.0,
+          chatPhotoMaxWidth,
+        );
+        final bubble = Container(
+          key: Key('msg-${m.id}'),
+          constraints: BoxConstraints(maxWidth: maxBubble),
+          padding: const EdgeInsets.fromLTRB(
+            HmSpace.md,
+            HmSpace.sm,
+            HmSpace.md,
+            HmSpace.xs,
+          ),
+          decoration: BoxDecoration(
+            color: bubbleColor,
+            borderRadius: BorderRadius.only(
+              topLeft: !mine && firstInRun ? tail : radius,
+              topRight: mine && firstInRun ? tail : radius,
+              bottomLeft: radius,
+              bottomRight: radius,
+            ),
+            border: mine
+                ? null
+                : Border.all(color: p.outline.withValues(alpha: 0.4)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (!mine && showSender && firstInRun && !m.gone)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(
+                    m.displayName,
+                    key: Key('sender-${m.id}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w900,
+                      color: p.primaryText,
+                    ),
+                  ),
+                ),
+              content(photoWidth),
+              const SizedBox(height: 2),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Row(
+                  key: Key('meta-${m.id}'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (m.starred)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Icon(
+                          Icons.star_rounded,
+                          size: 13,
+                          color: mine ? p.onPrimary : p.gold,
+                          semanticLabel: 'Starred',
+                        ),
+                      ),
+                    Text(
+                      messageClock(m.createdAt),
+                      style: text.labelSmall?.copyWith(color: sub),
+                    ),
+                    if (mine && !m.gone) ...[
+                      const SizedBox(width: 4),
+                      ChatTicks(
+                        tick: m.tick,
+                        pending: m.pending,
+                        mutedColor: sub,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+        return Row(
+          mainAxisAlignment: mine
+              ? MainAxisAlignment.end
+              : MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!mine && avatar != null)
+              SizedBox(
+                width: _avatarSlot,
+                child: firstInRun && !m.gone
+                    ? Align(alignment: Alignment.topLeft, child: avatar!(m))
+                    : null,
+              ),
+            Column(
+              crossAxisAlignment: mine
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [bubble, reactions],
+            ),
+          ],
+        );
+      },
+    );
+
     return Semantics(
       container: true,
       selected: selected,
@@ -500,20 +596,13 @@ class ChatBubble extends StatelessWidget {
             color: selected
                 ? p.primary.withValues(alpha: 0.14)
                 : Colors.transparent,
-            padding: const EdgeInsets.symmetric(
-              horizontal: HmSpace.md,
-              vertical: 2,
+            padding: EdgeInsets.fromLTRB(
+              HmSpace.md,
+              firstInRun ? chatGapBetweenRuns : chatGapInRun,
+              HmSpace.md,
+              0,
             ),
-            child: Align(
-              alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-              child: Column(
-                crossAxisAlignment: mine
-                    ? CrossAxisAlignment.end
-                    : CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [bubble, reactions],
-              ),
-            ),
+            child: row,
           ),
         ),
       ),
@@ -522,9 +611,14 @@ class ChatBubble extends StatelessWidget {
 }
 
 class _Photo extends StatelessWidget {
-  const _Photo({required this.message, required this.onOpen});
+  const _Photo({
+    required this.message,
+    required this.onOpen,
+    required this.width,
+  });
   final ChatMsg message;
   final void Function(ChatMsg) onOpen;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -537,51 +631,55 @@ class _Photo extends StatelessWidget {
         key: Key('photo-${message.id}'),
         onTap: url == null ? null : () => onOpen(message),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(HmRadius.sm),
-          child: AspectRatio(
-            aspectRatio: 4 / 3,
-            child: url == null
-                ? Container(
-                    color: p.surface2,
-                    alignment: Alignment.center,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.image_not_supported_outlined,
-                          color: p.textMuted,
-                        ),
-                        const SizedBox(height: HmSpace.xs),
-                        Text(
-                          'Photo unavailable right now',
-                          style: Theme.of(
-                            context,
-                          ).textTheme.labelMedium?.copyWith(color: p.textMuted),
-                        ),
-                      ],
-                    ),
-                  )
-                : Image.network(
-                    url,
-                    fit: BoxFit.cover,
-                    loadingBuilder: (c, child, progress) => progress == null
-                        ? child
-                        : Container(
-                            color: p.surface2,
-                            alignment: Alignment.center,
-                            child: const CircularProgressIndicator(
-                              strokeWidth: 2,
-                            ),
-                          ),
-                    errorBuilder: (c, e, s) => Container(
+          borderRadius: BorderRadius.circular(HmRadius.md),
+          child: SizedBox(
+            width: width,
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: url == null
+                  ? Container(
                       color: p.surface2,
                       alignment: Alignment.center,
-                      child: Icon(
-                        Icons.broken_image_outlined,
-                        color: p.textMuted,
+                      padding: const EdgeInsets.all(HmSpace.sm),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.image_not_supported_outlined,
+                            color: p.textMuted,
+                          ),
+                          const SizedBox(height: HmSpace.xs),
+                          Text(
+                            'Photo unavailable right now',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(color: p.textMuted),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Image.network(
+                      url,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (c, child, progress) => progress == null
+                          ? child
+                          : Container(
+                              color: p.surface2,
+                              alignment: Alignment.center,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                              ),
+                            ),
+                      errorBuilder: (c, e, s) => Container(
+                        color: p.surface2,
+                        alignment: Alignment.center,
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: p.textMuted,
+                        ),
                       ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),

@@ -5,81 +5,12 @@ import {
   createChatCipher,
   createDirectMessagesModule,
   parseChatKey,
-  type DirectChatRow,
-  type DirectMemberRow,
-  type DirectMessageRow,
-  type DirectStore,
 } from "../../src/modules/squads/index.js";
+import { id, MemStore } from "./direct-mem-store.js";
 
-const id = (n: number) => `00000000-0000-7000-8000-${String(n).padStart(12, "0")}`;
 const [A, B, C, MINOR] = [id(1), id(2), id(3), id(99)];
 const T0 = new Date(Date.UTC(2026, 11, 4, 6, 0, 0));
 const KEY = randomBytes(32).toString("hex");
-
-class MemStore implements DirectStore {
-  chats: DirectChatRow[] = [];
-  members: DirectMemberRow[] = [];
-  rows: DirectMessageRow[] = [];
-  private n = 100;
-  async chat(i: string) { return this.chats.find((c) => c.id === i) ?? null; }
-  async chatOfPair(a: string, b: string) {
-    const [lo, hi] = a < b ? [a, b] : [b, a];
-    return this.chats.find((c) => c.userLow === lo && c.userHigh === hi) ?? null;
-  }
-  async createChat(low: string, high: string, disappearSeconds: number, at: Date) {
-    const ex = await this.chatOfPair(low, high);
-    if (ex) return ex;
-    const c = { id: id(this.n++), userLow: low, userHigh: high, disappearSeconds, lastMessageAt: null, createdAt: at };
-    this.chats.push(c);
-    for (const u of [low, high]) this.members.push({ chatId: c.id, userId: u, mutedAt: null, clearedAt: null, lastReadAt: null });
-    return c;
-  }
-  async member(chatId: string, userId: string) { return this.members.find((m) => m.chatId === chatId && m.userId === userId) ?? null; }
-  async updateMember(chatId: string, userId: string, patch: Partial<DirectMemberRow>) {
-    Object.assign(this.members.find((m) => m.chatId === chatId && m.userId === userId)!, patch);
-  }
-  async setDisappear(chatId: string, s: number) { this.chats.find((c) => c.id === chatId)!.disappearSeconds = s; }
-  async addMessage(m: Omit<DirectMessageRow, "id" | "hiddenAt">) {
-    const row = { ...m, id: id(this.n++), hiddenAt: null };
-    this.rows.push(row);
-    this.chats.find((c) => c.id === m.chatId)!.lastMessageAt = m.createdAt;
-    return row;
-  }
-  private live(chatId: string, now: Date) {
-    return this.rows.filter((r) => r.chatId === chatId && (!r.expiresAt || r.expiresAt > now)).sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  }
-  async messages(chatId: string, q: { after: Date | null; since: Date | null; now: Date; limit: number }) {
-    return this.live(chatId, q.now)
-      .filter((r) => (!q.after || r.createdAt > q.after) && (!q.since || r.createdAt > q.since))
-      .slice(-q.limit);
-  }
-  async message(i: string) { return this.rows.find((r) => r.id === i) ?? null; }
-  async hide(ids: string[], at: Date) { for (const r of this.rows) if (ids.includes(r.id)) r.hiddenAt = at; }
-  async inbox(userId: string, now: Date) {
-    const out = [];
-    for (const me of this.members.filter((m) => m.userId === userId)) {
-      const chat = this.chats.find((c) => c.id === me.chatId)!;
-      const vis = this.live(chat.id, now).filter((r) => !r.hiddenAt && (!me.clearedAt || r.createdAt > me.clearedAt));
-      const last = vis.at(-1) ?? null;
-      if (!last) continue;
-      out.push({ chat, me, last, unread: vis.filter((r) => r.senderId !== userId && (!me.lastReadAt || r.createdAt > me.lastReadAt)).length });
-    }
-    return out;
-  }
-  async purgeExpired(now: Date, limit: number) {
-    const gone = this.rows.filter((r) => r.expiresAt && r.expiresAt <= now).slice(0, limit);
-    this.rows = this.rows.filter((r) => !gone.includes(r));
-    return gone.length;
-  }
-  async forgetUser(userId: string) {
-    const ids = this.chats.filter((c) => c.userLow === userId || c.userHigh === userId).map((c) => c.id);
-    const n = this.rows.filter((r) => ids.includes(r.chatId)).length;
-    this.rows = this.rows.filter((r) => !ids.includes(r.chatId));
-    this.chats = this.chats.filter((c) => !ids.includes(c.id));
-    this.members = this.members.filter((m) => !ids.includes(m.chatId));
-    return n;
-  }
-}
 
 function setup(o: { follows?: [string, string][]; open?: string[]; restricted?: Record<string, string>; actioned?: string[] } = {}) {
   const store = new MemStore();
@@ -196,7 +127,7 @@ describe("sending and disappearing", () => {
     const s = setup();
     const chat = await s.api.open(A, B);
     await expect(s.api.send(A, chat.chatId, "call me 9876543210")).rejects.toMatchObject({ code: "SQUAD_MESSAGE_BLOCKED" });
-    await expect(s.api.send(A, chat.chatId, "   ")).rejects.toMatchObject({ code: "SQUAD_MESSAGE_BLOCKED" });
+    await expect(s.api.send(A, chat.chatId, "   ")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     const stranger = setup({ follows: [[A, B], [B, A]] });
     const c2 = await stranger.api.open(A, B);
     // B unfollows A: the existing chat can be read but not written to.

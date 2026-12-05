@@ -68,6 +68,10 @@ CREATE TABLE IF NOT EXISTS "Product" (
     "updatedBy" UUID,
     "updatedAt" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
     "razorpayPlanId" TEXT,
+    "razorpayPlans" JSONB NOT NULL DEFAULT '{}',
+    "listPricePaise" INTEGER,
+    "promoLabel" TEXT,
+    "promoEndsAt" TIMESTAMP(3),
 
     CONSTRAINT "Product_pkey" PRIMARY KEY ("id")
 );

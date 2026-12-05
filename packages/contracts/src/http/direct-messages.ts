@@ -1,5 +1,6 @@
 import { z } from "../zod.js";
 import { PostAuthor } from "./feed.js";
+import { ChatReaction } from "./squads.js";
 
 /**
  * Direct messages (r29): one chat per pair of people. Messages are encrypted at rest and disappear after the chat's
@@ -37,31 +38,68 @@ export const DirectChatInbox = z
 
 export const OpenDirectChatBody = z.object({ userId: z.uuid() }).strict().openapi("OpenDirectChatBody");
 
+export const DirectMessageKind = z.enum(["text", "image", "share"]);
+
+export const DirectQuote = z
+  .object({ id: z.uuid(), mine: z.boolean(), snippet: z.string(), kind: DirectMessageKind })
+  .openapi("DirectQuote");
+
+/**
+ * One message. `tick` is only set on my own messages: sent (one tick), delivered (two) or seen (two yellow, only when
+ * both people have read receipts on). `body` and `imageUrl` are null once a message is deleted or hidden by moderation.
+ */
 export const DirectMessageView = z
   .object({
     id: z.uuid(),
     mine: z.boolean(),
-    /** null when a moderator removed it or it cannot be read. */
+    /** null when a moderator removed it, it was deleted for everyone, or it cannot be read. */
     body: z.string().nullable(),
     hidden: z.boolean(),
+    deleted: z.boolean(),
+    kind: DirectMessageKind,
     createdAt: z.iso.datetime(),
     /** When it disappears; null when the chat timer was off. */
     expiresAt: z.iso.datetime().nullable(),
+    tick: z.enum(["sent", "delivered", "seen"]).nullable(),
+    replyTo: DirectQuote.nullable(),
+    forwarded: z.boolean(),
+    reactions: z.array(ChatReaction),
+    starred: z.boolean(),
+    imageUrl: z.string().nullable(),
   })
   .openapi("DirectMessageView");
+
+/** Whether the other person is active now and when they were last seen, as far as both privacy settings allow. */
+export const DirectPresence = z
+  .object({ online: z.boolean(), lastSeenAt: z.iso.datetime().nullable() })
+  .openapi("DirectPresence");
 
 export const DirectMessages = z
   .object({
     items: z.array(DirectMessageView),
+    pinned: DirectMessageView.nullable(),
     muted: z.boolean(),
     disappearSeconds: z.int(),
     person: PostAuthor.nullable(),
+    presence: DirectPresence,
   })
   .openapi("DirectMessages");
 
 export const DirectMessagesQuery = z.object({ after: z.iso.datetime().optional() });
 
-export const SendDirectMessageBody = z.object({ body: z.string().min(1).max(1000) }).strict().openapi("SendDirectMessageBody");
+/** Text, a reply, a forwarded text, or a photo (imageId from the upload step) with an optional caption. */
+export const SendDirectMessageBody = z
+  .object({
+    body: z.string().max(1000),
+    replyToId: z.uuid().optional(),
+    imageId: z.string().min(1).max(80).optional(),
+    forwarded: z.boolean().optional(),
+  })
+  .strict()
+  .refine((b) => b.imageId !== undefined || b.body.trim().length > 0, { message: "A message needs text or a photo.", path: ["body"] })
+  .openapi("SendDirectMessageBody");
+
+export const DirectPinBody = z.object({ messageId: z.uuid().nullable() }).strict().openapi("DirectPinBody");
 
 export const DirectChatSettingsBody = z
   .object({

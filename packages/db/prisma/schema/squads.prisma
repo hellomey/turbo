@@ -126,6 +126,8 @@ model DirectChat {
   disappearSeconds Int       @default(604800)
   lastMessageAt    DateTime?
   createdAt        DateTime  @default(now())
+  /// r32: one pinned message per chat.
+  pinnedMessageId  String?   @db.Uuid
 
   @@unique([userLow, userHigh])
   @@index([userHigh])
@@ -133,11 +135,14 @@ model DirectChat {
 
 /// Per person state of a direct chat: mute, "delete chat" (hides what came before clearedAt) and read position.
 model DirectChatMember {
-  chatId     String    @db.Uuid
-  userId     String    @db.Uuid
-  mutedAt    DateTime?
-  clearedAt  DateTime?
-  lastReadAt DateTime?
+  chatId            String    @db.Uuid
+  userId            String    @db.Uuid
+  mutedAt           DateTime?
+  clearedAt         DateTime?
+  lastReadAt        DateTime?
+  /// r32: ticks. Delivered = fetched the chat; seen = opened it with read receipts on.
+  lastDeliveredAt   DateTime?
+  lastSeenReceiptAt DateTime?
 
   @@id([chatId, userId])
   @@index([userId])
@@ -155,6 +160,12 @@ model DirectMessage {
   createdAt  DateTime  @default(now())
   expiresAt  DateTime?
   hiddenAt   DateTime?
+  /// r32: reply, forward flag, photo path in the private chat-images bucket (direct/<chatId>/<id>.jpg) and delete for everyone.
+  replyToId  String?   @db.Uuid
+  forwarded  Boolean   @default(false)
+  imagePath  String?
+  deletedAt  DateTime?
+  deletedBy  String?   @db.Uuid
 
   @@index([chatId, createdAt])
   @@index([expiresAt])

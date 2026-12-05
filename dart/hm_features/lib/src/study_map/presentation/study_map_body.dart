@@ -105,7 +105,7 @@ class _StudyMapBodyState extends State<StudyMapBody> {
             onTap: () => setState(() => _subject = id),
             child: AnimatedContainer(
               duration: HmMotion.fast,
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 44, maxWidth: 220),
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: HmSpace.lg),
               decoration: BoxDecoration(
@@ -118,6 +118,8 @@ class _StudyMapBodyState extends State<StudyMapBody> {
               ),
               child: Text(
                 label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: text.titleMedium?.copyWith(
                   color: on ? p.onPrimary : p.textMuted,
                   fontWeight: on ? FontWeight.w800 : FontWeight.w600,
@@ -137,7 +139,7 @@ class _StudyMapBodyState extends State<StudyMapBody> {
             HmSpace.xl,
             HmSpace.lg,
             HmSpace.xl,
-            120,
+            96,
           ),
           children: [
             title,
@@ -165,7 +167,11 @@ class _StudyMapBodyState extends State<StudyMapBody> {
             ),
             const SizedBox(height: HmSpace.lg),
             ?widget.header,
-            if (shown.isNotEmpty) LevelStrip(topics: shown),
+            if (shown.isNotEmpty) ...[
+              LampSummary(topics: shown),
+              const SizedBox(height: HmSpace.md),
+              LevelStrip(topics: shown),
+            ],
             if (shown.isEmpty)
               const HmEmptyView(title: 'No topics here yet.')
             else
@@ -177,13 +183,6 @@ class _StudyMapBodyState extends State<StudyMapBody> {
               ),
           ],
         ),
-        if (shown.isNotEmpty)
-          Positioned(
-            left: HmSpace.xl,
-            right: HmSpace.xl,
-            bottom: HmSpace.md,
-            child: LampSummary(topics: shown),
-          ),
       ],
     );
   }
@@ -485,11 +484,15 @@ class _ContinueCard extends StatelessWidget {
     final topic = id == null ? null : _topicById(map, id);
     if (topic == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.only(bottom: HmSpace.lg),
+      padding: const EdgeInsets.only(bottom: HmSpace.md),
       child: HmCard(
         key: const Key('study-continue'),
         onTap: () => onTap(topic),
         semanticLabel: 'Continue where you left off: ${topic.name}',
+        padding: const EdgeInsets.symmetric(
+          horizontal: HmSpace.md,
+          vertical: HmSpace.sm,
+        ),
         child: ExcludeSemantics(
           child: Row(
             children: [
@@ -501,9 +504,15 @@ class _ContinueCard extends StatelessWidget {
                   children: [
                     Text(
                       'Continue where you left off',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
-                    Text(topic.name),
+                    Text(
+                      topic.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -587,7 +596,11 @@ typedef StudyActions = ({
   VoidCallback? onSyllabus,
 });
 
-/// Relight first: the one clear next action (§10.1), then practice, mistakes and the PYQ Vault.
+/// Relight first, then practice, mistakes, the PYQ Vault and the syllabus.
+///
+/// Labels never break inside a word. When the tiles fit in one row at the current text size they share
+/// it; otherwise the row scrolls sideways with tiles that grow with the text. Each label is one line and is
+/// scaled down only as a last resort.
 class StudyActionsRow extends StatelessWidget {
   const StudyActionsRow({
     super.key,
@@ -601,31 +614,73 @@ class StudyActionsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.hm;
-    Widget action(
-      Key key,
-      String label,
-      IconData icon,
-      Color tint,
-      VoidCallback onTap,
-    ) => Expanded(
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final items = <_ActionSpec>[
+      _ActionSpec(
+        const Key('study-relight'),
+        'Relight',
+        Icons.local_fire_department_rounded,
+        context.tint(HmTint.coral),
+        actions.onRelight,
+      ),
+      _ActionSpec(
+        const Key('study-practice'),
+        'Practise',
+        Icons.edit_rounded,
+        context.tint(HmTint.amber),
+        () => actions.onPractice(examCode),
+      ),
+      _ActionSpec(
+        const Key('study-mistakes'),
+        'Mistakes',
+        Icons.replay_rounded,
+        context.tint(HmTint.mint),
+        actions.onMistakes,
+      ),
+      _ActionSpec(
+        const Key('study-pyq'),
+        'PYQ',
+        Icons.inventory_2_rounded,
+        context.tint(HmTint.sky),
+        () => actions.onPyqVault(examCode),
+      ),
+      if (actions.onSyllabus != null)
+        _ActionSpec(
+          const Key('study-syllabus'),
+          'Syllabus',
+          Icons.list_alt_rounded,
+          context.tint(HmTint.cream),
+          actions.onSyllabus!,
+        ),
+    ];
+    Widget tile(_ActionSpec a) => Tooltip(
+      message: a.label,
       child: HmCard(
-        key: key,
-        color: tint,
-        onTap: onTap,
-        semanticLabel: label,
+        key: a.key,
+        color: a.tint,
+        onTap: a.onTap,
+        semanticLabel: a.label,
         padding: const EdgeInsets.symmetric(
           vertical: HmSpace.md,
           horizontal: HmSpace.xs,
         ),
         child: ExcludeSemantics(
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: p.text, size: 26),
+              Icon(a.icon, color: p.text, size: 24),
               const SizedBox(height: HmSpace.xs),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.labelLarge,
+              SizedBox(
+                width: double.infinity,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    a.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
               ),
             ],
           ),
@@ -633,58 +688,56 @@ class StudyActionsRow extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: HmSpace.lg),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          action(
-            const Key('study-relight'),
-            'Relight',
-            Icons.local_fire_department_rounded,
-            context.tint(HmTint.coral),
-            actions.onRelight,
-          ),
-          const SizedBox(width: HmSpace.sm),
-          action(
-            const Key('study-practice'),
-            'Practise',
-            Icons.edit_rounded,
-            context.tint(HmTint.amber),
-            () => actions.onPractice(examCode),
-          ),
-          const SizedBox(width: HmSpace.sm),
-          action(
-            const Key('study-mistakes'),
-            'Mistakes',
-            Icons.replay_rounded,
-            context.tint(HmTint.mint),
-            actions.onMistakes,
-          ),
-          const SizedBox(width: HmSpace.sm),
-          action(
-            const Key('study-pyq'),
-            'PYQ',
-            Icons.inventory_2_rounded,
-            context.tint(HmTint.sky),
-            () => actions.onPyqVault(examCode),
-          ),
-          if (actions.onSyllabus != null) ...[
-            const SizedBox(width: HmSpace.sm),
-            action(
-              const Key('study-syllabus'),
-              'Syllabus',
-              Icons.list_alt_rounded,
-              context.tint(HmTint.cream),
-              actions.onSyllabus!,
+      padding: const EdgeInsets.only(bottom: HmSpace.md),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          const gap = HmSpace.sm;
+          final each = (box.maxWidth - gap * (items.length - 1)) / items.length;
+          // A tile needs room for its longest label ("Mistakes", "Syllabus") at the current text size.
+          if (each >= 70 * scale) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, a) in items.indexed) ...[
+                  if (i > 0) const SizedBox(width: gap),
+                  Expanded(child: tile(a)),
+                ],
+              ],
+            );
+          }
+          final width = (70 * scale).clamp(88.0, 150.0);
+          return SingleChildScrollView(
+            key: const Key('study-actions-scroll'),
+            scrollDirection: Axis.horizontal,
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, a) in items.indexed) ...[
+                    if (i > 0) const SizedBox(width: gap),
+                    SizedBox(width: width, child: tile(a)),
+                  ],
+                ],
+              ),
             ),
-          ],
-        ],
+          );
+        },
       ),
     );
   }
 }
 
+class _ActionSpec {
+  const _ActionSpec(this.key, this.label, this.icon, this.tint, this.onTap);
+  final Key key;
+  final String label;
+  final IconData icon;
+  final Color tint;
+  final VoidCallback onTap;
+}
+
 /// Where the learner is on the path from Basics to Exam practice, and which level comes next.
+/// The level tabs share one size: two columns on a phone, one at large text, name on one line.
 class LevelStrip extends StatelessWidget {
   const LevelStrip({super.key, required this.topics});
   final List<TopicView> topics;
@@ -695,6 +748,7 @@ class LevelStrip extends StatelessWidget {
     if (levels.length < 2) return const SizedBox.shrink();
     final p = context.hm;
     final text = Theme.of(context).textTheme;
+    final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
     final now = levels.indexWhere((l) => !l.done);
     final next = now >= 0 && now + 1 < levels.length ? levels[now + 1] : null;
     return Padding(
@@ -703,23 +757,64 @@ class LevelStrip extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: HmSpace.xs,
-            runSpacing: HmSpace.xs,
-            children: [
-              for (var i = 0; i < levels.length; i++)
-                Chip(
-                  label: Text(
-                    '${topicLevels[levels[i].level]}  ${levels[i].lit}/${levels[i].total}',
-                  ),
-                  backgroundColor: levels[i].done
-                      ? p.primary.withValues(alpha: 0.18)
-                      : null,
-                  side: i == now
-                      ? BorderSide(color: p.primary, width: 2)
-                      : null,
-                ),
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              const gap = HmSpace.sm;
+              final cols = scale > 1.4 ? 1 : 2;
+              final w = (box.maxWidth - gap * (cols - 1)) / cols;
+              return Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (var i = 0; i < levels.length; i++)
+                    SizedBox(
+                      width: w,
+                      child: Semantics(
+                        label:
+                            '${topicLevels[levels[i].level]}, ${levels[i].lit} of ${levels[i].total} lit',
+                        excludeSemantics: true,
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 48),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: HmSpace.md,
+                            vertical: HmSpace.xs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: levels[i].done
+                                ? p.primary.withValues(alpha: 0.18)
+                                : p.surface,
+                            borderRadius: BorderRadius.circular(HmRadius.md),
+                            border: Border.all(
+                              color: i == now ? p.primary : p.outline,
+                              width: i == now ? 2 : 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  topicLevels[levels[i].level] ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.titleSmall,
+                                ),
+                              ),
+                              const SizedBox(width: HmSpace.xs),
+                              Text(
+                                '${levels[i].lit}/${levels[i].total}',
+                                maxLines: 1,
+                                style: text.labelLarge?.copyWith(
+                                  color: p.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           if (next != null)
             Padding(

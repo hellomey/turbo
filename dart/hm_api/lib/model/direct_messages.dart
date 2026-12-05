@@ -14,12 +14,16 @@ class DirectMessages {
   /// Returns a new [DirectMessages] instance.
   DirectMessages({
     this.items = const [],
+    required this.pinned,
     required this.muted,
     required this.disappearSeconds,
     required this.person,
+    required this.presence,
   });
 
   List<DirectMessageView> items;
+
+  DirectMessagesPinned? pinned;
 
   bool muted;
 
@@ -27,30 +31,38 @@ class DirectMessages {
 
   DirectMessagesPerson? person;
 
+  DirectPresence presence;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is DirectMessages &&
     _deepEquality.equals(other.items, items) &&
+    other.pinned == pinned &&
     other.muted == muted &&
     other.disappearSeconds == disappearSeconds &&
-    other.person == person;
+    other.person == person &&
+    other.presence == presence;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (items.hashCode) +
+    (pinned.hashCode) +
     (muted.hashCode) +
     (disappearSeconds.hashCode) +
-    (person.hashCode);
+    (person.hashCode) +
+    (presence.hashCode);
 
   @override
-  String toString() => 'DirectMessages[items=$items, muted=$muted, disappearSeconds=$disappearSeconds, person=$person]';
+  String toString() => 'DirectMessages[items=$items, pinned=$pinned, muted=$muted, disappearSeconds=$disappearSeconds, person=$person, presence=$presence]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'items'] = this.items;
+      json[r'pinned'] = this.pinned;
       json[r'muted'] = this.muted;
       json[r'disappearSeconds'] = this.disappearSeconds;
       json[r'person'] = this.person;
+      json[r'presence'] = this.presence;
     return json;
   }
 
@@ -72,14 +84,17 @@ class DirectMessages {
         assert(json[r'items'] != null, 'Required key "DirectMessages[items]" has a null value in JSON.');
         assert(json[r'muted'] != null, 'Required key "DirectMessages[muted]" has a null value in JSON.');
         assert(json[r'disappearSeconds'] != null, 'Required key "DirectMessages[disappearSeconds]" has a null value in JSON.');
+        assert(json[r'presence'] != null, 'Required key "DirectMessages[presence]" has a null value in JSON.');
         return true;
       }());
 
       return DirectMessages(
         items: DirectMessageView.listFromJson(json[r'items']),
+        pinned: DirectMessagesPinned.fromJson(json[r'pinned']),
         muted: mapValueOfType<bool>(json, r'muted')!,
         disappearSeconds: mapValueOfType<int>(json, r'disappearSeconds')!,
         person: DirectMessagesPerson.fromJson(json[r'person']),
+        presence: DirectPresence.fromJson(json[r'presence'])!,
       );
     }
     return null;
@@ -128,9 +143,11 @@ class DirectMessages {
   /// The list of required keys that must be present in a JSON.
   static const requiredKeys = <String>{
     'items',
+    'pinned',
     'muted',
     'disappearSeconds',
     'person',
+    'presence',
   };
 }
 

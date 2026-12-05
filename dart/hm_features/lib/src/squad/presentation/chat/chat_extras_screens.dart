@@ -252,6 +252,18 @@ class MessageInfoScreen extends ConsumerWidget {
 }
 
 /// Pick up to 5 of my squads and chats to forward messages to.
+Future<List<Map<String, String>>?> pickForwardTargets(
+  BuildContext context,
+  WidgetRef ref,
+) {
+  final api = ref.read(hmApiProvider);
+  return showHmSheet<List<Map<String, String>>>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) => _ForwardSheet(api: api),
+  );
+}
+
 Future<void> showForwardSheet(
   BuildContext context,
   WidgetRef ref, {
@@ -259,11 +271,7 @@ Future<void> showForwardSheet(
 }) async {
   final api = ref.read(hmApiProvider);
   final toast = HmToast.of(context);
-  final picked = await showHmSheet<List<Map<String, String>>>(
-    context: context,
-    isScrollControlled: true,
-    builder: (c) => _ForwardSheet(api: api),
-  );
+  final picked = await pickForwardTargets(context, ref);
   if (picked == null || picked.isEmpty) return;
   try {
     final r = await api.forwardChatMessages(messageIds, picked);

@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**addComment**](FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
+[**addReply**](FeedApi.md#addreply) | **POST** /v1/comments/{commentId}/replies | Reply to a comment or to a reply (it attaches to the top-level comment). @name mentions notify real accounts once.
 [**answerFollowRequest**](FeedApi.md#answerfollowrequest) | **POST** /v1/me/follow-requests/{userId} | Accept (they become my follower) or reject a follow request.
 [**boostOffer**](FeedApi.md#boostoffer) | **GET** /v1/boost/offer | 
 [**boostPost**](FeedApi.md#boostpost) | **POST** /v1/posts/{postId}/boost | 
@@ -27,12 +28,14 @@ Method | HTTP request | Description
 [**getPost**](FeedApi.md#getpost) | **GET** /v1/posts/{postId} | 
 [**getPublicProfile**](FeedApi.md#getpublicprofile) | **GET** /v1/people/{userId} | A learner's public profile: display name, avatar, exam, counts and recent posts.
 [**hideDeskFeedItem**](FeedApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+[**likeComment**](FeedApi.md#likecomment) | **POST** /v1/comments/{commentId}/like | 
 [**likePost**](FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
 [**listComments**](FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
 [**listDeskFeed**](FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 [**listFollowRequests**](FeedApi.md#listfollowrequests) | **GET** /v1/me/follow-requests | People waiting for me to accept their follow (private account), newest first.
 [**listFollowers**](FeedApi.md#listfollowers) | **GET** /v1/people/{userId}/followers | Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.
 [**listFollowing**](FeedApi.md#listfollowing) | **GET** /v1/people/{userId}/following | Who this learner follows, newest first, 20 at a time. Display names only. People under 18 never appear.
+[**listReplies**](FeedApi.md#listreplies) | **GET** /v1/comments/{commentId}/replies | Replies under a top-level comment, oldest first, paged with a cursor. Private accounts' posts only for followers.
 [**listSuggestedPeople**](FeedApi.md#listsuggestedpeople) | **GET** /v1/people/suggested | Suggested accounts: real adult accounts, same exam first, never people I follow. Empty when there is no one to suggest.
 [**mySavedPosts**](FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
 [**putMySocialSettings**](FeedApi.md#putmysocialsettings) | **PUT** /v1/me/social | Change my bio or the private-account and message switches. Only the fields sent change.
@@ -79,6 +82,57 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **postId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **commentBody** | [**CommentBody**](CommentBody.md)|  | [optional] 
+
+### Return type
+
+[**PostComment**](PostComment.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **addReply**
+> PostComment addReply(commentId, idempotencyKey, commentBody)
+
+Reply to a comment or to a reply (it attaches to the top-level comment). @name mentions notify real accounts once.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final commentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final commentBody = CommentBody(); // CommentBody | 
+
+try {
+    final result = api_instance.addReply(commentId, idempotencyKey, commentBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->addReply: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **commentId** | **String**|  | 
  **idempotencyKey** | **String**|  | 
  **commentBody** | [**CommentBody**](CommentBody.md)|  | [optional] 
 
@@ -906,6 +960,57 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **likeComment**
+> CommentLikeState likeComment(commentId, idempotencyKey, toggleBody)
+
+
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final commentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final toggleBody = ToggleBody(); // ToggleBody | 
+
+try {
+    final result = api_instance.likeComment(commentId, idempotencyKey, toggleBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->likeComment: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **commentId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **toggleBody** | [**ToggleBody**](ToggleBody.md)|  | [optional] 
+
+### Return type
+
+[**CommentLikeState**](CommentLikeState.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **likePost**
 > FeedPost likePost(postId, idempotencyKey, toggleBody)
 
@@ -1208,6 +1313,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**PersonPage**](PersonPage.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **listReplies**
+> CommentPage listReplies(commentId)
+
+Replies under a top-level comment, oldest first, paged with a cursor. Private accounts' posts only for followers.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = FeedApi();
+final commentId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.listReplies(commentId);
+    print(result);
+} catch (e) {
+    print('Exception when calling FeedApi->listReplies: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **commentId** | **String**|  | 
+
+### Return type
+
+[**CommentPage**](CommentPage.md)
 
 ### Authorization
 

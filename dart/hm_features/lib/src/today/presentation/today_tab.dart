@@ -363,6 +363,23 @@ class TodayBody extends StatelessWidget {
           ),
         ),
       ],
+      if (onOpenPlan != null && !calm) ...[
+        gap,
+        enter(
+          HmBentoTile(
+            key: const Key('today-open-plan'),
+            semanticLabel: 'Open My Plan, the next 14 days',
+            onTap: onOpenPlan,
+            span: 2,
+            child: const _TileLink(
+              pic: HmPic.meyCalendar,
+              title: 'My Plan',
+              line: 'The next 14 days',
+            ),
+          ),
+        ),
+      ],
+      if (live && !calm) ...[gap, enter(const FlameDashCard())],
       gap,
       enter(
         HmMoreSection(
@@ -381,8 +398,6 @@ class TodayBody extends StatelessWidget {
                 const ChestCard(),
                 gap,
                 AlertTile(onOpen: onOpenAlerts),
-                gap,
-                const FlameDashCard(),
                 if (onStartItem != null) const WeeklyGoalsCard(),
                 gap,
               ],
@@ -435,7 +450,7 @@ class TodayBody extends StatelessWidget {
             HmSpace.xl,
             HmSpace.lg,
             HmSpace.xl,
-            HmSpace.xxl,
+            96,
           ),
           children: children,
         ),
@@ -509,37 +524,35 @@ class TodayBody extends StatelessWidget {
       final item = t.todayCard!;
       final lesson = item.kind == PlanItemKindView.lesson;
       if (item.canMark) {
-        return HmBentoHero(
+        return HmCompactHero(
           key: const Key('today-card'),
           eyebrow: lesson ? 'Your next lamp' : 'Your next step',
           title: item.title,
           message:
               '${item.minutes} min ${PlanCopy.kind(item.kind).toLowerCase()}',
           pic: HmPic.meyHoldLamp,
-          actionKey: const Key('today-card-start'),
-          actionLabel: 'Start',
-          onAction: onStartItem == null ? null : () => onStartItem!(item),
-          footer: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (n?.quick case final quick? when onOpenNext != null)
-                HmSecondaryButton(
-                  key: const Key('today-next-quick'),
-                  label: '2-minute session',
-                  semanticLabel:
-                      '2-minute session: ${quick.title}. ${quick.reason}',
-                  icon: Icons.bolt_rounded,
-                  onPressed: () => onOpenNext!(quick),
-                ),
-              if (onMarkDone != null)
-                HmGhostButton(
-                  key: const Key('today-card-done'),
-                  label: 'Mark as done',
-                  semanticLabel: 'Mark ${item.title} as done',
-                  onPressed: () => onMarkDone!(item),
-                ),
-            ],
-          ),
+          primaryKey: const Key('today-card-start'),
+          primaryLabel: 'Start',
+          primaryIcon: Icons.play_arrow_rounded,
+          onPrimary: onStartItem == null ? null : () => onStartItem!(item),
+          actions: [
+            if (n?.quick case final quick? when onOpenNext != null)
+              HmGhostButton(
+                key: const Key('today-next-quick'),
+                label: '2-minute session',
+                semanticLabel:
+                    '2-minute session: ${quick.title}. ${quick.reason}',
+                icon: Icons.bolt_rounded,
+                onPressed: () => onOpenNext!(quick),
+              ),
+            if (onMarkDone != null)
+              HmGhostButton(
+                key: const Key('today-card-done'),
+                label: 'Mark as done',
+                semanticLabel: 'Mark ${item.title} as done',
+                onPressed: () => onMarkDone!(item),
+              ),
+          ],
         );
       }
       return HmBentoHero(
@@ -621,35 +634,7 @@ class TodayBody extends StatelessWidget {
   );
 
   List<HmBentoTile> _links(BuildContext context) {
-    final t = today?.value;
-    final nextHero = next?.value;
-    final mapIsHero = _nextIsHero
-        ? nextHero!.primary.kind == NextActionKind.map
-        : t == null ||
-              (t.hasPlan ? t.todayCard?.canMark != true : onSetUpPlan == null);
     return [
-      if (!mapIsHero)
-        HmBentoTile(
-          key: const Key('today-open-map'),
-          semanticLabel: 'Open the Study Map',
-          onTap: onOpenStudyMap,
-          child: const _TileLink(
-            pic: HmPic.lampLit,
-            title: 'Study Map',
-            line: 'Every topic is a lamp',
-          ),
-        ),
-      if (onOpenPlan != null && !calm)
-        HmBentoTile(
-          key: const Key('today-open-plan'),
-          semanticLabel: 'Open My Plan, the next 14 days',
-          onTap: onOpenPlan,
-          child: const _TileLink(
-            pic: HmPic.meyCalendar,
-            title: 'My Plan',
-            line: 'The next 14 days',
-          ),
-        ),
       if (onOpenPapers != null)
         HmBentoTile(
           key: const Key('today-open-papers'),

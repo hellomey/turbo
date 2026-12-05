@@ -270,10 +270,11 @@ export class PrismaFeedStore implements FeedStore {
       .map((r, i) => ({ ...r, createdAt: marks[i]?.createdAt ?? r.createdAt }));
   }
 
-  async addComment(c: { postId: string; authorId: string; body: string; createdAt: Date }) {
+  async addComment(c: { postId: string; authorId: string; body: string; createdAt: Date; parentCommentId?: string | null; replyToUserId?: string | null }) {
     return this.prisma.$transaction(async (tx) => {
       const row = await tx.postComment.create({ data: c });
       await tx.post.update({ where: { id: c.postId }, data: { commentCount: { increment: 1 } } });
+      if (c.parentCommentId) await tx.postComment.update({ where: { id: c.parentCommentId }, data: { replyCount: { increment: 1 } } });
       return row as CommentRow;
     });
   }
@@ -283,6 +284,19 @@ export class PrismaFeedStore implements FeedStore {
     return (await this.prisma.postComment.findMany({
       where: {
         postId,
+        parentCommentId: null,
+        hiddenAt: null,
+        ...(after ? { OR: [{ createdAt: { gt: after.at } }, { createdAt: after.at, id: { gt: after.id } }] } : {}),
+      },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: limit,
+    })) as CommentRow[];
+  }
+
+  async replies(parentCommentId: string, after: Cursor | null, limit: number) {
+    return (await this.prisma.postComment.findMany({
+      where: {
+        parentCommentId,
         hiddenAt: null,
         ...(after ? { OR: [{ createdAt: { gt: after.at } }, { createdAt: after.at, id: { gt: after.id } }] } : {}),
       },
@@ -296,8 +310,38 @@ export class PrismaFeedStore implements FeedStore {
   }
 
   async hideComment(id: string, at: Date) {
-    const c = await this.prisma.postComment.update({ where: { id }, data: { hiddenAt: at } });
-    await this.prisma.post.updateMany({ where: { id: c.postId, commentCount: { gt: 0 } }, data: { commentCount: { decrement: 1 } } });
+    await this.prisma.$transaction(async (tx) => {
+      const c = await tx.postComment.update({ where: { id }, data: { hiddenAt: at } });
+      let gone = 1;
+      if (c.parentCommentId) {
+        await tx.postComment.updateMany({ where: { id: c.parentCommentId, replyCount: { gt: 0 } }, data: { replyCount: { decrement: 1 } } });
+      } else {
+        // The thread goes with its top-level comment: its live replies leave the post's count too.
+        const r = await tx.postComment.updateMany({ where: { parentCommentId: id, hiddenAt: null }, data: { hiddenAt: at } });
+        gone += r.count;
+      }
+      const post = await tx.post.findUnique({ where: { id: c.postId }, select: { commentCount: true } });
+      if (post) await tx.post.update({ where: { id: c.postId }, data: { commentCount: Math.max(0, post.commentCount - gone) } });
+    });
+  }
+
+  async setCommentLike(commentId: string, userId: string, on: boolean) {
+    return this.prisma.$transaction(async (tx) => {
+      const r = on
+        ? await tx.postCommentLike.createMany({ data: [{ commentId, userId }], skipDuplicates: true })
+        : await tx.postCommentLike.deleteMany({ where: { commentId, userId } });
+      if (r.count > 0) {
+        if (on) await tx.postComment.update({ where: { id: commentId }, data: { likeCount: { increment: 1 } } });
+        else await tx.postComment.updateMany({ where: { id: commentId, likeCount: { gt: 0 } }, data: { likeCount: { decrement: 1 } } });
+      }
+      return r.count > 0;
+    });
+  }
+
+  async likedComments(userId: string, commentIds: string[]) {
+    if (!commentIds.length) return new Set<string>();
+    const rows = await this.prisma.postCommentLike.findMany({ where: { userId, commentId: { in: commentIds } }, select: { commentId: true } });
+    return new Set(rows.map((r) => r.commentId));
   }
 
   async follow(followerId: string, followeeId: string) {

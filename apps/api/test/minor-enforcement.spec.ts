@@ -18,8 +18,8 @@ async function call(operationId: string, auth: AuthContext) {
 }
 
 const expected: Record<string, string[]> = {
-  "feed: no posting, commenting, reposting, sharing, liking or following": ["createPost", "sharePost", "repost", "addComment", "likePost", "followPerson"],
-  "no direct messages (r29)": ["listDirectChats", "openDirectChat", "listDirectMessages", "sendDirectMessage", "markDirectChatRead", "updateDirectChat", "deleteDirectChat", "reportDirectMessage"],
+  "no direct messages (r29)": ["listDirectChats", "openDirectChat", "listDirectMessages", "sendDirectMessage", "markDirectChatRead", "updateDirectChat", "deleteDirectChat", "reportDirectMessage", "createDirectChatImageUpload", "pinDirectMessage", "reactToDirectMessage", "starDirectMessage", "deleteDirectMessage"],
+  "feed: no posting, commenting, reposting, sharing, liking or following": ["createPost", "sharePost", "repost", "addComment", "addReply", "likeComment", "likePost", "followPerson"],
   "no suggested accounts, privacy switches or follow requests (r29)": ["listSuggestedPeople", "getMySocialSettings", "putMySocialSettings", "listFollowRequests", "getFollowRequestCount", "answerFollowRequest"],
   "no search by name": ["search"],
   "no public profile": ["getPublicProfile"],
@@ -42,6 +42,17 @@ describe("minor restrictions are enforced by PlatformGuard", () => {
       });
     }
   }
+
+  it("every direct chat write route needs an Idempotency-Key and a per-user rate limit (r32)", () => {
+    const writes = routes.filter((r) => r.path.startsWith("/v1/chats/direct") && r.method !== "get");
+    expect(writes.length).toBeGreaterThanOrEqual(10);
+    for (const r of writes) {
+      expect(r.idempotent, r.operationId).toBe(true);
+      expect(r.auth, r.operationId).toBe("user");
+      expect(r.rateLimit?.some((l) => l.scope === "user"), r.operationId).toBe(true);
+      expect(isMinorBlocked(r.operationId), r.operationId).toBe(true);
+    }
+  });
 
   it("every blocked operation exists in the contract (a rename cannot silently drop a restriction)", () => {
     const ids = new Set(routes.map((r) => r.operationId));

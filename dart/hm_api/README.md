@@ -97,6 +97,7 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**createInvoiceLink**](doc//BillingApi.md#createinvoicelink) | **POST** /v1/me/invoices/{id}/link | A 10 minute signed link to the printable receipt page, so the phone's browser can open it (print or save as PDF there).
 *BillingApi* | [**createOrder**](doc//BillingApi.md#createorder) | **POST** /v1/billing/orders | Creates a Razorpay order for one product. The amount comes from the server's catalogue, never the app.
 *BillingApi* | [**createSubscription**](doc//BillingApi.md#createsubscription) | **POST** /v1/billing/subscriptions | Starts an auto-renewing plan (Razorpay subscription; UPI Autopay or card mandate). The amount is the server's price. Returns the Checkout parameters and the mandate terms to show first. One live subscription per kind.
+*BillingApi* | [**endDeskProductPromo**](doc//BillingApi.md#enddeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo/end | End a promo now: the product returns to its list price. Role ADMIN. Audited.
 *BillingApi* | [**exportFinancePayments**](doc//BillingApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
 *BillingApi* | [**getFinanceAttention**](doc//BillingApi.md#getfinanceattention) | **GET** /v1/desk/finance/attention | Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
 *BillingApi* | [**getFinancePayment**](doc//BillingApi.md#getfinancepayment) | **GET** /v1/desk/finance/payments/{purchaseId} | One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
@@ -113,6 +114,7 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
 *BillingApi* | [**refundFinancePayment**](doc//BillingApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
 *BillingApi* | [**requestSelfRefund**](doc//BillingApi.md#requestselfrefund) | **POST** /v1/me/purchases/{id}/refund | Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+*BillingApi* | [**setDeskProductPromo**](doc//BillingApi.md#setdeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo | Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
 *BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
 *BillingApi* | [**verifyPlayPurchase**](doc//BillingApi.md#verifyplaypurchase) | **POST** /v1/billing/play/verify | Play Store build only: checks a Google Play purchase token with Google and grants the one-time product once. The token must carry this account's id. Off (PAYMENTS_NOT_SET_UP) until the founder turns on Play Billing.
@@ -212,6 +214,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**deskSparksOverview**](doc//DeskApi.md#desksparksoverview) | **GET** /v1/desk/sparks/overview | Read-only Sparks totals: sold, spent, reversed, outstanding, and the items bought with Sparks. Role FINANCE or ADMIN.
 *DeskApi* | [**discardAlertDraft**](doc//DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *DeskApi* | [**draftDeskLesson**](doc//DeskApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
+*DeskApi* | [**endDeskProductPromo**](doc//DeskApi.md#enddeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo/end | End a promo now: the product returns to its list price. Role ADMIN. Audited.
 *DeskApi* | [**enrollDeskTotp**](doc//DeskApi.md#enrolldesktotp) | **POST** /v1/auth/desk/totp/enroll | First Desk sign-in: create the authenticator secret for this staff/partner account.
 *DeskApi* | [**exportAudit**](doc//DeskApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 *DeskApi* | [**exportDeskBatchProgress**](doc//DeskApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
@@ -297,6 +300,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**searchAudit**](doc//DeskApi.md#searchaudit) | **GET** /v1/desk/admin/audit | Audit log, newest first. Read-only. Role ADMIN.
 *DeskApi* | [**sentAlerts**](doc//DeskApi.md#sentalerts) | **GET** /v1/desk/ops/alerts | Exam Alerts already sent, newest first. Role OPS or ADMIN.
 *DeskApi* | [**setDeskPaperSourceEnabled**](doc//DeskApi.md#setdeskpapersourceenabled) | **POST** /v1/desk/paper-sources/{id}/enabled | Turn a source on or off. Role OPS or ADMIN. Audited.
+*DeskApi* | [**setDeskProductPromo**](doc//DeskApi.md#setdeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo | Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
 *DeskApi* | [**setFlag**](doc//DeskApi.md#setflag) | **POST** /v1/desk/ops/flags | Turn a flag on or off. Money flags are refused. Role ADMIN. Audited.
 *DeskApi* | [**setPaperStatus**](doc//DeskApi.md#setpaperstatus) | **POST** /v1/desk/papers/{paperId}/status | Publish or hide a paper. Role OPS or ADMIN. Audited.
 *DeskApi* | [**setReportStatus**](doc//DeskApi.md#setreportstatus) | **POST** /v1/desk/review/reports/{reportId}/status | Mark a report triaged, fixed or not a mistake. Role REVIEWER or ADMIN. Audited.
@@ -381,6 +385,7 @@ Class | Method | HTTP request | Description
 *ExpoApi* | [**submitExpoChallenge**](doc//ExpoApi.md#submitexpochallenge) | **POST** /v1/expo/challenge/{challengeId}/submit | Grade once on the server. A clean pass completes checklist step 1; the sticker code also needs a feed post (D-2026-11-30-10).
 *ExpoApi* | [**updateSeasonChallenge**](doc//ExpoApi.md#updateseasonchallenge) | **POST** /v1/desk/challenges/{challengeId} | Change a challenge's settings. An archived challenge is locked; a live one keeps its code prefix. Role OPS or ADMIN. Audited with before and after.
 *FeedApi* | [**addComment**](doc//FeedApi.md#addcomment) | **POST** /v1/posts/{postId}/comments | 
+*FeedApi* | [**addReply**](doc//FeedApi.md#addreply) | **POST** /v1/comments/{commentId}/replies | Reply to a comment or to a reply (it attaches to the top-level comment). @name mentions notify real accounts once.
 *FeedApi* | [**answerFollowRequest**](doc//FeedApi.md#answerfollowrequest) | **POST** /v1/me/follow-requests/{userId} | Accept (they become my follower) or reject a follow request.
 *FeedApi* | [**boostOffer**](doc//FeedApi.md#boostoffer) | **GET** /v1/boost/offer | 
 *FeedApi* | [**boostPost**](doc//FeedApi.md#boostpost) | **POST** /v1/posts/{postId}/boost | 
@@ -398,12 +403,14 @@ Class | Method | HTTP request | Description
 *FeedApi* | [**getPost**](doc//FeedApi.md#getpost) | **GET** /v1/posts/{postId} | 
 *FeedApi* | [**getPublicProfile**](doc//FeedApi.md#getpublicprofile) | **GET** /v1/people/{userId} | A learner's public profile: display name, avatar, exam, counts and recent posts.
 *FeedApi* | [**hideDeskFeedItem**](doc//FeedApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
+*FeedApi* | [**likeComment**](doc//FeedApi.md#likecomment) | **POST** /v1/comments/{commentId}/like | 
 *FeedApi* | [**likePost**](doc//FeedApi.md#likepost) | **POST** /v1/posts/{postId}/like | 
 *FeedApi* | [**listComments**](doc//FeedApi.md#listcomments) | **GET** /v1/posts/{postId}/comments | 
 *FeedApi* | [**listDeskFeed**](doc//FeedApi.md#listdeskfeed) | **GET** /v1/desk/feed | Desk Feed (plan v2 Phase 4): newest learner posts, read-only, display names only, with whether a moderator hid each. Role MODERATOR or ADMIN.
 *FeedApi* | [**listFollowRequests**](doc//FeedApi.md#listfollowrequests) | **GET** /v1/me/follow-requests | People waiting for me to accept their follow (private account), newest first.
 *FeedApi* | [**listFollowers**](doc//FeedApi.md#listfollowers) | **GET** /v1/people/{userId}/followers | Who follows this learner, newest first, 20 at a time. Display names only. People under 18 never appear.
 *FeedApi* | [**listFollowing**](doc//FeedApi.md#listfollowing) | **GET** /v1/people/{userId}/following | Who this learner follows, newest first, 20 at a time. Display names only. People under 18 never appear.
+*FeedApi* | [**listReplies**](doc//FeedApi.md#listreplies) | **GET** /v1/comments/{commentId}/replies | Replies under a top-level comment, oldest first, paged with a cursor. Private accounts' posts only for followers.
 *FeedApi* | [**listSuggestedPeople**](doc//FeedApi.md#listsuggestedpeople) | **GET** /v1/people/suggested | Suggested accounts: real adult accounts, same exam first, never people I follow. Empty when there is no one to suggest.
 *FeedApi* | [**mySavedPosts**](doc//FeedApi.md#mysavedposts) | **GET** /v1/me/saved-posts | 
 *FeedApi* | [**putMySocialSettings**](doc//FeedApi.md#putmysocialsettings) | **PUT** /v1/me/social | Change my bio or the private-account and message switches. Only the fields sent change.
@@ -488,13 +495,18 @@ Class | Method | HTTP request | Description
 *MasteryApi* | [**startTopicCheck**](doc//MasteryApi.md#starttopiccheck) | **POST** /v1/topics/{topicId}/checks | Start a Lit / recall / relight / Gold check. The server picks the questions and sets any deadline.
 *MasteryApi* | [**submitTopicCheck**](doc//MasteryApi.md#submittopiccheck) | **POST** /v1/checks/{checkId}/submit | Grade a check on the server and move the rings. Late Gold answers are not counted.
 *MasteryApi* | [**syncStudyActions**](doc//MasteryApi.md#syncstudyactions) | **POST** /v1/sync/study-actions | Offline outbox batch (§39). Each clientActionId is accepted once; returns authoritative lamp states.
+*MessagesApi* | [**createDirectChatImageUpload**](doc//MessagesApi.md#createdirectchatimageupload) | **POST** /v1/chats/direct/{chatId}/images | A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.
 *MessagesApi* | [**deleteDirectChat**](doc//MessagesApi.md#deletedirectchat) | **DELETE** /v1/chats/direct/{chatId} | Delete the chat for me. The other person keeps their copy; a new message from them brings the chat back.
+*MessagesApi* | [**deleteDirectMessage**](doc//MessagesApi.md#deletedirectmessage) | **POST** /v1/chats/direct/messages/{messageId}/delete | Delete for me, or for everyone (the sender, within 48 hours; CHAT_DELETE_EXPIRED after that).
 *MessagesApi* | [**listDirectChats**](doc//MessagesApi.md#listdirectchats) | **GET** /v1/chats/direct | My one-to-one chats with something to show: last message and unread count each, newest first. Polled about once a minute.
 *MessagesApi* | [**listDirectMessages**](doc//MessagesApi.md#listdirectmessages) | **GET** /v1/chats/direct/{chatId}/messages | The newest 50 messages that have not disappeared, oldest first; `after` returns only newer ones.
 *MessagesApi* | [**markDirectChatRead**](doc//MessagesApi.md#markdirectchatread) | **POST** /v1/chats/direct/{chatId}/read | Mark this chat read up to now (when it is opened).
 *MessagesApi* | [**openDirectChat**](doc//MessagesApi.md#opendirectchat) | **POST** /v1/chats/direct | Open (or start) my chat with one person. Allowed between people who follow each other, or when they allow messages from anyone (DM_NOT_ALLOWED otherwise).
+*MessagesApi* | [**pinDirectMessage**](doc//MessagesApi.md#pindirectmessage) | **POST** /v1/chats/direct/{chatId}/pin | Pin one message of this chat, or clear the pin with null. Either person may pin.
+*MessagesApi* | [**reactToDirectMessage**](doc//MessagesApi.md#reacttodirectmessage) | **POST** /v1/chats/direct/messages/{messageId}/react | React with an emoji. The same emoji again, or null, takes it back.
 *MessagesApi* | [**reportDirectMessage**](doc//MessagesApi.md#reportdirectmessage) | **POST** /v1/chats/direct/messages/{messageId}/report | Report a message to the moderators. They receive the stored text and a few messages around it.
-*MessagesApi* | [**sendDirectMessage**](doc//MessagesApi.md#senddirectmessage) | **POST** /v1/chats/direct/{chatId}/messages | Send a message. Same text rules as squad chat (no phone numbers, links, emails or handles). Stored encrypted; it disappears after the chat timer.
+*MessagesApi* | [**sendDirectMessage**](doc//MessagesApi.md#senddirectmessage) | **POST** /v1/chats/direct/{chatId}/messages | Send a message, a reply, a forwarded text or a photo with an optional caption. Same text rules as squad chat (no phone numbers, links, emails or handles), also on a caption. Stored encrypted; it disappears after the chat timer.
+*MessagesApi* | [**starDirectMessage**](doc//MessagesApi.md#stardirectmessage) | **POST** /v1/chats/direct/messages/{messageId}/star | Star or unstar a message. Stars are private to me.
 *MessagesApi* | [**updateDirectChat**](doc//MessagesApi.md#updatedirectchat) | **POST** /v1/chats/direct/{chatId}/settings | Mute the chat, or set when new messages disappear: off, 24 hours or 7 days. The timer applies to messages sent from now on.
 *ModerationApi* | [**appealSanction**](doc//ModerationApi.md#appealsanction) | **POST** /v1/me/sanctions/{sanctionId}/appeal | Appeal a warning or limit once. Another moderator decides.
 *ModerationApi* | [**bulkDeskFeed**](doc//ModerationApi.md#bulkdeskfeed) | **POST** /v1/desk/feed/bulk | Hide or restore up to 100 posts. Hiding needs a community-guideline reason. Role MODERATOR or ADMIN. Audited.
@@ -734,6 +746,7 @@ Class | Method | HTTP request | Description
  - [ClaimReferralResult](doc//ClaimReferralResult.md)
  - [ClientKind](doc//ClientKind.md)
  - [CommentBody](doc//CommentBody.md)
+ - [CommentLikeState](doc//CommentLikeState.md)
  - [CommentPage](doc//CommentPage.md)
  - [Community](doc//Community.md)
  - [ConceptDrill](doc//ConceptDrill.md)
@@ -886,6 +899,10 @@ Class | Method | HTTP request | Description
  - [DirectMessageView](doc//DirectMessageView.md)
  - [DirectMessages](doc//DirectMessages.md)
  - [DirectMessagesPerson](doc//DirectMessagesPerson.md)
+ - [DirectMessagesPinned](doc//DirectMessagesPinned.md)
+ - [DirectPinBody](doc//DirectPinBody.md)
+ - [DirectPresence](doc//DirectPresence.md)
+ - [DirectQuote](doc//DirectQuote.md)
  - [DistractingApp](doc//DistractingApp.md)
  - [DistractingAppList](doc//DistractingAppList.md)
  - [DistractingAppRemoved](doc//DistractingAppRemoved.md)
@@ -1203,6 +1220,7 @@ Class | Method | HTTP request | Description
  - [PostAuthor](doc//PostAuthor.md)
  - [PostChatBody](doc//PostChatBody.md)
  - [PostComment](doc//PostComment.md)
+ - [PostCommentReplyTo](doc//PostCommentReplyTo.md)
  - [PostImage](doc//PostImage.md)
  - [PostUploadBody](doc//PostUploadBody.md)
  - [PostUploadTicket](doc//PostUploadTicket.md)
@@ -1217,6 +1235,7 @@ Class | Method | HTTP request | Description
  - [PracticeUsage](doc//PracticeUsage.md)
  - [Product](doc//Product.md)
  - [ProductList](doc//ProductList.md)
+ - [ProductPromo](doc//ProductPromo.md)
  - [ProfileAnswers](doc//ProfileAnswers.md)
  - [PublicProfile](doc//PublicProfile.md)
  - [PurchaseView](doc//PurchaseView.md)
@@ -1339,6 +1358,7 @@ Class | Method | HTTP request | Description
  - [SessionGranted](doc//SessionGranted.md)
  - [SetFlagBody](doc//SetFlagBody.md)
  - [SetPasswordBody](doc//SetPasswordBody.md)
+ - [SetPromoBody](doc//SetPromoBody.md)
  - [SetRolePermissionsBody](doc//SetRolePermissionsBody.md)
  - [SetSettingBody](doc//SetSettingBody.md)
  - [SetSquadAdminBody](doc//SetSquadAdminBody.md)

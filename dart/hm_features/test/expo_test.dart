@@ -305,7 +305,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('1 of 2 done'), findsOneWidget);
-    expect(find.text('Post about it'), findsOneWidget);
+    expect(find.text('Post'), findsOneWidget);
     await tester.tap(find.byKey(const Key('today-expo-hero')));
     await tester.pumpAndSettle();
     expect(

@@ -18,6 +18,13 @@ class PostComment {
     required this.author,
     required this.isMine,
     required this.createdAt,
+    required this.parentCommentId,
+    required this.replyTo,
+    required this.replyCount,
+    required this.likeCount,
+    required this.likedByMe,
+    required this.isPostAuthor,
+    required this.canDelete,
   });
 
   String id;
@@ -30,13 +37,36 @@ class PostComment {
 
   DateTime createdAt;
 
+  String? parentCommentId;
+
+  PostCommentReplyTo? replyTo;
+
+  /// Minimum value: 0
+  int replyCount;
+
+  /// Minimum value: 0
+  int likeCount;
+
+  bool likedByMe;
+
+  bool isPostAuthor;
+
+  bool canDelete;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is PostComment &&
     other.id == id &&
     other.body == body &&
     other.author == author &&
     other.isMine == isMine &&
-    other.createdAt == createdAt;
+    other.createdAt == createdAt &&
+    other.parentCommentId == parentCommentId &&
+    other.replyTo == replyTo &&
+    other.replyCount == replyCount &&
+    other.likeCount == likeCount &&
+    other.likedByMe == likedByMe &&
+    other.isPostAuthor == isPostAuthor &&
+    other.canDelete == canDelete;
 
   @override
   int get hashCode =>
@@ -45,10 +75,17 @@ class PostComment {
     (body.hashCode) +
     (author.hashCode) +
     (isMine.hashCode) +
-    (createdAt.hashCode);
+    (createdAt.hashCode) +
+    (parentCommentId == null ? 0 : parentCommentId!.hashCode) +
+    (replyTo.hashCode) +
+    (replyCount.hashCode) +
+    (likeCount.hashCode) +
+    (likedByMe.hashCode) +
+    (isPostAuthor.hashCode) +
+    (canDelete.hashCode);
 
   @override
-  String toString() => 'PostComment[id=$id, body=$body, author=$author, isMine=$isMine, createdAt=$createdAt]';
+  String toString() => 'PostComment[id=$id, body=$body, author=$author, isMine=$isMine, createdAt=$createdAt, parentCommentId=$parentCommentId, replyTo=$replyTo, replyCount=$replyCount, likeCount=$likeCount, likedByMe=$likedByMe, isPostAuthor=$isPostAuthor, canDelete=$canDelete]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -57,6 +94,17 @@ class PostComment {
       json[r'author'] = this.author;
       json[r'isMine'] = this.isMine;
       json[r'createdAt'] = this.createdAt.toUtc().toIso8601String();
+    if (this.parentCommentId != null) {
+      json[r'parentCommentId'] = this.parentCommentId;
+    } else {
+      json[r'parentCommentId'] = null;
+    }
+      json[r'replyTo'] = this.replyTo;
+      json[r'replyCount'] = this.replyCount;
+      json[r'likeCount'] = this.likeCount;
+      json[r'likedByMe'] = this.likedByMe;
+      json[r'isPostAuthor'] = this.isPostAuthor;
+      json[r'canDelete'] = this.canDelete;
     return json;
   }
 
@@ -80,6 +128,11 @@ class PostComment {
         assert(json[r'author'] != null, 'Required key "PostComment[author]" has a null value in JSON.');
         assert(json[r'isMine'] != null, 'Required key "PostComment[isMine]" has a null value in JSON.');
         assert(json[r'createdAt'] != null, 'Required key "PostComment[createdAt]" has a null value in JSON.');
+        assert(json[r'replyCount'] != null, 'Required key "PostComment[replyCount]" has a null value in JSON.');
+        assert(json[r'likeCount'] != null, 'Required key "PostComment[likeCount]" has a null value in JSON.');
+        assert(json[r'likedByMe'] != null, 'Required key "PostComment[likedByMe]" has a null value in JSON.');
+        assert(json[r'isPostAuthor'] != null, 'Required key "PostComment[isPostAuthor]" has a null value in JSON.');
+        assert(json[r'canDelete'] != null, 'Required key "PostComment[canDelete]" has a null value in JSON.');
         return true;
       }());
 
@@ -89,6 +142,13 @@ class PostComment {
         author: PostAuthor.fromJson(json[r'author'])!,
         isMine: mapValueOfType<bool>(json, r'isMine')!,
         createdAt: mapDateTime(json, r'createdAt', r'')!,
+        parentCommentId: mapValueOfType<String>(json, r'parentCommentId'),
+        replyTo: PostCommentReplyTo.fromJson(json[r'replyTo']),
+        replyCount: mapValueOfType<int>(json, r'replyCount')!,
+        likeCount: mapValueOfType<int>(json, r'likeCount')!,
+        likedByMe: mapValueOfType<bool>(json, r'likedByMe')!,
+        isPostAuthor: mapValueOfType<bool>(json, r'isPostAuthor')!,
+        canDelete: mapValueOfType<bool>(json, r'canDelete')!,
       );
     }
     return null;
@@ -141,6 +201,13 @@ class PostComment {
     'author',
     'isMine',
     'createdAt',
+    'parentCommentId',
+    'replyTo',
+    'replyCount',
+    'likeCount',
+    'likedByMe',
+    'isPostAuthor',
+    'canDelete',
   };
 }
 

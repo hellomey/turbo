@@ -28,6 +28,22 @@ export const Product = z
     badge: z.string().nullable(),
     /** True for auto-renewing plans (UPI Autopay or card): buy with POST /v1/billing/subscriptions, not an order. */
     recurring: z.boolean(),
+    /** Price per month for a plan with a period, from the price charged now; null for one-time products. */
+    perMonthPaise: z.int().nullable(),
+    /**
+     * Present only while a real promo runs (set in Desk Finance). `pricePaise` is then the promo price. Every number is
+     * from the two stored prices; the client never invents a discount or a timer. Null means show the price alone.
+     */
+    promo: z
+      .object({
+        listPricePaise: z.int(),
+        percentOff: z.int(),
+        label: z.string().nullable(),
+        /** When the promo ends; null when it has no end time. */
+        endsAt: z.iso.datetime().nullable(),
+        listPerMonthPaise: z.int().nullable(),
+      })
+      .nullable(),
   })
   .openapi("Product");
 
@@ -39,6 +55,8 @@ export const ProductList = z
     priceNote: z.string(),
     /** What Pro gives, one short line each (setting `billing.pro_features`). */
     proFeatures: z.array(z.string()),
+    /** Server time, for counting down to a promo end against the real clock. */
+    serverNow: z.iso.datetime(),
     /** False until the founder turns on live payments (`billing.live`); test payments still work in test mode. */
     live: z.boolean(),
   })
@@ -181,6 +199,12 @@ export const DeskProduct = Product.extend({
   updatedAt: z.iso.datetime().nullable(),
   /** Razorpay plan of a recurring product, created on first sale; null until then or after a price change. */
   razorpayPlanId: z.string().nullable(),
+  /** `pricePaise` here is the stored current price; this is what is charged now (the list price once a promo has ended). */
+  effectivePricePaise: z.int(),
+  listPricePaise: z.int().nullable(),
+  promoLabel: z.string().nullable(),
+  promoEndsAt: z.iso.datetime().nullable(),
+  promoActive: z.boolean(),
 }).openapi("DeskProduct");
 
 export const DeskProductList = z.object({ items: z.array(DeskProduct), priceNote: z.string() }).openapi("DeskProductList");
@@ -198,6 +222,19 @@ export const UpdateProductBody = z
   })
   .strict()
   .openapi("UpdateProductBody");
+
+/** Desk promo editor (ADMIN). The list price must be higher than the current price; the end time must be ahead. */
+export const SetPromoBody = z
+  .object({
+    listPricePaise: z.int().min(100).max(10_000_000),
+    pricePaise: z.int().min(100).max(10_000_000),
+    label: z.string().trim().max(30).nullable().optional(),
+    endsAt: z.iso.datetime().nullable().optional(),
+    /** The product code typed back. */
+    confirm: z.string().max(40),
+  })
+  .strict()
+  .openapi("SetPromoBody");
 
 /** Payment receipts (no GST: HeyMey has no GSTIN). Amounts are integer paise. */
 export const InvoiceView = z
