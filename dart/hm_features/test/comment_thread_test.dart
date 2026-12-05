@@ -30,7 +30,10 @@ Map<String, dynamic> _comment(
   'body': body,
   'author': _person('u-$id', name),
   'isMine': mine,
-  'createdAt': '2026-12-05T06:00:00.000Z',
+  'createdAt': DateTime.now()
+      .toUtc()
+      .subtract(const Duration(days: 2))
+      .toIso8601String(),
   'parentCommentId': parent,
   'replyTo': replyTo == null ? null : {'id': 'u-x', 'displayName': replyTo},
   'replyCount': replies,
@@ -58,7 +61,10 @@ Map<String, dynamic> _post() => {
   'savedByMe': false,
   'repostedByMe': false,
   'isMine': false,
-  'createdAt': '2026-12-05T05:00:00.000Z',
+  'createdAt': DateTime.now()
+      .toUtc()
+      .subtract(const Duration(days: 3))
+      .toIso8601String(),
   'repostOf': null,
 };
 
