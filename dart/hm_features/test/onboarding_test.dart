@@ -665,6 +665,27 @@ void main() {
       },
     );
 
+    testWidgets(
+      'free plan: more than one exam keeps the main exam and still finishes',
+      (tester) async {
+        final h = await toEmail(tester);
+        h.onboarding.saveExamsLimitReached = true;
+        await tester.enterText(
+          find.byKey(const Key('hm-code-field')),
+          '123456',
+        );
+        await tester.pumpAndSettle();
+        await tapKey(tester, 'consent-core_service');
+        await tester.tap(find.byKey(const Key('consent-continue')));
+        await tester.pump();
+        await tester.pump();
+
+        expect(h.onboarding.savedExams!.$2, isEmpty);
+        expect(h.state.error, isNull);
+        expect(h.state.step, OnboardingStep.done);
+      },
+    );
+
     testWidgets('a wrong code shows the server message', (tester) async {
       final h = await toEmail(tester);
       h.onboarding.verifyError = const HmApiException(
