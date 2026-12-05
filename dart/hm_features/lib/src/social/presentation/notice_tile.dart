@@ -267,8 +267,7 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
         ],
       );
     }
-    if (n.kind == 'squad_join_request' &&
-        squadIdOfRoute(n.route) != null) {
+    if (n.kind == 'squad_join_request' && squadIdOfRoute(n.route) != null) {
       final done = _answered;
       if (done != null) {
         return Text(
@@ -333,7 +332,7 @@ class _NoticeTileState extends ConsumerState<NoticeTile> {
       container: true,
       label: '${n.body}${read ? '' : ' New.'}',
       child: Material(
-        color: read ?Colors.transparent : p.primary.withValues(alpha: 0.08),
+        color: read ? Colors.transparent : p.primary.withValues(alpha: 0.08),
         child: InkWell(
           key: Key('notice-${n.id}'),
           onTap: open,

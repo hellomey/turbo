@@ -236,7 +236,7 @@ void main() {
     expect(squadIdOfRoute(null), isNull);
   });
 
-  testWidgets('an unread row shows a dot',(tester) async {
+  testWidgets('an unread row shows a dot', (tester) async {
     final n = _n('p1', 'post_reaction', DateTime(2026, 12, 4, 9));
     await tester.pumpWidget(_app(NoticeTile(notice: n, now: now), _Api()));
     expect(find.byKey(const Key('notice-dot-p1')), findsOneWidget);
