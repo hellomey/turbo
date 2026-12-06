@@ -3958,6 +3958,10 @@ class HmApi {
   Future<Map<String, dynamic>> runPapersService() async =>
       _map(await _write('POST', '/v1/desk/papers/run', null));
 
+  /// `POST /v1/desk/papers/rekey`: re-queues stuck answer keys on the papers service. Returns `queued` counts and `message`.
+  Future<Map<String, dynamic>> rekeyPapersService() async =>
+      _map(await _write('POST', '/v1/desk/papers/rekey', null));
+
   void dispose() {
     _http.close();
     updateRequired.dispose();

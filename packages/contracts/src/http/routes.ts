@@ -235,6 +235,7 @@ import {
   PaperSet,
   PaperList,
   PapersQuery,
+  PapersRekeyResult,
   PapersRunResult,
   PapersServiceStatus,
   PaperStatusBody,
@@ -1293,6 +1294,14 @@ export const routes: HmRoute[] = [
     summary: "Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.",
     request: { headers: idempotency },
     responses: { 200: { description: "Started", ...json(PapersRunResult) }, 503: err("PAPERS_SERVICE_UNAVAILABLE"), ...authErrors },
+  },
+  {
+    method: "post", path: "/v1/desk/papers/rekey", tags: ["content", "desk"], operationId: "rekeyPapersService",
+    auth: "desk", idempotent: true, security: bearer,
+    rateLimit: [{ scope: "user", limit: 6, windowSeconds: 600 }],
+    summary: "Ask the papers service to read stuck answer keys again and pair them with their papers. Role OPS or ADMIN. Audited.",
+    request: { headers: idempotency },
+    responses: { 200: { description: "Queued", ...json(PapersRekeyResult) }, 503: err("PAPERS_SERVICE_UNAVAILABLE"), ...authErrors },
   },
   {
     method: "get", path: "/v1/internal/papers/known", tags: ["content", "internal"], operationId: "knownPapers",
