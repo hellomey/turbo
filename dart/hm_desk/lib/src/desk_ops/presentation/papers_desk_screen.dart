@@ -360,7 +360,8 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                for (final e in (_lastRekey!['queued'] as Map? ?? const {}).entries)
+                for (final e
+                    in (_lastRekey!['queued'] as Map? ?? const {}).entries)
                   Text(
                     '${e.key}: ${e.value}',
                     style: const TextStyle(
