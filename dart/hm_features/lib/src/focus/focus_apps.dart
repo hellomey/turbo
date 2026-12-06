@@ -165,7 +165,13 @@ final distractingAppsProvider = FutureProvider<Map<String, DistractingEntry>>((
   final kv = ref.read(secureKeyValueProvider);
   try {
     final rows = await ref.read(hmApiProvider).distractingApps();
-    unawaited(kv.write(_cacheKey, jsonEncode(rows)).catchError((_) {}));
+    unawaited(
+      kv.write(_cacheKey, jsonEncode(rows)).then<void>((_) {}).onError(
+        (Object _, StackTrace _) {
+          // The cache is only a convenience; the fresh list is still used.
+        },
+      ),
+    );
     return parseDistracting(rows);
   } on Object {
     try {

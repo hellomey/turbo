@@ -358,7 +358,16 @@ class RoomEngine extends ChangeNotifier {
         debugPrint('room bye to $id failed: $e\n$st');
       }
     }
-    await api.leaveRoom(roomId).catchError((_) {});
+    try {
+      await api.leaveRoom(roomId);
+    } on Object {
+      // One retry: a dropped request must not leave the learner in the room.
+      try {
+        await api.leaveRoom(roomId);
+      } on Object {
+        // The server times the room out; local teardown still runs.
+      }
+    }
     await _teardown();
   }
 
