@@ -88,11 +88,12 @@ function harness(opts: { keyId?: string; live?: boolean } = {}) {
       return new Response(JSON.stringify({ status: o.status, amount: o.amount, currency: o.currency }), { status: 200 });
     }) as unknown as typeof fetch,
   );
+  const reversed = new Set<string>();
   const billing = createBilling({
     store,
     sparks: {
       creditPurchase: async (u, a, ref) => (credited.has(ref) ? false : (credited.add(ref), sparks.set(u, (sparks.get(u) ?? 0) + a), true)),
-      reversePurchase: async (u, a) => (sparks.set(u, (sparks.get(u) ?? 0) - a), true),
+      reversePurchase: async (u, a, ref) => (reversed.has(ref) ? false : (reversed.add(ref), sparks.set(u, (sparks.get(u) ?? 0) - a), true)),
       balance: async (u) => sparks.get(u) ?? 0,
     },
     gateway,

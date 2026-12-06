@@ -11,6 +11,7 @@ import {
   type CosmeticsDeps,
 } from "../../src/modules/economy/index.js";
 import { createSparksWallet, type SparksStore } from "../../src/modules/economy/wallet/sparks.js";
+import { DomainError } from "../../src/shared/errors.js";
 
 const USER = "0199f5a0-0000-7000-8000-000000000001";
 const STAFF = { userId: "0199f5a0-0000-7000-8000-0000000000aa", role: "OPS" };
@@ -87,6 +88,12 @@ class MemSparks implements SparksStore {
   async append(a: { delta: number; key: string }) {
     if (this.rows.some((r) => r.key === a.key)) return false;
     this.rows.push({ delta: a.delta, key: a.key });
+    return true;
+  }
+  async spend(a: { userId: string; amount: number; key: string }) {
+    if (this.rows.some((r) => r.key === a.key)) return false;
+    if (this.rows.reduce((n, r) => n + r.delta, 0) < a.amount) throw new DomainError("NOT_ENOUGH_SPARKS");
+    this.rows.push({ delta: -a.amount, key: a.key });
     return true;
   }
   async balance() {

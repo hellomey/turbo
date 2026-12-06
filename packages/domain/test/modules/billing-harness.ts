@@ -127,7 +127,7 @@ export function harness(o: { settings?: Record<string, string>; ints?: Record<st
     finishRefund: async (id, r) => void (refundRows.find((x) => x.id === id)!.status = r.status),
     refundedPaise: async (pid) => refundRows.filter((r) => r.purchaseId === pid && r.status !== "failed").reduce((s, r) => s + r.amountPaise, 0),
   };
-  const sparks = { ledger: [] as { userId: string; delta: number; kind: string; at: Date }[] };
+  const sparks = { ledger: [] as { userId: string; delta: number; kind: string; at: Date; ref?: string }[] };
   const clock = new FakeClock("2026-11-30T06:00:00.000Z");
   const subRows: SubscriptionRow[] = [];
   const subs: SubscriptionStore = {
@@ -162,7 +162,12 @@ export function harness(o: { settings?: Record<string, string>; ints?: Record<st
     store,
     sparks: {
       creditPurchase: async (userId, amount) => sparks.ledger.push({ userId, delta: amount, kind: "purchase", at: clock.now() }) > 0,
-      reversePurchase: async (userId, amount) => sparks.ledger.push({ userId, delta: -amount, kind: "reversal", at: clock.now() }) > 0,
+      // Idempotent per payment reference, like the real wallet.
+      reversePurchase: async (userId, amount, ref) => {
+        if (sparks.ledger.some((l) => l.kind === "reversal" && l.ref === ref)) return false;
+        sparks.ledger.push({ userId, delta: -amount, kind: "reversal", at: clock.now(), ref });
+        return true;
+      },
       balance: async (userId) => sparks.ledger.filter((l) => l.userId === userId).reduce((s, l) => s + l.delta, 0),
       spentSince: async (userId, since) => sparks.ledger.some((l) => l.userId === userId && l.kind === "spend" && l.at >= since),
     },
@@ -193,3 +198,12 @@ export function harness(o: { settings?: Record<string, string>; ints?: Record<st
   }
   return { billing, purchases, ents, invs, cns, clock, audits, refundCalls, refundRows, sparks, subRows, cancelled, mail, buy };
 }
+
+export const disputeEvent = (event: "payment.dispute.created" | "payment.dispute.lost" | "payment.dispute.won", orderId: string, pay = "pay_1") =>
+  JSON.stringify({
+    event,
+    payload: {
+      payment: { entity: { id: pay, order_id: orderId, amount: 10000, currency: "INR" } },
+      dispute: { entity: { id: "disp_1", payment_id: pay, amount: 10000, reason_code: "chargeback" } },
+    },
+  });

@@ -3,6 +3,8 @@
 import 'dart:async';
 
 import '../common/feedback.dart';
+import '../study_map/application/study_providers.dart'
+    show mainExamCodeProvider, studyMapProvider;
 import '../tracks/application/tracks_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -27,15 +29,32 @@ import '../engage/domain/engage_rules.dart';
 import '../engage/presentation/next_step_panel.dart';
 import '../engage/presentation/notify_explainer.dart';
 
-/// Generic subjects offered first; any subject can be typed.
+/// Fallback subjects when the learner's exam syllabus is not loaded yet or is offline. Any subject can be typed.
 const focusSubjects = [
   'General Studies',
-  'Maths',
+  'Aptitude',
   'Reasoning',
   'English',
-  'Science',
   'Current Affairs',
 ];
+
+/// Subjects of the learner's main exam, taken from its syllabus; [focusSubjects] while that is unavailable.
+final focusSubjectsProvider = FutureProvider.autoDispose<List<String>>((
+  ref,
+) async {
+  try {
+    final code = await ref.watch(mainExamCodeProvider.future);
+    if (code == null) return focusSubjects;
+    final map = await ref.watch(studyMapProvider(code).future);
+    final names = [
+      for (final s in map.subjects)
+        if (s.name.trim().isNotEmpty) s.name.trim(),
+    ];
+    return names.isEmpty ? focusSubjects : names;
+  } catch (_) {
+    return focusSubjects;
+  }
+});
 
 final focusStatsProvider = FutureProvider.autoDispose
     .family<Map<String, dynamic>, String>(
@@ -83,6 +102,7 @@ class FocusHome extends ConsumerStatefulWidget {
 
 class _FocusHomeState extends ConsumerState<FocusHome> {
   String _subject = focusSubjects.first;
+  bool _subjectPicked = false;
   String _mode = 'pomodoro';
   int _minutes = 50;
   bool _busy = false;
@@ -102,7 +122,12 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
         hint: 'For example: Indian National Movement',
       ),
     );
-    if (s != null && s.trim().length >= 2) setState(() => _subject = s.trim());
+    if (s != null && s.trim().length >= 2) {
+      setState(() {
+        _subject = s.trim();
+        _subjectPicked = true;
+      });
+    }
   }
 
   /// Checks Android permissions for blocking, explaining each one first. True when blocking can run.
@@ -154,6 +179,8 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
     final today = ref.watch(focusStatsProvider('day'));
     final current = ref.watch(currentFocusProvider);
     final tasks = ref.watch(focusTasksProvider(null));
+    final subjects = ref.watch(focusSubjectsProvider).value ?? focusSubjects;
+    if (!_subjectPicked && subjects.isNotEmpty) _subject = subjects.first;
     final blocker = ref.watch(focusBlockerProvider);
     final s = today.value;
     final todaySec = _int(s?['todaySeconds']);
@@ -315,12 +342,15 @@ class _FocusHomeState extends ConsumerState<FocusHome> {
                 spacing: HmSpace.xs,
                 runSpacing: HmSpace.xs,
                 children: [
-                  for (final sub in {...focusSubjects, _subject})
+                  for (final sub in {...subjects, _subject})
                     ChoiceChip(
                       key: Key('focus-subject-$sub'),
                       label: Text(sub),
                       selected: _subject == sub,
-                      onSelected: (_) => setState(() => _subject = sub),
+                      onSelected: (_) => setState(() {
+                        _subject = sub;
+                        _subjectPicked = true;
+                      }),
                     ),
                   ActionChip(
                     key: const Key('focus-subject-other'),
@@ -1101,7 +1131,7 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        for (final s in focusSubjects)
+                        for (final s in ref.watch(focusSubjectsProvider).value ?? focusSubjects)
                           Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
