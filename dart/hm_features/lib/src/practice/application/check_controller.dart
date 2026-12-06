@@ -107,7 +107,7 @@ class CheckController extends Notifier<CheckState> {
     await load();
   }
 
-  Future<void> load() async {
+  Future<void> load({bool retried = false}) async {
     state = const CheckState(stage: CheckStage.loading);
     try {
       final check = await ref
@@ -129,6 +129,22 @@ class CheckController extends Notifier<CheckState> {
           e.details['reason'] == 'not_enough_questions') {
         state = const CheckState(stage: CheckStage.preparing);
         return;
+      }
+      // A Lit check opens after the lesson step. The Study Map never locks topics (R30), so when that step is the
+      // only blocker, record it and try once more instead of dead-ending the learner.
+      if (e.code == 'CHECK_NOT_AVAILABLE' &&
+          request.kind == CheckKind.lit &&
+          !retried) {
+        if (!ref.mounted) return;
+        final saved = await ref
+            .read(studyRecorderProvider)
+            .lessonComplete(request.topicId);
+        if (!ref.mounted) return;
+        if (saved is NotSaved<void>) {
+          state = CheckState(stage: CheckStage.failed, message: saved.message);
+          return;
+        }
+        return load(retried: true);
       }
       if (e.code == 'CHECK_NOT_AVAILABLE') {
         state = const CheckState(

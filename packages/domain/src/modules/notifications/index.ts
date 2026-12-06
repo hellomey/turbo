@@ -94,6 +94,8 @@ export interface NotificationsApi {
   notifyFollowRequest(a: { requesterId: string; ownerId: string; requesterName: string }): ReturnType<typeof svc.notifyFollowRequest>;
   /** The owner accepted (r29): inbox row for the person who asked. */
   notifyFollowAccepted(a: { ownerId: string; requesterId: string; ownerName: string }): ReturnType<typeof svc.notifyFollowAccepted>;
+  notifySquadJoinRequest(a: Parameters<typeof svc.notifySquadJoinRequest>[1]): ReturnType<typeof svc.notifySquadJoinRequest>;
+  notifySquadJoinDecision(a: Parameters<typeof svc.notifySquadJoinDecision>[1]): ReturnType<typeof svc.notifySquadJoinDecision>;
 }
 
 export type NotificationsModuleDeps = (
@@ -161,6 +163,8 @@ export function createNotificationsModule(deps: NotificationsModuleDeps): Notifi
     notifyPostActivity: (a) => svc.notifyPostActivity(d, a),
     notifyCommentActivity: (a) => svc.notifyCommentActivity(d, a),
     notifyFollowAccepted: (a) => svc.notifyFollowAccepted(d, a),
+    notifySquadJoinRequest: (a) => svc.notifySquadJoinRequest(d, a),
+    notifySquadJoinDecision: (a) => svc.notifySquadJoinDecision(d, a),
     deliverNudge: (a) => svc.deliverNudge(d, a),
     openNotice: (u, id) => svc.openNotice(d, u, id),
   };

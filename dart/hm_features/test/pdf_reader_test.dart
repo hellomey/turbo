@@ -389,6 +389,9 @@ class _FakeShare implements ShareService {
   final sent = <String>[];
   @override
   Future<void> shareText(String text) async => sent.add(text);
+
+  @override
+  Future<void> shareFiles(List<ShareFile> files, {String? subject}) async {}
 }
 
 class _GlossaryApi extends Fake implements HmApi {

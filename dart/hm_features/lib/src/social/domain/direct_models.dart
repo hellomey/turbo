@@ -90,7 +90,9 @@ class DirectInboxView {
   factory DirectInboxView.fromJson(Map<String, dynamic> j) => DirectInboxView(
     items: [
       for (final i in (j['items'] as List? ?? const []))
-        if (i is Map) DirectChatView.fromJson(i.cast<String, dynamic>()),
+        // One row with no person must not hide every other chat.
+        if (i is Map && i['person'] is Map)
+          DirectChatView.fromJson(i.cast<String, dynamic>()),
     ],
     totalUnread: (j['totalUnread'] as num?)?.toInt() ?? 0,
   );

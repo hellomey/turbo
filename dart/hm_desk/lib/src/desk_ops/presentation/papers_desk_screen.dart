@@ -91,6 +91,8 @@ class PapersDeskScreen extends ConsumerStatefulWidget {
 class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
   Timer? _poll;
   bool _starting = false;
+  bool _rekeying = false;
+  Map<String, dynamic>? _lastRekey;
   DeskSelection _sel = DeskSelection.none;
 
   void _view(PapersView v) {
@@ -214,6 +216,26 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
     }
   }
 
+  Future<void> _rekey() async {
+    setState(() => _rekeying = true);
+    final messenger = HmToast.of(context);
+    try {
+      final r = await ref.read(hmApiProvider).rekeyPapersService();
+      if (mounted) setState(() => _lastRekey = r);
+      messenger.success('${r['message']}');
+      _watch();
+    } on HmApiException catch (e) {
+      messenger.show(
+        e.isNetwork
+            ? 'The papers service is asleep. Try again in a minute.'
+            : e.message,
+        kind: HmToastKind.error,
+      );
+    } finally {
+      if (mounted) setState(() => _rekeying = false);
+    }
+  }
+
   Future<void> _set(String id, String status) async {
     final messenger = HmToast.of(context);
     try {
@@ -251,6 +273,13 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
           icon: Icons.cloud_download_outlined,
           busy: _starting,
           onPressed: svc?['configured'] == false ? null : _run,
+        ),
+        DeskButton(
+          key: const Key('papers-rekey'),
+          label: 'Re-read answer keys',
+          icon: Icons.key_outlined,
+          busy: _rekeying,
+          onPressed: svc?['configured'] == false ? null : _rekey,
         ),
       ],
       stats: [
@@ -309,6 +338,32 @@ class _PapersDeskScreenState extends ConsumerState<PapersDeskScreen> {
                     in (run['log'] as List? ?? const []).reversed.take(6))
                   Text(
                     '$line',
+                    style: const TextStyle(
+                      color: DeskColors.muted,
+                      fontFamily: 'monospace',
+                      fontSize: 12,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        if (_lastRekey != null)
+          DeskCard(
+            title: 'Last answer-key re-read',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${_lastRekey!['message']}',
+                  style: const TextStyle(
+                    color: DeskColors.text,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                for (final e
+                    in (_lastRekey!['queued'] as Map? ?? const {}).entries)
+                  Text(
+                    '${e.key}: ${e.value}',
                     style: const TextStyle(
                       color: DeskColors.muted,
                       fontFamily: 'monospace',

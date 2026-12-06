@@ -10,7 +10,7 @@ export const DASH_RULES = Object.freeze({
   openingMs: 3_000,
   tailMs: 2_000,
   gatesMin: 12,
-  gatesMax: 20,
+  gatesMax: 15,
   lanesMin: 2,
   lanesMax: 3,
   maxStemChars: 90,
@@ -85,9 +85,20 @@ function seededShuffle<T>(items: readonly T[], rnd: () => number): T[] {
   return a;
 }
 
-/** Short, text-only, single-answer questions with at least two short options fit a gate. */
+const ARITHMETIC = /\d\s*[+\-−×x*/÷^%=]\s*\d|\d\s*%|\b(calculate|compute|simplify|evaluate|solve|find the (value|sum|product|average|ratio|time|speed|area|number)|how many|average of|ratio of|per ?cent|profit|loss of|interest|lcm|hcf|gcd|speed of|km\/h|next (number|term)|missing (number|term)|series|odd one out|coded as|code language|clock|angle between|probability)\b/i;
+const NUMERIC = /^[\s\d.,:/%+\-−×x]+$/i;
+
+/** Quick recall only: facts, definitions, "which of these". Anything that needs working out in the head is left out. */
+export function isQuickRecall(q: DashQuestion): boolean {
+  if (ARITHMETIC.test(q.stem)) return false;
+  const numbersInStem = q.stem.match(/\d+(\.\d+)?/g)?.length ?? 0;
+  // many numbers in the stem with only number answers means a sum, not a fact ("Which year ..." has one at most)
+  return !(numbersInStem >= 2 && q.options.every((o) => NUMERIC.test(o.text)));
+}
+
+/** Short, text-only, single-answer, quick-recall questions with at least two short options fit a gate. */
 export function fitsGate(q: DashQuestion): boolean {
-  if (q.kind !== "single_choice" || q.imageUrl) return false;
+  if (q.kind !== "single_choice" || q.imageUrl || !isQuickRecall(q)) return false;
   if (q.stem.length === 0 || q.stem.length > DASH_RULES.maxStemChars || q.correctOptionIds.length !== 1) return false;
   const right = q.options.find((o) => o.id === q.correctOptionIds[0]);
   if (!right || right.text.length > DASH_RULES.maxLaneChars) return false;
@@ -99,7 +110,11 @@ export function fitsGate(q: DashQuestion): boolean {
  * its arrival order never matters. Returns null when fewer than `minGates` questions fit (the "not enough questions" state).
  */
 export function buildCourse(day: string, examCode: string, pool: readonly DashQuestion[], minGates: number = DASH_RULES.gatesMin): DashGateInternal[] | null {
-  const fit = pool.filter(fitsGate).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const seen = new Set<string>(); // no repeat in a run: one gate per distinct question text
+  const fit = pool
+    .filter(fitsGate)
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    .filter((q) => { const k = q.stem.trim().toLowerCase(); return seen.has(k) ? false : (seen.add(k), true); });
   const need = Math.max(minGates, DASH_RULES.gatesMin);
   if (fit.length < need) return null;
   const rnd = seededRandom(courseSeed(day, examCode));

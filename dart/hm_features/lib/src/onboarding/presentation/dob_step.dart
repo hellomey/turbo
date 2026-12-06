@@ -47,7 +47,7 @@ class _DobStepState extends ConsumerState<DobStep> {
       scene: StoryScene.darkHall,
       pose: HmPic.meyWave,
       subtitle:
-          'Answer a few quick questions. We will show the government exams you can write.',
+          'Answer a few quick questions. We will show the exams you can take.',
       children: [
         Text(
           'Your date of birth',

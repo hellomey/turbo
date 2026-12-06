@@ -91,9 +91,10 @@ jobs:
             sleep 10
           done
           echo "::error::papers service did not wake in ~3 minutes"; exit 1
-      - name: Queue crawls and start ticks
+      - name: Queue crawls, re-read stuck answer keys and start ticks
         run: |
           curl -fsS --max-time 60 -X POST -H "x-heymey-papers-secret: $SECRET" "$URL/internal/jobs/enqueue-crawls"
+          curl -fsS --max-time 60 -X POST -H "x-heymey-papers-secret: $SECRET" "$URL/internal/jobs/rekey?limit=300"; echo
           for i in 1 2 3; do
             curl -fsS --max-time 30 -X POST -H "x-heymey-papers-secret: $SECRET" "$URL/internal/jobs/tick"; echo
             sleep 300

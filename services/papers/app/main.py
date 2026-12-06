@@ -365,6 +365,18 @@ def enqueue_crawls(x_heymey_jobs_secret: str | None = Header(default=None), x_he
         env.store.close()
 
 
+@app.post("/internal/jobs/rekey")
+def rekey(limit: int = 300, force: bool = False, x_heymey_jobs_secret: str | None = Header(default=None), x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
+    """Queue a fresh read of stuck answer keys and a fresh pairing of papers without a key (idempotent; see KEY_PARSING.md)."""
+    _check_jobs(x_heymey_jobs_secret, x_heymey_papers_secret)
+    _need_db()
+    env = _env()
+    try:
+        return {"queued": jobs.rekey(env, max(1, min(limit, 1000)), force)}
+    finally:
+        env.store.close()
+
+
 @app.post("/internal/jobs/tick")
 def tick(x_heymey_jobs_secret: str | None = Header(default=None), x_heymey_papers_secret: str | None = Header(default=None)) -> dict:
     """Start one bounded chunk of queue work in the background (at most PAPERS_TICK_SECONDS) and answer at once."""

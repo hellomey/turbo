@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../invite/application/invite_controller.dart';
 import '../../plan/application/plan_setup_controller.dart';
 import '../application/onboarding_controller.dart';
 import '../../engage/application/analytics.dart';
@@ -42,6 +45,14 @@ class _OnboardingFlowState extends ConsumerState<OnboardingFlow> {
             .read(planSetupPendingProvider.notifier)
             .set(ref.read(onboardingControllerProvider.notifier).newAccount);
         ref.read(sessionProvider.notifier).markSignedIn();
+        // The invite code typed on the last step is claimed once, now that the account exists.
+        unawaited(
+          claimPendingInviteCode(
+            pending: ref.read(pendingInviteCodeProvider),
+            api: ref.read(hmApiProvider),
+            isGuest: ref.read(onboardingControllerProvider.notifier).isGuest,
+          ),
+        );
         onFinished?.call();
       }
     });

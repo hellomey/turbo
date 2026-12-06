@@ -297,6 +297,18 @@ void main() {
       },
     );
 
+    testWidgets('an unexpected error in the check never leaves busy on', (
+      tester,
+    ) async {
+      final h = Harness(onboarding: _ThrowingEligibilityRepository());
+      await pumpFlow(tester, harness: h);
+      await toAnswers(tester, h);
+      await answerProfile(tester);
+      await tapKey(tester, 'answers-check');
+      expect(h.state.busy, isFalse);
+      expect(h.state.step, OnboardingStep.result);
+    });
+
     testWidgets('picking day, month and year with taps', (tester) async {
       final h = await pumpFlow(tester);
       Future<void> pick(String key, String item) async {
@@ -616,7 +628,7 @@ void main() {
         expect(find.text('Save my choices and continue'), findsOneWidget);
         expect(find.text('Agree and continue'), findsNothing);
         await tapKey(tester, 'consent-privacy');
-        expect(h.links.opened, ['https://heymey.app/legal/privacy']);
+        expect(h.links.opened, ['https://heymey.app/privacy']);
         HmChunkyButton agree() => tester.widget<HmChunkyButton>(
           find.descendant(
             of: find.byKey(const Key('consent-continue')),
@@ -662,6 +674,27 @@ void main() {
         );
         expect(h.state.step, OnboardingStep.done);
         expect(h.container.read(sessionProvider), SessionStatus.signedIn);
+      },
+    );
+
+    testWidgets(
+      'free plan: more than one exam keeps the main exam and still finishes',
+      (tester) async {
+        final h = await toEmail(tester);
+        h.onboarding.saveExamsLimitReached = true;
+        await tester.enterText(
+          find.byKey(const Key('hm-code-field')),
+          '123456',
+        );
+        await tester.pumpAndSettle();
+        await tapKey(tester, 'consent-core_service');
+        await tester.tap(find.byKey(const Key('consent-continue')));
+        await tester.pump();
+        await tester.pump();
+
+        expect(h.onboarding.savedExams!.$2, isEmpty);
+        expect(h.state.error, isNull);
+        expect(h.state.step, OnboardingStep.done);
       },
     );
 
@@ -757,3 +790,12 @@ void main() {
 }
 
 void _noop(ExamFit _) {}
+
+/// Throws a non-API error, like a platform fault or a cancelled request.
+class _ThrowingEligibilityRepository extends FakeOnboardingRepository {
+  @override
+  Future<EligibilityView> checkEligibility(
+    ProfileDraft draft, {
+    List<String> examCodes = const [],
+  }) async => throw StateError('boom');
+}

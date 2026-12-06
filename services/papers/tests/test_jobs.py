@@ -285,3 +285,26 @@ def test_five_option_questions_are_sent_with_all_options(store, world):
     f = store.q('SELECT * FROM "PaperFile"')[0]
     assert not any(x.startswith("five_option") for x in f["flags"]) and f["questionCount"] == 1
     assert count(store, "PaperQuestionDraft") == 1
+
+
+def test_rekey_reads_a_stuck_key_again_and_maps_its_paper_once(store, world):
+    env = make_env(store, world)
+    run_all(env)
+    key_row = store.q("SELECT * FROM \"PaperFile\" WHERE \"kind\" = 'answer_key'")[0]
+    paper = store.q("SELECT * FROM \"PaperFile\" WHERE \"kind\" = 'question_paper' AND \"sourceUrl\" LIKE '%Jan2024_QP.pdf'")[0]
+    # Put it back into the state production is in: unreadable key, paper without a key, drafts without answers.
+    store.q('DELETE FROM "PaperKeyEntry"')
+    store.q('UPDATE "PaperFile" SET "flags" = %s WHERE "id" = %s', (["key_unreadable"], key_row["id"]))
+    store.q('UPDATE "PaperFile" SET "flags" = %s WHERE "id" = %s', (["no_key"], paper["id"]))
+    store.q('UPDATE "PaperQuestionDraft" SET "correctOptionId" = NULL, "answerKeySource" = NULL')
+    first = jobs.rekey(env)
+    assert first["parse"] == 1 and first["map"] == 2  # the July 2023 paper has no key anywhere and is re-checked too
+    assert jobs.rekey(env) == {}  # same parser version: nothing new to queue
+    assert jobs.tick(env, 60)["failed"] == 0
+    rows = store.q('SELECT "correctOptionId" FROM "PaperQuestionDraft" WHERE "sourceUrl" = %s ORDER BY "questionNo"', (paper["sourceUrl"],))
+    assert [r["correctOptionId"] for r in rows] == ["B", "A", "A", "B", "C", "A"]
+    flags = store.q('SELECT "flags" FROM "PaperFile" WHERE "id" = %s', (key_row["id"],))[0]["flags"]
+    assert "key_unreadable" not in flags
+    pflags = store.q('SELECT "flags" FROM "PaperFile" WHERE "id" = %s', (paper["id"],))[0]["flags"]
+    assert "no_key" not in pflags and "key_paired_by_exam_and_year_only" in pflags
+    assert "parse" not in jobs.rekey(env, force=True)  # no key is flagged any more

@@ -232,6 +232,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const SQUAD_FULL = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_FULL');
   static const SQUAD_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_LIMIT');
   static const SQUAD_INVITE_ONLY = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_INVITE_ONLY');
+  static const JOIN_REQUEST_DECLINED = ErrorEnvelopeErrorCodeEnum._(r'JOIN_REQUEST_DECLINED');
   static const SQUAD_MESSAGE_BLOCKED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_MESSAGE_BLOCKED');
   static const SQUAD_RESTRICTED = ErrorEnvelopeErrorCodeEnum._(r'SQUAD_RESTRICTED');
   static const NUDGE_TOO_SOON = ErrorEnvelopeErrorCodeEnum._(r'NUDGE_TOO_SOON');
@@ -435,6 +436,7 @@ class ErrorEnvelopeErrorCodeEnum {
     SQUAD_FULL,
     SQUAD_LIMIT,
     SQUAD_INVITE_ONLY,
+    JOIN_REQUEST_DECLINED,
     SQUAD_MESSAGE_BLOCKED,
     SQUAD_RESTRICTED,
     NUDGE_TOO_SOON,
@@ -673,6 +675,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'SQUAD_FULL': return ErrorEnvelopeErrorCodeEnum.SQUAD_FULL;
         case r'SQUAD_LIMIT': return ErrorEnvelopeErrorCodeEnum.SQUAD_LIMIT;
         case r'SQUAD_INVITE_ONLY': return ErrorEnvelopeErrorCodeEnum.SQUAD_INVITE_ONLY;
+        case r'JOIN_REQUEST_DECLINED': return ErrorEnvelopeErrorCodeEnum.JOIN_REQUEST_DECLINED;
         case r'SQUAD_MESSAGE_BLOCKED': return ErrorEnvelopeErrorCodeEnum.SQUAD_MESSAGE_BLOCKED;
         case r'SQUAD_RESTRICTED': return ErrorEnvelopeErrorCodeEnum.SQUAD_RESTRICTED;
         case r'NUDGE_TOO_SOON': return ErrorEnvelopeErrorCodeEnum.NUDGE_TOO_SOON;

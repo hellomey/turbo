@@ -3089,6 +3089,27 @@ class HmApi {
     }),
   );
 
+  /// `GET /v1/squads/search?q=` (contract `SquadSearchResult`): open and private groups by name or topic.
+  Future<List<Map<String, dynamic>>> searchSquads(String q) async =>
+      _items(await _get('/v1/squads/search${_query({'q': q})}'));
+
+  /// `POST /v1/squads/{id}/join-requests`: ask to join a private group.
+  Future<void> requestJoinSquad(String squadId) =>
+      _write('POST', '/v1/squads/$squadId/join-requests', null);
+
+  /// `GET /v1/squads/{id}/join-requests` (captain and admins): people waiting.
+  Future<List<Map<String, dynamic>>> squadJoinRequests(String squadId) async =>
+      _items(await _get('/v1/squads/$squadId/join-requests'));
+
+  /// `POST /v1/squads/{id}/join-requests/{userId}`: accept or reject one request.
+  Future<void> answerSquadJoinRequest(
+    String squadId,
+    String userId, {
+    required bool accepted,
+  }) => _write('POST', '/v1/squads/$squadId/join-requests/$userId', {
+    'accepted': accepted,
+  });
+
   /// `POST /v1/squads/{id}/leave`
   Future<void> leaveSquad(String id) =>
       _write('POST', '/v1/squads/$id/leave', null);
@@ -3936,6 +3957,10 @@ class HmApi {
   /// `POST /v1/desk/papers/run`: wakes the papers service and starts a fetch.
   Future<Map<String, dynamic>> runPapersService() async =>
       _map(await _write('POST', '/v1/desk/papers/run', null));
+
+  /// `POST /v1/desk/papers/rekey`: re-queues stuck answer keys on the papers service. Returns `queued` counts and `message`.
+  Future<Map<String, dynamic>> rekeyPapersService() async =>
+      _map(await _write('POST', '/v1/desk/papers/rekey', null));
 
   void dispose() {
     _http.close();

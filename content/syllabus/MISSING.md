@@ -40,13 +40,31 @@ The exam codes `tnpsc-group-1a`, `1b`, `1c` are not in the `Exam` catalogue yet:
 
 | Exam | Status |
 | --- | --- |
-| UGC NET Paper 2, about 80 other subjects | Same `ugcnetonline.in` pattern; only five subjects written. |
+| UGC NET Paper 2, remaining subjects | Done in R35 for 55 subjects (`r35-ugc-net.yaml`, see `README-r35.md`). The ones not written are in the table below. |
 | CUET UG domain subjects beyond the seven written | The 2026 PDFs exist for about 30 domain subjects (Accountancy, Business Studies, Economics, History, Geography, Political Science, Sociology, Psychology, Computer Science and others). |
 | School boards (CBSE Classes 9 to 12, Samacheer Kalvi) | CBSE curriculum PDFs are reachable at `cbseacademic.nic.in/curriculum_2026.html`. Not written: the catalogue has no board exam codes yet (only `school-primary` and `school-middle` appear in the seed), and under-18 tracks wait for the guardian flow (CLAUDE.md section 5). |
 | CMA (ICMAI) | `icmai.in` home page loads; no syllabus document followed. |
 | Other state PSCs, judicial services, ACCA, study-abroad tests | Not started. They keep earlier unsourced outlines (`full-*.yaml`). |
 | CA Study Guidelines note | ICAI changes inclusions and exclusions by attempt; not applied. Reviewers check the applicable attempt. |
 | CS elective papers (4.1 to 4.6, 7.1 to 7.5) chapter level | Still paper and part level. The PDF is the same ICSI Syllabus 2022 file; not done in R30. |
+
+## UGC NET Paper 2: not written in R35 (checked 2026-12-06)
+
+The NTA page `ugcnetonline.in/syllabus-new.php` lists 86 Paper 2 subjects. All 87 PDFs (Paper 1 and 86 subjects) were fetched (1 request per second, `HeyMeyBot/1.0`; the
+site has no `robots.txt`), 4 of the subjects were already in R30 (Economics, Commerce, Education, Computer Science and Applications), 55 are in R35.
+The 27 below were not written, because their unit titles cannot be read reliably from the file and nothing was guessed. No OCR language
+packs for these scripts are installed, and a person should type or check the headings.
+
+| Subjects (NTA code) | Why |
+| --- | --- |
+| Hindi (20), Maithili (18), Dogri (33), Nepali (34), Manipuri (35), Rajasthani (43), Santali (95), Urdu (28), Sindhi (101), Chinese (32), Sanskrit traditional subjects (73) | Scanned images or no extractable text. |
+| Tamil (26), Telugu (27), Kannada (21), Malayalam (22), Oriya/Odia (23), Punjabi (24), Assamese (36), Gujarati (37), Marathi (38), Bengali (19), Kashmiri (84), Konkani (85), Persian (42), Hindu Studies (102) | Text extracts as legacy-font or broken characters, so headings are not reliable. |
+| Music (16), Performing Art, Dance/Drama/Theatre (65) | One file covers several streams (Hindustani, Karnatik, percussion; Dance and Drama) that share units 1 to 5 or I to IV and then split. Needs a decision on how to model the streams. |
+
+Other notes:
+- Mathematical Sciences is not on this page (it is a CSIR-UGC NET subject; see CSIR NET above), so there is no Mathematics paper to write.
+- The Tourism row also links `Bodo_Hindi_Only.pdf`; Bodo has no row of its own on the page and was not fetched.
+- Fixed typos only where the PDF is plainly wrong (for example "RESEAERCH", "Demographi"); no wording was added.
 
 ## Reached in R29, only partly captured (unchanged)
 

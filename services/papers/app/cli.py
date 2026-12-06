@@ -12,6 +12,10 @@
   daily [--exams a,b] [--budget-minutes N] [--trigger T]
                                one bounded daily run: revive, queue crawls, work the queue, log the run, notify Desk
   coverage [--markdown]        which official source feeds each catalogue exam, or why none can
+  cleanup-drafts [--exam E] [--limit N] [--seconds S] [--dry-run]
+                               model repair of OCR garble in pending drafts (needs DATABASE_URL, OPENROUTER_API_KEY, AI_MODEL_PRIMARY)
+  cleanup-undo [--draft ID] [--exam E]
+                               restore the stored original text of drafts the repair changed
   watch [--dry-run] [--only id]
                                hash the official index pages in sources.yaml; a change queues that source's crawl and tells Desk
 """
@@ -26,7 +30,7 @@ from pathlib import Path
 from . import jobs, ocr
 from .adapters import discover_source
 from .crawler import PoliteSession
-from .questions import extract_paper, key_text, parse_key, parse_key_sections
+from .questions import extract_paper, key_text, parse_key, read_key
 from .registry import SEED, Source, seed_sql
 
 
@@ -94,7 +98,8 @@ def cmd_parse_file(a: argparse.Namespace) -> int:
 
 
 def cmd_key(a: argparse.Namespace) -> int:
-    print(json.dumps(parse_key_sections(key_text(Path(a.pdf).read_bytes())), indent=2))
+    kp = read_key(Path(a.pdf).read_bytes())
+    print(json.dumps({"readable": kp.readable, "answers": kp.answers, "flags": kp.flags, "series": kp.series, "sections": kp.sections}, indent=2))
     return 0
 
 
@@ -177,6 +182,34 @@ def cmd_watch(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cleanup_drafts(a: argparse.Namespace) -> int:
+    from dataclasses import asdict
+
+    from . import rewrite
+    from .llm import OpenRouterClient
+    from .store import Store
+
+    store = Store()
+    try:
+        client = OpenRouterClient(ledger=store)
+        rep = rewrite.run(store, client, limit=a.limit, seconds=a.seconds, exam=a.exam or None, dry_run=a.dry_run)
+    finally:
+        store.close()
+    print(json.dumps(asdict(rep)))
+    return 0
+
+
+def cmd_cleanup_undo(a: argparse.Namespace) -> int:
+    from .store import Store
+
+    store = Store()
+    try:
+        print(json.dumps({"restored": store.cleanup_undo(a.draft or None, a.exam or None)}))
+    finally:
+        store.close()
+    return 0
+
+
 def cmd_coverage(a: argparse.Namespace) -> int:
     from .coverage import table
 
@@ -227,6 +260,16 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--dry-run", action="store_true")
     w.add_argument("--only", default="")
     w.set_defaults(fn=cmd_watch)
+    cd = sub.add_parser("cleanup-drafts")
+    cd.add_argument("--exam", default="")
+    cd.add_argument("--limit", type=int, default=60)
+    cd.add_argument("--seconds", type=float, default=240)
+    cd.add_argument("--dry-run", action="store_true")
+    cd.set_defaults(fn=cmd_cleanup_drafts)
+    cu = sub.add_parser("cleanup-undo")
+    cu.add_argument("--draft", default="")
+    cu.add_argument("--exam", default="")
+    cu.set_defaults(fn=cmd_cleanup_undo)
     cv = sub.add_parser("coverage")
     cv.add_argument("--markdown", action="store_true")
     cv.set_defaults(fn=cmd_coverage)

@@ -146,6 +146,8 @@ export interface DirectDeps {
     isMinor(userId: string): Promise<boolean>;
     mutualFollow(a: string, b: string): Promise<boolean>;
     allowsMessagesFromAnyone(userId: string): Promise<boolean>;
+    /** Optional: who follows whom, so a refusal can say which side is missing. */
+    relation?(a: string, b: string): Promise<{ aFollowsB: boolean; bFollowsA: boolean }>;
   };
   /** Private chat-images bucket. Null when the server has no storage settings: photos are then off. */
   images?: ChatImagePort | null;
@@ -177,7 +179,12 @@ async function personOrGone(d: DirectDeps, userId: string): Promise<DirectPerson
 async function assertMayMessage(d: DirectDeps, from: string, to: string) {
   if (await d.people.mutualFollow(from, to)) return;
   if (await d.people.allowsMessagesFromAnyone(to)) return;
-  throw new DomainError("DM_NOT_ALLOWED");
+  // Stable reason for the app: both people must follow each other, unless the other person takes messages from anyone.
+  const rel = d.people.relation ? await d.people.relation(from, to).catch(() => null) : null;
+  throw new DomainError("DM_NOT_ALLOWED", {
+    reason: "not_mutual_follow",
+    ...(rel ? { youFollowThem: rel.aFollowsB, theyFollowYou: rel.bFollowsA } : {}),
+  });
 }
 
 async function mine(d: DirectDeps, userId: string, chatId: string) {
@@ -544,7 +551,16 @@ export async function inbox(d: DirectDeps, userId: string) {
   const rows = await d.store.inbox(userId, d.now());
   const people = await d.people.people(rows.map((r) => otherOf(r.chat, userId)));
   const lasts = rows.flatMap((r) => (r.last ? [r.last] : []));
-  const text = await readable(d, lasts);
+  const decode = await readable(d, lasts);
+  // Messaging paused (no encryption key): the list still opens, with the last line hidden, instead of failing whole.
+  const text = (m: DirectMessageRow): string | null => {
+    try {
+      return decode(m);
+    } catch (e) {
+      if (e instanceof DomainError && e.code === "FEATURE_PAUSED") return null;
+      throw e;
+    }
+  };
   const items = rows.flatMap((r) => {
     const other = people.get(otherOf(r.chat, userId));
     if (!other) return []; // deleted account

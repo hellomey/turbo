@@ -11,6 +11,7 @@ export 'presentation/squad_tab.dart';
 export 'presentation/squads_screens.dart';
 export 'application/chats_provider.dart';
 export 'presentation/chats_screen.dart';
+export 'presentation/join_requests_screen.dart';
 export 'presentation/rankings_screen.dart';
 export 'presentation/rooms_screens.dart';
 export 'application/chat_models.dart';

@@ -1,10 +1,14 @@
 // Chats (plan v2 §4 Social, r29): squad chats and one-to-one chats in one list, with a search box, the filters
-// All, Unread, Drafts, Squads and People, a 3-dot menu on people chats, and a New message button.
+// All, Unread, Drafts, Squads and People, a long-press action sheet on every row, and a New message button.
+import 'dart:async' show unawaited;
+
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/feedback.dart';
 import '../../common/ports.dart';
 import '../../social/application/direct_providers.dart';
 import '../../social/domain/direct_models.dart';
@@ -160,6 +164,112 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     if (mounted) ref.invalidate(directInboxProvider);
   }
 
+  /// WhatsApp-style sheet on a long press. People and groups get the same three rows: Mute or Unmute, Delete chat
+  /// or Exit group, and Report.
+  Future<void> _openActions(ChatEntry e) async {
+    unawaited(HapticFeedback.mediumImpact());
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        child: Column(
+          key: Key('chat-actions-${e.id}'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                e.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(sheet).textTheme.titleMedium,
+              ),
+            ),
+            ListTile(
+              key: const Key('chat-action-mute'),
+              leading: Icon(
+                e.muted
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_off_outlined,
+              ),
+              title: Text(e.muted ? 'Unmute' : 'Mute'),
+              onTap: () => Navigator.pop(sheet, 'mute'),
+            ),
+            ListTile(
+              key: const Key('chat-action-delete'),
+              leading: Icon(
+                e.isSquad ? Icons.logout_rounded : Icons.delete_outline_rounded,
+                color: Theme.of(sheet).colorScheme.error,
+              ),
+              title: Text(e.isSquad ? 'Exit group' : 'Delete chat'),
+              onTap: () => Navigator.pop(sheet, 'delete'),
+            ),
+            ListTile(
+              key: const Key('chat-action-report'),
+              leading: const Icon(Icons.flag_outlined),
+              title: const Text('Report'),
+              onTap: () => Navigator.pop(sheet, 'report'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (action == null || !mounted) return;
+    if (e.isSquad) {
+      await _squadAction(e.squad!, action);
+    } else {
+      await _menu(e.direct!, action);
+    }
+  }
+
+  Future<void> _squadAction(ChatPreview c, String action) async {
+    final toast = HmToast.of(context);
+    final api = ref.read(hmApiProvider);
+    switch (action) {
+      case 'mute':
+        try {
+          await api.muteSquad(c.squadId, !c.muted);
+          ref.invalidate(chatInboxProvider);
+          toast.success(c.muted ? 'Group unmuted.' : 'Group muted.');
+        } on Object catch (e) {
+          toast.show(messageOf(e), kind: HmToastKind.error);
+        }
+      case 'delete':
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (d) => AlertDialog(
+            title: Text('Exit ${c.name}?'),
+            content: const Text(
+              'You will stop getting its messages. You can join again with the invite code.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(d, false),
+                child: const Text('Stay'),
+              ),
+              TextButton(
+                key: const Key('exit-group-confirm'),
+                onPressed: () => Navigator.pop(d, true),
+                child: const Text('Exit group'),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !mounted) return;
+        try {
+          await api.leaveSquad(c.squadId);
+          ref.invalidate(chatInboxProvider);
+          toast.success('You left the group.');
+        } on Object catch (e) {
+          toast.show(messageOf(e), kind: HmToastKind.error);
+        }
+      case 'report':
+        toast.show(
+          'Open the group and long-press a message to report it.',
+          kind: HmToastKind.info,
+        );
+    }
+  }
+
   Future<void> _menu(DirectChatView c, String action) async {
     final toast = HmToast.of(context);
     final api = ref.read(hmApiProvider);
@@ -266,13 +376,17 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
       body: loading
           ? const HmSkeletonList(label: 'Loading your chats')
           : squadsFailed && peopleFailed
-          ? HmErrorView(message: messageOf(squads.error!), onRetry: _refresh)
+          ? HmFailureView(error: squads.error!, onRetry: _refresh)
           : _content(
               squads.value?.items ?? const [],
               people.value?.items ?? const [],
               drafts,
               requests,
-              squadsFailed != peopleFailed,
+              partialFailure: squadsFailed
+                  ? (what: 'Squad chats', error: squads.error!)
+                  : peopleFailed
+                  ? (what: 'People chats', error: people.error!)
+                  : null,
             ),
     );
   }
@@ -281,9 +395,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     List<ChatPreview> squads,
     List<DirectChatView> people,
     Map<String, String> drafts,
-    int requests,
-    bool partialFailed,
-  ) {
+    int requests, {
+    required ({String what, Object error})? partialFailure,
+  }) {
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final rows = filterChats(
@@ -345,7 +459,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
               ],
             ),
           ),
-          if (partialFailed)
+          if (partialFailure != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 HmSpace.lg,
@@ -356,9 +470,22 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Some chats could not load.',
-                      style: text.bodySmall?.copyWith(color: p.textMuted),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${partialFailure.what} could not load',
+                          key: const Key('chats-partial-title'),
+                          style: text.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          failureOf(partialFailure.error).message,
+                          key: const Key('chats-partial-reason'),
+                          style: text.bodySmall?.copyWith(color: p.textMuted),
+                        ),
+                      ],
                     ),
                   ),
                   TextButton(
@@ -457,6 +584,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
     final draft = e.isSquad ? null : drafts[e.id];
     return ListTile(
       key: Key('chat-${e.id}'),
+      onLongPress: () => _openActions(e),
       onTap: () =>
           e.isSquad ? widget.onOpenSquad(e.id) : _openDirect(e.direct!),
       leading: e.isSquad
@@ -553,23 +681,6 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                 ),
             ],
           ),
-          if (!e.isSquad)
-            PopupMenuButton<String>(
-              key: Key('chat-menu-${e.id}'),
-              tooltip: 'More for ${e.name}',
-              onSelected: (a) => _menu(e.direct!, a),
-              itemBuilder: (_) => [
-                PopupMenuItem(
-                  value: 'mute',
-                  child: Text(e.direct!.muted ? 'Unmute' : 'Mute'),
-                ),
-                const PopupMenuItem(
-                  value: 'delete',
-                  child: Text('Delete chat'),
-                ),
-                const PopupMenuItem(value: 'report', child: Text('Report')),
-              ],
-            ),
         ],
       ),
     );

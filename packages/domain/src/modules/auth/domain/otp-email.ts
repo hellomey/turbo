@@ -59,7 +59,6 @@ export function composeOtpEmail(purpose: OtpPurpose, code: string): OtpEmail {
 </style>
 </head>
 <body class="hm-bg" style="margin:0;padding:0;background-color:#fff8ec;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">Your HeyMey code is ${c}. It expires in ${OTP_EXPIRY_MINUTES} minutes.</div>
 <table role="presentation" class="hm-bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff8ec;">
   <tr>
     <td align="center" style="padding:32px 12px;">
@@ -110,5 +109,7 @@ export function composeOtpEmail(purpose: OtpPurpose, code: string): OtpEmail {
 </body>
 </html>
 `;
-  return { subject: "Your HeyMey code", text, html };
+  // Plain transactional subject with the code, so it shows in the notification without opening the mail.
+  const subject = purpose === "login" ? `Your HeyMey sign-in code: ${code}` : `Your HeyMey code: ${code}`;
+  return { subject, text, html };
 }

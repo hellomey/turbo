@@ -86,6 +86,10 @@ export const PapersRunResult = z
   .object({ started: z.boolean(), message: z.string() })
   .openapi("PapersRunResult");
 
+export const PapersRekeyResult = z
+  .object({ queued: z.record(z.string(), z.number().int()), message: z.string() })
+  .openapi("PapersRekeyResult");
+
 export const PapersServiceStatus = z
   .object({ configured: z.boolean(), reachable: z.boolean(), service: z.unknown().nullable() })
   .openapi("PapersServiceStatus");

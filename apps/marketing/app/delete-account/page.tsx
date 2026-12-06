@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "../../components/stall/Legal";
+import { LegalPage } from "../../components/stall/Legal";
 
 export const metadata: Metadata = {
   title: "Delete your account | HeyMey",
@@ -27,9 +27,9 @@ export default function Page() {
 
       <h2>Without the app</h2>
       <p>
-        Email <Ph>support email</Ph> from the address you use to sign in to HeyMey, with the subject &quot;Delete my
+        Email <a className="st-link" href="mailto:support@heymey.app">support@heymey.app</a> from the address you use to sign in to HeyMey, with the subject &quot;Delete my
         account&quot;. We reply to that address to confirm the request is yours, then delete the account in the same
-        way: 7 days later, unless you sign in again before then. We reply within <Ph>number of working days</Ph>.
+        way: 7 days later, unless you sign in again before then. We reply to that address to confirm.
       </p>
 
       <h2>What we delete</h2>

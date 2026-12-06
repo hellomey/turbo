@@ -79,6 +79,74 @@ class SquadsApi {
     return null;
   }
 
+  /// Accept or reject one request. The person is told. Captain and admins only.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [JoinRequestDecision] joinRequestDecision:
+  Future<Response> answerSquadJoinRequestWithHttpInfo(String squadId, String userId, String idempotencyKey, { JoinRequestDecision? joinRequestDecision, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/join-requests/{userId}'
+      .replaceAll('{squadId}', squadId)
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = joinRequestDecision;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Accept or reject one request. The person is told. Captain and admins only.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [JoinRequestDecision] joinRequestDecision:
+  Future<JoinRequestDecision?> answerSquadJoinRequest(String squadId, String userId, String idempotencyKey, { JoinRequestDecision? joinRequestDecision, }) async {
+    final response = await answerSquadJoinRequestWithHttpInfo(squadId, userId, idempotencyKey,  joinRequestDecision: joinRequestDecision, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JoinRequestDecision',) as JoinRequestDecision;
+    
+    }
+    return null;
+  }
+
   /// A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1324,6 +1392,119 @@ class SquadsApi {
     return null;
   }
 
+  /// Ask to join a private group. The captain and admins are told.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> requestJoinSquadWithHttpInfo(String squadId, String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/join-requests'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Ask to join a private group. The captain and admins are told.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<JoinRequestResult?> requestJoinSquad(String squadId, String idempotencyKey,) async {
+    final response = await requestJoinSquadWithHttpInfo(squadId, idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JoinRequestResult',) as JoinRequestResult;
+    
+    }
+    return null;
+  }
+
+  /// Find groups by name or topic. Open and private groups show; nothing about members.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] q (required):
+  Future<Response> searchSquadsWithHttpInfo(String q,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/search';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+      queryParams.addAll(_queryParams('', 'q', q));
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Find groups by name or topic. Open and private groups show; nothing about members.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] q (required):
+  Future<SquadSearchResult?> searchSquads(String q,) async {
+    final response = await searchSquadsWithHttpInfo(q,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SquadSearchResult',) as SquadSearchResult;
+    
+    }
+    return null;
+  }
+
   /// Mark my nudges as seen.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -1717,6 +1898,59 @@ class SquadsApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'SquadDetail',) as SquadDetail;
+    
+    }
+    return null;
+  }
+
+  /// People waiting to join. Captain and admins only.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  Future<Response> squadJoinRequestsWithHttpInfo(String squadId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/squads/{squadId}/join-requests'
+      .replaceAll('{squadId}', squadId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// People waiting to join. Captain and admins only.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] squadId (required):
+  Future<JoinRequestList?> squadJoinRequests(String squadId,) async {
+    final response = await squadJoinRequestsWithHttpInfo(squadId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'JoinRequestList',) as JoinRequestList;
     
     }
     return null;

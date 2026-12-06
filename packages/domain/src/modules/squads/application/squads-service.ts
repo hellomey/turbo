@@ -79,6 +79,30 @@ export interface SquadStore {
   inbox(userId: string): Promise<{ squad: SquadRow; last: MessageRow | null; unread: number }[]>;
 }
 
+export type JoinRequestStatus = "pending" | "accepted" | "rejected";
+
+export interface JoinRequestRow {
+  squadId: string;
+  userId: string;
+  status: JoinRequestStatus;
+  createdAt: Date;
+  decidedAt: Date | null;
+}
+
+/** Requests to join a squad that is not open. One row per person and squad. */
+export interface JoinRequestStore {
+  get(squadId: string, userId: string): Promise<JoinRequestRow | null>;
+  /** Creates the request, or makes a declined one pending again. */
+  upsertPending(squadId: string, userId: string, at: Date): Promise<void>;
+  pending(squadId: string): Promise<JoinRequestRow[]>;
+  decide(squadId: string, userId: string, status: "accepted" | "rejected", at: Date): Promise<void>;
+  /** Every squad, open or not, whose name matches. People already in it are left out. */
+  find(q: string, excludeUser: string, limit: number): Promise<SquadRow[]>;
+}
+
+/** A declined person waits this long before asking the same squad again. */
+export const REJOIN_AFTER_DAYS = 7;
+
 export interface ModerationPort {
   activeRestrictions(userId: string): Promise<{ kind: string; until: Date | null }[]>;
   fileReport(input: {
@@ -105,6 +129,8 @@ export interface SquadDeps {
   inviteCode: () => string;
   /** R31: members a squad this person starts can hold (Free or Pro size). Absent = DEFAULT_CAPACITY. Existing squads keep theirs. */
   capacityFor?: (userId: string) => Promise<number>;
+  /** Join requests and group search. Absent = those features are off. */
+  requests?: JoinRequestStore;
 }
 
 /** What blocks a chat message, or null. Keeps squads safe and stops sharing personal details. */
@@ -366,4 +392,83 @@ export async function markRead(d: SquadDeps, userId: string, squadId: string) {
   await requireMember(d, squadId, userId);
   await d.store.markRead(squadId, userId, d.now());
   return { ok: true };
+}
+
+function requestsOf(d: SquadDeps): JoinRequestStore {
+  if (!d.requests) throw new DomainError("NOT_FOUND");
+  return d.requests;
+}
+
+async function requireAdmin(d: SquadDeps, squadId: string, userId: string) {
+  const m = await requireMember(d, squadId, userId);
+  if (m.role !== "captain" && m.role !== "admin") throw new DomainError("FORBIDDEN");
+  return m;
+}
+
+export type JoinState = "none" | "pending" | "declined";
+
+/**
+ * Search for groups by name or topic (2 or more letters). Open and private groups both show, with only the name, icon,
+ * member count and whether anyone can join. `joinState` says whether I already asked.
+ */
+export async function findSquads(d: SquadDeps, userId: string, q: string) {
+  const term = q.trim().slice(0, 40);
+  if (term.length < 2) return [];
+  const store = requestsOf(d);
+  const rows = await store.find(term, userId, 20);
+  return Promise.all(
+    rows.map(async (s) => {
+      const r = s.isOpen ? null : await store.get(s.id, userId);
+      const joinState: JoinState = r?.status === "pending" ? "pending" : r?.status === "rejected" ? "declined" : "none";
+      return { squad: s, joinState };
+    }),
+  );
+}
+
+/**
+ * Ask to join a squad that is not open. The captain and admins are told. Asking twice changes nothing; a declined
+ * person waits REJOIN_AFTER_DAYS before asking again.
+ */
+export async function requestJoin(d: SquadDeps, userId: string, squadId: string) {
+  await assertCanTalk(d, userId, false);
+  const store = requestsOf(d);
+  const s = await d.store.get(squadId);
+  if (!s) throw new DomainError("SQUAD_NOT_FOUND");
+  if (await d.store.member(squadId, userId)) throw new DomainError("VALIDATION_FAILED", { field: "squadId", reason: "already a member" });
+  if (s.isOpen) throw new DomainError("VALIDATION_FAILED", { field: "squadId", reason: "open squad, join directly" });
+  if ((await d.store.mine(userId)).length >= MAX_SQUADS_PER_USER) throw new DomainError("SQUAD_LIMIT");
+  if (s.memberCount >= s.capacity) throw new DomainError("SQUAD_FULL");
+  const at = d.now();
+  const prev = await store.get(squadId, userId);
+  if (prev?.status === "pending") return { status: "pending" as const, created: false, squad: s, admins: [] as string[] };
+  if (prev?.status === "rejected" && prev.decidedAt && at.getTime() - prev.decidedAt.getTime() < REJOIN_AFTER_DAYS * 86_400_000) {
+    throw new DomainError("JOIN_REQUEST_DECLINED", { retryAfterDays: REJOIN_AFTER_DAYS });
+  }
+  await store.upsertPending(squadId, userId, at);
+  const admins = (await d.store.members(squadId)).filter((m) => m.role === "captain" || m.role === "admin").map((m) => m.userId);
+  return { status: "pending" as const, created: true, squad: s, admins, requestedAt: at };
+}
+
+/** Pending requests with display names only. Captain and admins only. */
+export async function pendingRequests(d: SquadDeps, userId: string, squadId: string) {
+  await requireAdmin(d, squadId, userId);
+  const rows = await requestsOf(d).pending(squadId);
+  const names = await d.names.displayNames(rows.map((r) => r.userId));
+  return rows.map((r) => ({ userId: r.userId, displayName: names.get(r.userId) ?? "Aspirant", createdAt: r.createdAt }));
+}
+
+/** Accept (the person becomes a member, if there is room) or reject. The caller tells the requester. */
+export async function decideRequest(d: SquadDeps, userId: string, squadId: string, requesterId: string, accept: boolean) {
+  await requireAdmin(d, squadId, userId);
+  const store = requestsOf(d);
+  const r = await store.get(squadId, requesterId);
+  if (!r || r.status !== "pending") throw new DomainError("NOT_FOUND");
+  const s = await d.store.get(squadId);
+  if (!s) throw new DomainError("SQUAD_NOT_FOUND");
+  const at = d.now();
+  if (accept && !(await d.store.member(squadId, requesterId))) {
+    if (!(await d.store.join(squadId, requesterId, "member", at))) throw new DomainError("SQUAD_FULL");
+  }
+  await store.decide(squadId, requesterId, accept ? "accepted" : "rejected", at);
+  return { accepted: accept, squadName: s.name, requesterId };
 }

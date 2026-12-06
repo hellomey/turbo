@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
@@ -174,6 +176,7 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   /// Step 1. Under 18: the draft is wiped and the 18+ screen is shown.
   void submitDateOfBirth(DateTime dateOfBirth) {
+    _generation++;
     final now = ref.read(clockProvider)();
     if (!AgeGate.isAdult(dateOfBirth, now)) {
       if (AgeGate.isMinor(dateOfBirth, now)) {
@@ -196,7 +199,21 @@ class OnboardingController extends Notifier<OnboardingState> {
     );
   }
 
-  void restart() => state = const OnboardingState();
+  /// Bumped on Back, restart and any jump to another step. A network call remembers the number it started with and
+  /// drops its result when the number changed, so a late answer cannot overwrite the step the learner is on now.
+  int _generation = 0;
+
+  bool _isStale(int started) => started != _generation;
+
+  void restart() {
+    _generation++;
+    state = const OnboardingState();
+  }
+
+  /// Every network step gives up after this long, so a stalled request ends in a message, never a frozen spinner.
+  static const requestTimeout = Duration(seconds: 30);
+
+  Future<T> _limit<T>(Future<T> call) => call.timeout(requestTimeout);
 
   static final _guardianEmailPattern = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
@@ -209,9 +226,11 @@ class OnboardingController extends Notifier<OnboardingState> {
       state = state.copyWith(error: 'Please enter a valid email address.');
       return;
     }
+    final started = ++_generation;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      final r = await _guardian.createRequest(dob, trimmed);
+      final r = await _limit(_guardian.createRequest(dob, trimmed));
+      if (_isStale(started)) return;
       state = state.copyWith(
         step: OnboardingStep.guardianWait,
         guardianEmail: trimmed,
@@ -219,12 +238,14 @@ class OnboardingController extends Notifier<OnboardingState> {
         busy: false,
       );
     } on HmApiException catch (e) {
+      if (_isStale(started)) return;
       if (e.code == 'UNDER_13') {
         state = const OnboardingState(step: OnboardingStep.under18);
         return;
       }
       state = state.copyWith(busy: false, error: e.message);
     } on Object {
+      if (_isStale(started)) return;
       state = state.copyWith(
         busy: false,
         error: 'Could not reach HeyMey. Check your internet and try again.',
@@ -236,9 +257,12 @@ class OnboardingController extends Notifier<OnboardingState> {
   Future<void> checkGuardianApproval() async {
     final pairing = state.guardianPairing;
     if (pairing == null || state.step != OnboardingStep.guardianWait) return;
+    final started = _generation;
     try {
-      final status = await _guardian.requestStatus(pairing);
-      if (state.step != OnboardingStep.guardianWait) return;
+      final status = await _limit(_guardian.requestStatus(pairing));
+      if (_isStale(started) || state.step != OnboardingStep.guardianWait) {
+        return;
+      }
       if (status == 'approved') {
         state = state.copyWith(
           step: OnboardingStep.pickExams,
@@ -257,6 +281,7 @@ class OnboardingController extends Notifier<OnboardingState> {
   }
 
   void startSignIn() {
+    _generation++;
     state = OnboardingState(
       step: OnboardingStep.signIn,
       signInOnly: true,
@@ -266,8 +291,10 @@ class OnboardingController extends Notifier<OnboardingState> {
   }
 
   /// "Sign in with an email code instead": accounts made before passwords existed.
-  void useEmailCode() =>
-      state = state.copyWith(step: OnboardingStep.email, clearError: true);
+  void useEmailCode() {
+    _generation++;
+    state = state.copyWith(step: OnboardingStep.email, clearError: true);
+  }
 
   void back() {
     final s = state.step;
@@ -291,7 +318,9 @@ class OnboardingController extends Notifier<OnboardingState> {
       restart();
       return;
     }
-    state = state.copyWith(step: previous, clearError: true);
+    // Anything still in flight belongs to the step being left: forget it and free the buttons.
+    _generation++;
+    state = state.copyWith(step: previous, busy: false, clearError: true);
   }
 
   // ---------------------------------------------------------------- step 2
@@ -320,7 +349,7 @@ class OnboardingController extends Notifier<OnboardingState> {
     final key = state.avatarKey;
     if (key == null) return;
     try {
-      await _repo.saveAvatar(key);
+      await _limit(_repo.saveAvatar(key));
     } on Object {
       // Ignored on purpose; see above.
     }
@@ -347,12 +376,16 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// Step 3: ask the server. `UNDER_18` from the server shows the same 18+ screen.
   Future<void> checkEligibility() async {
     if (!state.draft.isComplete || state.busy) return;
+    final started = ++_generation;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      final result = await _repo.checkEligibility(
-        state.draft,
-        examCodes: [?state.mainExam, ...state.otherExams],
+      final result = await _limit(
+        _repo.checkEligibility(
+          state.draft,
+          examCodes: [?state.mainExam, ...state.otherExams],
+        ),
       );
+      if (_isStale(started)) return;
       // Plan v2: the exams are already chosen; the result only informs (age limits, relaxations) about them.
       state = state.copyWith(
         step: OnboardingStep.result,
@@ -360,12 +393,25 @@ class OnboardingController extends Notifier<OnboardingState> {
         busy: false,
       );
     } on HmApiException catch (e) {
+      if (_isStale(started)) return;
       if (e.code == 'UNDER_18') {
         state = const OnboardingState(step: OnboardingStep.under18);
         return;
       }
       // Offline or a server fault: the result never blocks studying. The empty result says the check could not
       // run, offers Change answers, and Continue goes on.
+      state = state.copyWith(
+        step: OnboardingStep.result,
+        result: const EligibilityView(
+          eligibleCount: 0,
+          eligible: [],
+          disclaimer: officialConfirmLine,
+        ),
+        busy: false,
+      );
+    } on Object {
+      if (_isStale(started)) return;
+      // Timeout or any other fault: same as offline, so the spinner always ends.
       state = state.copyWith(
         step: OnboardingStep.result,
         result: const EligibilityView(
@@ -433,6 +479,7 @@ class OnboardingController extends Notifier<OnboardingState> {
   }
 
   void continueToSave() {
+    _generation++;
     state = state.copyWith(step: OnboardingStep.email, clearError: true);
     loadSignInMethods();
   }
@@ -441,7 +488,7 @@ class OnboardingController extends Notifier<OnboardingState> {
   Future<void> loadSignInMethods() async {
     if (state.methods != null) return;
     try {
-      final m = await _repo.signInMethods();
+      final m = await _limit(_repo.signInMethods());
       state = state.copyWith(methods: m);
     } on Object {
       // Offline or an older server: email and password still work.
@@ -454,28 +501,33 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// Runs one sign-in action: busy while it runs, the server's plain message if it fails.
   Future<void> _attempt(Future<void> Function() body) async {
     if (state.busy) return;
+    final started = _generation;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      await body();
+      await _limit(body());
     } on HmApiException catch (e) {
+      if (_isStale(started)) return;
       state = state.copyWith(
         busy: false,
         error: e.message,
         emailQuotaExhausted: e.code == 'EMAIL_QUOTA_EXHAUSTED' ? true : null,
       );
     } on SignInPlatformException catch (e) {
+      if (_isStale(started)) return;
       state = state.copyWith(busy: false, error: e.message);
     } on Object {
+      if (_isStale(started)) return;
       state = state.copyWith(busy: false, error: _offline);
     }
   }
 
   /// After any sign-in: a password first if the account has none, then consent for a new account.
   Future<void> _afterSignIn(SignInResult r) async {
+    final started = _generation;
     if (r.needsPassword) {
       state = state.copyWith(step: OnboardingStep.createPassword, busy: false);
     } else if (!state.signInOnly || r.isNewUser) {
-      await _toConsent();
+      await _toConsent(started);
     } else {
       state = state.copyWith(step: OnboardingStep.done, busy: false);
     }
@@ -507,15 +559,18 @@ class OnboardingController extends Notifier<OnboardingState> {
       return;
     }
     state = state.copyWith(email: trimmed);
-    await _attempt(
-      () async =>
-          _afterSignIn(await _repo.loginWithPassword(trimmed, password)),
-    );
+    final started = _generation;
+    await _attempt(() async {
+      final result = await _repo.loginWithPassword(trimmed, password);
+      if (_isStale(started)) return;
+      await _afterSignIn(result);
+    });
   }
 
   /// The first password. Then consent (sign-up) or straight in (sign-in).
   Future<void> createPassword(String password, String confirm) async {
     if (!_validNewPassword(password, confirm)) return;
+    final started = _generation;
     await _attempt(() async {
       try {
         await _repo.setPassword(password);
@@ -523,6 +578,7 @@ class OnboardingController extends Notifier<OnboardingState> {
         // Set from another device a moment ago: nothing to do here.
         if (e.code != 'PASSWORD_ALREADY_SET') rethrow;
       }
+      if (_isStale(started)) return;
       await _afterSignIn((isNewUser: !state.signInOnly, needsPassword: false));
     });
   }
@@ -532,8 +588,10 @@ class OnboardingController extends Notifier<OnboardingState> {
     final trimmed = email.trim();
     if (!_validEmail(trimmed)) return;
     state = state.copyWith(email: trimmed);
+    final started = _generation;
     await _attempt(() async {
       final seconds = await _repo.requestPasswordReset(trimmed);
+      if (_isStale(started)) return;
       state = state.copyWith(
         step: OnboardingStep.resetPassword,
         resendAfterSeconds: seconds,
@@ -542,10 +600,14 @@ class OnboardingController extends Notifier<OnboardingState> {
     });
   }
 
-  Future<void> resendResetCode() => _attempt(() async {
-    await _repo.requestPasswordReset(state.email);
-    state = state.copyWith(busy: false);
-  });
+  Future<void> resendResetCode() {
+    final started = _generation;
+    return _attempt(() async {
+      await _repo.requestPasswordReset(state.email);
+      if (_isStale(started)) return;
+      state = state.copyWith(busy: false);
+    });
+  }
 
   Future<void> resetPassword(
     String code,
@@ -558,56 +620,72 @@ class OnboardingController extends Notifier<OnboardingState> {
       return;
     }
     if (!_validNewPassword(password, confirm)) return;
-    await _attempt(
-      () async => _afterSignIn(
-        await _repo.resetPassword(state.email, digits, password),
-      ),
-    );
+    final started = _generation;
+    await _attempt(() async {
+      final result = await _repo.resetPassword(state.email, digits, password);
+      if (_isStale(started)) return;
+      await _afterSignIn(result);
+    });
   }
 
-  Future<void> signInWithGoogle() => _attempt(() async {
-    final token = await _platform.googleIdToken();
-    if (token == null) {
-      state = state.copyWith(busy: false); // the learner closed the sheet
-      return;
-    }
-    await _afterSignIn(await _repo.signInWithGoogle(token));
-  });
+  Future<void> signInWithGoogle() {
+    final started = _generation;
+    return _attempt(() async {
+      final token = await _platform.googleIdToken();
+      if (_isStale(started)) return;
+      if (token == null) {
+        state = state.copyWith(busy: false); // the learner closed the sheet
+        return;
+      }
+      final result = await _repo.signInWithGoogle(token);
+      if (_isStale(started)) return;
+      await _afterSignIn(result);
+    });
+  }
 
-  Future<void> signInWithPasskey() => _attempt(() async {
-    final result = await _repo.signInWithPasskey(_platform.getPasskey);
-    if (result == null) {
-      state = state.copyWith(busy: false);
-      return;
-    }
-    await _afterSignIn(result);
-  });
+  Future<void> signInWithPasskey() {
+    final started = _generation;
+    return _attempt(() async {
+      final result = await _repo.signInWithPasskey(_platform.getPasskey);
+      if (_isStale(started)) return;
+      if (result == null) {
+        state = state.copyWith(busy: false);
+        return;
+      }
+      await _afterSignIn(result);
+    });
+  }
 
   // ---------------------------------------------------------------- step 7
 
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
   Future<void> requestCode(String email) async {
+    if (state.busy) return;
     final trimmed = email.trim();
     if (!_email.hasMatch(trimmed)) {
       state = state.copyWith(error: 'Please enter a valid email address.');
       return;
     }
+    final started = _generation;
     state = state.copyWith(email: trimmed, busy: true, clearError: true);
     try {
-      final seconds = await _repo.requestCode(trimmed);
+      final seconds = await _limit(_repo.requestCode(trimmed));
+      if (_isStale(started)) return;
       state = state.copyWith(
         step: OnboardingStep.code,
         resendAfterSeconds: seconds,
         busy: false,
       );
     } on HmApiException catch (e) {
+      if (_isStale(started)) return;
       state = state.copyWith(
         busy: false,
         error: e.message,
         emailQuotaExhausted: e.code == 'EMAIL_QUOTA_EXHAUSTED' ? true : null,
       );
     } on Object {
+      if (_isStale(started)) return;
       state = state.copyWith(
         busy: false,
         error: 'Could not reach HeyMey. Check your internet and try again.',
@@ -615,30 +693,48 @@ class OnboardingController extends Notifier<OnboardingState> {
     }
   }
 
+  var _resending = false;
+
   Future<void> resendCode() async {
+    if (_resending || state.busy) return;
+    _resending = true;
+    final started = _generation;
     try {
-      await _repo.requestCode(state.email);
+      await _limit(_repo.requestCode(state.email));
+      if (_isStale(started)) return;
       state = state.copyWith(clearError: true);
     } on HmApiException catch (e) {
+      if (_isStale(started)) return;
       state = state.copyWith(error: e.message);
+    } on Object {
+      if (_isStale(started)) return;
+      state = state.copyWith(error: _offline);
+    } finally {
+      _resending = false;
     }
   }
 
   Future<void> verifyCode(String code) async {
     if (state.busy) return;
+    final started = _generation;
     state = state.copyWith(busy: true, clearError: true);
     try {
       final pairing = state.guardianPairing;
       if (pairing != null && !state.signInOnly) {
-        await _guardian.verifyChildCode(state.email, code, pairing);
+        await _limit(_guardian.verifyChildCode(state.email, code, pairing));
+        if (_isStale(started)) return;
         // An approved under-18's account is always new, so it has no password yet.
         await _afterSignIn((isNewUser: true, needsPassword: true));
         return;
       }
-      await _afterSignIn(await _repo.verifyCode(state.email, code));
+      final result = await _limit(_repo.verifyCode(state.email, code));
+      if (_isStale(started)) return;
+      await _afterSignIn(result);
     } on HmApiException catch (e) {
+      if (_isStale(started)) return;
       state = state.copyWith(busy: false, error: e.message);
     } on Object {
+      if (_isStale(started)) return;
       state = state.copyWith(
         busy: false,
         error: 'Could not reach HeyMey. Check your internet and try again.',
@@ -656,13 +752,18 @@ class OnboardingController extends Notifier<OnboardingState> {
         state.draft.dateOfBirth == null) {
       return;
     }
+    final started = _generation;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      await _repo.startGuest();
-      await _toConsent();
+      await _limit(_repo.startGuest());
+      if (_isStale(started)) return;
+      isGuest = true;
+      await _toConsent(started);
     } on HmApiException catch (e) {
+      if (_isStale(started)) return;
       state = state.copyWith(busy: false, error: e.message);
     } on Object {
+      if (_isStale(started)) return;
       state = state.copyWith(
         busy: false,
         error: 'Could not reach HeyMey. Check your internet and try again.',
@@ -670,8 +771,9 @@ class OnboardingController extends Notifier<OnboardingState> {
     }
   }
 
-  Future<void> _toConsent() async {
-    final notice = await _repo.consentNotice();
+  Future<void> _toConsent(int started) async {
+    final notice = await _limit(_repo.consentNotice());
+    if (_isStale(started)) return;
     state = state.copyWith(
       step: OnboardingStep.consent,
       notice: notice,
@@ -690,21 +792,39 @@ class OnboardingController extends Notifier<OnboardingState> {
   /// account never sets it, so those learners are not sent to plan setup again.
   bool newAccount = false;
 
+  /// True when this run went through "Try it now" (no email), so an invite code cannot be claimed yet.
+  bool isGuest = false;
+
+  /// The free plan follows one exam, so a new learner who picked more than one would be stopped at the last step
+  /// with LIMIT_REACHED. Keep the main exam and let sign-up finish; the others can be added with Pro.
+  Future<void> _saveExamsWithinPlan(String main) async {
+    try {
+      await _repo.saveExams(main, state.otherExams);
+    } on HmApiException catch (e) {
+      if (e.code != 'LIMIT_REACHED' || state.otherExams.isEmpty) rethrow;
+      await _repo.saveExams(main, const []);
+    }
+  }
+
   Future<void> acceptConsents() async {
     final notice = state.notice;
     if (notice == null || !state.requiredConsentsGiven || state.busy) return;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      await _repo.recordConsents(notice.version, {
-        for (final p in notice.purposes)
-          p.purpose: state.consents[p.purpose] == true,
-      });
+      await _limit(
+        _repo.recordConsents(notice.version, {
+          for (final p in notice.purposes)
+            p.purpose: state.consents[p.purpose] == true,
+        }),
+      );
       // Signing in (not up) with a new Google or passkey account has no answers yet: the app asks for the date
       // of birth later (PROFILE_REQUIRED) and the exam in the shell.
       // The exam goes first: if the app closes or the profile save fails, the learner still has their exam.
       final main = state.mainExam;
-      if (main != null) await _repo.saveExams(main, state.otherExams);
-      if (state.draft.dateOfBirth != null) await _repo.saveProfile(state.draft);
+      if (main != null) await _limit(_saveExamsWithinPlan(main));
+      if (state.draft.dateOfBirth != null) {
+        await _limit(_repo.saveProfile(state.draft));
+      }
       await _saveAvatar();
       newAccount = true;
       state = state.copyWith(step: OnboardingStep.done, busy: false);

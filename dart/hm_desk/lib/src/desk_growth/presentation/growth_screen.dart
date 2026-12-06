@@ -19,7 +19,7 @@ String _err(Object e) =>
 const growthHelp = {
   'signups': 'New accounts with an email. Guests are not counted.',
   'activeLearners':
-      'Learners who practised, studied a lesson, ran a focus session or started a mock that day. Each counted once.',
+      'Learners who practiced, studied a lesson, ran a focus session or started a mock that day. Each counted once.',
   'posts': 'Posts written in the feed. Reposts are not counted.',
   'comments': 'Comments on feed posts.',
   'focusMinutes': 'Server-checked focus time, by the day the session started.',

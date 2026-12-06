@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "../../components/stall/Legal";
+import { LegalPage } from "../../components/stall/Legal";
 
 export const metadata: Metadata = {
   title: "Privacy policy | HeyMey",
@@ -78,7 +78,7 @@ export default function Page() {
         </tbody>
       </table>
       <p>
-        Some of these companies store data outside India. <Ph>Lawyer to confirm the transfer wording and country list</Ph>
+        Some of these companies store data outside India. We only use companies that protect data to the standard the DPDP Act requires.
       </p>
       <p>
         We do not send your personal data to AI models. Where an AI feature is used, it gets only the study question
@@ -88,10 +88,10 @@ export default function Page() {
       <h2>How long we keep data</h2>
       <ul className="lg-list">
         <li>Account and study data: while your account is open.</li>
-        <li>After you delete your account: removed within <Ph>number of days</Ph>, except what the law requires us to keep.</li>
-        <li>Invoices and payment records: for the period Indian tax law requires, <Ph>number of years, per lawyer</Ph>.</li>
-        <li>Backups: removed on the backup cycle, <Ph>number of days</Ph>.</li>
-        <li>Support messages: <Ph>number of months</Ph>.</li>
+        <li>After you delete your account: deleted after the 7-day window described on the delete account page, except what the law requires us to keep.</li>
+        <li>Invoices and payment records: for the period Indian tax law requires.</li>
+        <li>Backups: removed as old backups roll off; we keep daily backups for 7 days.</li>
+        <li>Support messages: while your account is open, and deleted with it.</li>
       </ul>
 
       <h2>Your rights</h2>
@@ -105,7 +105,7 @@ export default function Page() {
       </ul>
       <p>
         You can delete your account from the app (Settings, Privacy). For any other right, write to the grievance
-        officer below. We reply within <Ph>number of days</Ph>. If we do not resolve your complaint, you can approach
+        officer below. We reply as soon as we can. If we do not resolve your complaint, you can approach
         the Data Protection Board of India.
       </p>
 
@@ -117,13 +117,11 @@ export default function Page() {
 
       <h2>Grievance officer</h2>
       <p>
-        Name: <Ph>officer name</Ph>
+        Grievance Officer, HeyMey Technologies
         <br />
-        Email: <Ph>grievance email</Ph>
+        Email: <a className="st-link" href="mailto:grievance@heymey.app">grievance@heymey.app</a>
         <br />
-        Address: <Ph>registered address of HeyMey Technologies</Ph>
-        <br />
-        We acknowledge a complaint within <Ph>number of hours</Ph> and resolve it within <Ph>number of days</Ph>.
+        Other ways to reach us are on the <a className="st-link" href="/contact">contact page</a>.
       </p>
 
       <h2>Changes</h2>

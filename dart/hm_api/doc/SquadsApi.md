@@ -10,6 +10,7 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**addSquadMembers**](SquadsApi.md#addsquadmembers) | **POST** /v1/squads/{squadId}/members | Admins: add people I follow and who follow me back. Others are skipped with a reason.
+[**answerSquadJoinRequest**](SquadsApi.md#answersquadjoinrequest) | **POST** /v1/squads/{squadId}/join-requests/{userId} | Accept or reject one request. The person is told. Captain and admins only.
 [**createChatImageUpload**](SquadsApi.md#createchatimageupload) | **POST** /v1/squads/{squadId}/images | A short-lived signed URL to upload one chat photo (jpeg, png or webp, up to 5 MB) to private storage. Send the returned imageId in the message.
 [**createSquad**](SquadsApi.md#createsquad) | **POST** /v1/squads | Start a squad. I become its captain.
 [**deleteSquad**](SquadsApi.md#deletesquad) | **POST** /v1/squads/{squadId}/delete | Admins: delete the squad for everyone, with its messages and photos.
@@ -31,6 +32,8 @@ Method | HTTP request | Description
 [**reactToSquadMessage**](SquadsApi.md#reacttosquadmessage) | **POST** /v1/squads/messages/{messageId}/react | React with an emoji. The same emoji again, or null, takes it back.
 [**removeSquadMember**](SquadsApi.md#removesquadmember) | **POST** /v1/squads/{squadId}/members/{userId}/remove | Admins: remove a member. Only the captain can remove another admin.
 [**reportSquadMessage**](SquadsApi.md#reportsquadmessage) | **POST** /v1/squads/messages/{messageId}/report | Report a message to the moderators.
+[**requestJoinSquad**](SquadsApi.md#requestjoinsquad) | **POST** /v1/squads/{squadId}/join-requests | Ask to join a private group. The captain and admins are told.
+[**searchSquads**](SquadsApi.md#searchsquads) | **GET** /v1/squads/search | Find groups by name or topic. Open and private groups show; nothing about members.
 [**seenNudges**](SquadsApi.md#seennudges) | **POST** /v1/me/nudges/seen | Mark my nudges as seen.
 [**setChatPrivacy**](SquadsApi.md#setchatprivacy) | **POST** /v1/chats/privacy | Choose who sees my last seen (everyone, my contacts, nobody) and turn read receipts on or off.
 [**setSquadAdmin**](SquadsApi.md#setsquadadmin) | **POST** /v1/squads/{squadId}/members/{userId}/admin | Admins: make a member an admin, or take admin back.
@@ -38,6 +41,7 @@ Method | HTTP request | Description
 [**shareToChat**](SquadsApi.md#sharetochat) | **POST** /v1/chats/share | Share a post, doubt or any object into a squad or one-to-one chat as a preview card. Not for under-18 accounts.
 [**squadChats**](SquadsApi.md#squadchats) | **GET** /v1/squads/chats | My squad chats: last message and unread count each, newest first. Polled about once a minute.
 [**squadDetail**](SquadsApi.md#squaddetail) | **GET** /v1/squads/{squadId} | A squad I am in: members, who is studying now, and weekly hours of members who share them.
+[**squadJoinRequests**](SquadsApi.md#squadjoinrequests) | **GET** /v1/squads/{squadId}/join-requests | People waiting to join. Captain and admins only.
 [**squadMessageInfo**](SquadsApi.md#squadmessageinfo) | **GET** /v1/squads/messages/{messageId}/info | Message info for my own message: who has it and who has seen it (seen only with read receipts on).
 [**squadMessages**](SquadsApi.md#squadmessages) | **GET** /v1/squads/{squadId}/messages | Chat messages, newest 50, or those after a time (polling). Moderated messages come back hidden.
 [**squadRanking**](SquadsApi.md#squadranking) | **GET** /v1/squads/ranking | This week: squads of my main exam ranked by the study hours members chose to share.
@@ -85,6 +89,59 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**AddSquadMembersResult**](AddSquadMembersResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **answerSquadJoinRequest**
+> JoinRequestDecision answerSquadJoinRequest(squadId, userId, idempotencyKey, joinRequestDecision)
+
+Accept or reject one request. The person is told. Captain and admins only.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SquadsApi();
+final squadId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final joinRequestDecision = JoinRequestDecision(); // JoinRequestDecision | 
+
+try {
+    final result = api_instance.answerSquadJoinRequest(squadId, userId, idempotencyKey, joinRequestDecision);
+    print(result);
+} catch (e) {
+    print('Exception when calling SquadsApi->answerSquadJoinRequest: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **squadId** | **String**|  | 
+ **userId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **joinRequestDecision** | [**JoinRequestDecision**](JoinRequestDecision.md)|  | [optional] 
+
+### Return type
+
+[**JoinRequestDecision**](JoinRequestDecision.md)
 
 ### Authorization
 
@@ -1128,6 +1185,102 @@ Name | Type | Description  | Notes
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **requestJoinSquad**
+> JoinRequestResult requestJoinSquad(squadId, idempotencyKey)
+
+Ask to join a private group. The captain and admins are told.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SquadsApi();
+final squadId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.requestJoinSquad(squadId, idempotencyKey);
+    print(result);
+} catch (e) {
+    print('Exception when calling SquadsApi->requestJoinSquad: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **squadId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+
+### Return type
+
+[**JoinRequestResult**](JoinRequestResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **searchSquads**
+> SquadSearchResult searchSquads(q)
+
+Find groups by name or topic. Open and private groups show; nothing about members.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SquadsApi();
+final q = q_example; // String | 
+
+try {
+    final result = api_instance.searchSquads(q);
+    print(result);
+} catch (e) {
+    print('Exception when calling SquadsApi->searchSquads: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **q** | **String**|  | 
+
+### Return type
+
+[**SquadSearchResult**](SquadSearchResult.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **seenNudges**
 > Ok seenNudges(idempotencyKey)
 
@@ -1455,6 +1608,53 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**SquadDetail**](SquadDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **squadJoinRequests**
+> JoinRequestList squadJoinRequests(squadId)
+
+People waiting to join. Captain and admins only.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = SquadsApi();
+final squadId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.squadJoinRequests(squadId);
+    print(result);
+} catch (e) {
+    print('Exception when calling SquadsApi->squadJoinRequests: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **squadId** | **String**|  | 
+
+### Return type
+
+[**JoinRequestList**](JoinRequestList.md)
 
 ### Authorization
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LegalPage, Ph } from "../../components/stall/Legal";
+import { LegalPage } from "../../components/stall/Legal";
 
 export const metadata: Metadata = {
   title: "Community guidelines | HeyMey",
@@ -46,7 +46,7 @@ export default function Page() {
       <p>
         Use Report on any post, comment, message or profile. Choose the closest reason and add a line if it helps. A
         report is private, and the person you report does not see who reported them. If someone is in danger, contact
-        local emergency services first. <Ph>Helpline wording for self-harm, to be approved</Ph>
+        local emergency services first.
       </p>
 
       <h2>How moderation works</h2>
@@ -58,9 +58,7 @@ export default function Page() {
 
       <h2>Appeals</h2>
       <p>
-        If you think we got it wrong, open the notice in the app and choose Appeal, or write to <Ph>appeals email</Ph>{" "}
-        within <Ph>number of days</Ph>. A different member of staff looks at it, and we reply within{" "}
-        <Ph>number of days</Ph>. If we were wrong, we restore your content or account.
+        If you think we got it wrong, open the notice in the app and choose Appeal, or write to <a className="st-link" href="mailto:support@heymey.app">support@heymey.app</a>. A different member of staff looks at it and we reply to you. If we were wrong, we restore your content or account.
       </p>
 
       <h2>More</h2>

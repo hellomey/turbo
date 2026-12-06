@@ -185,6 +185,27 @@ class Store:
     def sibling_files(self, exam: str, year: int | None, kind: tuple[str, ...]) -> list[dict]:
         return self.q('SELECT * FROM "PaperFile" WHERE "examCode" = %s AND "year" IS NOT DISTINCT FROM %s AND "kind" = ANY(%s)', (exam, year, list(kind)))
 
+    def key_candidates(self, exam: str, year: int | None, kind: tuple[str, ...]) -> list[dict]:
+        """Key files of this exam from the paper's year, plus keys whose year is unknown (pairing treats those with care)."""
+        return self.q(
+            'SELECT * FROM "PaperFile" WHERE "examCode" = %s AND "kind" = ANY(%s) AND ("year" IS NOT DISTINCT FROM %s OR "year" IS NULL)',
+            (exam, list(kind), year),
+        )
+
+    def papers_for_key(self, exam: str, year: int | None) -> list[dict]:
+        """Question papers a key may belong to: the same year, or every year when the key has none."""
+        return self.q(
+            'SELECT * FROM "PaperFile" WHERE "examCode" = %s AND "kind" = \'question_paper\' AND (%s::int IS NULL OR "year" IS NOT DISTINCT FROM %s)',
+            (exam, year, year),
+        )
+
+    def files_with_flag(self, kinds: tuple[str, ...], flag: str, limit: int) -> list[dict]:
+        return self.q('SELECT * FROM "PaperFile" WHERE "kind" = ANY(%s) AND %s = ANY("flags") ORDER BY "updatedAt" LIMIT %s', (list(kinds), flag, limit))
+
+    def page_count_text(self, file_id: str) -> int:
+        row = self.one('SELECT count(*)::int AS n FROM "PaperPageText" WHERE "fileId" = %s', (file_id,))
+        return int(row["n"]) if row else 0
+
     # ------------------------------------------------------------ jobs
     def enqueue(self, kind: str, ref: str, source_id: str | None = None, payload: dict | None = None, priority: int = 5,
                 key: str | None = None, delay_seconds: int = 0) -> bool:
@@ -312,6 +333,51 @@ class Store:
     def reject_draft(self, draft_id: str, note: str) -> None:
         """Soft reject of a pending draft; a person can still reopen it in Desk."""
         self.q('UPDATE "PaperQuestionDraft" SET "status" = %s, "reviewNote" = %s, "updatedAt" = now() WHERE "id" = %s AND "status" = %s', ("rejected", note, draft_id, "pending"))
+
+    # ------------------------------------------------------------ model repair of pending drafts (sql 070, see rewrite.py)
+    def cleanup_candidates(self, limit: int, exam: str | None) -> list[dict]:
+        """Pending drafts that no repair pass has handled yet (no PaperDraftCleanup row)."""
+        return self.q(
+            'SELECT d."id", d."stem", d."options", d."status", d."kind", m."flags" FROM "PaperQuestionDraft" d '
+            'LEFT JOIN "PaperDraftMeta" m ON m."draftId" = d."id" LEFT JOIN "PaperDraftCleanup" c ON c."draftId" = d."id" '
+            'WHERE d."status" = %s AND c."draftId" IS NULL AND (%s::text IS NULL OR d."examCode" = %s) ORDER BY d."createdAt", d."id" LIMIT %s',
+            ("pending", exam, exam, limit),
+        )
+
+    def cleanup_record(self, row: dict) -> bool:
+        """Store the original first; change the draft only for `applied`, and only while it is still pending."""
+        made = self.q(
+            'INSERT INTO "PaperDraftCleanup" ("draftId","status","model","note","originalStem","originalOptions","newStem","newOptions") '
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) "
+            'ON CONFLICT ("draftId") DO NOTHING RETURNING "draftId"',
+            (row["draft_id"], row["status"], row["model"], row["note"], row["original_stem"], Jsonb(row["original_options"]), row["new_stem"], Jsonb(row["new_options"])),
+        )
+        if made and row["status"] == "applied":
+            self.update_draft_text(row["draft_id"], row["new_stem"], row["new_options"])
+        return bool(made)
+
+    def cleanup_flag_staff(self, draft_id: str, flag: str) -> None:
+        self.q(
+            'UPDATE "PaperDraftMeta" SET "flags" = CASE WHEN %s = ANY("flags") THEN "flags" ELSE array_append("flags", %s) END, '
+            '"needsReview" = true, "reviewState" = %s, "updatedAt" = now() WHERE "draftId" = %s',
+            (flag, flag, "manual", draft_id),
+        )
+
+    def cleanup_undo(self, draft_id: str | None, exam: str | None) -> int:
+        """Put the stored original text back on pending drafts the repair changed. Returns how many were restored."""
+        rows = self.q(
+            'SELECT c."draftId" FROM "PaperDraftCleanup" c JOIN "PaperQuestionDraft" d ON d."id" = c."draftId" '
+            'WHERE c."status" = %s AND d."status" = %s AND (%s::uuid IS NULL OR c."draftId" = %s::uuid) AND (%s::text IS NULL OR d."examCode" = %s)',
+            ("applied", "pending", draft_id, draft_id, exam, exam),
+        )
+        for r in rows:
+            self.q(
+                'UPDATE "PaperQuestionDraft" d SET "stem" = c."originalStem", "options" = c."originalOptions", "updatedAt" = now() '
+                'FROM "PaperDraftCleanup" c WHERE c."draftId" = d."id" AND d."id" = %s',
+                (r["draftId"],),
+            )
+            self.q('UPDATE "PaperDraftCleanup" SET "status" = %s, "updatedAt" = now() WHERE "draftId" = %s', ("undone", r["draftId"]))
+        return len(rows)
 
     def get_verdicts(self, keys: list[str]) -> dict[str, dict]:
         if not keys:
