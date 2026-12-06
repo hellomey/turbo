@@ -65,7 +65,7 @@ export default function Page() {
         <li>One-time Pro is prepaid for the period you choose and does not renew by itself. We remind you before it ends, and you decide whether to buy again.</li>
         <li>Auto-renew Pro (and the extra-tracks add-on) is charged every month, 3 months or year through UPI Autopay or your card, under a mandate you approve in Razorpay Checkout. The amount and frequency are shown before you agree. Your bank or UPI app sends a pre-debit notice at least 24 hours before each charge. Stop auto-renew any time in the app (Plan and receipts) in one tap: no further charges are taken and the time already paid for stays. A mandate ends after 5 years at most.</li>
         <li>An Exam Pass gives Pro until the exam date you chose, up to the limit shown when you buy.</li>
-        <li>Sparks are bought in packs and used only for cosmetics such as themes and avatar frames. They are not money, cannot be withdrawn or transferred, and an unused pack can be refunded within 7 days of paying. After you spend any of its Sparks, it can&apos;t be refunded.</li>
+        <li>Sparks are bought in packs and used only for cosmetics such as themes and avatar frames. They are not money, cannot be withdrawn or transferred, and a Sparks pack can&apos;t be refunded once it is delivered. If you were charged and did not receive your Sparks, write to support and we will fix it or refund you.</li>
         <li>Razorpay handles payments. See <a className="st-link" href="/refunds">Refunds</a>.</li>
         <li>For an under-18 account, only the guardian pays.</li>
       </ul>

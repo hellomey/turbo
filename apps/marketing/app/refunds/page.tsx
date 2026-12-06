@@ -39,8 +39,8 @@ export default function Page() {
           <tr>
             <td>A Sparks pack</td>
             <td>
-              Full refund within 7 days of paying, as long as you haven&apos;t spent any Sparks since. Once you spend
-              Sparks, the pack can&apos;t be refunded.
+              Sparks are delivered the moment you pay, so a pack can&apos;t be refunded. If you were charged and your
+              Sparks did not arrive, or you were charged twice, write to support and we will fix it or refund you.
             </td>
           </tr>
           <tr>
