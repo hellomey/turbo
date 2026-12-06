@@ -100527,7 +100527,7 @@ case 3:s=o.aHs()
 break
 case 4:s=new A.a_E(o.a.d,n)
 break
-default:s=n}return A.d4(l,A.a([k,s],m),new A.aUG(o),B.VZ,B.cH,"Razorpay payments at the price learners see. Learners refund their first Pro and unused Sparks themselves within 7 days; refunds here are for everything else and go through Razorpay from the server.","Finance")},
+default:s=n}return A.d4(l,A.a([k,s],m),new A.aUG(o),B.VZ,B.cH,"Razorpay payments at the price learners see. Learners refund their first Pro themselves within 7 days (Sparks packs are not refundable); refunds here are for everything else and go through Razorpay from the server.","Finance")},
 aGb(){var s,r,q,p,o,n,m,l,k,j,i,h=this,g=null,f=t.p,e=A.a([],f)
 for(s=0;s<5;++s){r={}
 q=B.a3L[s]
