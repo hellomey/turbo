@@ -8,6 +8,7 @@ import 'package:in_app_update/in_app_update.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../common/ports.dart';
+import 'install_source.dart';
 import 'update_download.dart';
 
 /// The app's Google Play listing. The Play build sends people here when Play's own update screen is unavailable.
@@ -21,7 +22,7 @@ final updateInstallerProvider = Provider<Future<void> Function(AppUpdate)>((
   ref,
 ) {
   final opener = ref.watch(linkOpenerProvider);
-  if (ref.watch(distributionProvider) == Distribution.sideload) {
+  if (!ref.watch(updateViaPlayProvider)) {
     return (u) => opener.open(u.downloadUrl);
   }
   return (_) async {
@@ -140,7 +141,7 @@ final updatesSupportedProvider = Provider<bool>(
 final appUpdateProvider = FutureProvider<AppUpdate>((ref) async {
   if (!ref.watch(updatesSupportedProvider)) return AppUpdate.none;
   final config = ref.watch(apiConfigProvider);
-  final play = ref.watch(distributionProvider) == Distribution.play;
+  final play = ref.watch(updateViaPlayProvider);
   try {
     final server = await ref
         .watch(hmApiProvider)
@@ -409,7 +410,7 @@ String _mb(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);
 
 /// True when "Update now" downloads inside the app: the sideload Android build.
 bool _installsInApp(WidgetRef ref) =>
-    ref.read(distributionProvider) == Distribution.sideload &&
+    !ref.read(updateViaPlayProvider) &&
     ref.read(apkInstallerProvider).supported;
 
 /// Progress, the one-time install permission and the install hand-off, shared by the soft sheet and the hard screen.
@@ -655,7 +656,7 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
   bool _inApp = false;
 
   void _update() {
-    final play = ref.read(distributionProvider) == Distribution.play;
+    final play = ref.read(updateViaPlayProvider);
     if (_installsInApp(ref)) {
       unawaited(
         ref
@@ -753,7 +754,9 @@ class _UpdateSheetState extends ConsumerState<UpdateSheet> {
                 const SizedBox(height: HmSpace.lg),
                 HmPrimaryButton(
                   key: const Key('update-now'),
-                  label: 'Update now',
+                  label: ref.watch(updateViaPlayProvider)
+                      ? 'Update on Google Play'
+                      : 'Update now',
                   onPressed: _update,
                 ),
                 const SizedBox(height: HmSpace.sm),
@@ -780,7 +783,7 @@ class UpdateRequiredScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final p = context.hm;
-    final play = ref.watch(distributionProvider) == Distribution.play;
+    final play = ref.watch(updateViaPlayProvider);
     final inApp = !play && ref.watch(apkInstallerProvider).supported;
     final stage = ref.watch(updateDownloadProvider).stage;
     return Scaffold(

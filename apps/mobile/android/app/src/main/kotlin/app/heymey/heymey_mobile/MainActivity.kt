@@ -94,6 +94,17 @@ class MainActivity : FlutterActivity() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     result.success(runCatching { startActivity(open) }.isSuccess)
                 }
+                // Who installed the app ("com.android.vending" for Google Play), so the update prompt can point to Play.
+                "installSource" -> result.success(
+                    runCatching {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                            packageManager.getInstallSourceInfo(packageName).installingPackageName
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getInstallerPackageName(packageName)
+                        }
+                    }.getOrNull(),
+                )
                 "install" -> result.success(installApk(call.argument<String>("path")))
                 else -> result.notImplemented()
             }
