@@ -7,9 +7,9 @@
 # and never echoed.
 name: deploy
 
+# RETIRED: the app runs on Vercel (see infra/legacy-docker/). Kept manual-only so history stays; no push trigger.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: deploy
