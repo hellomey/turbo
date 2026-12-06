@@ -22,6 +22,15 @@ CREATE TABLE IF NOT EXISTS "IdempotencyRecord" (
     CONSTRAINT "IdempotencyRecord_pkey" PRIMARY KEY ("scope","key")
 );
 
+CREATE TABLE IF NOT EXISTS "WebhookEvent" (
+    "source" TEXT NOT NULL,
+    "eventId" TEXT NOT NULL,
+    "receivedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "WebhookEvent_pkey" PRIMARY KEY ("source","eventId")
+);
+
 CREATE TABLE IF NOT EXISTS "SyncReceipt" (
     "clientActionId" UUID NOT NULL,
     "userId" UUID NOT NULL,
@@ -272,6 +281,7 @@ CREATE TABLE IF NOT EXISTS "Consent" (
 
 -- Indexes
 CREATE INDEX IF NOT EXISTS "IdempotencyRecord_expiresAt_idx" ON "IdempotencyRecord"("expiresAt");
+CREATE INDEX IF NOT EXISTS "WebhookEvent_expiresAt_idx" ON "WebhookEvent"("expiresAt");
 CREATE INDEX IF NOT EXISTS "SyncReceipt_userId_acceptedAt_idx" ON "SyncReceipt"("userId", "acceptedAt");
 CREATE INDEX IF NOT EXISTS "RateLimitCounter_resetAt_idx" ON "RateLimitCounter"("resetAt");
 CREATE INDEX IF NOT EXISTS "OneTimeToken_expiresAt_idx" ON "OneTimeToken"("expiresAt");
@@ -313,6 +323,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '002_core_identity' AS file, 20 AS expected_tables,
-  20 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['IdempotencyRecord', 'SyncReceipt', 'RateLimitCounter', 'OneTimeToken', 'JobQueueItem', 'AuditLog', 'OtpCode', 'Device', 'Session', 'RefreshToken', 'TwoFactor', 'GuardianRequest', 'GuardianLink', 'RoleAssignment', 'ApprovalRequest', 'RolePermission', 'StaffAccess', 'User', 'UserProfile', 'Consent']::text[]) AS t;
+SELECT '002_core_identity' AS file, 21 AS expected_tables,
+  21 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['IdempotencyRecord', 'WebhookEvent', 'SyncReceipt', 'RateLimitCounter', 'OneTimeToken', 'JobQueueItem', 'AuditLog', 'OtpCode', 'Device', 'Session', 'RefreshToken', 'TwoFactor', 'GuardianRequest', 'GuardianLink', 'RoleAssignment', 'ApprovalRequest', 'RolePermission', 'StaffAccess', 'User', 'UserProfile', 'Consent']::text[]) AS t;

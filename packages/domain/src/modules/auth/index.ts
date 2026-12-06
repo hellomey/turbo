@@ -203,11 +203,17 @@ export function createSessionRevoker(deps: { prisma: PrismaClient; audit: AuditA
 export interface OtpMaintenance {
   purgeOtpCodesFor(email: string): Promise<number>;
   purgeExpiredOtpCodes(olderThan: Date): Promise<number>;
+  /** Erasure: password hash, passkeys and Desk authenticator of an erased account. */
+  purgeCredentialsFor(userId: string): Promise<number>;
 }
 
-export function createOtpMaintenance(deps: { prisma: PrismaClient } | { repositories: Pick<AuthRepositories, "otps"> }): OtpMaintenance {
+export function createOtpMaintenance(deps: { prisma: PrismaClient } | { repositories: Pick<AuthRepositories, "otps"> & Partial<Pick<AuthRepositories, "passwords" | "passkeys" | "twoFactors">> }): OtpMaintenance {
   const repos = "repositories" in deps ? deps.repositories : createPrismaAuthRepositories(deps.prisma);
   return {
+    purgeCredentialsFor: (userId) => {
+      if (!repos.passwords || !repos.passkeys || !repos.twoFactors) throw new Error("purgeCredentialsFor needs the credential repositories");
+      return svc.purgeCredentialsFor({ repos: { passwords: repos.passwords, passkeys: repos.passkeys, twoFactors: repos.twoFactors } }, userId);
+    },
     purgeOtpCodesFor: (email) => svc.purgeOtpCodesFor({ repos }, email),
     purgeExpiredOtpCodes: (olderThan) => svc.purgeExpiredOtpCodes({ repos }, olderThan),
   };

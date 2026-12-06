@@ -4,7 +4,8 @@ import type { AuditApi } from "@heymey/domain/modules/audit";
 import { createBilling, createFinanceDesk, googlePlayFromEnv, planIdsFromEnv, razorpayFromEnv, type BillingApi, type FinanceDeskApi } from "@heymey/domain/modules/billing";
 import type { Clock, SettingsPort } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
-import { AUDIT_API, BILLING_API, CLOCK, ENV, FINANCE_DESK_API, PRISMA, SETTINGS } from "../../platform/tokens.js";
+import { AUDIT_API, BILLING_API, CLOCK, ENV, FINANCE_DESK_API, PRISMA, SETTINGS, WEBHOOK_EVENTS } from "../../platform/tokens.js";
+import { PgWebhookEventStore } from "../../platform/webhook-events.js";
 import { httpPlainMailer } from "../../platform/mailer.js";
 import { pgEmailQuota } from "../../platform/pg-stores.js";
 import { BillingController } from "./billing.controller.js";
@@ -15,6 +16,7 @@ import { FinanceController } from "./finance.controller.js";
 @Module({
   controllers: [BillingController, FinanceController],
   providers: [
+    { provide: WEBHOOK_EVENTS, inject: [PRISMA], useFactory: (prisma: PrismaClient) => new PgWebhookEventStore(prisma) },
     {
       provide: BILLING_API,
       inject: [PRISMA, AUDIT_API, CLOCK, ENV, SETTINGS],

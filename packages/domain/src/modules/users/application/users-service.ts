@@ -220,8 +220,17 @@ export async function eraseDueAccounts(deps: UsersDeps, hooks: ErasureHooks = {}
   for (const id of ids) {
     const user = await deps.users.findById(id);
     if (!user || user.deletedAt) continue;
-    // Other modules' copies of the email (OTP rows) go BEFORE the email itself is replaced (SEC-M3a).
-    await hooks.beforeErase?.({ id, email: user.email });
+    // Signed in again since the list was read: the deletion is cancelled, so no clean-up step may touch this account.
+    if (!user.deletionRequestedAt || user.deletionRequestedAt.getTime() > cutoff.getTime()) continue;
+    // Every other module's copy of the person's data goes BEFORE the account is marked erased (SEC-M3a). An account
+    // marked erased is never listed again, so a clean-up that failed afterwards would never be retried. If a step
+    // fails here the account stays due and the next run tries again; the others in this batch carry on.
+    try {
+      await hooks.beforeErase?.({ id, email: user.email });
+    } catch {
+      await deps.audit.record({ actor: SYSTEM, action: "users.erase_failed", target: `user:${id}` });
+      continue;
+    }
     // Re-checked atomically: a user who signed in (cancelled) since dueForErasure is skipped (SEC-M3b).
     if (!(await deps.users.erase(id, erasedEmail(id), now, cutoff))) continue;
     await deps.audit.record({ actor: SYSTEM, action: "users.erased", target: `user:${id}` });
