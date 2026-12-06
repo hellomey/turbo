@@ -450,4 +450,14 @@ describe("content practice API (BOLT-0010 additions)", () => {
     ]);
     expect((await api.packs(EXAM, true)).items.every((p) => !p.locked)).toBe(true);
   });
+
+  it("packs: a locked Pro pack never exposes its real download address", async () => {
+    const { api } = build();
+    const free = await api.packs(EXAM, false);
+    const locked = free.items.find((p) => p.locked)!;
+    const real = (await api.packs(EXAM, true)).items.find((p) => p.code === locked.code)!;
+    expect(real.url).not.toBe(locked.url);
+    expect(locked.url).toBe("https://heymey.app/pro");
+    expect(locked.sha256).toBe("0".repeat(64));
+  });
 });

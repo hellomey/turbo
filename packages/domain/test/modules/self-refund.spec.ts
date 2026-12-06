@@ -24,10 +24,11 @@ describe("the self-serve refund rule", () => {
     expect(selfRefundCheck({ ...facts, isFirstPro: false })).toMatchObject({ eligible: false, reason: "Only your first Pro purchase can be refunded from the app." });
     expect(selfRefundCheck({ ...facts, mocksTaken: null }).eligible).toBe(false);
   });
-  it("allows an unspent Sparks pack, refuses a spent one", () => {
-    expect(selfRefundCheck({ ...facts, kind: "sparks", isFirstPro: false }).eligible).toBe(true);
-    expect(selfRefundCheck({ ...facts, kind: "sparks", sparksSpent: true })).toMatchObject({ eligible: false, reason: "Sparks from this pack have been spent, so it cannot be refunded." });
-    expect(selfRefundCheck({ ...facts, kind: "sparks", sparksSpent: null }).eligible).toBe(false);
+  it("never refunds a Sparks pack from the app, spent or not", () => {
+    const reason = "Sparks packs are delivered at once, so they cannot be refunded. If you were charged and did not get your Sparks, write to support.";
+    expect(selfRefundCheck({ ...facts, kind: "sparks", isFirstPro: false })).toMatchObject({ eligible: false, reason });
+    expect(selfRefundCheck({ ...facts, kind: "sparks", sparksSpent: true })).toMatchObject({ eligible: false, reason });
+    expect(selfRefundCheck({ ...facts, kind: "sparks", sparksSpent: null })).toMatchObject({ eligible: false, reason });
   });
   it("never refunds the add-on, an unknown product, an unpaid or already refunding payment", () => {
     expect(selfRefundCheck({ ...facts, kind: "track_addon" }).eligible).toBe(false);
@@ -126,18 +127,11 @@ describe("refund from the app", () => {
     expect((await h.billing.subscription(U)).purchases[0]!.refund).toMatchObject({ eligible: true });
   });
 
-  it("refunds an unspent Sparks pack and takes the Sparks back", async () => {
+  it("refuses a Sparks pack and leaves the Sparks in place", async () => {
     const h = harness();
     const p = await h.buy("sparks_100");
-    await h.billing.selfRefund(U, p.id);
-    expect(h.sparks.ledger.map((l) => l.delta)).toEqual([100, -100]);
-  });
-
-  it("refuses a Sparks pack once any Sparks are spent", async () => {
-    const h = harness();
-    const p = await h.buy("sparks_300");
-    h.sparks.ledger.push({ userId: U, delta: -10, kind: "spend", at: h.clock.now() });
-    await expect(h.billing.selfRefund(U, p.id)).rejects.toMatchObject({ details: { reason: "Sparks from this pack have been spent, so it cannot be refunded." } });
+    await expect(h.billing.selfRefund(U, p.id)).rejects.toMatchObject({ details: { reason: expect.stringContaining("cannot be refunded") } });
+    expect(h.sparks.ledger.map((l) => l.delta)).toEqual([100]);
   });
 
   it("stops auto-renew when the refunded first Pro was an auto-renew charge", async () => {

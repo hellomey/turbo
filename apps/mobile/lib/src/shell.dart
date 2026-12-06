@@ -258,6 +258,7 @@ class _AppShellState extends ConsumerState<AppShell> {
                 onOpenSheet: () => _scaffold.currentState?.openDrawer(),
                 onOpenSearch: () => context.push('/search'),
                 onOpenChat: () => context.push('/chats'),
+                onOpenPro: () => context.push('/store'),
                 onOpenAlertSettings:
                     shell.currentIndex == AppShell._alertsBranch
                     ? () => context.push('/alert-settings')
