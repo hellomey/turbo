@@ -50,7 +50,7 @@ void main() {
 
     test('groups come from the exam data; search matches every word', () {
       final g4 = sampleTracks.first;
-      expect(groupsOf(g4), {'Tamil Nadu'});
+      expect(groupsOf(g4), {'State exams'});
       expect(groupsOf(sampleTracks[3]), {'Banking'});
       expect(groupsOf(sampleTracks[5]), {'Professional'});
       List<String> codes(List<TrackView> l) => [for (final t in l) t.code];
@@ -71,7 +71,7 @@ void main() {
         codes(
           filterExams(
             sampleTracks,
-            group: 'Tamil Nadu',
+            group: 'State exams',
             filters: const ExamFilters(fullOnly: true),
           ),
         ),

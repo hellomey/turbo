@@ -351,7 +351,12 @@ class RoomEngine extends ChangeNotifier {
 
   Future<void> leave() async {
     for (final id in _pcs.keys.toList()) {
-      await _send(id, 'bye', '{}').catchError((_) {});
+      try {
+        await _send(id, 'bye', '{}');
+      } catch (e, st) {
+        // The peer may already be gone; leaving must still finish, but the failure is kept for diagnosis.
+        debugPrint('room bye to $id failed: $e\n$st');
+      }
     }
     await api.leaveRoom(roomId).catchError((_) {});
     await _teardown();
