@@ -118,6 +118,35 @@ export class PapersController {
     return { started: queued > 0, message: queued > 0 ? `Queued ${queued} sources. New papers appear here as hidden when found.` : "Already queued in the last minute." };
   }
 
+  /**
+   * Ask the papers service to re-queue stuck answer keys. The service only queues jobs (idempotent per parser version),
+   * so the call is short; a sleeping free instance surfaces as PAPERS_SERVICE_UNAVAILABLE and the button can be pressed again.
+   */
+  @Post("v1/desk/papers/rekey")
+  @HttpCode(200)
+  async rekey(@Req() req: HmRequest) {
+    this.ops(req);
+    const actor = actorOf(req);
+    const url = this.env.PAPERS_SERVICE_URL;
+    const secret = this.env.PAPERS_SERVICE_SECRET;
+    if (!url || !secret) throw new DomainError("PAPERS_SERVICE_UNAVAILABLE");
+    let queued: Record<string, number>;
+    try {
+      const r = await fetch(`${url.replace(/\/$/, "")}/internal/jobs/rekey`, {
+        method: "POST",
+        headers: { [PAPERS_SECRET_HEADER]: secret },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!r.ok) throw new Error(`papers service answered ${r.status}`);
+      queued = ((await r.json()) as { queued?: Record<string, number> }).queued ?? {};
+    } catch {
+      throw new DomainError("PAPERS_SERVICE_UNAVAILABLE");
+    }
+    const total = Object.values(queued).reduce((a, b) => a + b, 0);
+    await this.audit.record({ actor, action: "papers.rekey", target: "papers:all", after: { queued } });
+    return { queued, message: total > 0 ? `Queued ${total} jobs to read answer keys again. Answers appear on pending drafts as they finish.` : "Nothing is stuck, or it was already queued for this parser version." };
+  }
+
   @Get("v1/internal/papers/known")
   async known(@Headers(PAPERS_SECRET_HEADER) secret: string | undefined) {
     if (!sameSecret(this.env.PAPERS_SERVICE_SECRET, secret)) throw new DomainError("WEBHOOK_UNAUTHORIZED");
