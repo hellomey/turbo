@@ -102,9 +102,7 @@ void main() {
       return (h, results);
     }
 
-    testWidgets('shows once for a free learner, Not now first', (
-      tester,
-    ) async {
+    testWidgets('shows once for a free learner, Not now first', (tester) async {
       final (h, results) = await pump(tester);
       await tester.tap(find.byKey(const Key('open')));
       await tester.pumpAndSettle();
