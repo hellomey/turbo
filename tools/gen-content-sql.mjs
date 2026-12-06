@@ -68,7 +68,7 @@ const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9஀-௿]+/g, " ").t
 
 // ---- the production syllabus
 // 016 is the base syllabus; 040 and 049 add the R29 and R30 official-syllabus topics (same statement shapes).
-const syllabus = ["016_seed_syllabus.sql", "040_r29_official_syllabus.sql", "049_r30_official_syllabus.sql"]
+const syllabus = ["016_seed_syllabus.sql", "040_r29_official_syllabus.sql", "049_r30_official_syllabus.sql", "071_r35_ugc_net_syllabus.sql"]
   .map((f) => readFileSync(join(root, "infra", "supabase", "sql", f), "utf8"))
   .join("\n");
 const topics = new Map();

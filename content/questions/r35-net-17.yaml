@@ -1188,7 +1188,7 @@ questions:
   - id: 5e350000-0017-4000-8000-000000000108
     topic_id: 0a4685a4-d3b3-7777-818b-1a51224d0c53
     difficulty: 3
-    stem: "The Sapir-Whorf hypothesis proposes that:"
+    stem: "In Linguistics: The Sapir-Whorf hypothesis proposes that:"
     options:
       - { id: a, text: "All languages are identical in structure" }
       - { id: b, text: "The structure of a language may influence how its speakers think" }

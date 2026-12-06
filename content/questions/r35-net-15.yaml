@@ -33,7 +33,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000003
     topic_id: 9eed965c-9c36-79cc-8815-e3f6dda225ea
     difficulty: 1
-    stem: "The first synchronous census of India was held in:"
+    stem: "In Population Studies: The first synchronous census of India was held in:"
     options:
       - { id: a, text: "1872" }
       - { id: b, text: "1901" }
@@ -869,7 +869,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000079
     topic_id: 5630616f-0464-703b-8949-2c68619ed3ed
     difficulty: 3
-    stem: "The Transgender Persons (Protection of Rights) Act was passed in:"
+    stem: "In Population Studies: The Transgender Persons (Protection of Rights) Act was passed in:"
     options:
       - { id: a, text: "2005" }
       - { id: b, text: "2019" }
@@ -924,7 +924,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000084
     topic_id: 9edc8f72-d370-7acd-806a-0bae51fa6682
     difficulty: 2
-    stem: "The Integrated Child Development Services (ICDS) scheme was launched in:"
+    stem: "In Population Studies: The Integrated Child Development Services (ICDS) scheme was launched in:"
     options:
       - { id: a, text: "1965" }
       - { id: b, text: "1975" }
@@ -1045,7 +1045,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000095
     topic_id: be26384c-bc36-76d8-833b-b9ca12d5f7de
     difficulty: 2
-    stem: "Cronbach's alpha is used to assess a scale's:"
+    stem: "In Population Studies: Cronbach's alpha is used to assess a scale's:"
     options:
       - { id: a, text: "Internal consistency reliability" }
       - { id: b, text: "Sampling error" }
@@ -1111,7 +1111,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000101
     topic_id: 14d249f3-cea0-71b3-8e0f-27ee0dc90c49
     difficulty: 1
-    stem: "The father of scientific management is:"
+    stem: "In Management: The father of scientific management is:"
     options:
       - { id: a, text: "Henri Fayol" }
       - { id: b, text: "Max Weber" }
@@ -1639,7 +1639,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000149
     topic_id: 59fac872-7f59-7469-8e7d-01cafd2f97a7
     difficulty: 3
-    stem: "The Modigliani-Miller proposition, without taxes, says that the value of a firm is:"
+    stem: "In Management: The Modigliani-Miller proposition, without taxes, says that the value of a firm is:"
     options:
       - { id: a, text: "Raised by borrowing more" }
       - { id: b, text: "Independent of its capital structure" }
@@ -1892,7 +1892,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000172
     topic_id: abba67ec-7742-72a7-8a02-e241bc7dbef4
     difficulty: 1
-    stem: "The arithmetic mean of 2, 4, 6, 8 and 10 is:"
+    stem: "In Management: The arithmetic mean of 2, 4, 6, 8 and 10 is:"
     options:
       - { id: a, text: "5" }
       - { id: b, text: "6" }
@@ -1914,7 +1914,7 @@ questions:
   - id: 5e350000-0015-4000-8000-000000000174
     topic_id: abba67ec-7742-72a7-8a02-e241bc7dbef4
     difficulty: 2
-    stem: "In a normal distribution, about what share of values lies within one standard deviation of the mean?"
+    stem: "In Management: In a normal distribution, about what share of values lies within one standard deviation of the mean?"
     options:
       - { id: a, text: "50 per cent" }
       - { id: b, text: "95 per cent" }

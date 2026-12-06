@@ -770,7 +770,7 @@ questions:
   - id: 5e350000-0012-4000-8000-000000000070
     topic_id: 085a6cec-ecc5-7d6d-8e94-ab69e08f143f
     difficulty: 3
-    stem: "Jawaharlal Nehru wrote 'The Discovery of India' while imprisoned at:"
+    stem: "In History: Jawaharlal Nehru wrote 'The Discovery of India' while imprisoned at:"
     options:
       - { id: a, text: "Ahmednagar Fort" }
       - { id: b, text: "Yerwada" }

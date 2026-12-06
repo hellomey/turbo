@@ -154,7 +154,7 @@ questions:
   - id: 5e350000-0011-4000-8000-000000000014
     topic_id: 226f6a0a-8f58-7122-836d-75ba6c6ca6f1
     difficulty: 2
-    stem: "A Type I error occurs when a researcher:"
+    stem: "In Psychology: A Type I error occurs when a researcher:"
     options:
       - { id: a, text: "Accepts a false null hypothesis" }
       - { id: b, text: "Rejects a true null hypothesis" }
@@ -176,7 +176,7 @@ questions:
   - id: 5e350000-0011-4000-8000-000000000016
     topic_id: 226f6a0a-8f58-7122-836d-75ba6c6ca6f1
     difficulty: 2
-    stem: "Which of these is a non-probability sampling method?"
+    stem: "In Psychology: Which of these is a non-probability sampling method?"
     options:
       - { id: a, text: "Simple random sampling" }
       - { id: b, text: "Stratified random sampling" }

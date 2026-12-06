@@ -1221,7 +1221,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000111
     topic_id: 9d17966a-072f-7a73-8ad5-dc82b8855207
     difficulty: 1
-    stem: "Scientific management is associated with:"
+    stem: "In Public Administration: Scientific management is associated with:"
     options:
       - { id: a, text: "Max Weber" }
       - { id: b, text: "F. W. Taylor" }
@@ -1243,7 +1243,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000113
     topic_id: 9d17966a-072f-7a73-8ad5-dc82b8855207
     difficulty: 1
-    stem: "The fourteen principles of management were given by:"
+    stem: "In Public Administration: The fourteen principles of management were given by:"
     options:
       - { id: a, text: "Henri Fayol" }
       - { id: b, text: "Abraham Maslow" }
@@ -1320,7 +1320,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000120
     topic_id: 9d17966a-072f-7a73-8ad5-dc82b8855207
     difficulty: 3
-    stem: "At the top of Maslow's hierarchy of needs is:"
+    stem: "In Public Administration: At the top of Maslow's hierarchy of needs is:"
     options:
       - { id: a, text: "Safety" }
       - { id: b, text: "Self-actualisation" }
@@ -1397,7 +1397,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000127
     topic_id: 29f3e6c2-7fef-7904-82a3-9ef303d3176a
     difficulty: 2
-    stem: "The Lokpal and Lokayuktas Act was passed in:"
+    stem: "In Public Administration: The Lokpal and Lokayuktas Act was passed in:"
     options:
       - { id: a, text: "1966" }
       - { id: b, text: "1988" }
@@ -2013,7 +2013,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000183
     topic_id: 56c5f6dd-f134-73db-8fe1-aa91d01fe6ec
     difficulty: 1
-    stem: "E-governance means:"
+    stem: "In Public Administration: E-governance means:"
     options:
       - { id: a, text: "Governing only by emergency orders" }
       - { id: b, text: "Closing government offices" }
@@ -2046,7 +2046,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000186
     topic_id: 56c5f6dd-f134-73db-8fe1-aa91d01fe6ec
     difficulty: 2
-    stem: "The Digital India programme was launched in:"
+    stem: "In Public Administration: The Digital India programme was launched in:"
     options:
       - { id: a, text: "2005" }
       - { id: b, text: "2010" }
@@ -2134,7 +2134,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000194
     topic_id: 658369a3-ca88-7c24-8b98-4cc35aa218f7
     difficulty: 2
-    stem: "In simple random sampling:"
+    stem: "In Public Administration: In simple random sampling:"
     options:
       - { id: a, text: "The researcher picks the most convenient people" }
       - { id: b, text: "Only volunteers are chosen" }
@@ -2189,7 +2189,7 @@ questions:
   - id: 5e350000-0014-4000-8000-000000000199
     topic_id: 658369a3-ca88-7c24-8b98-4cc35aa218f7
     difficulty: 3
-    stem: "A Type I error occurs when a researcher:"
+    stem: "In Public Administration: A Type I error occurs when a researcher:"
     options:
       - { id: a, text: "Fails to reject a false null hypothesis" }
       - { id: b, text: "Rejects a true null hypothesis" }

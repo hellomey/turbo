@@ -1100,7 +1100,7 @@ questions:
   - id: 5e350000-0010-4000-8000-000000000100
     topic_id: c4fc19c6-c326-7757-848d-2cc040c6f123
     difficulty: 3
-    stem: "The Right of Children to Free and Compulsory Education Act, 2009 covers children aged:"
+    stem: "In Political Science: The Right of Children to Free and Compulsory Education Act, 2009 covers children aged:"
     options:
       - { id: a, text: "3 to 6 years" }
       - { id: b, text: "5 to 12 years" }
