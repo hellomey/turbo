@@ -1131,7 +1131,9 @@ class _PlannerScreenState extends ConsumerState<PlannerScreen> {
                     scrollDirection: Axis.horizontal,
                     child: Row(
                       children: [
-                        for (final s in ref.watch(focusSubjectsProvider).value ?? focusSubjects)
+                        for (final s
+                            in ref.watch(focusSubjectsProvider).value ??
+                                focusSubjects)
                           Padding(
                             padding: const EdgeInsets.only(right: 6),
                             child: ChoiceChip(
