@@ -140,17 +140,6 @@ questions:
       - { id: d, text: "sampling" }
     correct: a
     explanation: "A person who commits fraud usually feels pressure, sees an opportunity and justifies the act to themselves through rationalisation."
-  - id: 5e330000-0021-4000-8000-000000000013
-    topic_id: 8150d081-190e-7b4e-8f5e-306ba6d31bfe
-    difficulty: 2
-    stem: "Which of the following is one of Porter's five forces?"
-    options:
-      - { id: a, text: "Political stability" }
-      - { id: b, text: "Threat of new entrants" }
-      - { id: c, text: "Economic growth" }
-      - { id: d, text: "Technological change" }
-    correct: b
-    explanation: "Porter's five forces are rivalry, threat of new entrants, threat of substitutes, buyer power and supplier power. The others are PESTEL factors."
   - id: 5e330000-0021-4000-8000-000000000014
     topic_id: 11f8ac9d-503b-7745-809b-3176725a0a11
     difficulty: 2
@@ -228,17 +217,6 @@ questions:
       - { id: d, text: "Part IX" }
     correct: d
     explanation: "Part IX, added by the 73rd Amendment, deals with Panchayats. Part IXA deals with Municipalities."
-  - id: 5e330000-0021-4000-8000-000000000021
-    topic_id: 287d2142-a7b9-7703-87cd-c757810aa45f
-    difficulty: 2
-    stem: "If A : B = 2 : 3 and B : C = 4 : 5, then A : C is"
-    options:
-      - { id: a, text: "8 : 15" }
-      - { id: b, text: "2 : 5" }
-      - { id: c, text: "6 : 10" }
-      - { id: d, text: "3 : 4" }
-    correct: a
-    explanation: "Make B equal: A : B = 8 : 12 and B : C = 12 : 15, so A : C = 8 : 15."
   - id: 5e330000-0021-4000-8000-000000000022
     topic_id: f7bf5dd3-fabf-7c64-80f3-c211012c6dfe
     difficulty: 1
@@ -294,17 +272,6 @@ questions:
       - { id: d, text: "2019" }
     correct: a
     explanation: "The Planning Commission was replaced by NITI Aayog on 1 January 2015."
-  - id: 5e330000-0021-4000-8000-000000000027
-    topic_id: 0d082bda-0b74-7b9a-80aa-1a832bc1fcee
-    difficulty: 2
-    stem: "Pointing to a man, a woman says, \"He is the son of my mother's only brother.\" How is the man related to the woman?"
-    options:
-      - { id: a, text: "Brother" }
-      - { id: b, text: "Uncle" }
-      - { id: c, text: "Nephew" }
-      - { id: d, text: "Cousin" }
-    correct: d
-    explanation: "The woman's mother's brother is her maternal uncle, and his son is her cousin."
   - id: 5e330000-0021-4000-8000-000000000028
     topic_id: 075669f5-35e7-784b-8206-759fb69f54c9
     difficulty: 3
@@ -327,28 +294,6 @@ questions:
       - { id: d, text: "Argon" }
     correct: b
     explanation: "Nitrogen makes up about 78% of dry air, while oxygen is about 21%."
-  - id: 5e330000-0021-4000-8000-000000000030
-    topic_id: df331b54-e37f-74dc-82fd-7b02cade860a
-    difficulty: 2
-    stem: "Which is the longest river of peninsular India?"
-    options:
-      - { id: a, text: "Godavari" }
-      - { id: b, text: "Kaveri" }
-      - { id: c, text: "Krishna" }
-      - { id: d, text: "Narmada" }
-    correct: a
-    explanation: "The Godavari, about 1,465 km long, is the longest river of peninsular India."
-  - id: 5e330000-0021-4000-8000-000000000031
-    topic_id: 5e6e1ea3-3bb8-7f63-855a-b7cbcbb1e5e1
-    difficulty: 1
-    stem: "Who presides over the sittings of the Lok Sabha?"
-    options:
-      - { id: a, text: "The President" }
-      - { id: b, text: "The Prime Minister" }
-      - { id: c, text: "The Speaker" }
-      - { id: d, text: "The Vice President" }
-    correct: c
-    explanation: "The Speaker presides over the Lok Sabha. The Vice President chairs the Rajya Sabha."
   - id: 5e330000-0021-4000-8000-000000000032
     topic_id: 7a81ab96-894b-7f15-8ad5-a6da2e2905b7
     difficulty: 1
@@ -371,17 +316,6 @@ questions:
       - { id: d, text: "ஐந்து" }
     correct: c
     explanation: "திருக்குறள் குறள் வெண்பா வடிவில் அமைந்தது. ஒவ்வொரு குறளும் ஈரடிகளைக் கொண்டது."
-  - id: 5e330000-0021-4000-8000-000000000034
-    topic_id: 5dbb55f2-36c2-77c4-8623-ca8ad55c6234
-    difficulty: 2
-    stem: "The writ of habeas corpus is issued to"
-    options:
-      - { id: a, text: "produce a detained person before the court" }
-      - { id: b, text: "stop a lower court from exceeding its power" }
-      - { id: c, text: "order an official to perform a public duty" }
-      - { id: d, text: "remove a person from a public office" }
-    correct: a
-    explanation: "Habeas corpus means 'to have the body'. It tests whether a person's detention is lawful."
   - id: 5e330000-0021-4000-8000-000000000035
     topic_id: 68060608-9bbc-7d75-8aa1-276dcbe3b998
     difficulty: 1
@@ -404,17 +338,6 @@ questions:
       - { id: d, text: "Rohini" }
     correct: c
     explanation: "Aryabhata, built by ISRO, was launched in April 1975 from a Soviet launch site."
-  - id: 5e330000-0021-4000-8000-000000000037
-    topic_id: 0a36ecc8-bac7-7f28-8925-6815b0b92625
-    difficulty: 2
-    stem: "Who founded the Self-Respect Movement in Tamil Nadu in 1925?"
-    options:
-      - { id: a, text: "E. V. Ramasamy (Periyar)" }
-      - { id: b, text: "C. N. Annadurai" }
-      - { id: c, text: "Subramania Bharati" }
-      - { id: d, text: "K. Kamaraj" }
-    correct: a
-    explanation: "Periyar E. V. Ramasamy started the Self-Respect Movement in 1925 to oppose caste hierarchy and promote equality."
   - id: 5e330000-0021-4000-8000-000000000038
     topic_id: 5c6f59f3-192b-789e-85be-fa09aa2dcab0
     difficulty: 1
@@ -470,14 +393,3 @@ questions:
       - { id: d, text: "Vienna" }
     correct: c
     explanation: "The WHO has its headquarters in Geneva, Switzerland."
-  - id: 5e330000-0021-4000-8000-000000000043
-    topic_id: 78bfa76e-ea02-78c6-8da0-5060abcc09e1
-    difficulty: 1
-    stem: "India's financial year runs from"
-    options:
-      - { id: a, text: "1 January to 31 December" }
-      - { id: b, text: "1 July to 30 June" }
-      - { id: c, text: "1 October to 30 September" }
-      - { id: d, text: "1 April to 31 March" }
-    correct: d
-    explanation: "The financial year in India runs from 1 April to 31 March. The Union Budget is prepared for this period."

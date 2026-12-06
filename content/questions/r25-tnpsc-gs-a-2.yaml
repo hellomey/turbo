@@ -226,16 +226,6 @@ questions:
     explanation: "The Wildlife (Protection) Act, 1972 protects listed species and provides for sanctuaries and national parks. 1986 is the year of the Environment (Protection) Act."
   - topic_id: df50e9ae-8648-7ac3-8025-9f673fd95cf8
     difficulty: 2
-    stem: "Project Tiger was launched by the Government of India in"
-    options:
-      - { id: a, text: "1973" }
-      - { id: b, text: "1980" }
-      - { id: c, text: "1992" }
-      - { id: d, text: "2006" }
-    correct: a
-    explanation: "Project Tiger began in 1973 to save the tiger and its habitat. 1992 is the year Project Elephant started."
-  - topic_id: df50e9ae-8648-7ac3-8025-9f673fd95cf8
-    difficulty: 2
     stem: "Mudumalai Tiger Reserve is located in which district of Tamil Nadu?"
     options:
       - { id: a, text: "Coimbatore" }
@@ -276,16 +266,6 @@ questions:
       - { id: d, text: "Velliangiri" }
     correct: b
     explanation: "Doddabetta in the Nilgiris (about 2,637 m) is the highest point in Tamil Nadu. Anamudi is higher but lies in Kerala."
-  - topic_id: 68bf80c1-253e-757a-85cf-f5f6a37928d3
-    difficulty: 1
-    stem: "Which strait separates India from Sri Lanka?"
-    options:
-      - { id: a, text: "Palk Strait" }
-      - { id: b, text: "Strait of Malacca" }
-      - { id: c, text: "Ten Degree Channel" }
-      - { id: d, text: "Bab-el-Mandeb" }
-    correct: a
-    explanation: "The Palk Strait lies between Tamil Nadu and northern Sri Lanka. The Ten Degree Channel separates the Andaman and Nicobar Islands."
   - topic_id: 68bf80c1-253e-757a-85cf-f5f6a37928d3
     difficulty: 2
     stem: "Which place lies where the Bay of Bengal, the Arabian Sea and the Indian Ocean meet?"
@@ -328,26 +308,6 @@ questions:
       - { id: d, text: "103rd" }
     correct: c
     explanation: "The Constitution (101st Amendment) Act, 2016 added Articles 246A, 269A and 279A, which made GST possible."
-  - topic_id: 1df37c49-40a8-7a49-896a-6d47618fb85e
-    difficulty: 2
-    stem: "The GST Council is chaired by the"
-    options:
-      - { id: a, text: "Prime Minister" }
-      - { id: b, text: "Union Finance Minister" }
-      - { id: c, text: "Governor of the Reserve Bank of India" }
-      - { id: d, text: "Chairman of the Finance Commission" }
-    correct: b
-    explanation: "Under Article 279A, the Union Finance Minister chairs the GST Council, and the finance ministers of the states are its members."
-  - topic_id: 1df37c49-40a8-7a49-896a-6d47618fb85e
-    difficulty: 2
-    stem: "GST came into force across India on"
-    options:
-      - { id: a, text: "1 July 2017" }
-      - { id: b, text: "1 April 2017" }
-      - { id: c, text: "15 August 2017" }
-      - { id: d, text: "1 January 2018" }
-    correct: a
-    explanation: "GST was launched on 1 July 2017, replacing many central and state indirect taxes."
   - topic_id: 1df37c49-40a8-7a49-896a-6d47618fb85e
     difficulty: 3
     stem: "Which body recommends how the net proceeds of shareable central taxes are divided between the Union and the states?"
@@ -442,16 +402,6 @@ questions:
       - { id: d, text: "Sayyid" }
     correct: b
     explanation: "The order was Mamluk (Slave), Khalji, Tughlaq, Sayyid and Lodi. The Lodi rule ended when Babur won at Panipat in 1526."
-  - topic_id: 2751e944-8f8d-76f8-8728-d964bad20851
-    difficulty: 2
-    stem: "In the First Battle of Panipat (1526), Babur defeated"
-    options:
-      - { id: a, text: "Rana Sanga" }
-      - { id: b, text: "Hemu" }
-      - { id: c, text: "Ibrahim Lodi" }
-      - { id: d, text: "Sher Shah Suri" }
-    correct: c
-    explanation: "Babur defeated Ibrahim Lodi in 1526 and founded Mughal rule. He beat Rana Sanga at Khanwa in 1527, and Akbar's army beat Hemu at the Second Battle of Panipat in 1556."
   - topic_id: 2751e944-8f8d-76f8-8728-d964bad20851
     difficulty: 3
     stem: "Shivaji's council of eight ministers was called the"
@@ -702,16 +652,6 @@ questions:
       - { id: d, text: "Always invisible to the eye" }
     correct: b
     explanation: "Laser light is of a single wavelength (monochromatic), its waves are in step (coherent), and it travels as a narrow beam. Bulb light is mixed and spreads in all directions."
-  - topic_id: bed0b7bb-977e-7f25-859c-1e0ad6588956
-    difficulty: 3
-    stem: "Optical fibres carry light signals over long distances by the principle of"
-    options:
-      - { id: a, text: "Total internal reflection" }
-      - { id: b, text: "Diffraction" }
-      - { id: c, text: "Polarisation" }
-      - { id: d, text: "Dispersion" }
-    correct: a
-    explanation: "Light inside the glass core strikes the boundary at more than the critical angle and is reflected back again and again, so it stays inside the fibre."
   - topic_id: bed0b7bb-977e-7f25-859c-1e0ad6588956
     difficulty: 4
     stem: "Adding a small amount of a pentavalent impurity such as phosphorus to pure silicon produces"

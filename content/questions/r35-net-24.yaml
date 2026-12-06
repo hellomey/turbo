@@ -1372,17 +1372,6 @@ questions:
       - { id: d, text: "Tamil" }
     correct: d
     explanation: "Kamban composed it in medieval Tamil."
-  - id: 5e350000-0240-4000-8000-000000000125
-    topic_id: 1ec7f55d-e574-7705-86d6-a44706bf297f
-    difficulty: 2
-    stem: "Who wrote the Hindi novel \"Godan\"?"
-    options:
-      - { id: a, text: "Jaishankar Prasad" }
-      - { id: b, text: "Agyeya" }
-      - { id: c, text: "Yashpal" }
-      - { id: d, text: "Premchand" }
-    correct: d
-    explanation: "Godan (1936) portrays the peasant Hori."
   - id: 5e350000-0240-4000-8000-000000000126
     topic_id: 1ec7f55d-e574-7705-86d6-a44706bf297f
     difficulty: 2

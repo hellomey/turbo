@@ -377,16 +377,6 @@ questions:
     explanation: "Under section 64(1A), where the parents' marriage subsists, the child's income is clubbed with the parent having the greater total income."
   - topic_id: 9ca8118f-13f4-7331-863e-5b147cdd1f43
     difficulty: 3
-    stem: "A long-term capital loss can be set off against:"
-    options:
-      - { id: a, text: "Salary income" }
-      - { id: b, text: "Long-term capital gain only" }
-      - { id: c, text: "Short-term capital gain only" }
-      - { id: d, text: "Any head of income" }
-    correct: b
-    explanation: "A long-term capital loss may be set off only against long-term capital gains; any balance is carried forward."
-  - topic_id: 9ca8118f-13f4-7331-863e-5b147cdd1f43
-    difficulty: 3
     stem: "A short-term capital loss can be set off against:"
     options:
       - { id: a, text: "Short-term capital gain only" }
@@ -595,16 +585,6 @@ questions:
       - { id: d, text: "Depreciation" }
     correct: d
     explanation: "Depreciation is a non-cash expense. It reduces profit but no cash leaves the business, so a cash budget leaves it out."
-  - topic_id: 76dcce3b-8231-7998-83b3-12826daf1a72
-    difficulty: 2
-    stem: "Which of the following is NOT one of Porter's five forces?"
-    options:
-      - { id: a, text: "Threat of new entrants" }
-      - { id: b, text: "Bargaining power of buyers" }
-      - { id: c, text: "Threat of substitutes" }
-      - { id: d, text: "Government regulation" }
-    correct: d
-    explanation: "Porter's five forces are new entrants, supplier power, buyer power, substitutes and rivalry among existing competitors. Regulation is an external factor but not one of the five."
   - topic_id: 76dcce3b-8231-7998-83b3-12826daf1a72
     difficulty: 2
     stem: "In the BCG matrix, a business with a high relative market share in a low-growth market is called a:"

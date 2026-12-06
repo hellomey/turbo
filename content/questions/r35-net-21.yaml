@@ -2648,28 +2648,6 @@ questions:
       - { id: d, text: "Penalties on silence" }
     correct: a
     explanation: "Restrictions must be reasonable and on listed grounds."
-  - id: 5e350000-0210-4000-8000-000000000241
-    topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
-    difficulty: 1
-    stem: "The United Nations was founded in:"
-    options:
-      - { id: a, text: "1945" }
-      - { id: b, text: "1919" }
-      - { id: c, text: "1950" }
-      - { id: d, text: "1960" }
-    correct: a
-    explanation: "The UN Charter came into force in 1945."
-  - id: 5e350000-0210-4000-8000-000000000242
-    topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
-    difficulty: 1
-    stem: "The headquarters of the United Nations is in:"
-    options:
-      - { id: a, text: "Geneva" }
-      - { id: b, text: "New York" }
-      - { id: c, text: "Paris" }
-      - { id: d, text: "Vienna" }
-    correct: b
-    explanation: "The UN HQ is in New York."
   - id: 5e350000-0210-4000-8000-000000000243
     topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
     difficulty: 1
@@ -3011,17 +2989,6 @@ questions:
       - { id: d, text: "Last resort" }
     correct: b
     explanation: "It provides remedies for rights."
-  - id: 5e350000-0210-4000-8000-000000000274
-    topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
-    difficulty: 2
-    stem: "Article 14 guarantees:"
-    options:
-      - { id: a, text: "Freedom of speech" }
-      - { id: b, text: "Right to education" }
-      - { id: c, text: "Equality before the law" }
-      - { id: d, text: "Religious freedom" }
-    correct: c
-    explanation: "Article 14 ensures equality."
   - id: 5e350000-0210-4000-8000-000000000275
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 2
@@ -3066,28 +3033,6 @@ questions:
       - { id: d, text: "32" }
     correct: c
     explanation: "Article 25 protects religious freedom."
-  - id: 5e350000-0210-4000-8000-000000000279
-    topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
-    difficulty: 3
-    stem: "Article 23 prohibits:"
-    options:
-      - { id: a, text: "Freedom of speech" }
-      - { id: b, text: "Property" }
-      - { id: c, text: "Free movement" }
-      - { id: d, text: "Traffic in human beings and forced labour" }
-    correct: d
-    explanation: "It prohibits trafficking."
-  - id: 5e350000-0210-4000-8000-000000000280
-    topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
-    difficulty: 3
-    stem: "The right to property is now a:"
-    options:
-      - { id: a, text: "Constitutional right under Article 300A" }
-      - { id: b, text: "Fundamental Right" }
-      - { id: c, text: "Directive Principle" }
-      - { id: d, text: "Duty" }
-    correct: a
-    explanation: "The 44th Amendment removed it from Part III."
   - id: 5e350000-0210-4000-8000-000000000281
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 1
@@ -3110,28 +3055,6 @@ questions:
       - { id: d, text: "Parties" }
     correct: b
     explanation: "India is federal in structure."
-  - id: 5e350000-0210-4000-8000-000000000283
-    topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
-    difficulty: 1
-    stem: "Judicial review means courts can:"
-    options:
-      - { id: a, text: "Make laws" }
-      - { id: b, text: "Appoint ministers" }
-      - { id: c, text: "Examine the constitutionality of laws" }
-      - { id: d, text: "Collect tax" }
-    correct: c
-    explanation: "It checks legislation."
-  - id: 5e350000-0210-4000-8000-000000000284
-    topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
-    difficulty: 2
-    stem: "The basic structure doctrine was laid down in:"
-    options:
-      - { id: a, text: "Maneka Gandhi" }
-      - { id: b, text: "Golaknath" }
-      - { id: c, text: "AK Gopalan" }
-      - { id: d, text: "Kesavananda Bharati" }
-    correct: d
-    explanation: "Decided in 1973."
   - id: 5e350000-0210-4000-8000-000000000285
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 2
@@ -3154,17 +3077,6 @@ questions:
       - { id: d, text: "GST" }
     correct: b
     explanation: "It gave constitutional status to panchayats."
-  - id: 5e350000-0210-4000-8000-000000000287
-    topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
-    difficulty: 3
-    stem: "The Governor of a state is appointed by the:"
-    options:
-      - { id: a, text: "Chief Minister" }
-      - { id: b, text: "Chief Justice" }
-      - { id: c, text: "President" }
-      - { id: d, text: "Speaker" }
-    correct: c
-    explanation: "The President appoints the Governor."
   - id: 5e350000-0210-4000-8000-000000000288
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 3

@@ -1812,17 +1812,6 @@ questions:
       - { id: d, text: "Rudolf Kjellen" }
     correct: d
     explanation: "Kjellen, a Swedish political scientist, introduced it."
-  - id: 5e350000-0290-4000-8000-000000000165
-    topic_id: 6c9e00a1-9fe2-7d5a-8deb-c4a40cb04b85
-    difficulty: 1
-    stem: "Hindi belongs to which language family?"
-    options:
-      - { id: a, text: "Dravidian" }
-      - { id: b, text: "Austroasiatic" }
-      - { id: c, text: "Sino-Tibetan" }
-      - { id: d, text: "Indo-Aryan branch of Indo-European" }
-    correct: d
-    explanation: "Hindi descends from Sanskrit and Prakrits."
   - id: 5e350000-0290-4000-8000-000000000166
     topic_id: 6c9e00a1-9fe2-7d5a-8deb-c4a40cb04b85
     difficulty: 2
@@ -2120,17 +2109,6 @@ questions:
       - { id: d, text: "Brahmaputra" }
     correct: b
     explanation: "The Ganga is the longest river within India."
-  - id: 5e350000-0290-4000-8000-000000000193
-    topic_id: 7eaae0a8-19f2-72be-8388-54b9259e04c6
-    difficulty: 2
-    stem: "The Tropic of Cancer passes through how many Indian states?"
-    options:
-      - { id: a, text: "Five" }
-      - { id: b, text: "Eight" }
-      - { id: c, text: "Eleven" }
-      - { id: d, text: "Three" }
-    correct: b
-    explanation: "It crosses Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram."
   - id: 5e350000-0290-4000-8000-000000000194
     topic_id: 7eaae0a8-19f2-72be-8388-54b9259e04c6
     difficulty: 1

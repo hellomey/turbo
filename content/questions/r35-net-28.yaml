@@ -239,17 +239,6 @@ questions:
       - { id: d, text: "Rotation" }
     correct: c
     explanation: "Abduction is movement away from the body's midline in the frontal plane."
-  - id: 5e350000-0280-4000-8000-000000000022
-    topic_id: ae60d074-ebd0-73a4-8203-6c1b5e320dcf
-    difficulty: 1
-    stem: "Newton's first law of motion is also known as the law of:"
-    options:
-      - { id: a, text: "Acceleration" }
-      - { id: b, text: "Inertia" }
-      - { id: c, text: "Action and reaction" }
-      - { id: d, text: "Gravitation" }
-    correct: b
-    explanation: "The first law states that a body stays at rest or in uniform motion unless acted on by a force."
   - id: 5e350000-0280-4000-8000-000000000023
     topic_id: ae60d074-ebd0-73a4-8203-6c1b5e320dcf
     difficulty: 1

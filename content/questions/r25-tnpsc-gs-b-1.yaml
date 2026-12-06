@@ -391,16 +391,6 @@ questions:
     correct: c
     explanation: "The tertiary or service sector provides services such as banking, transport and trade. The primary sector uses natural resources, and the secondary sector manufactures goods."
   - topic_id: 7f9c51f6-b6e1-7ff0-8f5e-3173df9b752c
-    difficulty: 3
-    stem: "Disguised unemployment, common in Indian agriculture, means that:"
-    options:
-      - { id: a, text: "Workers are jobless only during certain seasons" }
-      - { id: b, text: "More people work on a task than needed, so removing some does not lower output" }
-      - { id: c, text: "Educated people cannot find jobs that match their training" }
-      - { id: d, text: "Workers lose their jobs because machines replace them" }
-    correct: b
-    explanation: "In disguised unemployment extra people appear to be working, but their contribution to output is zero. Seasonal unemployment is option a and technological unemployment is option d."
-  - topic_id: 7f9c51f6-b6e1-7ff0-8f5e-3173df9b752c
     difficulty: 2
     stem: "India adopted the New Economic Policy of liberalisation, privatisation and globalisation in:"
     options:
@@ -474,16 +464,6 @@ questions:
     explanation: "A parsec is about 3.26 light years, or about 3.08 × 10¹⁶ m. It is the largest of the three common astronomical distance units."
 
   # Nutrition, health, hygiene and human diseases
-  - topic_id: 8bda9636-f938-7196-8803-ccb6f50b1c86
-    difficulty: 1
-    stem: "Deficiency of vitamin C causes:"
-    options:
-      - { id: a, text: "Scurvy" }
-      - { id: b, text: "Rickets" }
-      - { id: c, text: "Beriberi" }
-      - { id: d, text: "Night blindness" }
-    correct: a
-    explanation: "Lack of vitamin C causes scurvy, with bleeding gums. Rickets comes from lack of vitamin D, beriberi from vitamin B1 and night blindness from vitamin A."
   - topic_id: 8bda9636-f938-7196-8803-ccb6f50b1c86
     difficulty: 2
     stem: "Kwashiorkor in young children is caused mainly by a lack of:"
@@ -670,18 +650,6 @@ questions:
       - { id: d, text: "Australia" }
     correct: c
     explanation: "The Directive Principles come from the Irish Constitution. The idea of Fundamental Rights came from the USA, and a federation with a strong centre from Canada."
-  - topic_id: de1019f6-8e16-7948-8022-b9c5b12ec9c9
-    difficulty: 4
-    stem: "In which case did the Supreme Court hold that the Preamble is a part of the Constitution?"
-    options:
-      - { id: a, text: "Berubari Union case (1960)" }
-      - { id: b, text: "Golaknath case (1967)" }
-      - { id: c, text: "Kesavananda Bharati case (1973)" }
-      - { id: d, text: "Minerva Mills case (1980)" }
-    correct: c
-    explanation: "In the Berubari Union case the Court had said the Preamble was not a part of the Constitution. The Kesavananda Bharati case of 1973 reversed this view."
-
-  # Prominent personalities in arts, science, literature and philosophy
   - topic_id: 4a51d76a-2878-7cd1-8554-8f6cdcfb0e6c
     difficulty: 2
     stem: "The number 1729, known as the Hardy-Ramanujan number, is famous because it is:"

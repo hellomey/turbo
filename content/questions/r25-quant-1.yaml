@@ -281,16 +281,6 @@ questions:
     correct: b
     explanation: "36 = 2² × 3² and 84 = 2² × 3 × 7. The common part is 2² × 3 = 12. The value 252 is their LCM."
   - topic_id: 7218455b-f237-7ee2-8300-57246a98e8ea
-    difficulty: 1
-    stem: "What is the LCM of 12, 18 and 30?"
-    options:
-      - { id: a, text: "90" }
-      - { id: b, text: "360" }
-      - { id: c, text: "180" }
-      - { id: d, text: "6" }
-    correct: c
-    explanation: "12 = 2² × 3, 18 = 2 × 3², 30 = 2 × 3 × 5. Take the highest power of each prime: 2² × 3² × 5 = 180."
-  - topic_id: 7218455b-f237-7ee2-8300-57246a98e8ea
     difficulty: 2
     stem: "The product of two numbers is 1,620 and their HCF is 9. What is their LCM?"
     options:

@@ -217,17 +217,6 @@ questions:
       - { id: d, text: "1973" }
     correct: b
     explanation: "The Code of Civil Procedure is dated 1908."
-  - id: 5e330000-0020-4000-8000-000000000020
-    topic_id: ee9be496-8352-7820-8296-e94a14eda204
-    difficulty: 2
-    stem: "The Bharatiya Nagarik Suraksha Sanhita, 2023 replaced the"
-    options:
-      - { id: a, text: "Code of Civil Procedure, 1908" }
-      - { id: b, text: "Limitation Act, 1963" }
-      - { id: c, text: "Code of Criminal Procedure, 1973" }
-      - { id: d, text: "Indian Evidence Act, 1872" }
-    correct: c
-    explanation: "The Sanhita is the new code of criminal procedure and replaced the Code of Criminal Procedure, 1973."
   - id: 5e330000-0020-4000-8000-000000000021
     topic_id: ee9be496-8352-7820-8296-e94a14eda204
     difficulty: 3
@@ -338,17 +327,6 @@ questions:
       - { id: d, text: "2013" }
     correct: c
     explanation: "The Act, passed in 2005, gives civil remedies such as protection orders and residence rights."
-  - id: 5e330000-0020-4000-8000-000000000031
-    topic_id: 26be7a44-8a32-7931-8ec5-f34a6b60d76a
-    difficulty: 1
-    stem: "In public service, integrity mainly means"
-    options:
-      - { id: a, text: "honesty and consistency between one's values and actions" }
-      - { id: b, text: "loyalty to one's superiors above all" }
-      - { id: c, text: "speed in completing files" }
-      - { id: d, text: "popularity with the public" }
-    correct: a
-    explanation: "Integrity is being honest and acting in line with one's moral principles."
   - id: 5e330000-0020-4000-8000-000000000032
     topic_id: 26be7a44-8a32-7931-8ec5-f34a6b60d76a
     difficulty: 2
@@ -459,39 +437,6 @@ questions:
       - { id: d, text: "Five" }
     correct: c
     explanation: "Pathupattu means \"ten idylls\", so it has ten long poems."
-  - id: 5e330000-0020-4000-8000-000000000042
-    topic_id: ecbc78fb-ca42-7952-87f8-172ead8f9b05
-    difficulty: 3
-    stem: "The Brihadisvara Temple at Thanjavur was built by"
-    options:
-      - { id: a, text: "Narasimhavarman I" }
-      - { id: b, text: "Rajendra Chola I" }
-      - { id: c, text: "Krishnadevaraya" }
-      - { id: d, text: "Rajaraja Chola I" }
-    correct: d
-    explanation: "Rajaraja Chola I had the temple built and consecrated in the early 11th century."
-  - id: 5e330000-0020-4000-8000-000000000043
-    topic_id: 0e15ebff-34ca-7b8d-8c42-a35bf2c3e145
-    difficulty: 1
-    stem: "The eastern coastal plain of Tamil Nadu is known as the"
-    options:
-      - { id: a, text: "Konkan Coast" }
-      - { id: b, text: "Malabar Coast" }
-      - { id: c, text: "Coromandel Coast" }
-      - { id: d, text: "Northern Circars" }
-    correct: c
-    explanation: "The coast of Tamil Nadu along the Bay of Bengal is called the Coromandel Coast."
-  - id: 5e330000-0020-4000-8000-000000000044
-    topic_id: 0e15ebff-34ca-7b8d-8c42-a35bf2c3e145
-    difficulty: 2
-    stem: "The Tropic of Cancer passes through how many Indian states?"
-    options:
-      - { id: a, text: "Eight" }
-      - { id: b, text: "Five" }
-      - { id: c, text: "Six" }
-      - { id: d, text: "Ten" }
-    correct: a
-    explanation: "It crosses Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram."
   - id: 5e330000-0020-4000-8000-000000000045
     topic_id: 0e15ebff-34ca-7b8d-8c42-a35bf2c3e145
     difficulty: 3
@@ -525,17 +470,6 @@ questions:
       - { id: d, text: "hazardous waste trade" }
     correct: a
     explanation: "The Ramsar Convention of 1971 is the international treaty for wetlands."
-  - id: 5e330000-0020-4000-8000-000000000048
-    topic_id: 0876321e-25e9-7843-83dd-d452cfc5302d
-    difficulty: 3
-    stem: "Under the Disaster Management Act, 2005, the National Disaster Management Authority is chaired by the"
-    options:
-      - { id: a, text: "President of India" }
-      - { id: b, text: "Home Minister" }
-      - { id: c, text: "Prime Minister" }
-      - { id: d, text: "Chief Justice of India" }
-    correct: c
-    explanation: "The Act makes the Prime Minister the chairperson of the NDMA."
   - id: 5e330000-0020-4000-8000-000000000049
     topic_id: 6d1919eb-ba17-7735-82b2-53e5bfaa54cc
     difficulty: 1
@@ -668,17 +602,6 @@ questions:
       - { id: d, text: "The key supporting points" }
     correct: c
     explanation: "A precis keeps the essential points and drops repetition and illustrative detail."
-  - id: 5e330000-0020-4000-8000-000000000061
-    topic_id: e2b8fd9c-db1b-73ef-8520-7db6aa34bcc6
-    difficulty: 1
-    stem: "Skimming a passage means"
-    options:
-      - { id: a, text: "reading every word slowly" }
-      - { id: b, text: "reading quickly to get the general idea" }
-      - { id: c, text: "translating it into another language" }
-      - { id: d, text: "copying it into a notebook" }
-    correct: b
-    explanation: "Skimming is quick reading to understand the gist."
   - id: 5e330000-0020-4000-8000-000000000062
     topic_id: e2b8fd9c-db1b-73ef-8520-7db6aa34bcc6
     difficulty: 2
@@ -998,17 +921,6 @@ questions:
       - { id: d, text: "reservation for women in the judiciary" }
     correct: a
     explanation: "The Act reserves one-third of seats in the Lok Sabha and State Legislative Assemblies for women."
-  - id: 5e330000-0020-4000-8000-000000000091
-    topic_id: b6712ed2-5606-745d-8bb1-de7bccf6b027
-    difficulty: 1
-    stem: "The headquarters of the United Nations is in"
-    options:
-      - { id: a, text: "Geneva" }
-      - { id: b, text: "Paris" }
-      - { id: c, text: "New York" }
-      - { id: d, text: "London" }
-    correct: c
-    explanation: "The UN headquarters stands in New York City."
   - id: 5e330000-0020-4000-8000-000000000092
     topic_id: b6712ed2-5606-745d-8bb1-de7bccf6b027
     difficulty: 2
@@ -1119,14 +1031,3 @@ questions:
       - { id: d, text: "15 August" }
     correct: c
     explanation: "The Union Budget has been presented on 1 February since 2017."
-  - id: 5e330000-0020-4000-8000-000000000102
-    topic_id: 78bfa76e-ea02-78c6-8da0-5060abcc09e1
-    difficulty: 3
-    stem: "The GST Council is chaired by the"
-    options:
-      - { id: a, text: "Prime Minister" }
-      - { id: b, text: "RBI Governor" }
-      - { id: c, text: "Chief Economic Adviser" }
-      - { id: d, text: "Union Finance Minister" }
-    correct: d
-    explanation: "Under Article 279A, the Union Finance Minister chairs the GST Council."

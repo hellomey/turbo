@@ -96,17 +96,6 @@ questions:
       - { id: d, text: "Environmental" }
     correct: b
     explanation: "Laws and government policy fall under the political and legal factors of PESTEL."
-  - id: 5e330000-0012-4000-8000-000000000009
-    topic_id: 8150d081-190e-7b4e-8f5e-306ba6d31bfe
-    difficulty: 3
-    stem: "Which of the following is NOT one of Porter's five forces?"
-    options:
-      - { id: a, text: "Threat of new entrants" }
-      - { id: b, text: "Threat of substitutes" }
-      - { id: c, text: "Bargaining power of employees' families" }
-      - { id: d, text: "Bargaining power of buyers" }
-    correct: c
-    explanation: "Porter's five forces are new entrants, substitutes, buyer power, supplier power and rivalry among existing competitors."
   - id: 5e330000-0012-4000-8000-000000000010
     topic_id: 20b42d91-a182-7faa-8374-e5527f874832
     difficulty: 1
@@ -536,17 +525,6 @@ questions:
       - { id: d, text: "25 per cent" }
     correct: d
     explanation: "The SAST Regulations require a mandatory open offer when the acquirer crosses 25 per cent of the voting rights."
-  - id: 5e330000-0012-4000-8000-000000000049
-    topic_id: 11f8ac9d-503b-7745-809b-3176725a0a11
-    difficulty: 1
-    stem: "Synergy in a merger means that"
-    options:
-      - { id: a, text: "the combined value is greater than the sum of the separate values" }
-      - { id: b, text: "the combined value is lower than the parts" }
-      - { id: c, text: "both companies must be closed" }
-      - { id: d, text: "no taxes are payable" }
-    correct: a
-    explanation: "Synergy is the extra value from combining, often described as 2 + 2 = 5."
   - id: 5e330000-0012-4000-8000-000000000050
     topic_id: 11f8ac9d-503b-7745-809b-3176725a0a11
     difficulty: 2

@@ -246,16 +246,6 @@ questions:
     correct: a
     explanation: "The CCI is the regulator under the Act, set up to prevent practices that harm competition."
   - topic_id: dd6e2aa9-1686-72bf-8030-ed22fbdd1710
-    difficulty: 3
-    stem: "Section 4 of the Competition Act, 2002 prohibits:"
-    options:
-      - { id: a, text: "Mergers between all companies" }
-      - { id: b, text: "Abuse of dominant position" }
-      - { id: c, text: "Imports of goods" }
-      - { id: d, text: "Advertising of products" }
-    correct: b
-    explanation: "Dominance as such is not an offence; its abuse (for example, unfair or discriminatory prices) is prohibited."
-  - topic_id: dd6e2aa9-1686-72bf-8030-ed22fbdd1710
     difficulty: 4
     stem: "Under Section 3(3) of the Competition Act, an agreement between competitors to fix prices is:"
     options:
@@ -627,26 +617,6 @@ questions:
     explanation: "Opportunities and threats are the external factors."
   - topic_id: b7eb7862-004d-7f8f-8ca0-b1f117b4e9f5
     difficulty: 3
-    stem: "Which of the following is NOT one of Porter's five forces?"
-    options:
-      - { id: a, text: "Threat of new entrants" }
-      - { id: b, text: "Employee turnover" }
-      - { id: c, text: "Bargaining power of buyers" }
-      - { id: d, text: "Threat of substitutes" }
-    correct: b
-    explanation: "The five forces are rivalry, new entrants, substitutes, buyer power and supplier power."
-  - topic_id: b7eb7862-004d-7f8f-8ca0-b1f117b4e9f5
-    difficulty: 3
-    stem: "In the BCG matrix, a business unit with high market share in a low-growth market is called a:"
-    options:
-      - { id: a, text: "Cash cow" }
-      - { id: b, text: "Star" }
-      - { id: c, text: "Question mark" }
-      - { id: d, text: "Dog" }
-    correct: a
-    explanation: "Cash cows generate more cash than they need, as their market is mature."
-  - topic_id: b7eb7862-004d-7f8f-8ca0-b1f117b4e9f5
-    difficulty: 3
     stem: "In the BCG matrix, a business with low market share in a high-growth market is a:"
     options:
       - { id: a, text: "Cash cow" }
@@ -655,16 +625,6 @@ questions:
       - { id: d, text: "Dog" }
     correct: b
     explanation: "The unit needs investment to grow its share, and its future is uncertain, hence 'question mark'."
-  - topic_id: b7eb7862-004d-7f8f-8ca0-b1f117b4e9f5
-    difficulty: 3
-    stem: "In the Ansoff matrix, selling existing products in new markets is called:"
-    options:
-      - { id: a, text: "Market penetration" }
-      - { id: b, text: "Product development" }
-      - { id: c, text: "Diversification" }
-      - { id: d, text: "Market development" }
-    correct: d
-    explanation: "New products in new markets is diversification; new products in existing markets is product development."
   - topic_id: b7eb7862-004d-7f8f-8ca0-b1f117b4e9f5
     difficulty: 2
     stem: "The three levels of strategy in a large organisation are:"

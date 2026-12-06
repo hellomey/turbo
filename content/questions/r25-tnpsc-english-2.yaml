@@ -17,26 +17,6 @@ questions:
     correct: c
     explanation: "The reporting verb \"said\" is in the past, so \"am\" moves back to \"was\", and \"I\" becomes \"he\". Option b is wrong because \"told\" needs an object such as \"told me\"."
   - topic_id: 6518e21c-7e4e-755c-8946-4e9f32a7f93f
-    difficulty: 2
-    stem: "Change into indirect speech: She said to me, \"Where do you live?\""
-    options:
-      - { id: a, text: "She asked me where I lived." }
-      - { id: b, text: "She asked me where did I live." }
-      - { id: c, text: "She said to me where I lived." }
-      - { id: d, text: "She asked me where do I live." }
-    correct: a
-    explanation: "A question is reported with \"asked\", and the reported part takes statement order (where I lived), not question order. The tense moves back from \"do live\" to \"lived\"."
-  - topic_id: 6518e21c-7e4e-755c-8946-4e9f32a7f93f
-    difficulty: 3
-    stem: "Change into indirect speech: The teacher said, \"The earth moves round the sun.\""
-    options:
-      - { id: a, text: "The teacher said that the earth moved round the sun." }
-      - { id: b, text: "The teacher said that the earth had moved round the sun." }
-      - { id: c, text: "The teacher said that the earth was moving round the sun." }
-      - { id: d, text: "The teacher said that the earth moves round the sun." }
-    correct: d
-    explanation: "A universal truth keeps its present tense in indirect speech, even when the reporting verb is in the past. So \"moves\" does not change."
-  - topic_id: 6518e21c-7e4e-755c-8946-4e9f32a7f93f
     difficulty: 3
     stem: "Change into indirect speech: He said to me, \"Please help me.\""
     options:
@@ -150,7 +130,7 @@ questions:
     explanation: "For a person who is the subject of the new clause, the relative pronoun is \"who\". \"Which\" is for things, and \"whom\" is for the object."
   - topic_id: cf041fea-675f-7b2a-82a2-4fb23a6a7bbe
     difficulty: 4
-    stem: "Choose the correctly punctuated sentence."
+    stem: "Choose the correctly punctuated sentence that uses \"however\"."
     options:
       - { id: a, text: "However I could not, attend the meeting." }
       - { id: b, text: "I could not attend, the meeting however." }
@@ -172,16 +152,6 @@ questions:
   # Collocations, idioms, phrases and phrasal verbs
   - topic_id: 5aa8f5e4-acdc-7a3b-8ec3-9cedc08f667a
     difficulty: 2
-    stem: "What does the idiom \"a piece of cake\" mean?"
-    options:
-      - { id: a, text: "something very easy" }
-      - { id: b, text: "a small reward" }
-      - { id: c, text: "a sweet surprise" }
-      - { id: d, text: "a minor quarrel" }
-    correct: a
-    explanation: "\"A piece of cake\" describes a task that is very easy to do, as in \"The test was a piece of cake.\""
-  - topic_id: 5aa8f5e4-acdc-7a3b-8ec3-9cedc08f667a
-    difficulty: 2
     stem: "Choose the word that goes naturally with \"mistake\": \"Everyone can ___ a mistake.\""
     options:
       - { id: a, text: "do" }
@@ -190,16 +160,6 @@ questions:
       - { id: d, text: "give" }
     correct: c
     explanation: "In English we \"make\" a mistake. \"Do a mistake\" is a common error, though we do say \"do homework\" and \"do a favour\"."
-  - topic_id: 5aa8f5e4-acdc-7a3b-8ec3-9cedc08f667a
-    difficulty: 3
-    stem: "What does the idiom \"to burn the midnight oil\" mean?"
-    options:
-      - { id: a, text: "to waste resources" }
-      - { id: b, text: "to study or work late into the night" }
-      - { id: c, text: "to start a fire at night" }
-      - { id: d, text: "to stay angry for a long time" }
-    correct: b
-    explanation: "The idiom comes from the days of oil lamps, when working late meant burning oil. It means studying or working until late at night."
   - topic_id: 5aa8f5e4-acdc-7a3b-8ec3-9cedc08f667a
     difficulty: 3
     stem: "\"The meeting was called off because of the rain.\" Here \"called off\" means:"
@@ -220,16 +180,6 @@ questions:
       - { id: d, text: "admire" }
     correct: c
     explanation: "\"Look after\" means to take care of. \"Look for\" means to search, and \"look into\" means to examine."
-  - topic_id: 5aa8f5e4-acdc-7a3b-8ec3-9cedc08f667a
-    difficulty: 3
-    stem: "What does the idiom \"to let the cat out of the bag\" mean?"
-    options:
-      - { id: a, text: "to reveal a secret by mistake" }
-      - { id: b, text: "to set an animal free" }
-      - { id: c, text: "to make a careless purchase" }
-      - { id: d, text: "to escape from danger" }
-    correct: a
-    explanation: "The idiom means to reveal a secret, usually without meaning to. It has nothing to do with real cats."
   - topic_id: 5aa8f5e4-acdc-7a3b-8ec3-9cedc08f667a
     difficulty: 4
     stem: "Choose the word that goes naturally with \"rain\": \"There was ___ rain last night.\""

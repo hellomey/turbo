@@ -27,16 +27,6 @@ questions:
     explanation: "The Constitution (One Hundred and First Amendment) Act, 2016 inserted Article 246A, Article 279A and other provisions that made GST possible."
   - topic_id: 8a3c59d7-20ea-7fcf-8447-47acb942d5ea
     difficulty: 3
-    stem: "Which Article of the Constitution provides for the GST Council?"
-    options:
-      - { id: a, text: "Article 246A" }
-      - { id: b, text: "Article 279A" }
-      - { id: c, text: "Article 269A" }
-      - { id: d, text: "Article 366(12A)" }
-    correct: b
-    explanation: "Article 279A provides for the GST Council. Article 246A gives the power to make GST laws, Article 269A covers inter-State supplies and Article 366(12A) defines GST."
-  - topic_id: 8a3c59d7-20ea-7fcf-8447-47acb942d5ea
-    difficulty: 3
     stem: "The supply of which of the following is kept outside GST by the definition of 'goods and services tax' in the Constitution itself?"
     options:
       - { id: a, text: "Gold jewellery" }

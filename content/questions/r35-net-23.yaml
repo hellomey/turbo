@@ -2758,17 +2758,6 @@ questions:
       - { id: d, text: "the ears" }
     correct: b
     explanation: "Ida is the cooling lunar channel."
-  - id: 5e350000-0230-4000-8000-000000000251
-    topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
-    difficulty: 1
-    stem: "How many chambers does the human heart have?"
-    options:
-      - { id: a, text: "four" }
-      - { id: b, text: "two" }
-      - { id: c, text: "three" }
-      - { id: d, text: "five" }
-    correct: a
-    explanation: "Two atria and two ventricles."
   - id: 5e350000-0230-4000-8000-000000000252
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 1

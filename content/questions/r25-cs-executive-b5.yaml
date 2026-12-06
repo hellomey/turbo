@@ -277,16 +277,6 @@ questions:
     explanation: "Under Section 50 of the Sale of Goods Act, this right arises when the buyer becomes insolvent."
   - topic_id: be9908bc-d2d3-7a3a-8f49-11b9f1a270a5
     difficulty: 2
-    stem: "The name of an LLP must end with:"
-    options:
-      - { id: a, text: "Private Limited" }
-      - { id: b, text: "Limited" }
-      - { id: c, text: "LLP" }
-      - { id: d, text: "Co-operative" }
-    correct: c
-    explanation: "The LLP Act requires 'LLP' or 'Limited Liability Partnership' in the name."
-  - topic_id: be9908bc-d2d3-7a3a-8f49-11b9f1a270a5
-    difficulty: 2
     stem: "Which of the following is a civil law dealing with foreign exchange?"
     options:
       - { id: a, text: "The Companies Act, 2013" }

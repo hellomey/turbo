@@ -800,17 +800,6 @@ questions:
       - { id: d, text: "re-export the goods at once" }
     correct: b
     explanation: "The Export Promotion Capital Goods scheme permits duty-free import of capital goods against an export obligation."
-  - id: 5e330000-0003-4000-8000-000000000073
-    topic_id: aa9f778f-6ac5-79d0-8c12-67ee3fbde6da
-    difficulty: 1
-    stem: "Under Ind AS 2, inventories are measured at"
-    options:
-      - { id: a, text: "the lower of cost and net realisable value" }
-      - { id: b, text: "the higher of cost and selling price" }
-      - { id: c, text: "selling price always" }
-      - { id: d, text: "replacement cost only" }
-    correct: a
-    explanation: "Ind AS 2 requires inventories to be carried at the lower of cost and net realisable value."
   - id: 5e330000-0003-4000-8000-000000000074
     topic_id: aa9f778f-6ac5-79d0-8c12-67ee3fbde6da
     difficulty: 2
@@ -1031,17 +1020,6 @@ questions:
       - { id: d, text: "variable cost only" }
     correct: b
     explanation: "Target costing starts from the market price and desired profit, and works back to the cost the product must meet."
-  - id: 5e330000-0003-4000-8000-000000000094
-    topic_id: b79ff25e-46a8-7ace-830a-4acd964441bd
-    difficulty: 1
-    stem: "The accounting equation is"
-    options:
-      - { id: a, text: "Assets = Capital + Liabilities" }
-      - { id: b, text: "Assets = Capital - Liabilities" }
-      - { id: c, text: "Capital = Assets + Liabilities" }
-      - { id: d, text: "Liabilities = Assets + Capital" }
-    correct: a
-    explanation: "Everything the business owns is financed by the owner's capital or by outsiders' liabilities."
   - id: 5e330000-0003-4000-8000-000000000095
     topic_id: b79ff25e-46a8-7ace-830a-4acd964441bd
     difficulty: 2

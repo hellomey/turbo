@@ -305,17 +305,6 @@ questions:
       - { id: d, text: "equal to k" }
     correct: c
     explanation: "When r exceeds k, retained earnings earn more than shareholders could earn elsewhere, so the firm should retain all profit."
-  - id: 5e330000-0008-4000-8000-000000000028
-    topic_id: 101575a5-685f-7f0e-8c30-bc42cf15015d
-    difficulty: 1
-    stem: "Net working capital is"
-    options:
-      - { id: a, text: "Current assets minus current liabilities" }
-      - { id: b, text: "Fixed assets minus current liabilities" }
-      - { id: c, text: "Current assets plus current liabilities" }
-      - { id: d, text: "Total assets minus equity" }
-    correct: a
-    explanation: "Net working capital is the excess of current assets over current liabilities."
   - id: 5e330000-0008-4000-8000-000000000029
     topic_id: 101575a5-685f-7f0e-8c30-bc42cf15015d
     difficulty: 2
@@ -426,17 +415,6 @@ questions:
       - { id: d, text: "only commodity contracts" }
     correct: b
     explanation: "The capital market deals in long-term securities, while the money market deals in short-term instruments of up to one year."
-  - id: 5e330000-0008-4000-8000-000000000039
-    topic_id: d379b15e-7d5f-7b79-8f7f-346d907a2a1c
-    difficulty: 3
-    stem: "Which of the following is a money market instrument?"
-    options:
-      - { id: a, text: "Equity share" }
-      - { id: b, text: "Debenture" }
-      - { id: c, text: "Preference share" }
-      - { id: d, text: "Treasury bill" }
-    correct: d
-    explanation: "Treasury bills are short-term government securities and form part of the money market."
   - id: 5e330000-0008-4000-8000-000000000040
     topic_id: e1992a70-5965-75ee-8a7a-b2d0aa5d3a83
     difficulty: 1
@@ -1196,17 +1174,6 @@ questions:
       - { id: d, text: "National Company Law Appellate Tribunal (NCLAT)" }
     correct: d
     explanation: "Appeals against CCI orders go to the NCLAT, which acts as the appellate tribunal under the Act."
-  - id: 5e330000-0008-4000-8000-000000000109
-    topic_id: 5cfedfbf-7db1-7859-83b4-a30707fe813e
-    difficulty: 1
-    stem: "The Central Consumer Protection Authority (CCPA) was established under the"
-    options:
-      - { id: a, text: "Consumer Protection Act, 2019" }
-      - { id: b, text: "Competition Act, 2002" }
-      - { id: c, text: "Legal Metrology Act, 2009" }
-      - { id: d, text: "Companies Act, 2013" }
-    correct: a
-    explanation: "The Consumer Protection Act, 2019 created the CCPA to protect consumer rights as a class."
   - id: 5e330000-0008-4000-8000-000000000110
     topic_id: 5cfedfbf-7db1-7859-83b4-a30707fe813e
     difficulty: 2

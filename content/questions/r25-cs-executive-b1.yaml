@@ -156,16 +156,6 @@ questions:
     correct: c
     explanation: "Mens rea is the mental element of a crime, while actus reus is the physical act."
   - topic_id: 58cc9358-568f-72b6-8916-547d3afc6338
-    difficulty: 1
-    stem: "The maxim 'ignorantia juris non excusat' means:"
-    options:
-      - { id: a, text: "Ignorance of facts is no excuse" }
-      - { id: b, text: "Ignorance of the law is no excuse" }
-      - { id: c, text: "The law excuses every mistake" }
-      - { id: d, text: "No one can be tried twice" }
-    correct: b
-    explanation: "A person cannot escape liability just by saying that he did not know the law."
-  - topic_id: 58cc9358-568f-72b6-8916-547d3afc6338
     difficulty: 4
     stem: "Under which Article of the Constitution of India is the law declared by the Supreme Court binding on all courts within India?"
     options:
@@ -416,16 +406,6 @@ questions:
     correct: c
     explanation: "The Constitution (101st Amendment) Act, 2016 inserted Article 246A and Article 279A for GST."
   - topic_id: 33087c69-4e30-7d3d-88ab-703cafea2b57
-    difficulty: 3
-    stem: "The GST Council is constituted under which Article of the Constitution?"
-    options:
-      - { id: a, text: "Article 246A" }
-      - { id: b, text: "Article 279A" }
-      - { id: c, text: "Article 265" }
-      - { id: d, text: "Article 280" }
-    correct: b
-    explanation: "Article 279A provides for the GST Council. Article 280 is the Finance Commission and Article 265 says no tax without authority of law."
-  - topic_id: 33087c69-4e30-7d3d-88ab-703cafea2b57
     difficulty: 2
     stem: "Tax on the inter-State supply of goods or services is levied under GST as:"
     options:
@@ -456,16 +436,6 @@ questions:
     correct: c
     explanation: "A PAN has 10 characters. The 15-character number is the GSTIN."
   - topic_id: 33087c69-4e30-7d3d-88ab-703cafea2b57
-    difficulty: 1
-    stem: "Which of the following is a direct tax?"
-    options:
-      - { id: a, text: "Income tax" }
-      - { id: b, text: "Goods and Services Tax" }
-      - { id: c, text: "Customs duty" }
-      - { id: d, text: "Excise duty on liquor" }
-    correct: a
-    explanation: "A direct tax is borne by the person on whom it is levied; income tax is the standard example."
-  - topic_id: 33087c69-4e30-7d3d-88ab-703cafea2b57
     difficulty: 3
     stem: "Which of the following is NOT one of the five heads of income under the Income-tax Act, 1961?"
     options:
@@ -475,16 +445,6 @@ questions:
       - { id: d, text: "Income from other sources" }
     correct: a
     explanation: "The heads are Salaries, House Property, Profits and Gains of Business or Profession, Capital Gains and Other Sources."
-  - topic_id: 33087c69-4e30-7d3d-88ab-703cafea2b57
-    difficulty: 2
-    stem: "The taxable event under GST is:"
-    options:
-      - { id: a, text: "Manufacture of goods" }
-      - { id: b, text: "Sale of goods only" }
-      - { id: c, text: "Supply of goods or services" }
-      - { id: d, text: "Production of services" }
-    correct: c
-    explanation: "GST is levied on supply, which replaced the older taxable events such as manufacture, sale and provision of service."
   - topic_id: 33087c69-4e30-7d3d-88ab-703cafea2b57
     difficulty: 3
     stem: "For a business newly set up during a year, the first previous year runs from the date of setting up to:"

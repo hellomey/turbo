@@ -298,7 +298,7 @@ questions:
       - id: "d"
         text: "6"
     correct: "d"
-    explanation: "2x = 12."
+    explanation: "Subtract 5 from both sides to get 2x = 12, then divide by 2 to get x = 6."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 1
     stem: "The value of 2³ × 2² is"
@@ -340,7 +340,7 @@ questions:
       - id: "d"
         text: "100"
     correct: "b"
-    explanation: "10³ = 1000."
+    explanation: "The logarithm of 1000 to base 10 is the power of 10 that gives 1000. Since 10³ = 1000, log₁₀ 1000 = 3."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 3
     stem: "log 2 + log 5, to base 10, equals"
@@ -368,7 +368,7 @@ questions:
       - id: "d"
         text: "39"
     correct: "d"
-    explanation: "3 + 9 × 4."
+    explanation: "This is an arithmetic progression with first term 3 and common difference 4. The nth term is a + (n − 1)d, so the 10th is 3 + 9 × 4 = 39."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 3
     stem: "The sum of the first 20 natural numbers is"
@@ -382,21 +382,7 @@ questions:
       - id: "d"
         text: "420"
     correct: "c"
-    explanation: "20 × 21 ÷ 2."
-  - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
-    difficulty: 3
-    stem: "The 5th term of the geometric progression 2, 6, 18, ... is"
-    options:
-      - id: "a"
-        text: "162"
-      - id: "b"
-        text: "54"
-      - id: "c"
-        text: "486"
-      - id: "d"
-        text: "90"
-    correct: "a"
-    explanation: "2 × 3⁴."
+    explanation: "The sum of the first n natural numbers is n(n + 1)/2, so for n = 20 it is 20 × 21 ÷ 2 = 210."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 3
     stem: "The sum to infinity of 1 + 1/2 + 1/4 + ... is"
@@ -410,7 +396,7 @@ questions:
       - id: "d"
         text: "4"
     correct: "b"
-    explanation: "1 ÷ (1 − 1/2)."
+    explanation: "The sum to infinity of a geometric series with |r| < 1 is a ÷ (1 − r). Here a = 1 and r = 1/2, so the sum is 1 ÷ (1/2) = 2."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 2
     stem: "The derivative of x³ with respect to x is"
@@ -438,7 +424,7 @@ questions:
       - id: "d"
         text: "24"
     correct: "d"
-    explanation: "10x + 4 = 24."
+    explanation: "The derivative of 5x² + 4x + 7 is 10x + 4. At x = 2 it equals 10 × 2 + 4 = 24."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 3
     stem: "The integral of 2x dx is"
@@ -455,7 +441,7 @@ questions:
     explanation: "The derivative of x² is 2x."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 3
-    stem: "The value of ⁵C₂ is"
+    stem: "Evaluate the combination \"five choose two\", written ⁵C₂."
     options:
       - id: "a"
         text: "20"
@@ -466,7 +452,7 @@ questions:
       - id: "d"
         text: "10"
     correct: "d"
-    explanation: "5 × 4 ÷ 2."
+    explanation: "⁵C₂ = 5! ÷ (2! × 3!) = (5 × 4) ÷ 2 = 10."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 3
     stem: "The number of ways to arrange 4 different books in a row is"
@@ -480,7 +466,7 @@ questions:
       - id: "d"
         text: "4"
     correct: "b"
-    explanation: "4! = 24."
+    explanation: "Four different books can be arranged in 4! = 4 × 3 × 2 × 1 = 24 ways."
   - topic_id: "43c82dcd-4c41-73b0-8e7d-d21101454f22"
     difficulty: 4
     stem: "If total cost C = x² + 4x + 10, marginal cost at x = 3 is"
@@ -550,7 +536,7 @@ questions:
       - id: "d"
         text: "12.5"
     correct: "d"
-    explanation: "50 ÷ 4."
+    explanation: "The arithmetic mean is the sum divided by the count: (5 + 10 + 15 + 20) ÷ 4 = 50 ÷ 4 = 12.5."
   - topic_id: "958520eb-9f92-7f36-8cee-dc8f9c414870"
     difficulty: 1
     stem: "The median of 7, 3, 9, 5, 11 is"
@@ -606,7 +592,7 @@ questions:
       - id: "d"
         text: "37"
     correct: "c"
-    explanation: "30 − 7."
+    explanation: "The range is the largest value minus the smallest: 30 − 7 = 23."
   - topic_id: "958520eb-9f92-7f36-8cee-dc8f9c414870"
     difficulty: 3
     stem: "For a moderately skewed distribution, Mode is approximately"
@@ -676,7 +662,7 @@ questions:
       - id: "d"
         text: "40%"
     correct: "b"
-    explanation: "10 ÷ 50 × 100."
+    explanation: "The coefficient of variation is (standard deviation ÷ mean) × 100 = (10 ÷ 50) × 100 = 20%."
   - topic_id: "958520eb-9f92-7f36-8cee-dc8f9c414870"
     difficulty: 2
     stem: "The probability of a head in one toss of a fair coin is"
@@ -718,7 +704,7 @@ questions:
       - id: "d"
         text: "4/13"
     correct: "b"
-    explanation: "4 ÷ 52."
+    explanation: "A standard pack has 4 kings among 52 cards, so the probability is 4/52 = 1/13."
   - topic_id: "958520eb-9f92-7f36-8cee-dc8f9c414870"
     difficulty: 3
     stem: "Two fair coins are tossed. The probability of at least one head is"
@@ -774,7 +760,7 @@ questions:
       - id: "d"
         text: "81"
     correct: "b"
-    explanation: "√81."
+    explanation: "The geometric mean of two numbers is the square root of their product: √(3 × 27) = √81 = 9."
   - topic_id: "958520eb-9f92-7f36-8cee-dc8f9c414870"
     difficulty: 5
     stem: "The harmonic mean of 4 and 12 is"
@@ -872,7 +858,7 @@ questions:
       - id: "d"
         text: "1"
     correct: "c"
-    explanation: "20 ÷ 10."
+    explanation: "Price elasticity is the percentage change in quantity divided by the percentage change in price: 20% ÷ 10% = 2 in absolute terms."
   - topic_id: "9567ebe8-3c6e-718d-8649-116dc3af795f"
     difficulty: 3
     stem: "If demand is unit elastic, a price rise leaves total expenditure"
@@ -929,20 +915,6 @@ questions:
         text: "infinite"
     correct: "b"
     explanation: "Demand falls as income rises."
-  - topic_id: "9567ebe8-3c6e-718d-8649-116dc3af795f"
-    difficulty: 2
-    stem: "In the short run, at least one factor of production is"
-    options:
-      - id: "a"
-        text: "free"
-      - id: "b"
-        text: "variable only"
-      - id: "c"
-        text: "absent"
-      - id: "d"
-        text: "fixed"
-    correct: "d"
-    explanation: "That is what defines the short run."
   - topic_id: "9567ebe8-3c6e-718d-8649-116dc3af795f"
     difficulty: 3
     stem: "When total product is at its maximum, marginal product is"
@@ -1012,7 +984,7 @@ questions:
       - id: "d"
         text: "₹30"
     correct: "d"
-    explanation: "230 − 200."
+    explanation: "Marginal cost of the 6th unit is the change in total cost: ₹230 − ₹200 = ₹30."
   - topic_id: "9567ebe8-3c6e-718d-8649-116dc3af795f"
     difficulty: 4
     stem: "If doubling all inputs more than doubles output, there are"

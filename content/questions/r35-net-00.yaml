@@ -195,17 +195,6 @@ questions:
       - { id: d, text: "Reviewing only published literature" }
     correct: b
     explanation: "The researcher looks back at existing conditions and cannot control the independent variable."
-  - id: 5e350000-0000-4000-8000-000000000018
-    topic_id: 560a8b75-bc61-71d8-8aed-eaab1c9c3f51
-    difficulty: 3
-    stem: "Which measure of central tendency is most affected by extreme values?"
-    options:
-      - { id: a, text: "Mean" }
-      - { id: b, text: "Median" }
-      - { id: c, text: "Mode" }
-      - { id: d, text: "Both median and mode equally" }
-    correct: a
-    explanation: "The mean uses every value, so a very large or small value pulls it, unlike the median or mode."
   - id: 5e350000-0000-4000-8000-000000000019
     topic_id: 560a8b75-bc61-71d8-8aed-eaab1c9c3f51
     difficulty: 3
@@ -448,17 +437,6 @@ questions:
       - { id: d, text: "Physical distance" }
     correct: c
     explanation: "Semantic barriers come from ambiguity, jargon or differing interpretations of words."
-  - id: 5e350000-0000-4000-8000-000000000041
-    topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
-    difficulty: 1
-    stem: "What is the next number in the series 2, 4, 6, 8, ...?"
-    options:
-      - { id: a, text: "9" }
-      - { id: b, text: "12" }
-      - { id: c, text: "10" }
-      - { id: d, text: "14" }
-    correct: c
-    explanation: "The series adds 2 each time."
   - id: 5e350000-0000-4000-8000-000000000042
     topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
     difficulty: 1
@@ -503,17 +481,6 @@ questions:
       - { id: d, text: "3.5 hours" }
     correct: a
     explanation: "Time = 150 / 60 = 2.5 hours."
-  - id: 5e350000-0000-4000-8000-000000000046
-    topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
-    difficulty: 2
-    stem: "If A:B = 2:3 and B:C = 4:5, then A:C is:"
-    options:
-      - { id: a, text: "2:5" }
-      - { id: b, text: "4:5" }
-      - { id: c, text: "8:15" }
-      - { id: d, text: "3:4" }
-    correct: c
-    explanation: "Making B equal to 12 gives A:B:C = 8:12:15, so A:C = 8:15."
   - id: 5e350000-0000-4000-8000-000000000047
     topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
     difficulty: 2
@@ -657,17 +624,6 @@ questions:
       - { id: d, text: "P" }
     correct: d
     explanation: "The gaps between letters are 2, 3 and 4, so the next gap is 5, which gives P."
-  - id: 5e350000-0000-4000-8000-000000000060
-    topic_id: c60d2c1b-45b3-7eb3-8f6b-f791c9179438
-    difficulty: 3
-    stem: "If it rains, the ground gets wet. The ground is not wet. What follows?"
-    options:
-      - { id: a, text: "It rained" }
-      - { id: b, text: "It will rain later" }
-      - { id: c, text: "It did not rain" }
-      - { id: d, text: "Nothing can be concluded" }
-    correct: c
-    explanation: "The contrapositive of the rule is: if the ground is not wet, it did not rain."
   - id: 5e350000-0000-4000-8000-000000000061
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 1
@@ -822,17 +778,6 @@ questions:
       - { id: d, text: "United Resource Locator" }
     correct: a
     explanation: "A URL is the address of a resource on the web."
-  - id: 5e350000-0000-4000-8000-000000000075
-    topic_id: f5b9d16a-8f6e-7044-8ca8-eed2705c0463
-    difficulty: 2
-    stem: "Phishing is:"
-    options:
-      - { id: a, text: "A method of backing up data" }
-      - { id: b, text: "A fraudulent attempt to obtain sensitive information by posing as a trusted source" }
-      - { id: c, text: "A way of compressing files" }
-      - { id: d, text: "A type of keyboard shortcut" }
-    correct: b
-    explanation: "Phishing messages trick users into giving passwords or bank details."
   - id: 5e350000-0000-4000-8000-000000000076
     topic_id: f5b9d16a-8f6e-7044-8ca8-eed2705c0463
     difficulty: 2
@@ -932,28 +877,6 @@ questions:
       - { id: d, text: "Benefits only developed countries" }
     correct: b
     explanation: "This is the report's widely used definition."
-  - id: 5e350000-0000-4000-8000-000000000085
-    topic_id: 6f832261-5fc7-788e-8891-b5ab0c8ad53b
-    difficulty: 2
-    stem: "Which of these is a renewable source of energy?"
-    options:
-      - { id: a, text: "Coal" }
-      - { id: b, text: "Natural gas" }
-      - { id: c, text: "Solar energy" }
-      - { id: d, text: "Petroleum" }
-    correct: c
-    explanation: "Sunlight is continually replenished, unlike fossil fuels."
-  - id: 5e350000-0000-4000-8000-000000000086
-    topic_id: 6f832261-5fc7-788e-8891-b5ab0c8ad53b
-    difficulty: 2
-    stem: "The Montreal Protocol deals with:"
-    options:
-      - { id: a, text: "Trade in endangered species" }
-      - { id: b, text: "Loss of wetlands" }
-      - { id: c, text: "Movement of hazardous waste" }
-      - { id: d, text: "Substances that deplete the ozone layer" }
-    correct: d
-    explanation: "It phases out ozone-depleting substances such as CFCs."
   - id: 5e350000-0000-4000-8000-000000000087
     topic_id: 6f832261-5fc7-788e-8891-b5ab0c8ad53b
     difficulty: 2
@@ -1339,17 +1262,6 @@ questions:
       - { id: d, text: "Doubles" }
     correct: c
     explanation: "Other things equal, price and quantity demanded move in opposite directions."
-  - id: 5e350000-0000-4000-8000-000000000122
-    topic_id: a705c5f6-4198-7bab-85e1-c5290b951532
-    difficulty: 1
-    stem: "Opportunity cost is the:"
-    options:
-      - { id: a, text: "Money cost of production" }
-      - { id: b, text: "Cost of advertising" }
-      - { id: c, text: "Tax paid on goods" }
-      - { id: d, text: "Value of the next best alternative given up" }
-    correct: d
-    explanation: "Choosing one option means giving up the benefit of the best alternative."
   - id: 5e350000-0000-4000-8000-000000000123
     topic_id: a705c5f6-4198-7bab-85e1-c5290b951532
     difficulty: 1
@@ -1383,17 +1295,6 @@ questions:
       - { id: d, text: "Average cost curve" }
     correct: d
     explanation: "Falling average fixed cost and then diminishing returns give a U shape."
-  - id: 5e350000-0000-4000-8000-000000000126
-    topic_id: a705c5f6-4198-7bab-85e1-c5290b951532
-    difficulty: 2
-    stem: "In perfect competition, a firm is a:"
-    options:
-      - { id: a, text: "Price maker" }
-      - { id: b, text: "Price taker" }
-      - { id: c, text: "Monopolist" }
-      - { id: d, text: "Price leader" }
-    correct: b
-    explanation: "No single firm can change the market price."
   - id: 5e350000-0000-4000-8000-000000000127
     topic_id: a705c5f6-4198-7bab-85e1-c5290b951532
     difficulty: 2
@@ -1405,17 +1306,6 @@ questions:
       - { id: d, text: "Rises only when income falls" }
     correct: a
     explanation: "Giffen goods are inferior goods with a strong income effect."
-  - id: 5e350000-0000-4000-8000-000000000128
-    topic_id: a705c5f6-4198-7bab-85e1-c5290b951532
-    difficulty: 3
-    stem: "A profit-maximising firm chooses the output at which:"
-    options:
-      - { id: a, text: "Total cost is lowest" }
-      - { id: b, text: "Average cost is lowest" }
-      - { id: c, text: "Marginal revenue equals marginal cost (with marginal cost rising)" }
-      - { id: d, text: "Total revenue is highest" }
-    correct: c
-    explanation: "Profit is highest where the last unit adds as much to revenue as to cost."
   - id: 5e350000-0000-4000-8000-000000000129
     topic_id: a705c5f6-4198-7bab-85e1-c5290b951532
     difficulty: 3

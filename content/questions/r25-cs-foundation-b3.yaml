@@ -6,16 +6,6 @@ source:
   url: null
 questions:
   - topic_id: 1299ddf7-3875-7c7a-889f-5d2bfe736a02
-    difficulty: 2
-    stem: "Find the next number: 2, 6, 18, 54, ?"
-    options:
-      - { id: a, text: "108" }
-      - { id: b, text: "162" }
-      - { id: c, text: "216" }
-      - { id: d, text: "72" }
-    correct: b
-    explanation: "Each term is 3 times the previous one. 54 × 3 = 162."
-  - topic_id: 1299ddf7-3875-7c7a-889f-5d2bfe736a02
     difficulty: 3
     stem: "Find the next number: 5, 8, 13, 20, 29, ?"
     options:
@@ -625,16 +615,6 @@ questions:
       - { id: d, text: "1 April 2018" }
     correct: b
     explanation: "GST came into effect on 1 July 2017, replacing many central and state indirect taxes."
-  - topic_id: 96d3da9c-d53d-77df-89cd-2edc18111aff
-    difficulty: 1
-    stem: "Which of the following is a direct tax?"
-    options:
-      - { id: a, text: "GST" }
-      - { id: b, text: "Customs duty" }
-      - { id: c, text: "Income tax" }
-      - { id: d, text: "Excise duty" }
-    correct: c
-    explanation: "A direct tax is paid by the person on whom it is levied, as with income tax."
   - topic_id: 96d3da9c-d53d-77df-89cd-2edc18111aff
     difficulty: 2
     stem: "The sector that contributes the largest share of India's GDP is the:"

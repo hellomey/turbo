@@ -206,17 +206,6 @@ questions:
       - { id: d, text: "Mica" }
     correct: c
     explanation: "Jharia is India's best-known coking coal field."
-  - id: 5e330000-0016-4000-8000-000000000019
-    topic_id: c07e78e7-317e-7ca3-84f8-e1cdc90d08cd
-    difficulty: 1
-    stem: "Which of these is a rabi crop?"
-    options:
-      - { id: a, text: "Rice" }
-      - { id: b, text: "Wheat" }
-      - { id: c, text: "Cotton" }
-      - { id: d, text: "Maize" }
-    correct: b
-    explanation: "Wheat is sown in winter and harvested in spring, which makes it a rabi crop."
   - id: 5e330000-0016-4000-8000-000000000020
     topic_id: c07e78e7-317e-7ca3-84f8-e1cdc90d08cd
     difficulty: 2
@@ -316,17 +305,6 @@ questions:
       - { id: d, text: "Gujarat" }
     correct: a
     explanation: "Chilika Lake lies on the coast of Odisha."
-  - id: 5e330000-0016-4000-8000-000000000029
-    topic_id: 74a093c8-9cd4-78c3-8737-033ca6f89598
-    difficulty: 2
-    stem: "Which strait separates India from Sri Lanka?"
-    options:
-      - { id: a, text: "Malacca Strait" }
-      - { id: b, text: "Palk Strait" }
-      - { id: c, text: "Strait of Hormuz" }
-      - { id: d, text: "Bab-el-Mandeb" }
-    correct: b
-    explanation: "The Palk Strait lies between Tamil Nadu and the island of Sri Lanka."
   - id: 5e330000-0016-4000-8000-000000000030
     topic_id: 74a093c8-9cd4-78c3-8737-033ca6f89598
     difficulty: 3
@@ -514,17 +492,6 @@ questions:
       - { id: d, text: "Tamil Nadu" }
     correct: d
     explanation: "Bharatanatyam developed in the temples of Tamil Nadu."
-  - id: 5e330000-0016-4000-8000-000000000047
-    topic_id: 8d40e864-308a-737e-8693-f5d2f513443a
-    difficulty: 2
-    stem: "The word 'secular' was added to the Preamble by which Constitutional Amendment?"
-    options:
-      - { id: a, text: "42nd Amendment" }
-      - { id: b, text: "44th Amendment" }
-      - { id: c, text: "52nd Amendment" }
-      - { id: d, text: "73rd Amendment" }
-    correct: a
-    explanation: "The 42nd Amendment of 1976 inserted 'socialist', 'secular' and 'integrity' in the Preamble."
   - id: 5e330000-0016-4000-8000-000000000048
     topic_id: 8d40e864-308a-737e-8693-f5d2f513443a
     difficulty: 3
@@ -613,28 +580,6 @@ questions:
       - { id: d, text: "The people of India" }
     correct: d
     explanation: "The Preamble opens with 'We, the People of India', showing that authority rests with the people."
-  - id: 5e330000-0016-4000-8000-000000000056
-    topic_id: 51099fc3-a76b-7cfb-881f-ca794a942b02
-    difficulty: 2
-    stem: "Which Amendment added the words 'Socialist' and 'Secular' to the Preamble?"
-    options:
-      - { id: a, text: "First Amendment" }
-      - { id: b, text: "42nd Amendment" }
-      - { id: c, text: "61st Amendment" }
-      - { id: d, text: "86th Amendment" }
-    correct: b
-    explanation: "The 42nd Amendment, 1976, made these additions."
-  - id: 5e330000-0016-4000-8000-000000000057
-    topic_id: 51099fc3-a76b-7cfb-881f-ca794a942b02
-    difficulty: 3
-    stem: "In which case did the Supreme Court hold that the Preamble is a part of the Constitution?"
-    options:
-      - { id: a, text: "Kesavananda Bharati case" }
-      - { id: b, text: "Berubari Union case" }
-      - { id: c, text: "Golaknath case" }
-      - { id: d, text: "Shankari Prasad case" }
-    correct: a
-    explanation: "In Kesavananda Bharati (1973) the Court held the Preamble is part of the Constitution, overturning the Berubari view."
   - id: 5e330000-0016-4000-8000-000000000058
     topic_id: 92d629b6-1cdc-760b-8eb5-6b009d467a2d
     difficulty: 1
@@ -701,17 +646,6 @@ questions:
       - { id: d, text: "Article 51A" }
     correct: d
     explanation: "Part IVA, containing Article 51A, was added in 1976 by the 42nd Amendment."
-  - id: 5e330000-0016-4000-8000-000000000064
-    topic_id: 9142f2fb-9c97-7236-84c3-a81b293b6576
-    difficulty: 1
-    stem: "Who is the ex-officio Chairman of the Rajya Sabha?"
-    options:
-      - { id: a, text: "The Prime Minister" }
-      - { id: b, text: "The Speaker" }
-      - { id: c, text: "The Vice-President" }
-      - { id: d, text: "The President" }
-    correct: c
-    explanation: "The Vice-President of India chairs the Rajya Sabha by virtue of office."
   - id: 5e330000-0016-4000-8000-000000000065
     topic_id: 9142f2fb-9c97-7236-84c3-a81b293b6576
     difficulty: 2
@@ -734,17 +668,6 @@ questions:
       - { id: d, text: "21 years" }
     correct: b
     explanation: "A member of the Rajya Sabha must be at least 30 years old, while 25 is the minimum for the Lok Sabha."
-  - id: 5e330000-0016-4000-8000-000000000067
-    topic_id: b417e4a4-15ff-72da-83c2-5b1674093cab
-    difficulty: 1
-    stem: "Which Constitutional Amendment gave constitutional status to Panchayati Raj institutions?"
-    options:
-      - { id: a, text: "42nd Amendment" }
-      - { id: b, text: "44th Amendment" }
-      - { id: c, text: "74th Amendment" }
-      - { id: d, text: "73rd Amendment" }
-    correct: d
-    explanation: "The 73rd Amendment, 1992, added Part IX on Panchayats."
   - id: 5e330000-0016-4000-8000-000000000068
     topic_id: b417e4a4-15ff-72da-83c2-5b1674093cab
     difficulty: 2
@@ -756,17 +679,6 @@ questions:
       - { id: d, text: "Village Panchayats" }
     correct: a
     explanation: "The 74th Amendment added Part IXA, giving constitutional status to municipalities."
-  - id: 5e330000-0016-4000-8000-000000000069
-    topic_id: b417e4a4-15ff-72da-83c2-5b1674093cab
-    difficulty: 3
-    stem: "How many subjects are listed in the Eleventh Schedule for Panchayats?"
-    options:
-      - { id: a, text: "12" }
-      - { id: b, text: "18" }
-      - { id: c, text: "29" }
-      - { id: d, text: "44" }
-    correct: c
-    explanation: "The Eleventh Schedule lists 29 subjects that may be devolved to Panchayats."
   - id: 5e330000-0016-4000-8000-000000000070
     topic_id: c62e8472-0067-7f28-8722-3e6ad4a0eb3e
     difficulty: 1
@@ -965,17 +877,6 @@ questions:
       - { id: d, text: "Gandhian model" }
     correct: a
     explanation: "P. C. Mahalanobis's model gave priority to heavy and capital goods industries."
-  - id: 5e330000-0016-4000-8000-000000000088
-    topic_id: 1dc960c3-6496-76d4-8551-748fb5cdf46f
-    difficulty: 1
-    stem: "In which year was the Reserve Bank of India established?"
-    options:
-      - { id: a, text: "1947" }
-      - { id: b, text: "1935" }
-      - { id: c, text: "1950" }
-      - { id: d, text: "1969" }
-    correct: b
-    explanation: "The RBI began operations on 1 April 1935."
   - id: 5e330000-0016-4000-8000-000000000089
     topic_id: 1dc960c3-6496-76d4-8551-748fb5cdf46f
     difficulty: 2
@@ -1009,17 +910,6 @@ questions:
       - { id: d, text: "Quaternary sector" }
     correct: c
     explanation: "Agriculture draws directly on natural resources, so it is a primary sector activity."
-  - id: 5e330000-0016-4000-8000-000000000092
-    topic_id: 98a90092-1e17-75c2-8eba-d37fa4adf342
-    difficulty: 2
-    stem: "Which sector contributes the largest share of India's GDP?"
-    options:
-      - { id: a, text: "Services sector" }
-      - { id: b, text: "Agriculture" }
-      - { id: c, text: "Manufacturing" }
-      - { id: d, text: "Mining" }
-    correct: a
-    explanation: "The services sector accounts for more than half of India's gross value added."
   - id: 5e330000-0016-4000-8000-000000000093
     topic_id: 98a90092-1e17-75c2-8eba-d37fa4adf342
     difficulty: 3
@@ -1130,17 +1020,6 @@ questions:
       - { id: d, text: "S. Satyamurti" }
     correct: a
     explanation: "Sir P. Theagaraya Chetty and Dr T. M. Nair led the founding of the Justice Party in Madras."
-  - id: 5e330000-0016-4000-8000-000000000103
-    topic_id: ac10c205-6809-7e7d-8327-fb9c497a4362
-    difficulty: 1
-    stem: "Who founded the Dravida Munnetra Kazhagam (DMK) in 1949?"
-    options:
-      - { id: a, text: "M. G. Ramachandran" }
-      - { id: b, text: "C. N. Annadurai" }
-      - { id: c, text: "K. Kamaraj" }
-      - { id: d, text: "M. Karunanidhi" }
-    correct: b
-    explanation: "C. N. Annadurai founded the DMK in 1949 after leaving the Dravidar Kazhagam."
   - id: 5e330000-0016-4000-8000-000000000104
     topic_id: ac10c205-6809-7e7d-8327-fb9c497a4362
     difficulty: 2
@@ -1262,17 +1141,6 @@ questions:
       - { id: d, text: "2015" }
     correct: d
     explanation: "Digital India was launched on 1 July 2015."
-  - id: 5e330000-0016-4000-8000-000000000115
-    topic_id: 4dce8eb9-d2e9-7d92-8863-2a9ebbc560a3
-    difficulty: 1
-    stem: "Which is the oldest available Tamil grammar work?"
-    options:
-      - { id: a, text: "Nannul" }
-      - { id: b, text: "Tolkappiyam" }
-      - { id: c, text: "Yapperungalakkarikai" }
-      - { id: d, text: "Veerasoliyam" }
-    correct: b
-    explanation: "Tolkappiyam, attributed to Tolkappiyar, is the oldest surviving Tamil grammar."
   - id: 5e330000-0016-4000-8000-000000000116
     topic_id: 4dce8eb9-d2e9-7d92-8863-2a9ebbc560a3
     difficulty: 2

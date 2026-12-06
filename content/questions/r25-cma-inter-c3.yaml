@@ -74,7 +74,7 @@ questions:
       - id: "d"
         text: "23 hours"
     correct: "c"
-    explanation: "3 + 0.5 × 20."
+    explanation: "Total time is the fixed setup time plus the variable time: 3 + 0.5 × 20 = 3 + 10 = 13 hours."
   - topic_id: "1fc4bb73-da93-79bf-82fa-21ce1e6492fc"
     difficulty: 2
     stem: "Shares issued above face value create a"
@@ -564,7 +564,7 @@ questions:
       - id: "d"
         text: "₹1,008"
     correct: "c"
-    explanation: "1,210 ÷ 1.21."
+    explanation: "Present value = ₹1,210 ÷ (1.10)² = ₹1,210 ÷ 1.21 = ₹1,000."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "The present value of a perpetuity of ₹500 a year at 10% is"
@@ -578,7 +578,7 @@ questions:
       - id: "d"
         text: "₹4,500"
     correct: "a"
-    explanation: "500 ÷ 0.10."
+    explanation: "The present value of a perpetuity is the annual payment ÷ the discount rate: ₹500 ÷ 0.10 = ₹5,000."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "By the rule of 72, money at 8% a year doubles in about"
@@ -592,7 +592,7 @@ questions:
       - id: "d"
         text: "6 years"
     correct: "b"
-    explanation: "72 ÷ 8."
+    explanation: "The rule of 72 estimates doubling time as 72 ÷ the annual rate in percent: 72 ÷ 8 = 9 years."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "Current assets ₹6,00,000, inventory ₹2,00,000 and current liabilities ₹2,00,000. The quick ratio is"
@@ -634,7 +634,7 @@ questions:
       - id: "d"
         text: "18%"
     correct: "d"
-    explanation: "6 + 1.5 × 8."
+    explanation: "CAPM gives cost of equity = risk-free rate + beta × (market return − risk-free rate) = 6% + 1.5 × (14% − 6%) = 6% + 12% = 18%."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "Dividend next year ₹4, price ₹50 and growth 5%. Cost of equity by the dividend growth model is"
@@ -648,7 +648,7 @@ questions:
       - id: "d"
         text: "5%"
     correct: "a"
-    explanation: "4/50 + 5%."
+    explanation: "In the dividend growth model, cost of equity = next year's dividend ÷ price + growth = 4/50 + 5% = 8% + 5% = 13%."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "Interest rate 12% and tax rate 25%. After-tax cost of debt is"
@@ -662,7 +662,7 @@ questions:
       - id: "d"
         text: "15%"
     correct: "c"
-    explanation: "12 × 0.75."
+    explanation: "Interest is tax deductible, so the after-tax cost of debt is the rate × (1 − tax rate) = 12% × 0.75 = 9%."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 4
     stem: "Equity 60% at 15% and debt 40% at 8% after tax give a WACC of"
@@ -676,7 +676,7 @@ questions:
       - id: "d"
         text: "10.8%"
     correct: "b"
-    explanation: "9 + 3.2."
+    explanation: "WACC is the weighted sum of component costs: 0.60 × 15% + 0.40 × 8% = 9% + 3.2% = 12.2%."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "Accept a conventional project under NPV when NPV is"
@@ -690,7 +690,7 @@ questions:
       - id: "d"
         text: "less than one"
     correct: "c"
-    explanation: "It adds value."
+    explanation: "A positive NPV means the project's cash flows, discounted at the required return, exceed its cost, so accepting it adds value."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "The internal rate of return is the discount rate at which NPV is"
@@ -774,7 +774,7 @@ questions:
       - id: "d"
         text: "8"
     correct: "b"
-    explanation: "DOL 2 × DFL 2."
+    explanation: "Degree of operating leverage = contribution ÷ EBIT = 4,00,000 ÷ 2,00,000 = 2. Degree of financial leverage = EBIT ÷ EBT = 2,00,000 ÷ 1,00,000 = 2. Combined leverage is 2 × 2 = 4."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "The Modigliani-Miller view without taxes says firm value is"
@@ -816,7 +816,7 @@ questions:
       - id: "d"
         text: "10 days"
     correct: "c"
-    explanation: "60 + 30 − 40."
+    explanation: "The cash cycle is the operating cycle minus the creditor period. The operating cycle is 60 + 30 = 90 days, so the cash cycle is 90 − 40 = 50 days."
   - topic_id: "73e85c57-1de5-7d6c-8dcd-c1fc2dc04fa0"
     difficulty: 3
     stem: "Factoring is mainly the"
@@ -1026,7 +1026,7 @@ questions:
       - id: "d"
         text: "2,500"
     correct: "b"
-    explanation: "2,00,000 ÷ 20."
+    explanation: "Break-even units = fixed cost ÷ contribution per unit. Contribution is ₹50 − ₹30 = ₹20, so 2,00,000 ÷ 20 = 10,000 units."
   - topic_id: "84039b95-700f-7429-852f-063051826d86"
     difficulty: 3
     stem: "With the same data (contribution ₹20, fixed ₹2,00,000), units for profit ₹60,000 are"
@@ -1040,7 +1040,7 @@ questions:
       - id: "d"
         text: "16,000"
     correct: "c"
-    explanation: "2,60,000 ÷ 20."
+    explanation: "Units for a target profit = (fixed cost + target profit) ÷ contribution per unit = (2,00,000 + 60,000) ÷ 20 = 13,000 units."
   - topic_id: "84039b95-700f-7429-852f-063051826d86"
     difficulty: 3
     stem: "P/V ratio is 30% and sales ₹4,00,000 with fixed cost ₹90,000. Profit is"
@@ -1082,7 +1082,7 @@ questions:
       - id: "d"
         text: "16%"
     correct: "b"
-    explanation: "0.25 × 0.40."
+    explanation: "Profit as a percentage of sales = margin of safety ratio × P/V ratio = 0.25 × 0.40 = 10%."
   - topic_id: "84039b95-700f-7429-852f-063051826d86"
     difficulty: 3
     stem: "In a make or buy decision, the relevant comparison is usually the buying price against the"

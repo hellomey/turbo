@@ -30,28 +30,6 @@ questions:
       - { id: d, text: "Lawful consideration" }
     correct: a
     explanation: "Consent is not free when it is caused by coercion, undue influence, fraud, misrepresentation or mistake."
-  - id: 5e330000-0001-4000-8000-000000000003
-    topic_id: 809280b2-d5f2-7860-8d1f-e50ad76bd087
-    difficulty: 3
-    stem: "Under the Indian Contract Act, 1872, an agreement with a minor is:"
-    options:
-      - { id: a, text: "Valid" }
-      - { id: b, text: "Voidable at the minor's option" }
-      - { id: c, text: "Void from the beginning" }
-      - { id: d, text: "Valid once the minor ratifies it on becoming an adult" }
-    correct: c
-    explanation: "A minor's agreement is void ab initio, and it cannot be ratified later on attaining majority."
-  - id: 5e330000-0001-4000-8000-000000000004
-    topic_id: b8d6e7c3-7c00-77d0-866f-55d2ae984ffd
-    difficulty: 1
-    stem: "The basic accounting equation is:"
-    options:
-      - { id: a, text: "Assets = Capital - Liabilities" }
-      - { id: b, text: "Assets = Liabilities - Capital" }
-      - { id: c, text: "Assets = Liabilities + Capital" }
-      - { id: d, text: "Assets + Liabilities = Capital" }
-    correct: c
-    explanation: "Everything a business owns is financed either by outsiders (liabilities) or by the owner (capital)."
   - id: 5e330000-0001-4000-8000-000000000005
     topic_id: b8d6e7c3-7c00-77d0-866f-55d2ae984ffd
     difficulty: 2
@@ -569,17 +547,6 @@ questions:
       - { id: d, text: "Any shareholder of the company" }
     correct: b
     explanation: "Section 148 requires the cost auditor to be a Cost Accountant in practice."
-  - id: 5e330000-0001-4000-8000-000000000052
-    topic_id: 6c745914-9b1a-7377-8b95-76702b8df142
-    difficulty: 1
-    stem: "The GST Council is chaired by the:"
-    options:
-      - { id: a, text: "Prime Minister" }
-      - { id: b, text: "RBI Governor" }
-      - { id: c, text: "Union Finance Minister" }
-      - { id: d, text: "Chief Justice of India" }
-    correct: c
-    explanation: "The Union Finance Minister is the chairperson of the GST Council."
   - id: 5e330000-0001-4000-8000-000000000053
     topic_id: 6c745914-9b1a-7377-8b95-76702b8df142
     difficulty: 2

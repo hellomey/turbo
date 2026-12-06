@@ -833,17 +833,6 @@ questions:
       - { id: d, text: "the Moon's gravity" }
     correct: a
     explanation: "Water droplets split sunlight into its colours, forming a rainbow."
-  - id: 5e330000-0014-4000-8000-000000000076
-    topic_id: 67ea6663-6d6a-740f-8c7e-956f1552f6c5
-    difficulty: 1
-    stem: "Which of these is a renewable source of energy?"
-    options:
-      - { id: a, text: "Coal" }
-      - { id: b, text: "Solar energy" }
-      - { id: c, text: "Petroleum" }
-      - { id: d, text: "Natural gas" }
-    correct: b
-    explanation: "Sunlight is not used up, so solar energy is renewable."
   - id: 5e330000-0014-4000-8000-000000000077
     topic_id: 67ea6663-6d6a-740f-8c7e-956f1552f6c5
     difficulty: 2
@@ -1053,17 +1042,6 @@ questions:
       - { id: d, text: "Babur" }
     correct: c
     explanation: "Qutbuddin Aibak began the Qutb Minar and Iltutmish later completed it."
-  - id: 5e330000-0014-4000-8000-000000000096
-    topic_id: d9bb118c-1273-7c03-8f86-8b9e4043a33a
-    difficulty: 3
-    stem: "Which Sultan shifted his capital from Delhi to Daulatabad?"
-    options:
-      - { id: a, text: "Balban" }
-      - { id: b, text: "Firuz Shah Tughluq" }
-      - { id: c, text: "Razia" }
-      - { id: d, text: "Muhammad bin Tughluq" }
-    correct: d
-    explanation: "Muhammad bin Tughluq moved the capital to Daulatabad in the Deccan."
   - id: 5e330000-0014-4000-8000-000000000097
     topic_id: 8a6ad0e9-112e-77d8-8536-ef2c4663ec68
     difficulty: 1
@@ -1108,17 +1086,6 @@ questions:
       - { id: d, text: "1947" }
     correct: a
     explanation: "The Battle of Plassey took place in 1757, and the East India Company won it."
-  - id: 5e330000-0014-4000-8000-000000000101
-    topic_id: 49f67bf5-ff97-7a11-8ff2-8c0c0fdf9933
-    difficulty: 2
-    stem: "The Revolt of 1857 began at"
-    options:
-      - { id: a, text: "Kanpur" }
-      - { id: b, text: "Lucknow" }
-      - { id: c, text: "Jhansi" }
-      - { id: d, text: "Meerut" }
-    correct: d
-    explanation: "The revolt began with sepoys at Meerut in May 1857."
   - id: 5e330000-0014-4000-8000-000000000102
     topic_id: 49f67bf5-ff97-7a11-8ff2-8c0c0fdf9933
     difficulty: 3
@@ -1284,14 +1251,3 @@ questions:
       - { id: d, text: "Speaker" }
     correct: b
     explanation: "The Chief Minister heads the state's council of ministers."
-  - id: 5e330000-0014-4000-8000-000000000117
-    topic_id: 264c4dcd-89b8-713c-8f1c-480107993ffa
-    difficulty: 3
-    stem: "The Gram Sabha consists of"
-    options:
-      - { id: a, text: "only the sarpanch" }
-      - { id: b, text: "only government officers" }
-      - { id: c, text: "only elected women members" }
-      - { id: d, text: "all registered adult voters of the village" }
-    correct: d
-    explanation: "The Gram Sabha is the body of all registered voters in the village."

@@ -228,17 +228,6 @@ questions:
       - { id: d, text: "40 per cent" }
     correct: a
     explanation: "Section 115BAA gives an optional 22 per cent base rate (plus surcharge and cess) if the company forgoes specified deductions and incentives."
-  - id: 5e330000-0013-4000-8000-000000000021
-    topic_id: 3bc134af-ed9b-709e-8884-c18c6bfb6e4f
-    difficulty: 3
-    stem: "The General Anti-Avoidance Rule (GAAR) is contained in which Chapter of the Income-tax Act, 1961?"
-    options:
-      - { id: a, text: "Chapter IV" }
-      - { id: b, text: "Chapter VI-A" }
-      - { id: c, text: "Chapter X-A" }
-      - { id: d, text: "Chapter XVII" }
-    correct: c
-    explanation: "GAAR is placed in Chapter X-A (sections 95 to 102) and targets impermissible avoidance arrangements."
   - id: 5e330000-0013-4000-8000-000000000022
     topic_id: 9565a596-5954-705f-882c-10df6a473a59
     difficulty: 1
@@ -294,17 +283,6 @@ questions:
       - { id: d, text: "collecting taxes on behalf of the government" }
     correct: b
     explanation: "Section 5(b) defines banking as accepting, for lending or investment, deposits of money from the public, repayable on demand or otherwise, and withdrawable by cheque, draft or order."
-  - id: 5e330000-0013-4000-8000-000000000027
-    topic_id: 34a0047e-f0d4-7b18-8411-e614fd5995fe
-    difficulty: 3
-    stem: "Dishonour of a cheque for insufficient funds is an offence under which section of the Negotiable Instruments Act, 1881?"
-    options:
-      - { id: a, text: "Section 6" }
-      - { id: b, text: "Section 31" }
-      - { id: c, text: "Section 118" }
-      - { id: d, text: "Section 138" }
-    correct: d
-    explanation: "Section 138 penalises dishonour of a cheque for insufficiency of funds or because it exceeds the arrangement with the bank."
   - id: 5e330000-0013-4000-8000-000000000028
     topic_id: 9426755c-9914-7539-8fcb-981a1ded77a1
     difficulty: 1
@@ -880,7 +858,7 @@ questions:
   - id: 5e330000-0013-4000-8000-000000000080
     topic_id: db258bc0-7132-7fa9-8085-d5bc2658527a
     difficulty: 2
-    stem: "Choose the correct sentence."
+    stem: "Choose the correct sentence about subject-verb agreement with \"each\"."
     options:
       - { id: a, text: "Each of the students have a book." }
       - { id: b, text: "Each of the students are having a book." }
@@ -1111,7 +1089,7 @@ questions:
   - id: 5e330000-0013-4000-8000-000000000101
     topic_id: 4904b4f3-8d58-7356-872d-697619dd9395
     difficulty: 2
-    stem: "Which of these animals lays eggs?"
+    stem: "Which of these familiar animals lays eggs?"
     options:
       - { id: a, text: "Cow" }
       - { id: b, text: "Hen" }

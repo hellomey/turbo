@@ -393,17 +393,6 @@ questions:
       - { id: d, text: "English as the medium of higher education" }
     correct: d
     explanation: "Macaulay argued for teaching Western knowledge through English."
-  - id: 5e350000-0002-4000-8000-000000000036
-    topic_id: c52b54c0-b81b-74bc-83a7-7df381ae356e
-    difficulty: 2
-    stem: "The University Education Commission of 1948-49 was chaired by:"
-    options:
-      - { id: a, text: "S. Radhakrishnan" }
-      - { id: b, text: "A. L. Mudaliar" }
-      - { id: c, text: "D. S. Kothari" }
-      - { id: d, text: "Ishwarbhai Patel" }
-    correct: a
-    explanation: "It is known as the Radhakrishnan Commission and dealt with university education."
   - id: 5e350000-0002-4000-8000-000000000037
     topic_id: c52b54c0-b81b-74bc-83a7-7df381ae356e
     difficulty: 2
@@ -492,28 +481,6 @@ questions:
       - { id: d, text: "B. F. Skinner" }
     correct: d
     explanation: "Skinner studied how consequences such as reinforcement shape voluntary behaviour."
-  - id: 5e350000-0002-4000-8000-000000000045
-    topic_id: 3d3f109e-9acf-7e6d-8a80-26cfe4820c08
-    difficulty: 2
-    stem: "Vygotsky's Zone of Proximal Development is the gap between:"
-    options:
-      - { id: a, text: "What a learner can do alone and what they can do with help" }
-      - { id: b, text: "Intelligence and age" }
-      - { id: c, text: "Memory and attention" }
-      - { id: d, text: "Learning at home and at school" }
-    correct: a
-    explanation: "The zone describes tasks the learner cannot yet manage alone but can with guidance."
-  - id: 5e350000-0002-4000-8000-000000000046
-    topic_id: 3d3f109e-9acf-7e6d-8a80-26cfe4820c08
-    difficulty: 2
-    stem: "According to Erikson, the main crisis of adolescence is:"
-    options:
-      - { id: a, text: "Trust versus mistrust" }
-      - { id: b, text: "Identity versus role confusion" }
-      - { id: c, text: "Industry versus inferiority" }
-      - { id: d, text: "Integrity versus despair" }
-    correct: b
-    explanation: "Adolescents work on building a sense of who they are."
   - id: 5e350000-0002-4000-8000-000000000047
     topic_id: 3d3f109e-9acf-7e6d-8a80-26cfe4820c08
     difficulty: 2
@@ -778,17 +745,6 @@ questions:
       - { id: d, text: "Basic, Intermediate and Advanced levels" }
     correct: b
     explanation: "NCF-SE 2023 follows the 5+3+3+4 stages set by NEP 2020."
-  - id: 5e350000-0002-4000-8000-000000000071
-    topic_id: 226e29cf-49ee-7e24-81b4-366ec0fc1f42
-    difficulty: 1
-    stem: "The independent variable in an experiment is the one that:"
-    options:
-      - { id: a, text: "Is measured as the outcome" }
-      - { id: b, text: "Is kept hidden from everyone" }
-      - { id: c, text: "Is always a number" }
-      - { id: d, text: "The researcher manipulates" }
-    correct: d
-    explanation: "The researcher changes the independent variable to see its effect on the dependent variable."
   - id: 5e350000-0002-4000-8000-000000000072
     topic_id: 226e29cf-49ee-7e24-81b4-366ec0fc1f42
     difficulty: 1
@@ -833,17 +789,6 @@ questions:
       - { id: d, text: "Historical analysis" }
     correct: a
     explanation: "Teachers carry out action research to improve their own practice."
-  - id: 5e350000-0002-4000-8000-000000000076
-    topic_id: 226e29cf-49ee-7e24-81b4-366ec0fc1f42
-    difficulty: 2
-    stem: "A Type I error occurs when a researcher:"
-    options:
-      - { id: a, text: "Accepts a null hypothesis that is false" }
-      - { id: b, text: "Rejects a false null hypothesis" }
-      - { id: c, text: "Rejects a null hypothesis that is true" }
-      - { id: d, text: "Accepts a true null hypothesis" }
-    correct: c
-    explanation: "A Type I error is a false positive, and its probability is the significance level."
   - id: 5e350000-0002-4000-8000-000000000077
     topic_id: 226e29cf-49ee-7e24-81b4-366ec0fc1f42
     difficulty: 2
@@ -899,17 +844,6 @@ questions:
       - { id: d, text: "Designing school buildings" }
     correct: a
     explanation: "Malcolm Knowles popularised the term for adult learning."
-  - id: 5e350000-0002-4000-8000-000000000082
-    topic_id: ebf7f7b8-7324-7aa6-8285-0831e7bd94ac
-    difficulty: 1
-    stem: "Formative assessment is carried out:"
-    options:
-      - { id: a, text: "Only at the end of the year" }
-      - { id: b, text: "During instruction to improve learning" }
-      - { id: c, text: "Only before admission" }
-      - { id: d, text: "Only for ranking schools" }
-    correct: b
-    explanation: "Formative assessment gives feedback while learning is still going on."
   - id: 5e350000-0002-4000-8000-000000000083
     topic_id: ebf7f7b8-7324-7aa6-8285-0831e7bd94ac
     difficulty: 1
@@ -954,17 +888,6 @@ questions:
       - { id: d, text: "Is short" }
     correct: a
     explanation: "Reliability is consistency; validity is about measuring the intended thing."
-  - id: 5e350000-0002-4000-8000-000000000087
-    topic_id: ebf7f7b8-7324-7aa6-8285-0831e7bd94ac
-    difficulty: 2
-    stem: "A diagnostic test is mainly used to:"
-    options:
-      - { id: a, text: "Select candidates for jobs" }
-      - { id: b, text: "Award final grades" }
-      - { id: c, text: "Rank all schools" }
-      - { id: d, text: "Find a learner's specific difficulties" }
-    correct: d
-    explanation: "Diagnostic tests identify the exact areas where a learner needs help."
   - id: 5e350000-0002-4000-8000-000000000088
     topic_id: ebf7f7b8-7324-7aa6-8285-0831e7bd94ac
     difficulty: 3
@@ -1152,17 +1075,6 @@ questions:
       - { id: d, text: "Bureaucratic" }
     correct: a
     explanation: "Lewin described laissez-faire leaders as leaving decisions largely to the group."
-  - id: 5e350000-0002-4000-8000-000000000105
-    topic_id: 5ec6902a-e1a2-7492-8171-a19d2afa8ebf
-    difficulty: 2
-    stem: "The 'father of scientific management' is:"
-    options:
-      - { id: a, text: "Henri Fayol" }
-      - { id: b, text: "Max Weber" }
-      - { id: c, text: "Elton Mayo" }
-      - { id: d, text: "F. W. Taylor" }
-    correct: d
-    explanation: "Taylor studied tasks and methods to raise efficiency."
   - id: 5e350000-0002-4000-8000-000000000106
     topic_id: 5ec6902a-e1a2-7492-8171-a19d2afa8ebf
     difficulty: 2
@@ -1218,17 +1130,6 @@ questions:
       - { id: d, text: "AICTE in 1987" }
     correct: b
     explanation: "The UGC set up NAAC in 1994 as an autonomous body."
-  - id: 5e350000-0002-4000-8000-000000000111
-    topic_id: 6e96a4b3-abb8-73f8-8ac7-f541905461cb
-    difficulty: 1
-    stem: "Inclusive education means:"
-    options:
-      - { id: a, text: "Educating all learners, including those with disabilities, in the same classrooms" }
-      - { id: b, text: "Teaching disabled learners in separate schools" }
-      - { id: c, text: "Teaching only gifted learners" }
-      - { id: d, text: "Admitting learners by examination" }
-    correct: a
-    explanation: "Inclusion places learners with different needs together with support."
   - id: 5e350000-0002-4000-8000-000000000112
     topic_id: 6e96a4b3-abb8-73f8-8ac7-f541905461cb
     difficulty: 1
@@ -1328,28 +1229,6 @@ questions:
       - { id: d, text: "Multiple means of representation, expression and engagement" }
     correct: d
     explanation: "UDL plans lessons flexibly so more learners can take part."
-  - id: 5e350000-0002-4000-8000-000000000121
-    topic_id: b007f426-82db-7fba-826b-28958c857ce2
-    difficulty: 1
-    stem: "The law of demand states that, other things being equal, when the price of a good rises:"
-    options:
-      - { id: a, text: "Quantity demanded rises" }
-      - { id: b, text: "Supply falls to zero" }
-      - { id: c, text: "Quantity demanded falls" }
-      - { id: d, text: "Income rises" }
-    correct: c
-    explanation: "Price and quantity demanded move in opposite directions."
-  - id: 5e350000-0002-4000-8000-000000000122
-    topic_id: b007f426-82db-7fba-826b-28958c857ce2
-    difficulty: 1
-    stem: "A Giffen good is one for which:"
-    options:
-      - { id: a, text: "Demand rises when its price rises" }
-      - { id: b, text: "Demand is perfectly elastic" }
-      - { id: c, text: "Demand falls when income rises" }
-      - { id: d, text: "Supply is fixed" }
-    correct: a
-    explanation: "A Giffen good is a strongly inferior good whose income effect outweighs its substitution effect."
   - id: 5e350000-0002-4000-8000-000000000123
     topic_id: b007f426-82db-7fba-826b-28958c857ce2
     difficulty: 1
@@ -1372,17 +1251,6 @@ questions:
       - { id: d, text: "Becomes infinite" }
     correct: b
     explanation: "When elasticity is above 1, the fall in quantity outweighs the higher price."
-  - id: 5e350000-0002-4000-8000-000000000125
-    topic_id: b007f426-82db-7fba-826b-28958c857ce2
-    difficulty: 2
-    stem: "In the long run, a perfectly competitive firm earns:"
-    options:
-      - { id: a, text: "Supernormal profit" }
-      - { id: b, text: "Losses" }
-      - { id: c, text: "Normal profit only" }
-      - { id: d, text: "Monopoly profit" }
-    correct: c
-    explanation: "Free entry and exit remove supernormal profit."
   - id: 5e350000-0002-4000-8000-000000000126
     topic_id: b007f426-82db-7fba-826b-28958c857ce2
     difficulty: 2
@@ -1548,17 +1416,6 @@ questions:
       - { id: d, text: "Downward sloping" }
     correct: c
     explanation: "Money demand becomes infinitely elastic at a very low interest rate."
-  - id: 5e350000-0002-4000-8000-000000000141
-    topic_id: a7d71373-7c5d-7b7a-8668-4adb4925a62c
-    difficulty: 1
-    stem: "The arithmetic mean of 2, 4, 6, 8 and 10 is:"
-    options:
-      - { id: a, text: "5" }
-      - { id: b, text: "8" }
-      - { id: c, text: "30" }
-      - { id: d, text: "6" }
-    correct: d
-    explanation: "The sum is 30 and there are 5 values, so the mean is 6."
   - id: 5e350000-0002-4000-8000-000000000142
     topic_id: a7d71373-7c5d-7b7a-8668-4adb4925a62c
     difficulty: 1
@@ -1790,17 +1647,6 @@ questions:
       - { id: d, text: "David Ricardo" }
     correct: d
     explanation: "Ricardo showed trade can benefit both countries even if one is better at everything."
-  - id: 5e350000-0002-4000-8000-000000000163
-    topic_id: 483c1af4-1331-7b82-8c24-5852f88dc506
-    difficulty: 1
-    stem: "A tariff is:"
-    options:
-      - { id: a, text: "A tax on imported goods" }
-      - { id: b, text: "A subsidy on exports" }
-      - { id: c, text: "A quota on exports" }
-      - { id: d, text: "A tax on income" }
-    correct: a
-    explanation: "Tariffs raise the price of imports for domestic buyers."
   - id: 5e350000-0002-4000-8000-000000000164
     topic_id: 483c1af4-1331-7b82-8c24-5852f88dc506
     difficulty: 2

@@ -206,17 +206,6 @@ questions:
       - { id: d, text: "The company's capital has been fully subscribed" }
     correct: c
     explanation: "Section 7(2) makes the certificate conclusive evidence that registration requirements were met and the company is duly registered."
-  - id: 5e330000-0005-4000-8000-000000000019
-    topic_id: 236715d0-4e3f-7429-8808-1afa6c86855b
-    difficulty: 1
-    stem: "A prospectus is a document that:"
-    options:
-      - { id: a, text: "Invites offers from the public to subscribe to securities of a company" }
-      - { id: b, text: "Records the minutes of the board meeting" }
-      - { id: c, text: "Lists the creditors of a company" }
-      - { id: d, text: "Is filed only at the time of winding up" }
-    correct: a
-    explanation: "Section 2(70) defines a prospectus as a document inviting offers from the public for subscription or purchase of securities."
   - id: 5e330000-0005-4000-8000-000000000020
     topic_id: 236715d0-4e3f-7429-8808-1afa6c86855b
     difficulty: 2
@@ -503,17 +492,6 @@ questions:
       - { id: d, text: "A copy of its prospectus for each year" }
     correct: c
     explanation: "Section 381 requires a foreign company to file its annual financial statements, with the particulars prescribed, with the Registrar."
-  - id: 5e330000-0005-4000-8000-000000000046
-    topic_id: 79c6af28-8e29-72c9-8f57-4fc8ff599cf6
-    difficulty: 1
-    stem: "A Limited Liability Partnership under the LLP Act, 2008 is:"
-    options:
-      - { id: a, text: "A body corporate and a legal entity separate from its partners" }
-      - { id: b, text: "The same as a sole proprietorship" }
-      - { id: c, text: "Not able to own property" }
-      - { id: d, text: "Dissolved on the death of any partner" }
-    correct: a
-    explanation: "An LLP is a body corporate with a separate legal identity and perpetual succession."
   - id: 5e330000-0005-4000-8000-000000000047
     topic_id: 79c6af28-8e29-72c9-8f57-4fc8ff599cf6
     difficulty: 2
@@ -902,7 +880,7 @@ questions:
   - id: 5e330000-0005-4000-8000-000000000082
     topic_id: c9851d6e-bd59-7cfd-8a79-53dfe7e76a6d
     difficulty: 1
-    stem: "IGST is levied on:"
+    stem: "Which of the following supplies is chargeable to IGST?"
     options:
       - { id: a, text: "Intra-state supplies only" }
       - { id: b, text: "Sales within a single village" }
@@ -921,17 +899,6 @@ questions:
       - { id: d, text: "Supply of software" }
     correct: b
     explanation: "Alcoholic liquor for human consumption is kept outside GST by the Constitution and remains taxed by the states."
-  - id: 5e330000-0005-4000-8000-000000000084
-    topic_id: c9851d6e-bd59-7cfd-8a79-53dfe7e76a6d
-    difficulty: 3
-    stem: "Under the reverse charge mechanism, the liability to pay GST is on:"
-    options:
-      - { id: a, text: "The supplier of goods or services" }
-      - { id: b, text: "The Central Government" }
-      - { id: c, text: "The recipient of the supply" }
-      - { id: d, text: "The transporter always" }
-    correct: c
-    explanation: "Under reverse charge, the recipient pays the tax instead of the supplier, in the cases notified or specified in section 9(3) and 9(4)."
   - id: 5e330000-0005-4000-8000-000000000085
     topic_id: b9960339-115c-7bc7-8e2a-e11c3760d40d
     difficulty: 1
@@ -1229,17 +1196,6 @@ questions:
       - { id: d, text: "No difference" }
     correct: b
     explanation: "Absorbed overhead is lower than the actual overhead by Rs 40,000, which is under-absorption."
-  - id: 5e330000-0005-4000-8000-000000000112
-    topic_id: 9adbc453-ac79-73eb-846a-55e55643f633
-    difficulty: 1
-    stem: "Job costing is most suitable for:"
-    options:
-      - { id: a, text: "Continuous production of identical goods" }
-      - { id: b, text: "Work done on each customer's order to specific requirements" }
-      - { id: c, text: "Generation of electricity" }
-      - { id: d, text: "Running a bus service" }
-    correct: b
-    explanation: "Job costing ascertains the cost of each job carried out to a customer's specification."
   - id: 5e330000-0005-4000-8000-000000000113
     topic_id: 9adbc453-ac79-73eb-846a-55e55643f633
     difficulty: 2

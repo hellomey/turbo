@@ -104,7 +104,7 @@ questions:
       - { id: c, text: "6" }
       - { id: d, text: "8" }
     correct: c
-    explanation: "3 + 1 + 2 = 6."
+    explanation: "C = 3, A = 1 and B = 2, so the sum is 3 + 1 + 2 = 6."
   - topic_id: 1fbaa119-dd0a-73a7-8454-9a136de48b84
     difficulty: 3
     stem: "Pointing to a man, a woman says, 'He is the son of my mother's only daughter.' The man is her"
@@ -684,7 +684,7 @@ questions:
       - { id: c, text: "95%" }
       - { id: d, text: "90%" }
     correct: d
-    explanation: "54 ÷ 60 = 0.9."
+    explanation: "Accuracy is correct answers ÷ attempted = 54 ÷ 60 = 0.9, which is 90%."
   - topic_id: 05c6119d-a198-7e61-8e6c-b48d172e90b1
     difficulty: 3
     stem: "After a mock, the first priority for revision is"
@@ -714,7 +714,7 @@ questions:
       - { id: c, text: "48" }
       - { id: d, text: "52" }
     correct: d
-    explanation: "156 ÷ 3 = 52."
+    explanation: "The average is the total divided by the count: (40 + 50 + 66) ÷ 3 = 156 ÷ 3 = 52."
   - topic_id: 05c6119d-a198-7e61-8e6c-b48d172e90b1
     difficulty: 4
     stem: "Where a paper has no negative marking, the best approach to the last unanswered questions is to"

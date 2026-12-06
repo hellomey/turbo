@@ -48,7 +48,7 @@ questions:
     explanation: "The subject is \"each\", which is singular. The phrase \"of the boys\" does not change that, so the verb must be singular: \"was\"."
   - topic_id: e953ff74-e2a9-754b-8b86-de3d60b3bfd3
     difficulty: 3
-    stem: "Choose the grammatically correct sentence."
+    stem: "Choose the grammatically correct sentence about the noun \"news\"."
     options:
       - { id: a, text: "The news are very good today." }
       - { id: b, text: "The news is very good today." }
@@ -150,7 +150,7 @@ questions:
     explanation: "A real possibility in the future uses \"if + simple present\" with \"will + verb\" in the main clause. So \"will stay\" fits."
   - topic_id: e5c72008-2968-746f-8cac-0bb858cb4539
     difficulty: 3
-    stem: "Choose the grammatically correct sentence."
+    stem: "Choose the grammatically correct sentence about possession."
     options:
       - { id: a, text: "She is having two cars." }
       - { id: b, text: "She is owning two cars." }
@@ -180,36 +180,6 @@ questions:
       - { id: d, text: "lazy" }
     correct: c
     explanation: "\"Brave\" and \"courageous\" both mean ready to face danger. \"Timid\" is close to the opposite."
-  - topic_id: 1c792152-c313-7a9e-81e2-dc9f9603923a
-    difficulty: 1
-    stem: "Choose the antonym of \"ancient\"."
-    options:
-      - { id: a, text: "modern" }
-      - { id: b, text: "old" }
-      - { id: c, text: "historic" }
-      - { id: d, text: "aged" }
-    correct: a
-    explanation: "\"Ancient\" means belonging to the distant past, so its opposite is \"modern\". \"Old\" and \"aged\" are close in meaning, not opposite."
-  - topic_id: 1c792152-c313-7a9e-81e2-dc9f9603923a
-    difficulty: 2
-    stem: "Choose the synonym of \"abundant\"."
-    options:
-      - { id: a, text: "scarce" }
-      - { id: b, text: "rare" }
-      - { id: c, text: "tiny" }
-      - { id: d, text: "plentiful" }
-    correct: d
-    explanation: "\"Abundant\" means present in large amounts, which is what \"plentiful\" means. \"Scarce\" and \"rare\" are its antonyms."
-  - topic_id: 1c792152-c313-7a9e-81e2-dc9f9603923a
-    difficulty: 2
-    stem: "Choose the antonym of \"generous\"."
-    options:
-      - { id: a, text: "kind" }
-      - { id: b, text: "miserly" }
-      - { id: c, text: "liberal" }
-      - { id: d, text: "helpful" }
-    correct: b
-    explanation: "A generous person gives freely; a miserly person hates to spend or give. \"Liberal\" in the sense of giving freely is a synonym, not an antonym."
   - topic_id: 1c792152-c313-7a9e-81e2-dc9f9603923a
     difficulty: 3
     stem: "Choose the correct word: \"He could not ___ the noise any longer.\""
@@ -816,7 +786,7 @@ questions:
     explanation: "\"Very few ... as useful as\" means iron is among the most useful, not the single most useful. So the superlative is \"one of the most useful metals\". Option d is comparative."
   - topic_id: fd9ba0e5-485d-7253-8170-fe26915fa724
     difficulty: 4
-    stem: "Choose the grammatically correct sentence."
+    stem: "Choose the grammatically correct sentence that uses \"senior\"."
     options:
       - { id: a, text: "He is senior than me." }
       - { id: b, text: "He is senior to me." }

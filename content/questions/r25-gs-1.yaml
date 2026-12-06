@@ -27,16 +27,6 @@ questions:
     correct: b
     explanation: "The Rigveda contains over a thousand hymns (suktas) addressed to gods such as Agni, Indra and Soma. Sanskrit grammar was codified much later by Panini."
   - topic_id: 51e2e79e-f213-7c4b-8a99-76c8a6f741e7
-    difficulty: 1
-    stem: "Where did Gautama Buddha deliver his first sermon?"
-    options:
-      - { id: a, text: "Bodh Gaya" }
-      - { id: b, text: "Kushinagar" }
-      - { id: c, text: "Sarnath" }
-      - { id: d, text: "Lumbini" }
-    correct: c
-    explanation: "The Buddha gave his first sermon at Sarnath near Varanasi. He was born at Lumbini, attained enlightenment at Bodh Gaya and died at Kushinagar."
-  - topic_id: 51e2e79e-f213-7c4b-8a99-76c8a6f741e7
     difficulty: 2
     stem: "According to Jain tradition, Vardhamana Mahavira was which tirthankara?"
     options:
@@ -179,16 +169,6 @@ questions:
     correct: c
     explanation: "Igneous rocks such as granite and basalt form when molten material cools. Option a describes sedimentary rocks and option b describes metamorphic rocks."
   - topic_id: 89bb22d7-d7e2-7368-84aa-836974588535
-    difficulty: 3
-    stem: "Marble is a metamorphic rock formed from:"
-    options:
-      - { id: a, text: "Granite" }
-      - { id: b, text: "Sandstone" }
-      - { id: c, text: "Limestone" }
-      - { id: d, text: "Shale" }
-    correct: c
-    explanation: "Heat and pressure change limestone into marble. Sandstone becomes quartzite, shale becomes slate and granite becomes gneiss."
-  - topic_id: 89bb22d7-d7e2-7368-84aa-836974588535
     difficulty: 2
     stem: "Lines on a map joining places of equal atmospheric pressure are called:"
     options:
@@ -311,16 +291,6 @@ questions:
     correct: b
     explanation: "The primary sector uses natural resources directly: farming, fishing, forestry and mining. Manufacturing is secondary; banking and transport are tertiary."
   - topic_id: 56e90935-4b79-79d1-806a-af3a0ef5f140
-    difficulty: 1
-    stem: "Inflation means:"
-    options:
-      - { id: a, text: "A fall in the general level of prices" }
-      - { id: b, text: "A rise in the exchange value of the rupee" }
-      - { id: c, text: "A sustained rise in the general level of prices" }
-      - { id: d, text: "A rise in the country's exports" }
-    correct: c
-    explanation: "Inflation is a continuing rise in the general price level, so each rupee buys less. A general fall in prices is deflation."
-  - topic_id: 56e90935-4b79-79d1-806a-af3a0ef5f140
     difficulty: 2
     stem: "Which index measures changes in the retail prices paid by households for a basket of goods and services?"
     options:
@@ -402,16 +372,6 @@ questions:
     explanation: "SEBI was set up in 1988 and became a statutory body under the SEBI Act, 1992. Stock exchanges are regulated by SEBI, not the RBI, so statement 3 is wrong."
 
   # Physics in daily life
-  - topic_id: ae919254-26e7-7609-854e-8b57733bcd53
-    difficulty: 1
-    stem: "What is the SI unit of force?"
-    options:
-      - { id: a, text: "Joule" }
-      - { id: b, text: "Newton" }
-      - { id: c, text: "Watt" }
-      - { id: d, text: "Pascal" }
-    correct: b
-    explanation: "Force is measured in newtons. The joule is the unit of energy, the watt of power and the pascal of pressure."
   - topic_id: ae919254-26e7-7609-854e-8b57733bcd53
     difficulty: 2
     stem: "A rainbow is formed mainly because of:"

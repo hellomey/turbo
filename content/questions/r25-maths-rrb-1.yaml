@@ -17,16 +17,6 @@ questions:
     correct: b
     explanation: "A ∪ B = {1, 2, 3, 4, 5}. The common elements 2 and 3 are counted once, so there are 5 elements."
   - topic_id: 556b13b1-9918-7a1f-86fb-408f7a75c336
-    difficulty: 1
-    stem: "How many subsets does a set with 4 elements have?"
-    options:
-      - { id: a, text: "16" }
-      - { id: b, text: "8" }
-      - { id: c, text: "4" }
-      - { id: d, text: "12" }
-    correct: a
-    explanation: "A set with n elements has 2ⁿ subsets. Here 2⁴ = 16, counting the empty set and the set itself."
-  - topic_id: 556b13b1-9918-7a1f-86fb-408f7a75c336
     difficulty: 2
     stem: "If n(A) = 20, n(B) = 15 and n(A ∩ B) = 6, then n(A ∪ B) is"
     options:

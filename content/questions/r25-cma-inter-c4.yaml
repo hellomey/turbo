@@ -172,7 +172,7 @@ questions:
       - id: "d"
         text: "15%"
     correct: "a"
-    explanation: "3 ÷ 15."
+    explanation: "Return on investment is profit ÷ investment = 3,00,000 ÷ 15,00,000 = 20%."
   - topic_id: "84039b95-700f-7429-852f-063051826d86"
     difficulty: 4
     stem: "Profit ₹3,00,000, investment ₹15,00,000 and required return 12%. Residual income is"
@@ -424,7 +424,7 @@ questions:
       - id: "d"
         text: "₹22"
     correct: "b"
-    explanation: "₹2,200 ÷ 200."
+    explanation: "Weighted average cost is total cost ÷ total units. The lots cost 100 × ₹10 + 100 × ₹12 = ₹2,200 for 200 units, so ₹11 per unit."
   - topic_id: "87a1c612-a448-7c44-89fb-a6d939ba88d3"
     difficulty: 3
     stem: "Sales ₹8,00,000, variable cost ₹4,80,000. The P/V ratio is"
@@ -466,7 +466,7 @@ questions:
       - id: "d"
         text: "₹12,000"
     correct: "a"
-    explanation: "SGST is 6%."
+    explanation: "An intra-State supply carries CGST and SGST in equal halves. Half of 12% is 6%, and 6% of ₹50,000 is ₹3,000."
   - topic_id: "87a1c612-a448-7c44-89fb-a6d939ba88d3"
     difficulty: 4
     stem: "Output tax is ₹18,000 and eligible input tax credit of the same tax head is ₹11,000. Net tax payable in cash is"
@@ -564,7 +564,7 @@ questions:
       - id: "d"
         text: "0.083"
     correct: "a"
-    explanation: "96 ÷ 8."
+    explanation: "The price-earnings ratio is market price ÷ EPS = ₹96 ÷ ₹8 = 12."
   - topic_id: "87a1c612-a448-7c44-89fb-a6d939ba88d3"
     difficulty: 3
     stem: "Which document gives the auditor management's confirmation of its responsibilities?"

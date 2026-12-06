@@ -647,16 +647,6 @@ questions:
     explanation: "Green (or green-yellow) marks the earth wire. Red and black mark live and neutral, and blue is the usual neutral in newer wiring."
   - topic_id: b0c23adb-2d23-7345-8274-20e4ae7e591e
     difficulty: 3
-    stem: "A transformer works on the principle of"
-    options:
-      - { id: a, text: "Mutual induction" }
-      - { id: b, text: "Self-heating" }
-      - { id: c, text: "Photoelectric effect" }
-      - { id: d, text: "Electrolysis" }
-    correct: a
-    explanation: "A changing flux in the primary induces voltage in the secondary."
-  - topic_id: b0c23adb-2d23-7345-8274-20e4ae7e591e
-    difficulty: 3
     stem: "A transformer can change the voltage of"
     options:
       - { id: a, text: "DC only" }

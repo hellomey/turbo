@@ -37,16 +37,6 @@ questions:
     explanation: "1/R = 1/6 + 1/3 = 1/6 + 2/6 = 3/6, so R = 2 Ω."
   - topic_id: b8442312-ee98-7e19-8a47-b190dab67435
     difficulty: 2
-    stem: "A transformer works on the principle of"
-    options:
-      - { id: a, text: "self induction" }
-      - { id: b, text: "electrolysis" }
-      - { id: c, text: "the photoelectric effect" }
-      - { id: d, text: "mutual induction" }
-    correct: d
-    explanation: "A changing current in the primary coil induces a voltage in the secondary coil by mutual induction."
-  - topic_id: b8442312-ee98-7e19-8a47-b190dab67435
-    difficulty: 2
     stem: "Efficiency of a machine is calculated as"
     options:
       - { id: a, text: "(output ÷ input) × 100%" }
@@ -227,7 +217,7 @@ questions:
     explanation: "The sum is 30, divided by 3 gives 10."
   - topic_id: 69562e24-7b2c-7f10-83b3-5da6d1203287
     difficulty: 2
-    stem: "The derivative of x² with respect to x is"
+    stem: "The derivative of x squared (x²) with respect to x is"
     options:
       - { id: a, text: "x" }
       - { id: b, text: "2x" }
@@ -245,16 +235,6 @@ questions:
       - { id: d, text: "its cost" }
     correct: c
     explanation: "A reliable test gives similar results when repeated under similar conditions."
-  - topic_id: 69562e24-7b2c-7f10-83b3-5da6d1203287
-    difficulty: 3
-    stem: "The validity of a test refers to"
-    options:
-      - { id: a, text: "the speed of marking" }
-      - { id: b, text: "the number of questions" }
-      - { id: c, text: "the difficulty only" }
-      - { id: d, text: "whether it measures what it is meant to measure" }
-    correct: d
-    explanation: "A valid test measures the intended learning outcome."
   - topic_id: 69562e24-7b2c-7f10-83b3-5da6d1203287
     difficulty: 3
     stem: "The Right of Children to Free and Compulsory Education Act came into force on"
