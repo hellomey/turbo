@@ -164463,7 +164463,7 @@ if(q.h(0,j)!=null)h.push(new A.cn(B.c0,c,c,A.c3(B.b7x,new A.n("invoice-"+j,n),c,
 a0.push(new A.S(B.dI,A.N(h,B.o,c,B.h,B.i,0,B.j),new A.n("receipt-"+j,n)))}for(k=0;k<b.length;b.length===j||(0,A.v)(b),++k){i=b[k]
 a=i.w
 if(a!=null)a0.push(new A.aIC(i,a,c))}a0.push(B.t)
-a0.push(A.l("Refunds: your first Pro purchase within 7 days, if you have started fewer than 3 full mock tests, and an unused Sparks pack within 7 days. Stop auto-renew any time and keep the time you paid for.",B.bd4,c,c,c,c,p,c,c,c))
+a0.push(A.l("Refunds: your first Pro purchase within 7 days, if you have started fewer than 3 full mock tests. Sparks packs are delivered at once and are not refundable. Stop auto-renew any time and keep the time you paid for.",B.bd4,c,c,c,c,p,c,c,c))
 a0.push(B.t)
 a0.push(new A.c1("Restore purchases",new A.bn7(m,l),c,!0,B.pt,B.biJ))
 return A.bw(a0,c,c,c,B.r,c,c,B.u,!1)},
