@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_core/hm_core.dart';
@@ -147,11 +148,11 @@ void main() {
       final kv = MemoryKeyValue();
       await pump(
         tester,
-        const ProTodayTile(),
-        extra: [
-          _subscription('free'),
-          secureKeyValueProvider.overrideWithValue(kv),
-        ],
+        ProviderScope(
+          overrides: [secureKeyValueProvider.overrideWithValue(kv)],
+          child: const ProTodayTile(),
+        ),
+        extra: [_subscription('free')],
       );
       await tester.tap(find.byKey(const Key('pro-today-not-now')));
       await tester.pumpAndSettle();
@@ -169,11 +170,11 @@ void main() {
       );
       await pump(
         tester,
-        const ProTodayTile(),
-        extra: [
-          _subscription('free'),
-          secureKeyValueProvider.overrideWithValue(recent),
-        ],
+        ProviderScope(
+          overrides: [secureKeyValueProvider.overrideWithValue(recent)],
+          child: const ProTodayTile(),
+        ),
+        extra: [_subscription('free')],
       );
       expect(find.byKey(const Key('pro-today-tile')), findsNothing);
 
@@ -184,11 +185,11 @@ void main() {
       );
       await pump(
         tester,
-        const ProTodayTile(),
-        extra: [
-          _subscription('free'),
-          secureKeyValueProvider.overrideWithValue(old),
-        ],
+        ProviderScope(
+          overrides: [secureKeyValueProvider.overrideWithValue(old)],
+          child: const ProTodayTile(),
+        ),
+        extra: [_subscription('free')],
       );
       expect(find.byKey(const Key('pro-today-tile')), findsOneWidget);
     });
