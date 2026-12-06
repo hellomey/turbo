@@ -70,7 +70,7 @@ class _RequestPaperSheetState extends ConsumerState<RequestPaperSheet> {
   Future<void> _send() async {
     final which = _which.text.trim();
     if (which.length < 3) {
-      setState(() => _error = 'Say which paper, for example "Group 4 2019".');
+      setState(() => _error = 'Say which exam, year and paper.');
       return;
     }
     setState(() {
@@ -122,7 +122,7 @@ class _RequestPaperSheetState extends ConsumerState<RequestPaperSheet> {
           HmTextField(
             key: const Key('request-paper-field'),
             label: 'Exam, year and paper',
-            hint: 'Group 4, 2019, General Studies',
+            hint: 'Exam name, year, paper',
             controller: _which,
             maxLength: 200,
             error: _error,

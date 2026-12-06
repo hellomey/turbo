@@ -27,17 +27,13 @@ import '../engage/domain/engage_rules.dart';
 import '../engage/presentation/next_step_panel.dart';
 import '../engage/presentation/notify_explainer.dart';
 
-/// TNPSC subjects offered first; any subject can be typed.
+/// Generic subjects offered first; any subject can be typed.
 const focusSubjects = [
   'General Studies',
-  'Polity',
-  'History',
-  'Geography',
-  'Economy',
-  'Science',
-  'Aptitude',
-  'Tamil',
+  'Maths',
+  'Reasoning',
   'English',
+  'Science',
   'Current Affairs',
 ];
 
@@ -86,7 +82,7 @@ class FocusHome extends ConsumerStatefulWidget {
 }
 
 class _FocusHomeState extends ConsumerState<FocusHome> {
-  String _subject = focusSubjects[1];
+  String _subject = focusSubjects.first;
   String _mode = 'pomodoro';
   int _minutes = 50;
   bool _busy = false;

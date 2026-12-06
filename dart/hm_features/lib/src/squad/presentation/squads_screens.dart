@@ -594,6 +594,16 @@ class _DistrictPickerState extends State<DistrictPicker> {
           Expanded(
             child: ListView(
               children: [
+                ListTile(
+                  key: const Key('district-skip'),
+                  title: const Text('Not in Tamil Nadu / Skip'),
+                  onTap: () => Navigator.pop(context),
+                ),
+                if (list.isEmpty)
+                  const ListTile(
+                    key: Key('district-empty'),
+                    title: Text('No district matches. Try another spelling.'),
+                  ),
                 for (final d in list)
                   ListTile(
                     key: Key('district-$d'),
@@ -728,7 +738,7 @@ class _CreateSquadScreenState extends ConsumerState<CreateSquadScreen> {
                   items: [
                     const DropdownMenuItem<String?>(
                       value: null,
-                      child: Text('Anywhere in Tamil Nadu'),
+                      child: Text('Not in Tamil Nadu / Skip'),
                     ),
                     for (final d in tnDistricts)
                       DropdownMenuItem<String?>(value: d, child: Text(d)),

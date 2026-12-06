@@ -353,7 +353,16 @@ class RoomEngine extends ChangeNotifier {
     for (final id in _pcs.keys.toList()) {
       await _send(id, 'bye', '{}').catchError((_) {});
     }
-    await api.leaveRoom(roomId).catchError((_) {});
+    try {
+      await api.leaveRoom(roomId);
+    } on Object {
+      // One retry: a dropped request must not leave the learner in the room.
+      try {
+        await api.leaveRoom(roomId);
+      } on Object {
+        // The server times the room out; local teardown still runs.
+      }
+    }
     await _teardown();
   }
 
