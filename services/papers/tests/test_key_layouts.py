@@ -73,7 +73,7 @@ def test_cancelled_dropped_grace_and_multi_answers_never_become_answers():
 def test_series_blocks_become_labelled_sections():
     text = "Series A\n" + "\n".join(f"{n} {letters(n)}" for n in range(1, 8)) + "\nSeries B\n" + "\n".join(f"{n} {letters(n, 2)}" for n in range(1, 8))
     kp = parse_key_detail(text)
-    assert kp.series == ["A", "B"] and len(kp.sections) == 2 and "key_series:AB" in kp.flags
+    assert kp.series == ["A", "B"] and len(kp.sections) == 2 and "key_series:A,B" in kp.flags
     assert kp.sections[0][1] != kp.sections[1][1]
 
 
@@ -170,3 +170,13 @@ def test_pdf_with_a_table_text_layer_and_with_ocr_lines():
 
 def test_parser_version_is_a_string_the_rekey_job_can_use_in_keys():
     assert PARSER_VERSION and ":" not in PARSER_VERSION
+
+
+def test_scanned_key_with_noisy_numbers_and_series_headers():
+    def block(tag: str, off: int) -> str:
+        rows = [f"{n} . {letters(n + off).lower()} /   {n + 50} . {letters(n + off + 1)} /" for n in range(1, 51)]
+        return f"KEY SHEET (QP CODE : X)\nSUBJECT : SCIENCE ( 071 ) PG -- {tag} SERIE S /\n" + "\n".join(rows)
+
+    kp = parse_key_detail(block("A", 0) + "\n" + block("B", 1))
+    assert kp.answers >= 150 and len(kp.sections) == 2
+    assert kp.series == ["PG-A", "PG-B"]
