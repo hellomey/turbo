@@ -85,16 +85,16 @@ int qualificationRank(String wire) {
 String qualificationLabel(String wire) =>
     qualificationLevels[qualificationRank(wire)].$2;
 
-/// Quick groups for the exam picker, in display order. An exam can sit in more than one (TN TET is both
-/// Tamil Nadu and Teaching). Worked out from each exam's body, code, level and category, so new exams fall into place.
+/// Quick groups for the exam picker, in display order. An exam can sit in more than one (a state TET is both
+/// a state exam and Teaching). Worked out from each exam's body, level and category, so new exams fall into place
+/// and no state is listed ahead of another.
 const examGroups = [
-  'Tamil Nadu',
   'UPSC and defence',
   'SSC',
   'Banking',
   'Railways',
   'Teaching',
-  'State PSCs',
+  'State exams',
   'Professional',
   'Entrance exams',
   'College and university',
@@ -106,14 +106,6 @@ Set<String> groupsOf(TrackView t) {
   final body = t.conductingBody.toUpperCase();
   final code = t.code;
   final g = <String>{};
-  final tn =
-      code.startsWith('tnpsc') ||
-      code.startsWith('tn-') ||
-      body.startsWith('TN') ||
-      body.contains('TAMIL NADU');
-  if (tn) {
-    g.add('Tamil Nadu');
-  }
   if (body == 'UPSC' ||
       body.contains('AIR FORCE') ||
       body.contains('ARMY') ||
@@ -136,11 +128,8 @@ Set<String> groupsOf(TrackView t) {
       code.endsWith('tet')) {
     g.add('Teaching');
   }
-  if (!tn &&
-      t.level == 'state' &&
-      t.category == TrackCategory.government &&
-      !g.contains('Teaching')) {
-    g.add('State PSCs');
+  if (t.level == 'state' && t.category == TrackCategory.government) {
+    g.add('State exams');
   }
   final byCategory = switch (t.category) {
     TrackCategory.professional => 'Professional',
