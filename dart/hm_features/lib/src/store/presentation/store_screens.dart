@@ -954,9 +954,9 @@ class ReceiptsScreen extends ConsumerWidget {
             const SizedBox(height: HmSpace.md),
             Text(
               'Refunds: your first Pro purchase within 7 days, if you have '
-              'started fewer than 3 full mock tests, and an unused Sparks pack '
-              'within 7 days. Stop auto-renew any time and keep the time you '
-              'paid for.',
+              'started fewer than 3 full mock tests. Sparks packs are '
+              'delivered at once and are not refundable. Stop auto-renew any '
+              'time and keep the time you paid for.',
               key: const Key('refund-rule'),
               style: text.bodySmall,
             ),

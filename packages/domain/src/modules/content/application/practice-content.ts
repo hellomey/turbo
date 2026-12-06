@@ -12,6 +12,9 @@ export type ContentPackDto = z.infer<typeof ContentPack>;
 export type QuestionReportAckDto = z.infer<typeof QuestionReportAck>;
 export type QuestionReportInput = z.infer<typeof QuestionReportBody>;
 
+/** Shown instead of a Pro pack's real address to a learner without Pro. */
+const PRO_PACK_PLACEHOLDER_URL = "https://heymey.app/pro";
+
 export interface PackRow {
   id: string;
   code: string;
@@ -130,7 +133,11 @@ export function practiceContent(d: PracticeContentDeps): PracticeContentApi {
       }
       const items = [...latest.values()]
         .sort((a, b) => a.code.localeCompare(b.code))
-        .map((p) => ({ ...p, publishedAt: p.publishedAt.toISOString(), locked: p.tier === "pro" && !entitled }));
+        .map((p) => {
+          const locked = p.tier === "pro" && !entitled;
+          // A locked Pro pack never carries its real download address or hash: `locked` alone is not a gate.
+          return { ...p, ...(locked ? { url: PRO_PACK_PLACEHOLDER_URL, sha256: "0".repeat(64) } : {}), publishedAt: p.publishedAt.toISOString(), locked };
+        });
       return { items };
     },
   };

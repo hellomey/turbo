@@ -127,7 +127,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
     return DeskPage(
       title: 'Finance',
       subtitle:
-          'Razorpay payments at the price learners see. Learners refund their first Pro and unused Sparks themselves within 7 days; refunds here are for everything else and go through Razorpay from the server.',
+          'Razorpay payments at the price learners see. Learners refund their first Pro themselves within 7 days (Sparks packs are not refundable); refunds here are for everything else and go through Razorpay from the server.',
       pic: HmPic.coin,
       onRefresh: () async {
         ref.invalidate(financeRevenueProvider);

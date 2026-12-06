@@ -8,7 +8,8 @@ import { cancelAllFor } from "./subscriptions.js";
  * - The learner's FIRST Pro purchase (one-time Pro, Pro auto-renew or Exam Pass) is refunded in full from the app within
  *   `billing.refund_window_days` (7) of the payment, if fewer than `billing.refund_max_mocks` (3) full mock tests were started
  *   since. Pro ends at once and auto-renew stops.
- * - A Sparks pack is refunded in full within the same window while none of its Sparks is spent.
+ * - A Sparks pack is NOT refundable from the app (founder decision 2026-12-06): it is delivered at once and Sparks are
+ *   cosmetic credit. A genuine failure (charged but not credited, double charge) is fixed by support or Desk Finance.
  * - Anything else (later Pro purchases, after the window, the add-on, institute seats) is not refundable from the app.
  *   Auto-renew can be stopped any time and the time paid for stays.
  */
@@ -43,13 +44,9 @@ export function selfRefundCheck(f: SelfRefundFacts): SelfRefundCheck {
   const no = (reason: string): SelfRefundCheck => ({ eligible: false, until, reason });
   if (f.status !== "paid" || !f.paidAt || !until || !f.hasPaymentId || !f.amountPaise) return no("Only a completed payment can be refunded.");
   if (f.alreadyRefundedPaise > 0) return no("A refund for this payment has already started.");
-  if (!f.kind || (f.kind !== "sparks" && !PRO_KINDS.includes(f.kind))) return no("This purchase cannot be refunded from the app. Write to support if something went wrong.");
+  if (f.kind === "sparks") return no("Sparks packs are delivered at once, so they cannot be refunded. If you were charged and did not get your Sparks, write to support.");
+  if (!f.kind || !PRO_KINDS.includes(f.kind)) return no("This purchase cannot be refunded from the app. Write to support if something went wrong.");
   if (f.now.getTime() >= until.getTime()) return no(`Refunds are open for ${f.windowDays} days after the payment, and that time has passed.`);
-  if (f.kind === "sparks") {
-    if (f.sparksSpent === null) return no("Refunds from the app are not available right now. Write to support.");
-    if (f.sparksSpent) return no("Sparks from this pack have been spent, so it cannot be refunded.");
-    return { eligible: true, until };
-  }
   if (!f.isFirstPro) return no("Only your first Pro purchase can be refunded from the app.");
   if (f.laterPro) return no("You bought Pro again after this purchase, so it cannot be refunded from the app. Write to support if you need help.");
   if (f.mocksTaken === null) return no("Refunds from the app are not available right now. Write to support.");

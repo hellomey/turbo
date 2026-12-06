@@ -125,7 +125,7 @@ export const billingRoutes: HmRoute[] = [
     auth: "user", idempotent: true, security: bearer,
     rateLimit: perUser(5, 3600),
     summary:
-      "Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.",
+      "Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since. Sparks packs are not refundable from the app. Pro ends at once and auto-renew stops.",
     request: { headers: idempotency, params: z.object({ id: z.uuid() }) },
     responses: {
       200: { description: "Refunded", ...json(SelfRefundResult) },
