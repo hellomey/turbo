@@ -390,6 +390,9 @@ def parse_key_detail(text: str) -> KeyParse:
         b, cols = _parse(lines, digit_ok)
         secs = [s for s in b.sections if s]
         labels = [lab for s, lab in zip(b.sections, b.labels) if s]
+        groups = {lab.split("-")[0] for lab in labels if lab and "-" in lab and len(lab) > 2}
+        if len(groups) == 1:  # one paper group only: the series letter alone is the label
+            labels = [lab.split("-")[-1] if lab else lab for lab in labels]
         kp = KeyParse(secs, [], b.cancelled, b.conflicts, digit_ok)
         col_total = sum(len(v) for _, v in cols)
         if col_total >= MIN_ANSWERS and col_total > kp.answers:
