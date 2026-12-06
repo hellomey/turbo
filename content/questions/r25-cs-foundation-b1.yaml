@@ -296,16 +296,6 @@ questions:
     correct: c
     explanation: "Article 123 allows the President to issue Ordinances when neither House is in session."
   - topic_id: 588b4d80-aab4-7cb2-8480-fa689d023edb
-    difficulty: 2
-    stem: "The writ of Mandamus literally means:"
-    options:
-      - { id: a, text: "We forbid" }
-      - { id: b, text: "By what authority" }
-      - { id: c, text: "To be certified" }
-      - { id: d, text: "We command" }
-    correct: d
-    explanation: "Mandamus is a command to a public authority to perform a public duty."
-  - topic_id: 588b4d80-aab4-7cb2-8480-fa689d023edb
     difficulty: 3
     stem: "Disputes between the Union and a State, or between States, come directly before the Supreme Court under its:"
     options:
@@ -506,16 +496,6 @@ questions:
     correct: c
     explanation: "A mixed economy combines private enterprise with government participation."
   - topic_id: 6067d27a-a251-75e1-83d9-a49aba829377
-    difficulty: 1
-    stem: "Agriculture and mining belong to which sector?"
-    options:
-      - { id: a, text: "Secondary sector" }
-      - { id: b, text: "Tertiary sector" }
-      - { id: c, text: "Quaternary sector" }
-      - { id: d, text: "Primary sector" }
-    correct: d
-    explanation: "The primary sector draws directly on natural resources."
-  - topic_id: 6067d27a-a251-75e1-83d9-a49aba829377
     difficulty: 2
     stem: "National income is ₹6,00,000 crore and population is 100 crore. Per capita income is:"
     options:
@@ -575,16 +555,6 @@ questions:
       - { id: d, text: "Article 324" }
     correct: a
     explanation: "Article 112 requires the President to lay the annual financial statement before Parliament."
-  - topic_id: 984290d9-c0fd-7297-8256-8a11b17b9987
-    difficulty: 1
-    stem: "India's financial year runs from:"
-    options:
-      - { id: a, text: "1 January to 31 December" }
-      - { id: b, text: "1 April to 31 March" }
-      - { id: c, text: "1 July to 30 June" }
-      - { id: d, text: "1 October to 30 September" }
-    correct: b
-    explanation: "The government and most companies follow 1 April to 31 March."
   - topic_id: 984290d9-c0fd-7297-8256-8a11b17b9987
     difficulty: 1
     stem: "The regulator of banks and issuer of currency notes (other than ₹1 notes) in India is:"

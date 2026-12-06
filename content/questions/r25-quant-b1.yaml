@@ -657,16 +657,6 @@ questions:
     explanation: "The ratio of sides = √(16/49) = 4/7. So the larger side = 8 × 7/4 = 14 cm."
   - topic_id: 714d5fd6-d298-7260-8b46-b465a26abe6f
     difficulty: 1
-    stem: "What is the value of sin 30°?"
-    options:
-      - { id: a, text: "√3/2" }
-      - { id: b, text: "1/2" }
-      - { id: c, text: "1/√2" }
-      - { id: d, text: "1" }
-    correct: b
-    explanation: "sin 30° = 1/2, a standard value."
-  - topic_id: 714d5fd6-d298-7260-8b46-b465a26abe6f
-    difficulty: 1
     stem: "What is the value of tan 45° + cos 60°?"
     options:
       - { id: a, text: "1" }

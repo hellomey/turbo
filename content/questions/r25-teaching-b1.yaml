@@ -466,26 +466,6 @@ questions:
     correct: d
     explanation: "Particles in solids are closest, so sound passes faster in solids than in liquids or gases. Sound cannot travel in a vacuum."
   - topic_id: 24d0ab43-cd2c-7e6c-8cbc-711a2ca0ed35
-    difficulty: 2
-    stem: "The chemical name of baking soda is"
-    options:
-      - { id: a, text: "sodium chloride" }
-      - { id: b, text: "sodium hydrogen carbonate" }
-      - { id: c, text: "calcium carbonate" }
-      - { id: d, text: "sodium hydroxide" }
-    correct: b
-    explanation: "Baking soda is NaHCO₃, sodium hydrogen carbonate."
-  - topic_id: 24d0ab43-cd2c-7e6c-8cbc-711a2ca0ed35
-    difficulty: 1
-    stem: "The SI unit of force is"
-    options:
-      - { id: a, text: "joule" }
-      - { id: b, text: "watt" }
-      - { id: c, text: "newton" }
-      - { id: d, text: "pascal" }
-    correct: c
-    explanation: "Force is measured in newtons. Joule is for energy, watt for power and pascal for pressure."
-  - topic_id: 24d0ab43-cd2c-7e6c-8cbc-711a2ca0ed35
     difficulty: 1
     stem: "Which gas is necessary for burning?"
     options:
@@ -635,16 +615,6 @@ questions:
       - { id: d, text: "Pataliputra" }
     correct: d
     explanation: "The Gupta rulers governed from Pataliputra, near present Patna."
-  - topic_id: 14c82043-01ac-7cf8-82d5-9ab535e65175
-    difficulty: 2
-    stem: "Which is the longest river of peninsular India?"
-    options:
-      - { id: a, text: "Krishna" }
-      - { id: b, text: "Godavari" }
-      - { id: c, text: "Kaveri" }
-      - { id: d, text: "Mahanadi" }
-    correct: b
-    explanation: "The Godavari is about 1,465 km long, the longest river of peninsular India."
   - topic_id: 14c82043-01ac-7cf8-82d5-9ab535e65175
     difficulty: 1
     stem: "Which Mauryan emperor adopted Buddhism after the Kalinga war?"

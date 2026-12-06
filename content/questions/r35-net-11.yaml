@@ -1240,17 +1240,6 @@ questions:
       - { id: d, text: "Uses only statistical tables" }
     correct: c
     explanation: "The researcher takes part in the group's life while recording what happens."
-  - id: 5e350000-0011-4000-8000-000000000113
-    topic_id: 274248ba-7e5c-7265-858a-dccbaa694823
-    difficulty: 1
-    stem: "A hypothesis is best described as:"
-    options:
-      - { id: a, text: "A proven law" }
-      - { id: b, text: "A final conclusion" }
-      - { id: c, text: "A summary of data" }
-      - { id: d, text: "A testable statement about a relationship" }
-    correct: d
-    explanation: "A hypothesis is a tentative, testable statement that research then supports or rejects."
   - id: 5e350000-0011-4000-8000-000000000114
     topic_id: 274248ba-7e5c-7265-858a-dccbaa694823
     difficulty: 2

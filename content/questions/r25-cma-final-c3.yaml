@@ -144,7 +144,7 @@ questions:
       - id: "d"
         text: "37"
     correct: "c"
-    explanation: "Ind AS 110."
+    explanation: "Ind AS 110, Consolidated Financial Statements, sets out the control model and how a parent prepares consolidated statements."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 3
     stem: "Business combinations are covered by Ind AS"
@@ -158,7 +158,7 @@ questions:
       - id: "d"
         text: "103"
     correct: "d"
-    explanation: "Ind AS 103."
+    explanation: "Ind AS 103, Business Combinations, requires the acquisition method for such transactions."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 3
     stem: "Under Ind AS 103, business combinations are accounted by the"
@@ -200,7 +200,7 @@ questions:
       - id: "d"
         text: "original cost"
     correct: "a"
-    explanation: "Ind AS 36."
+    explanation: "Under Ind AS 36 the recoverable amount of an asset is the higher of its fair value less costs of disposal and its value in use."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 4
     stem: "Carrying amount ₹500, fair value less costs to sell ₹420 and value in use ₹460. Impairment loss is"
@@ -214,7 +214,7 @@ questions:
       - id: "d"
         text: "₹40"
     correct: "d"
-    explanation: "500 − 460."
+    explanation: "Recoverable amount is the higher of ₹420 and ₹460, which is ₹460. Impairment loss is carrying amount minus recoverable amount: ₹500 − ₹460 = ₹40."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 3
     stem: "Goodwill under Ind AS is"
@@ -326,7 +326,7 @@ questions:
       - id: "d"
         text: "number of debentures"
     correct: "c"
-    explanation: "Ind AS 33."
+    explanation: "Under Ind AS 33, basic EPS is profit attributable to ordinary equity holders divided by the weighted average number of equity shares outstanding in the period."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 4
     stem: "Shares 1,00,000 at 1 April; 40,000 issued at full price on 1 October. Weighted average for the year to 31 March is"
@@ -452,7 +452,7 @@ questions:
       - id: "d"
         text: "revenue"
     correct: "c"
-    explanation: "Ind AS 24."
+    explanation: "Ind AS 24 is Related Party Disclosures. Inventories are Ind AS 2, leases Ind AS 116 and revenue Ind AS 115."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 3
     stem: "Ind AS 108 deals with"
@@ -480,7 +480,7 @@ questions:
       - id: "d"
         text: "38"
     correct: "b"
-    explanation: "Ind AS 19."
+    explanation: "Ind AS 19 is Employee Benefits. Ind AS 2 covers inventories, Ind AS 21 foreign exchange rates and Ind AS 38 intangible assets."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 3
     stem: "Under Ind AS 19, remeasurements of a defined benefit plan go to"
@@ -508,7 +508,7 @@ questions:
       - id: "d"
         text: "7"
     correct: "c"
-    explanation: "Ind AS 21."
+    explanation: "Ind AS 21 is The Effects of Changes in Foreign Exchange Rates. Ind AS 12 covers income taxes, Ind AS 40 investment property and Ind AS 7 cash flows."
   - topic_id: "cba95af1-3b40-73c4-8ade-d7365427f0c0"
     difficulty: 3
     stem: "Under Ind AS 21, monetary items in foreign currency at year end are translated at the"
@@ -539,20 +539,6 @@ questions:
     explanation: "900 + 250 − 1,000."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
-    stem: "The taxable event under GST is"
-    options:
-      - id: "a"
-        text: "manufacture"
-      - id: "b"
-        text: "sale only"
-      - id: "c"
-        text: "import of capital only"
-      - id: "d"
-        text: "supply"
-    correct: "d"
-    explanation: "Supply is the charging event."
-  - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
-    difficulty: 3
     stem: "The levy and collection of CGST is provided in Section"
     options:
       - id: "a"
@@ -578,7 +564,7 @@ questions:
       - id: "d"
         text: "15"
     correct: "a"
-    explanation: "Section 7."
+    explanation: "Section 7 of the CGST Act, 2017 defines the scope of supply."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "Value of taxable supply is governed by Section"
@@ -606,7 +592,7 @@ questions:
       - id: "d"
         text: "payment is in kind"
     correct: "c"
-    explanation: "Section 15(1)."
+    explanation: "Under Section 15(1) of the CGST Act, the transaction value is the price actually paid or payable, provided the supplier and recipient are not related and the price is the sole consideration for the supply."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "Which is added to the transaction value under Section 15?"
@@ -634,7 +620,7 @@ questions:
       - id: "d"
         text: "16"
     correct: "d"
-    explanation: "Section 16."
+    explanation: "Section 16 of the CGST Act sets the eligibility and conditions for taking input tax credit. Section 17(5) is the list of blocked credits."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "Blocked credits are listed in Section"
@@ -648,7 +634,7 @@ questions:
       - id: "d"
         text: "22"
     correct: "a"
-    explanation: "Section 17(5)."
+    explanation: "Section 17(5) of the CGST Act lists the goods and services on which input tax credit is blocked."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "Time of supply of goods is dealt with in Section"
@@ -704,7 +690,7 @@ questions:
       - id: "d"
         text: "10"
     correct: "d"
-    explanation: "Section 10."
+    explanation: "Section 10 of the CGST Act provides the composition levy for eligible small taxpayers."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "A composition taxpayer"
@@ -732,7 +718,7 @@ questions:
       - id: "d"
         text: "107"
     correct: "a"
-    explanation: "Section 54."
+    explanation: "Section 54 of the CGST Act deals with refund of tax. Section 107 covers first appeals."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "The time limit for a refund application is generally"
@@ -746,7 +732,7 @@ questions:
       - id: "d"
         text: "two years from the relevant date"
     correct: "d"
-    explanation: "Section 54(1)."
+    explanation: "Section 54(1) allows a refund claim within two years from the relevant date."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "A tax invoice is governed by Section"
@@ -760,7 +746,7 @@ questions:
       - id: "d"
         text: "44"
     correct: "a"
-    explanation: "Section 31."
+    explanation: "Section 31 of the CGST Act governs the tax invoice. Section 39 is about returns and Section 15 about value of supply."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "Returns under GST are covered by Section"
@@ -774,7 +760,7 @@ questions:
       - id: "d"
         text: "67"
     correct: "b"
-    explanation: "Section 39."
+    explanation: "Section 39 of the CGST Act requires registered persons to furnish returns. Section 31 is the tax invoice and Section 54 is refunds."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "Inspection, search and seizure powers are in Section"
@@ -788,7 +774,7 @@ questions:
       - id: "d"
         text: "129"
     correct: "c"
-    explanation: "Section 67."
+    explanation: "Section 67 of the CGST Act gives officers power of inspection, search and seizure. Section 73 deals with determination of tax and Section 129 with detention of goods in transit."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "First appeals against orders of adjudicating authority are under Section"
@@ -802,7 +788,7 @@ questions:
       - id: "d"
         text: "107"
     correct: "d"
-    explanation: "Section 107."
+    explanation: "Section 107 of the CGST Act allows a first appeal to the Appellate Authority against an order of an adjudicating authority."
   - topic_id: "766df85d-e4f1-74eb-83ae-dbf38ff9e162"
     difficulty: 3
     stem: "Advance rulings under GST are sought from the"
@@ -998,7 +984,7 @@ questions:
       - id: "d"
         text: "₹120"
     correct: "c"
-    explanation: "100 + 10."
+    explanation: "The surcharge is 10% of the basic duty, not of the assessable value. Basic duty is 10% of ₹1,000 = ₹100 and the surcharge is 10% of ₹100 = ₹10, so together they are ₹110."
   - topic_id: "ad42f867-ada6-768d-86db-d6ca5c5afbe1"
     difficulty: 3
     stem: "CMA Final elective subjects aim chiefly at"

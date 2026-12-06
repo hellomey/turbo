@@ -193,16 +193,6 @@ questions:
     correct: b
     explanation: "Doctors lie wholly inside graduates, and graduates lie wholly outside illiterate people, so no doctor is illiterate. 'All doctors are graduates' also means some graduates are doctors, so both follow."
   - topic_id: 06ef06ed-d236-72e1-8758-21737625ac85
-    difficulty: 3
-    stem: "Find the next number in the series: 2, 6, 12, 20, 30, ?"
-    options:
-      - { id: a, text: "42" }
-      - { id: b, text: "40" }
-      - { id: c, text: "36" }
-      - { id: d, text: "44" }
-    correct: a
-    explanation: "The differences are 4, 6, 8, 10, so the next difference is 12 and 30 + 12 = 42. Each term is also n × (n + 1): 6 × 7 = 42."
-  - topic_id: 06ef06ed-d236-72e1-8758-21737625ac85
     difficulty: 2
     stem: "A message claims that a common household plant cures a serious disease. Which response best shows scientific temper?"
     options:
@@ -297,16 +287,6 @@ questions:
     correct: b
     explanation: "Neyveli in Cuddalore district has large lignite (brown coal) deposits, which are mined and used to generate electricity."
   - topic_id: bff3c1ce-de4d-78d5-8f3e-51c6794228a5
-    difficulty: 3
-    stem: "Laterite soil develops mainly through:"
-    options:
-      - { id: a, text: "Deposition of silt by rivers" }
-      - { id: b, text: "Weathering of basalt lava" }
-      - { id: c, text: "Wind deposits in dry areas" }
-      - { id: d, text: "Heavy leaching under high rainfall and temperature" }
-    correct: d
-    explanation: "Heavy rain washes away lime and silica, leaving iron and aluminium oxides behind, which forms laterite. Weathered basalt forms black soil, and river silt forms alluvial soil."
-  - topic_id: bff3c1ce-de4d-78d5-8f3e-51c6794228a5
     difficulty: 4
     stem: "Jaduguda in Jharkhand is known for the mining of:"
     options:
@@ -339,16 +319,6 @@ questions:
     correct: a
     explanation: "The RBI was set up under the RBI Act, 1934 and began work on 1 April 1935. It was nationalised on 1 January 1949; 1969 is the year 14 commercial banks were nationalised."
   - topic_id: 002bc0bc-2b12-7176-89c6-54291a3fdfe3
-    difficulty: 2
-    stem: "Which of the following is a direct tax?"
-    options:
-      - { id: a, text: "Income tax" }
-      - { id: b, text: "Goods and Services Tax" }
-      - { id: c, text: "Customs duty" }
-      - { id: d, text: "Excise duty" }
-    correct: a
-    explanation: "A direct tax is paid by the person on whom it is levied, as with income tax. GST, customs and excise are indirect taxes because their burden can be passed on to the buyer."
-  - topic_id: 002bc0bc-2b12-7176-89c6-54291a3fdfe3
     difficulty: 3
     stem: "The GST Council is a constitutional body set up under Article:"
     options:
@@ -370,26 +340,6 @@ questions:
     explanation: "The one-rupee note is issued by the Government of India and signed by the Finance Secretary. All higher notes are issued by the RBI and signed by its Governor."
 
   # South Indian history
-  - topic_id: a337bd43-a277-7d86-8424-5950b0e7339a
-    difficulty: 1
-    stem: "The Brihadeeswarar Temple at Thanjavur was built by:"
-    options:
-      - { id: a, text: "Rajendra I" }
-      - { id: b, text: "Karikala Chola" }
-      - { id: c, text: "Kulottunga I" }
-      - { id: d, text: "Rajaraja I" }
-    correct: d
-    explanation: "Rajaraja Chola I built the Brihadeeswarar Temple, completed around 1010 CE. His son Rajendra I built the temple at Gangaikonda Cholapuram."
-  - topic_id: a337bd43-a277-7d86-8424-5950b0e7339a
-    difficulty: 2
-    stem: "The Vijayanagara Empire was founded in 1336 by:"
-    options:
-      - { id: a, text: "Krishnadevaraya and Achyutaraya" }
-      - { id: b, text: "Pulakeshin I and Pulakeshin II" }
-      - { id: c, text: "Harihara and Bukka" }
-      - { id: d, text: "Devaraya I and Devaraya II" }
-    correct: c
-    explanation: "The brothers Harihara and Bukka of the Sangama dynasty founded Vijayanagara in 1336, with its capital at Hampi on the Tungabhadra."
   - topic_id: a337bd43-a277-7d86-8424-5950b0e7339a
     difficulty: 3
     stem: "The Uttaramerur inscriptions of the Chola period are famous for describing:"
@@ -422,16 +372,6 @@ questions:
     explanation: "All three are correct. The Pallavas ruled from Kanchipuram, the rathas are linked with Narasimhavarman I (Mamalla), and Vijayanagara was defeated by the Deccan Sultanates at Talikota in 1565."
 
   # State executive and state legislature
-  - topic_id: aff08488-d1eb-7c5a-8970-97547dd138ce
-    difficulty: 1
-    stem: "The Governor of a state is appointed by:"
-    options:
-      - { id: a, text: "The Chief Minister" }
-      - { id: b, text: "The President" }
-      - { id: c, text: "The Chief Justice of the High Court" }
-      - { id: d, text: "The Prime Minister" }
-    correct: b
-    explanation: "Under Article 155 the President appoints the Governor by warrant, and under Article 156 the Governor holds office during the pleasure of the President."
   - topic_id: aff08488-d1eb-7c5a-8970-97547dd138ce
     difficulty: 3
     stem: "Under which Article can the Governor issue an ordinance when the state legislature is not in session?"
@@ -527,16 +467,6 @@ questions:
 
   # TNPSC General Studies unit tests
   - topic_id: 0f988072-6aee-7462-8496-8414b8524c90
-    difficulty: 2
-    stem: "What is the simple interest on ₹5,000 at 8% per annum for 3 years?"
-    options:
-      - { id: a, text: "₹400" }
-      - { id: b, text: "₹1,000" }
-      - { id: c, text: "₹1,200" }
-      - { id: d, text: "₹1,500" }
-    correct: c
-    explanation: "SI = P × R × T ÷ 100 = 5,000 × 8 × 3 ÷ 100 = ₹1,200. The ₹400 option is the interest for only one year."
-  - topic_id: 0f988072-6aee-7462-8496-8414b8524c90
     difficulty: 1
     stem: "If 30% of a number is 90, the number is:"
     options:
@@ -630,16 +560,6 @@ questions:
     explanation: "V.O. Chidambaranar Port is at Thoothukudi and Kamarajar Port is at Ennore near Chennai. The Integral Coach Factory is at Perambur, Chennai; Kapurthala has the Rail Coach Factory, so statement 1 is wrong."
 
   # Union executive and Union legislature
-  - topic_id: a084ee3d-bd34-71a5-8611-c5de77e9eaeb
-    difficulty: 2
-    stem: "How many members can the President nominate to the Rajya Sabha?"
-    options:
-      - { id: a, text: "2" }
-      - { id: b, text: "12" }
-      - { id: c, text: "10" }
-      - { id: d, text: "14" }
-    correct: b
-    explanation: "Under Article 80 the President nominates 12 members with special knowledge of literature, science, art or social service."
   - topic_id: a084ee3d-bd34-71a5-8611-c5de77e9eaeb
     difficulty: 3
     stem: "A joint sitting of both Houses of Parliament is presided over by:"

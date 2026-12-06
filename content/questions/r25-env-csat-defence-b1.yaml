@@ -586,16 +586,6 @@ questions:
     correct: b
     explanation: "At sunrise the sun is in the east, so the shadow points west. If west is on his right, he is facing south."
   - topic_id: b30ede3e-7c11-7e6a-8b18-d4a3e85b666d
-    difficulty: 2
-    stem: "Find the next number: 3, 6, 11, 18, 27, ?"
-    options:
-      - { id: a, text: "36" }
-      - { id: b, text: "40" }
-      - { id: c, text: "42" }
-      - { id: d, text: "38" }
-    correct: d
-    explanation: "The differences are 3, 5, 7, 9, so the next is 11. 27 + 11 = 38."
-  - topic_id: b30ede3e-7c11-7e6a-8b18-d4a3e85b666d
     difficulty: 3
     stem: "A clock in a mirror appears to show 3:00. What is the actual time?"
     options:

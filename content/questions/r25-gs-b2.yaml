@@ -536,16 +536,6 @@ questions:
     correct: c
     explanation: "It passes through Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram."
   - topic_id: 2b3a074d-ced3-7c72-825a-368502883137
-    difficulty: 1
-    stem: "Deficiency of Vitamin C causes:"
-    options:
-      - { id: a, text: "Rickets" }
-      - { id: b, text: "Night blindness" }
-      - { id: c, text: "Beriberi" }
-      - { id: d, text: "Scurvy" }
-    correct: d
-    explanation: "Scurvy is caused by lack of Vitamin C. Rickets is due to Vitamin D, night blindness to Vitamin A and beriberi to Vitamin B1."
-  - topic_id: 2b3a074d-ced3-7c72-825a-368502883137
     difficulty: 2
     stem: "Superintendence and control of elections in India is vested in the Election Commission under Article:"
     options:
@@ -595,16 +585,6 @@ questions:
       - { id: d, text: "Earth" }
     correct: b
     explanation: "Jupiter is the largest planet, more than 1,300 times the volume of Earth."
-  - topic_id: 2b3a074d-ced3-7c72-825a-368502883137
-    difficulty: 3
-    stem: "Which is the longest river of peninsular India?"
-    options:
-      - { id: a, text: "Krishna" }
-      - { id: b, text: "Cauvery" }
-      - { id: c, text: "Godavari" }
-      - { id: d, text: "Narmada" }
-    correct: c
-    explanation: "The Godavari, about 1,465 km long, is the longest peninsular river."
   - topic_id: 2b3a074d-ced3-7c72-825a-368502883137
     difficulty: 2
     stem: "The Tamil classic Tirukkural was written by:"

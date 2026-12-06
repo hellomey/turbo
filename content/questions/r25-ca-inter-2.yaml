@@ -366,16 +366,6 @@ questions:
     correct: b
     explanation: "Under the purchase method only statutory reserves keep their identity. Other reserves of the transferor are not carried over; they are reflected in the goodwill or capital reserve working."
   - topic_id: 28172cbe-a67f-7f48-8104-df2f3467375d
-    difficulty: 1
-    stem: "Under section 2(h) of the Indian Contract Act, 1872, a contract is:"
-    options:
-      - { id: a, text: "Any promise made in writing" }
-      - { id: b, text: "An agreement enforceable by law" }
-      - { id: c, text: "Any proposal that is accepted" }
-      - { id: d, text: "A social or moral obligation" }
-    correct: b
-    explanation: "Section 2(h) defines a contract as an agreement enforceable by law. Every contract is an agreement, but not every agreement is a contract."
-  - topic_id: 28172cbe-a67f-7f48-8104-df2f3467375d
     difficulty: 2
     stem: "In Mohori Bibee v Dharmodas Ghose, the Privy Council held that an agreement with a minor is:"
     options:

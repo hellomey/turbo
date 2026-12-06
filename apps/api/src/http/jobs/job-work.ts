@@ -65,6 +65,8 @@ export interface DeletionSweepDeps {
   billing: { cancelAllSubscriptions(userId: string): Promise<number> };
   /** r23: engagement profile, milestones and product analytics events of the person. */
   engagement?: { forgetUser(userId: string): Promise<number> };
+  /** Password hash, passkeys and Desk authenticator of the erased account (auth module). */
+  credentials?: { purgeCredentialsFor(userId: string): Promise<number> };
   outOfTime: () => boolean;
 }
 
@@ -78,25 +80,27 @@ const ERASE_BATCH = 500;
  * `users.deletion` processor.
  */
 export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boolean; counts: Record<string, number> }> {
-  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, engagementRows: 0 };
+  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, engagementRows: 0, credentialsRemoved: 0 };
   counts.inactiveGuestsScheduled = await d.users.scheduleInactiveGuestErasure();
   let done = false;
   while (!done) {
     if (d.outOfTime()) return { done: false, counts };
     const ids = await d.users.eraseDueAccounts({
+      // Every step runs BEFORE the account is marked erased: an erased account is never listed again, so a step that
+      // failed afterwards would be lost for good. If one throws, the account stays due and tomorrow's run retries it.
+      // Each step is safe to repeat. Sign-in credentials go last, after every step that can fail.
       beforeErase: async (user) => {
         if (user.email) counts.otpRowsPurged += await d.otps.purgeOtpCodesFor(user.email);
-        // Before the account goes: no seat, no shared progress, no further debits.
+        // No seat, no shared progress, no further debits.
         await d.institutions.eraseLearner(user.id);
         counts.mandatesCancelled += await d.billing.cancelAllSubscriptions(user.id);
+        counts.sessionsRevoked += await d.sessions.revokeAllForUser(user.id, "deleted", SYSTEM);
+        counts.pushTokensRemoved += await d.notifications.forgetUser(user.id);
+        counts.imagesRemoved += (await d.feed.forgetUser(user.id)).imagesRemoved;
+        counts.engagementRows += (await d.engagement?.forgetUser(user.id)) ?? 0;
+        counts.credentialsRemoved += (await d.credentials?.purgeCredentialsFor(user.id)) ?? 0;
       },
     });
-    for (const id of ids) {
-      counts.sessionsRevoked += await d.sessions.revokeAllForUser(id, "deleted", SYSTEM);
-      counts.pushTokensRemoved += await d.notifications.forgetUser(id);
-      counts.imagesRemoved += (await d.feed.forgetUser(id)).imagesRemoved;
-      counts.engagementRows += (await d.engagement?.forgetUser(id)) ?? 0;
-    }
     counts.erased += ids.length;
     done = ids.length < ERASE_BATCH;
   }

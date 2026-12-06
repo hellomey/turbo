@@ -445,16 +445,6 @@ questions:
       - { id: d, text: "Velocity" }
     correct: d
     explanation: "Velocity has both magnitude and direction. Speed, mass and temperature have only magnitude."
-  - topic_id: 71fe9686-4b77-7cac-8332-ca4ba53009bd
-    difficulty: 4
-    stem: "The first law of thermodynamics is a statement of"
-    options:
-      - { id: a, text: "conservation of energy" }
-      - { id: b, text: "increase of entropy" }
-      - { id: c, text: "absolute zero" }
-      - { id: d, text: "heat flow from cold to hot" }
-    correct: a
-    explanation: "The first law says energy cannot be created or destroyed, only changed from one form to another."
   - topic_id: 66259a75-0f42-783c-845a-cd2e0860c9b0
     difficulty: 1
     stem: "The square root of 144 is"
@@ -464,7 +454,7 @@ questions:
       - { id: c, text: "11" }
       - { id: d, text: "12" }
     correct: d
-    explanation: "12 × 12 = 144."
+    explanation: "12 × 12 = 144, so the square root of 144 is 12."
   - topic_id: 66259a75-0f42-783c-845a-cd2e0860c9b0
     difficulty: 1
     stem: "The chemical symbol of sodium is"

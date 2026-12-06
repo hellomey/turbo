@@ -286,16 +286,6 @@ questions:
     correct: a
     explanation: "The outcomes are HH, HT, TH and TT. Three of the four have a head, so the probability is 3/4."
   - topic_id: 2bd95586-0cf8-7177-80ce-9e5586cddc93
-    difficulty: 1
-    stem: "A card is drawn from a well-shuffled pack of 52 cards. What is the probability that it is a king?"
-    options:
-      - { id: a, text: "1/4" }
-      - { id: b, text: "1/13" }
-      - { id: c, text: "1/26" }
-      - { id: d, text: "4/13" }
-    correct: b
-    explanation: "There are 4 kings, so 4/52 = 1/13."
-  - topic_id: 2bd95586-0cf8-7177-80ce-9e5586cddc93
     difficulty: 2
     stem: "Two fair dice are rolled. What is the probability that the sum is 7?"
     options:
@@ -675,16 +665,6 @@ questions:
       - { id: d, text: "72 km/h" }
     correct: d
     explanation: "Speed = 120 ÷ 6 = 20 m/s. Multiply by 18/5 to get 72 km/h."
-  - topic_id: e388a18a-d4ea-74b3-8314-6f39f5e6e77a
-    difficulty: 1
-    stem: "What is the simple interest on ₹5,000 at 8% per year for 3 years?"
-    options:
-      - { id: a, text: "₹1,200" }
-      - { id: b, text: "₹1,000" }
-      - { id: c, text: "₹1,600" }
-      - { id: d, text: "₹400" }
-    correct: a
-    explanation: "SI = (5000 × 8 × 3) ÷ 100 = ₹1,200."
   - topic_id: e388a18a-d4ea-74b3-8314-6f39f5e6e77a
     difficulty: 2
     stem: "A can finish a piece of work in 12 days and B in 24 days. In how many days can they finish it together?"

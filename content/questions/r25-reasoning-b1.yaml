@@ -6,26 +6,6 @@ source:
   url: null
 questions:
   - topic_id: 08695d67-4529-73b6-8a4a-f7390e677bc1
-    difficulty: 1
-    stem: "Pen : Write :: Knife : ?"
-    options:
-      - { id: a, text: "Cut" }
-      - { id: b, text: "Sharp" }
-      - { id: c, text: "Kitchen" }
-      - { id: d, text: "Steel" }
-    correct: a
-    explanation: "A pen is used to write; a knife is used to cut. The pair is tool : function."
-  - topic_id: 08695d67-4529-73b6-8a4a-f7390e677bc1
-    difficulty: 1
-    stem: "Bird : Nest :: Bee : ?"
-    options:
-      - { id: a, text: "Honey" }
-      - { id: b, text: "Hive" }
-      - { id: c, text: "Flower" }
-      - { id: d, text: "Sting" }
-    correct: b
-    explanation: "A bird lives in a nest; a bee lives in a hive. The pair is creature : home."
-  - topic_id: 08695d67-4529-73b6-8a4a-f7390e677bc1
     difficulty: 2
     stem: "Fish : Water :: Camel : ?"
     options:
@@ -297,26 +277,6 @@ questions:
     explanation: "The differences are 4, 6, 8, 10, so the next difference is 12. 30 + 12 = 42."
   - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
     difficulty: 1
-    stem: "Find the next number: 3, 6, 12, 24, ?"
-    options:
-      - { id: a, text: "36" }
-      - { id: b, text: "48" }
-      - { id: c, text: "30" }
-      - { id: d, text: "42" }
-    correct: b
-    explanation: "Each term is double the previous one. 24 × 2 = 48."
-  - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
-    difficulty: 1
-    stem: "Find the next number: 1, 4, 9, 16, 25, ?"
-    options:
-      - { id: a, text: "30" }
-      - { id: b, text: "34" }
-      - { id: c, text: "36" }
-      - { id: d, text: "49" }
-    correct: c
-    explanation: "These are the squares 1², 2², 3², 4², 5². The next is 6² = 36."
-  - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
-    difficulty: 1
     stem: "Find the next number: 100, 93, 86, 79, ?"
     options:
       - { id: a, text: "71" }
@@ -325,36 +285,6 @@ questions:
       - { id: d, text: "72" }
     correct: d
     explanation: "Each term is 7 less than the previous one. 79 − 7 = 72."
-  - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
-    difficulty: 2
-    stem: "Find the next number: 2, 3, 5, 7, 11, 13, ?"
-    options:
-      - { id: a, text: "17" }
-      - { id: b, text: "15" }
-      - { id: c, text: "16" }
-      - { id: d, text: "19" }
-    correct: a
-    explanation: "These are consecutive prime numbers. The prime after 13 is 17."
-  - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
-    difficulty: 2
-    stem: "Find the next number: 1, 1, 2, 3, 5, 8, ?"
-    options:
-      - { id: a, text: "12" }
-      - { id: b, text: "13" }
-      - { id: c, text: "11" }
-      - { id: d, text: "14" }
-    correct: b
-    explanation: "Each term is the sum of the two before it (Fibonacci). 5 + 8 = 13."
-  - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
-    difficulty: 3
-    stem: "Find the next number: 2, 5, 10, 17, 26, ?"
-    options:
-      - { id: a, text: "35" }
-      - { id: b, text: "36" }
-      - { id: c, text: "37" }
-      - { id: d, text: "39" }
-    correct: c
-    explanation: "The terms are n² + 1: 1+1, 4+1, 9+1, 16+1, 25+1. The next is 36 + 1 = 37."
   - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
     difficulty: 3
     stem: "Find the next number: 4, 9, 19, 39, 79, ?"
@@ -365,16 +295,6 @@ questions:
       - { id: d, text: "159" }
     correct: d
     explanation: "Each term is double the previous one plus 1: 4×2+1 = 9, 9×2+1 = 19, and so on. 79×2+1 = 159."
-  - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
-    difficulty: 3
-    stem: "Find the next number: 1, 2, 6, 24, 120, ?"
-    options:
-      - { id: a, text: "720" }
-      - { id: b, text: "600" }
-      - { id: c, text: "480" }
-      - { id: d, text: "840" }
-    correct: a
-    explanation: "The terms are multiplied by 2, 3, 4, 5 in turn. The next multiplier is 6, so 120 × 6 = 720."
   - topic_id: a6eac529-7aec-7a2c-881c-9278b76c9c6d
     difficulty: 4
     stem: "Find the next letter: A, C, F, J, O, ?"

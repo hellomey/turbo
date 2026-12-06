@@ -8,17 +8,6 @@ source:
   retrieved_at: 2026-12-05
   exam: tnpsc-group-1
 questions:
-  - id: 5e330000-0017-4000-8000-000000000001
-    topic_id: 2832d2c8-2947-72f6-8556-638d3f4bdf41
-    difficulty: 1
-    stem: "How many couplets (kurals) does the Thirukkural contain?"
-    options:
-      - { id: a, text: "133" }
-      - { id: b, text: "1000" }
-      - { id: c, text: "1330" }
-      - { id: d, text: "2381" }
-    correct: c
-    explanation: "The Thirukkural has 1330 couplets arranged in 133 chapters of ten couplets each."
   - id: 5e330000-0017-4000-8000-000000000002
     topic_id: 2832d2c8-2947-72f6-8556-638d3f4bdf41
     difficulty: 2
@@ -206,17 +195,6 @@ questions:
       - { id: d, text: "a 2% decrease" }
     correct: c
     explanation: "The final value is 1.2 × 0.8 = 0.96 of the original, which is a 4% decrease."
-  - id: 5e330000-0017-4000-8000-000000000019
-    topic_id: 81a9cd9a-138d-7a38-8aef-0a88597de8ec
-    difficulty: 1
-    stem: "What is the HCF of 12 and 18?"
-    options:
-      - { id: a, text: "3" }
-      - { id: b, text: "6" }
-      - { id: c, text: "36" }
-      - { id: d, text: "2" }
-    correct: b
-    explanation: "The largest number dividing both 12 and 18 is 6."
   - id: 5e330000-0017-4000-8000-000000000020
     topic_id: 81a9cd9a-138d-7a38-8aef-0a88597de8ec
     difficulty: 2
@@ -261,17 +239,6 @@ questions:
       - { id: d, text: "Rs 200" }
     correct: d
     explanation: "There are 7 parts in all, so one part is Rs 100 and the smaller share of 2 parts is Rs 200."
-  - id: 5e330000-0017-4000-8000-000000000024
-    topic_id: 287d2142-a7b9-7703-87cd-c757810aa45f
-    difficulty: 3
-    stem: "If a : b = 2 : 3 and b : c = 4 : 5, what is a : c?"
-    options:
-      - { id: a, text: "8 : 15" }
-      - { id: b, text: "2 : 5" }
-      - { id: c, text: "3 : 5" }
-      - { id: d, text: "10 : 12" }
-    correct: a
-    explanation: "Making b equal to 12 in both ratios gives a : b : c = 8 : 12 : 15, so a : c = 8 : 15."
   - id: 5e330000-0017-4000-8000-000000000025
     topic_id: a7f21a9c-b310-743a-830c-7b1b68632e5b
     difficulty: 1
@@ -492,17 +459,6 @@ questions:
       - { id: d, text: "Cannot be determined" }
     correct: a
     explanation: "Q is in the middle and P is not on the left, so P is on the right and R is on the left."
-  - id: 5e330000-0017-4000-8000-000000000045
-    topic_id: 4c01650e-fc36-7e87-8e52-51c7d40c16ed
-    difficulty: 3
-    stem: "A father is 3 times as old as his son. After 12 years he will be twice as old as his son. What is the son's present age?"
-    options:
-      - { id: a, text: "9 years" }
-      - { id: b, text: "12 years" }
-      - { id: c, text: "15 years" }
-      - { id: d, text: "18 years" }
-    correct: b
-    explanation: "If the son is x, then 3x + 12 = 2(x + 12), which gives x = 12."
   - id: 5e330000-0017-4000-8000-000000000046
     topic_id: 5e6887cd-652a-7ac1-8099-db3b49eb597e
     difficulty: 1
@@ -613,28 +569,6 @@ questions:
       - { id: d, text: "12" }
     correct: a
     explanation: "The series increases by 2 each time, so the next term is 10."
-  - id: 5e330000-0017-4000-8000-000000000056
-    topic_id: ba36c42f-d621-771f-8eb7-242b830eb3c5
-    difficulty: 2
-    stem: "Find the next number: 3, 6, 12, 24, ?"
-    options:
-      - { id: a, text: "36" }
-      - { id: b, text: "42" }
-      - { id: c, text: "48" }
-      - { id: d, text: "54" }
-    correct: c
-    explanation: "Each term is double the one before it, so the next term is 24 × 2 = 48."
-  - id: 5e330000-0017-4000-8000-000000000057
-    topic_id: ba36c42f-d621-771f-8eb7-242b830eb3c5
-    difficulty: 3
-    stem: "Find the next number: 2, 6, 12, 20, 30, ?"
-    options:
-      - { id: a, text: "40" }
-      - { id: b, text: "42" }
-      - { id: c, text: "44" }
-      - { id: d, text: "36" }
-    correct: b
-    explanation: "The gaps are 4, 6, 8, 10 and so the next gap is 12, giving 30 + 12 = 42."
   - id: 5e330000-0017-4000-8000-000000000058
     topic_id: af568766-164f-798c-8ac1-702de515192e
     difficulty: 1
@@ -866,17 +800,6 @@ questions:
       - { id: d, text: "Robert Frost" }
     correct: d
     explanation: "'The Road Not Taken' is a well-known poem by the American poet Robert Frost."
-  - id: 5e330000-0017-4000-8000-000000000079
-    topic_id: f7bf5dd3-fabf-7c64-80f3-c211012c6dfe
-    difficulty: 1
-    stem: "The Revolt of 1857 began at which place?"
-    options:
-      - { id: a, text: "Delhi" }
-      - { id: b, text: "Kanpur" }
-      - { id: c, text: "Meerut" }
-      - { id: d, text: "Jhansi" }
-    correct: c
-    explanation: "The sepoys at Meerut rose in May 1857 and marched to Delhi, starting the revolt."
   - id: 5e330000-0017-4000-8000-000000000080
     topic_id: f7bf5dd3-fabf-7c64-80f3-c211012c6dfe
     difficulty: 2
@@ -899,17 +822,6 @@ questions:
       - { id: d, text: "B. R. Ambedkar" }
     correct: d
     explanation: "The pact was signed after talks between Gandhi and B. R. Ambedkar, replacing separate electorates with reserved seats."
-  - id: 5e330000-0017-4000-8000-000000000082
-    topic_id: 7e7412ed-4a78-7b2f-8650-72e535039799
-    difficulty: 1
-    stem: "Which Article of the Indian Constitution abolishes untouchability?"
-    options:
-      - { id: a, text: "Article 14" }
-      - { id: b, text: "Article 17" }
-      - { id: c, text: "Article 19" }
-      - { id: d, text: "Article 21" }
-    correct: b
-    explanation: "Article 17 abolishes untouchability and forbids its practice in any form."
   - id: 5e330000-0017-4000-8000-000000000083
     topic_id: 7e7412ed-4a78-7b2f-8650-72e535039799
     difficulty: 2
@@ -976,17 +888,6 @@ questions:
       - { id: d, text: "30 January 1948" }
     correct: a
     explanation: "The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950."
-  - id: 5e330000-0017-4000-8000-000000000089
-    topic_id: dea170c7-7014-7fce-89c2-9ee0aee04272
-    difficulty: 2
-    stem: "The Fundamental Duties were added to the Constitution by which Amendment?"
-    options:
-      - { id: a, text: "24th Amendment" }
-      - { id: b, text: "42nd Amendment" }
-      - { id: c, text: "44th Amendment" }
-      - { id: d, text: "73rd Amendment" }
-    correct: b
-    explanation: "The 42nd Amendment of 1976 inserted Part IVA with the Fundamental Duties."
   - id: 5e330000-0017-4000-8000-000000000090
     topic_id: dea170c7-7014-7fce-89c2-9ee0aee04272
     difficulty: 3
@@ -1042,28 +943,6 @@ questions:
       - { id: d, text: "Odissi" }
     correct: c
     explanation: "Bharatanatyam originated in the temples of Tamil Nadu and is the state's classical dance."
-  - id: 5e330000-0017-4000-8000-000000000095
-    topic_id: 32dce7eb-3425-7838-873a-9699c4bd8c42
-    difficulty: 2
-    stem: "The Brihadisvara Temple at Thanjavur was built by"
-    options:
-      - { id: a, text: "Mahendravarman I" }
-      - { id: b, text: "Rajaraja Chola I" }
-      - { id: c, text: "Krishnadevaraya" }
-      - { id: d, text: "Maravarman Sundara Pandya" }
-    correct: b
-    explanation: "Rajaraja Chola I completed the Brihadisvara Temple in the early 11th century."
-  - id: 5e330000-0017-4000-8000-000000000096
-    topic_id: 32dce7eb-3425-7838-873a-9699c4bd8c42
-    difficulty: 3
-    stem: "The Shore Temple at Mamallapuram was built under which dynasty?"
-    options:
-      - { id: a, text: "Cholas" }
-      - { id: b, text: "Pandyas" }
-      - { id: c, text: "Cheras" }
-      - { id: d, text: "Pallavas" }
-    correct: d
-    explanation: "The Shore Temple was built in the Pallava period, in the reign of Narasimhavarman II (Rajasimha)."
   - id: 5e330000-0017-4000-8000-000000000097
     topic_id: fa79ccec-720d-7896-87e4-48017edd76ef
     difficulty: 1
@@ -1141,17 +1020,6 @@ questions:
       - { id: d, text: "Total value of final goods and services produced within a country in a period" }
     correct: d
     explanation: "GDP is the market value of all final goods and services produced inside a country during a given period, usually a year."
-  - id: 5e330000-0017-4000-8000-000000000104
-    topic_id: 749af451-e4fe-7703-8dbc-9c6a8c006592
-    difficulty: 2
-    stem: "What is the repo rate?"
-    options:
-      - { id: a, text: "The rate at which banks lend to the public" }
-      - { id: b, text: "The rate at which the RBI lends short-term funds to commercial banks" }
-      - { id: c, text: "The rate at which the government borrows abroad" }
-      - { id: d, text: "The interest paid on savings accounts" }
-    correct: b
-    explanation: "The repo rate is the interest rate at which the Reserve Bank of India lends short-term money to banks against securities."
   - id: 5e330000-0017-4000-8000-000000000105
     topic_id: 749af451-e4fe-7703-8dbc-9c6a8c006592
     difficulty: 3

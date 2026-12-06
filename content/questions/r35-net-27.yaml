@@ -1658,17 +1658,6 @@ questions:
       - { id: d, text: "2005-06" }
     correct: d
     explanation: "The Gender Budget Statement first appeared in 2005-06."
-  - id: 5e350000-0270-4000-8000-000000000151
-    topic_id: 32c87cf4-a5af-7e88-826d-389f9ece257f
-    difficulty: 1
-    stem: "Maternal mortality ratio is measured per:"
-    options:
-      - { id: a, text: "1,000 population" }
-      - { id: b, text: "100,000 live births" }
-      - { id: c, text: "10,000 marriages" }
-      - { id: d, text: "1 million people" }
-    correct: b
-    explanation: "MMR counts maternal deaths per 100,000 live births."
   - id: 5e350000-0270-4000-8000-000000000152
     topic_id: 32c87cf4-a5af-7e88-826d-389f9ece257f
     difficulty: 1
@@ -1922,17 +1911,6 @@ questions:
       - { id: d, text: "Ban elections" }
     correct: b
     explanation: "It permits special provisions for women and children."
-  - id: 5e350000-0270-4000-8000-000000000175
-    topic_id: 015f9d0b-4f40-7d12-81ba-ee3407f8b637
-    difficulty: 2
-    stem: "The National Commission for Women was set up in:"
-    options:
-      - { id: a, text: "1950" }
-      - { id: b, text: "1992" }
-      - { id: c, text: "1975" }
-      - { id: d, text: "2005" }
-    correct: b
-    explanation: "The NCW was constituted in 1992 under the NCW Act 1990."
   - id: 5e350000-0270-4000-8000-000000000176
     topic_id: 015f9d0b-4f40-7d12-81ba-ee3407f8b637
     difficulty: 3
@@ -3143,17 +3121,6 @@ questions:
       - { id: d, text: "International trade in endangered species" }
     correct: d
     explanation: "CITES controls wildlife trade."
-  - id: 5e350000-0270-4000-8000-000000000286
-    topic_id: 98115fb4-c8a2-7661-8d6b-80f541a0bc72
-    difficulty: 3
-    stem: "The Ramsar Convention concerns:"
-    options:
-      - { id: a, text: "Forests only" }
-      - { id: b, text: "Deserts" }
-      - { id: c, text: "Ozone" }
-      - { id: d, text: "Wetlands" }
-    correct: d
-    explanation: "Ramsar protects wetlands."
   - id: 5e350000-0270-4000-8000-000000000287
     topic_id: 98115fb4-c8a2-7661-8d6b-80f541a0bc72
     difficulty: 3

@@ -355,6 +355,39 @@ describe("auth: refresh rotation", () => {
     await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
   });
 
+  // Kaaval sweep: a refresh token outlives the account state it was issued under. Each refresh re-checks the account.
+  it("refresh is refused, and the session ended, for an erased account", async () => {
+    const h = identityHarness();
+    const s = await signIn(h);
+    const ctx = (await h.auth.verifyAccessToken(s.tokens.accessToken))!;
+    await h.userRepo.update(ctx.userId, { deletedAt: h.clock.now() });
+    await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
+    expect([...h.mem.sessions.values()][0]!.revokedAt).not.toBeNull();
+  });
+
+  it("refresh is refused for an account a guardian paused, and works again after it resumes", async () => {
+    const h = identityHarness();
+    const s = await signIn(h);
+    const ctx = (await h.auth.verifyAccessToken(s.tokens.accessToken))!;
+    await h.userRepo.update(ctx.userId, { pausedByGuardianAt: h.clock.now() });
+    await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "ACCOUNT_PAUSED" });
+    // The pause is not a theft signal: the session and the token survive it.
+    await h.userRepo.update(ctx.userId, { pausedByGuardianAt: null });
+    await expect(h.auth.refresh(s.tokens.refreshToken, ACTOR)).resolves.toMatchObject({ refreshToken: expect.any(String) });
+  });
+
+  it("a Desk session cannot be refreshed after the person lost every Desk role", async () => {
+    const h = identityHarness();
+    const ch = await deskChallenge(h);
+    const { secret } = await h.auth.enrollDeskTotp(ch.challengeToken, ACTOR);
+    const code = await generate({ secret, epoch: Math.floor(h.clock.now().getTime() / 1000) });
+    const res = await h.auth.verifyDeskTotp(ch.challengeToken, code, ACTOR);
+    const ctx = (await h.auth.verifyAccessToken(res.tokens.accessToken))!;
+    await h.roleRepo.revoke(ctx.userId, "OPS");
+    await expect(h.auth.refresh(res.tokens.refreshToken, ACTOR)).rejects.toMatchObject({ code: "SESSION_REVOKED" });
+    expect(h.mem.sessions.get(ctx.sessionId)!.revokedAt).not.toBeNull();
+  });
+
   it("logout-all revokes every session of the user and audits it", async () => {
     const h = identityHarness();
     const a = await signIn(h);

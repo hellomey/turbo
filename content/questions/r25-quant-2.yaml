@@ -140,16 +140,6 @@ questions:
   # Simple and compound interest
   - topic_id: 4a525576-e13f-75e8-8b68-3a922f24de9d
     difficulty: 2
-    stem: "What is the simple interest on ₹5,000 at 8% per annum for 3 years?"
-    options:
-      - { id: a, text: "₹1,200" }
-      - { id: b, text: "₹1,000" }
-      - { id: c, text: "₹1,300" }
-      - { id: d, text: "₹1,250" }
-    correct: a
-    explanation: "SI = P × R × T / 100 = 5,000 × 8 × 3 / 100 = ₹1,200."
-  - topic_id: 4a525576-e13f-75e8-8b68-3a922f24de9d
-    difficulty: 2
     stem: "A sum of money doubles itself in 8 years at simple interest. What is the rate of interest?"
     options:
       - { id: a, text: "12%" }

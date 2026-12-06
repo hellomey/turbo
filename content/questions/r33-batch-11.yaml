@@ -140,17 +140,6 @@ questions:
       - { id: d, text: "the verbal consent of witnesses" }
     correct: a
     explanation: "Section 107 requires a registered instrument for a lease from year to year or for a term above one year."
-  - id: 5e330000-0011-4000-8000-000000000013
-    topic_id: e1fde9ea-a2ba-79ac-8cbb-83b88459e132
-    difficulty: 1
-    stem: "A partnership deed is"
-    options:
-      - { id: a, text: "a court order dissolving a firm" }
-      - { id: b, text: "a written agreement among the partners stating the terms of the partnership" }
-      - { id: c, text: "a licence issued by the government" }
-      - { id: d, text: "a share certificate" }
-    correct: b
-    explanation: "The deed records the partners' agreed terms such as capital, profit sharing and duties."
   - id: 5e330000-0011-4000-8000-000000000014
     topic_id: e1fde9ea-a2ba-79ac-8cbb-83b88459e132
     difficulty: 2
@@ -437,17 +426,6 @@ questions:
       - { id: d, text: "Only members holding three-fourths of the shares" }
     correct: a
     explanation: "Section 244 sets the threshold at 100 members or one-tenth of the members, whichever is less, or one-tenth of the issued share capital."
-  - id: 5e330000-0011-4000-8000-000000000040
-    topic_id: fa2ac7cf-b45a-796a-8349-b732aa58ea74
-    difficulty: 1
-    stem: "An appeal against an order of SEBI lies to the"
-    options:
-      - { id: a, text: "National Company Law Appellate Tribunal" }
-      - { id: b, text: "Securities Appellate Tribunal" }
-      - { id: c, text: "Registrar of Companies" }
-      - { id: d, text: "Competition Commission of India" }
-    correct: b
-    explanation: "The Securities Appellate Tribunal hears appeals against SEBI orders under the SEBI Act, 1992."
   - id: 5e330000-0011-4000-8000-000000000041
     topic_id: fa2ac7cf-b45a-796a-8349-b732aa58ea74
     difficulty: 2
@@ -459,17 +437,6 @@ questions:
       - { id: d, text: "120 days" }
     correct: a
     explanation: "Section 15T of the SEBI Act, 1992 gives 45 days, which the Tribunal may extend for sufficient cause."
-  - id: 5e330000-0011-4000-8000-000000000042
-    topic_id: fa2ac7cf-b45a-796a-8349-b732aa58ea74
-    difficulty: 3
-    stem: "A further appeal against an order of the Securities Appellate Tribunal lies to the"
-    options:
-      - { id: a, text: "High Court" }
-      - { id: b, text: "NCLAT" }
-      - { id: c, text: "Reserve Bank of India" }
-      - { id: d, text: "Supreme Court" }
-    correct: d
-    explanation: "Section 15Z of the SEBI Act, 1992 provides an appeal to the Supreme Court within 60 days."
   - id: 5e330000-0011-4000-8000-000000000043
     topic_id: a68cadd3-08b8-74c3-8977-55f2e47afa68
     difficulty: 1
@@ -800,17 +767,6 @@ questions:
       - { id: d, text: "two terms of five consecutive years each" }
     correct: d
     explanation: "A firm can hold two consecutive terms of five years, while an individual auditor can hold one term."
-  - id: 5e330000-0011-4000-8000-000000000073
-    topic_id: e16951bf-40f1-773c-8f7a-7229888caa63
-    difficulty: 1
-    stem: "Vouching in an audit means"
-    options:
-      - { id: a, text: "counting stock physically" }
-      - { id: b, text: "examining the documents that support entries in the books" }
-      - { id: c, text: "interviewing customers" }
-      - { id: d, text: "preparing the tax return" }
-    correct: b
-    explanation: "Vouching checks recorded transactions against the supporting documentary evidence."
   - id: 5e330000-0011-4000-8000-000000000074
     topic_id: e16951bf-40f1-773c-8f7a-7229888caa63
     difficulty: 2
@@ -1086,17 +1042,6 @@ questions:
       - { id: d, text: "a count of closing stock" }
     correct: c
     explanation: "A social audit assesses the social performance and impact of a programme with community participation."
-  - id: 5e330000-0011-4000-8000-000000000099
-    topic_id: 09a62580-f42c-77ea-81bc-8337cc54ec13
-    difficulty: 3
-    stem: "Which Constitutional Amendment gave constitutional status to Panchayati Raj institutions?"
-    options:
-      - { id: a, text: "42nd Amendment" }
-      - { id: b, text: "44th Amendment" }
-      - { id: c, text: "86th Amendment" }
-      - { id: d, text: "73rd Amendment" }
-    correct: d
-    explanation: "The Constitution (73rd Amendment) Act, 1992 added Part IX on Panchayats."
   - id: 5e330000-0011-4000-8000-000000000100
     topic_id: a3410185-150c-7a79-8542-b1d1a18a0d0c
     difficulty: 1
@@ -1141,17 +1086,6 @@ questions:
       - { id: d, text: "ignores documents" }
     correct: a
     explanation: "Forensic audits are triggered by suspected fraud and aim to build evidence usable in proceedings."
-  - id: 5e330000-0011-4000-8000-000000000104
-    topic_id: de83d48c-b365-7fce-88f7-3d953f609b79
-    difficulty: 2
-    stem: "The three elements of the fraud triangle are"
-    options:
-      - { id: a, text: "profit, price and promotion" }
-      - { id: b, text: "people, process and product" }
-      - { id: c, text: "plan, do and check" }
-      - { id: d, text: "pressure, opportunity and rationalisation" }
-    correct: d
-    explanation: "Donald Cressey's fraud triangle says fraud arises where pressure, opportunity and rationalisation come together."
   - id: 5e330000-0011-4000-8000-000000000105
     topic_id: de83d48c-b365-7fce-88f7-3d953f609b79
     difficulty: 3

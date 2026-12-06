@@ -406,16 +406,6 @@ questions:
     correct: b
     explanation: "Section 144 corresponds to Section 125 CrPC."
   - topic_id: 6b968170-9383-7e2c-8b9f-a54f21557d8a
-    difficulty: 1
-    stem: "The Bharatiya Nyaya Sanhita, 2023 replaced the"
-    options:
-      - { id: a, text: "Indian Penal Code, 1860" }
-      - { id: b, text: "Code of Criminal Procedure, 1973" }
-      - { id: c, text: "Indian Evidence Act, 1872" }
-      - { id: d, text: "Indian Contract Act, 1872" }
-    correct: a
-    explanation: "The BNS is the new substantive criminal law."
-  - topic_id: 6b968170-9383-7e2c-8b9f-a54f21557d8a
     difficulty: 3
     stem: "Murder is punishable under which section of the BNS?"
     options:
@@ -616,26 +606,6 @@ questions:
     correct: c
     explanation: "Section 2(h) of the Contract Act."
   - topic_id: 49e0651a-978c-7d54-855d-1fdfe745ea57
-    difficulty: 2
-    stem: "A proposal when accepted becomes a"
-    options:
-      - { id: a, text: "Promise" }
-      - { id: b, text: "Consideration" }
-      - { id: c, text: "Contract in every case" }
-      - { id: d, text: "Condition" }
-    correct: a
-    explanation: "Section 2(b)."
-  - topic_id: 49e0651a-978c-7d54-855d-1fdfe745ea57
-    difficulty: 2
-    stem: "An agreement with a minor is"
-    options:
-      - { id: a, text: "Voidable at the minor's option" }
-      - { id: b, text: "Valid" }
-      - { id: c, text: "Enforceable after notice" }
-      - { id: d, text: "Void from the beginning" }
-    correct: d
-    explanation: "Mohori Bibee v Dharmodas Ghose so held."
-  - topic_id: 49e0651a-978c-7d54-855d-1fdfe745ea57
     difficulty: 3
     stem: "Consent obtained by coercion makes the contract"
     options:
@@ -644,7 +614,7 @@ questions:
       - { id: c, text: "Illegal and punishable only" }
       - { id: d, text: "Fully binding" }
     correct: b
-    explanation: "Section 19."
+    explanation: "Under Section 19, when consent is caused by coercion, fraud or misrepresentation, the agreement is a contract voidable at the option of the party whose consent was so caused."
   - topic_id: 49e0651a-978c-7d54-855d-1fdfe745ea57
     difficulty: 3
     stem: "When both parties are under a mistake about a fact essential to the agreement, it is"
@@ -654,17 +624,7 @@ questions:
       - { id: c, text: "Valid" }
       - { id: d, text: "Contingent" }
     correct: a
-    explanation: "Section 20."
-  - topic_id: 49e0651a-978c-7d54-855d-1fdfe745ea57
-    difficulty: 3
-    stem: "An agreement in restraint of marriage of any person other than a minor is"
-    options:
-      - { id: a, text: "Voidable" }
-      - { id: b, text: "Valid if written" }
-      - { id: c, text: "Void" }
-      - { id: d, text: "Valid with consideration" }
-    correct: c
-    explanation: "Section 26."
+    explanation: "Under Section 20, where both parties are under a mistake as to a matter of fact essential to the agreement, the agreement is void."
   - topic_id: 49e0651a-978c-7d54-855d-1fdfe745ea57
     difficulty: 3
     stem: "Compensation for loss caused by breach of contract is provided in"
@@ -744,7 +704,7 @@ questions:
       - { id: c, text: "A right to enjoy immovable property" }
       - { id: d, text: "A chance to inherit" }
     correct: c
-    explanation: "Section 105."
+    explanation: "Section 105 of the Transfer of Property Act, 1882 defines a lease as a transfer of a right to enjoy immovable property for a certain time, in consideration of a price or other return."
   - topic_id: 77f14233-e9d1-7d21-8657-594d6308018a
     difficulty: 3
     stem: "A gift of immovable property must be made by"
@@ -754,7 +714,7 @@ questions:
       - { id: c, text: "An unregistered letter" }
       - { id: d, text: "Delivery alone" }
     correct: b
-    explanation: "Section 123."
+    explanation: "Section 123 of the Transfer of Property Act requires a gift of immovable property to be made by a registered instrument signed by the donor and attested by at least two witnesses."
   - topic_id: 77f14233-e9d1-7d21-8657-594d6308018a
     difficulty: 3
     stem: "The doctrine of lis pendens is contained in"

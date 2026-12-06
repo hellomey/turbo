@@ -60,7 +60,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('request-paper-send')));
     await t.pumpAndSettle();
-    expect(find.textContaining('Say which paper'), findsOneWidget);
+    expect(find.textContaining('Say which exam'), findsOneWidget);
     expect(find.text('Not now'), findsOneWidget);
   });
 }

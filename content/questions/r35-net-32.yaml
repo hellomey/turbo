@@ -525,17 +525,6 @@ questions:
       - { id: d, text: "Public comment on a public servant's pay" }
     correct: b
     explanation: "Libel is permanent form, usually written, whereas slander is spoken or transient."
-  - id: 5e350000-0320-4000-8000-000000000048
-    topic_id: 7d94338d-da88-7835-8262-6e002def7f00
-    difficulty: 3
-    stem: "The Consumer Protection Act, 2019 replaced the earlier Act of:"
-    options:
-      - { id: a, text: "1872" }
-      - { id: b, text: "1956" }
-      - { id: c, text: "1993" }
-      - { id: d, text: "1986" }
-    correct: d
-    explanation: "The 2019 Act repealed the Consumer Protection Act, 1986 and added e-commerce and product liability rules."
   - id: 5e350000-0320-4000-8000-000000000049
     topic_id: 7d94338d-da88-7835-8262-6e002def7f00
     difficulty: 3
@@ -580,17 +569,6 @@ questions:
       - { id: d, text: "2013" }
     correct: b
     explanation: "The Sale of Goods Act, 1930 was formerly part of the Contract Act."
-  - id: 5e350000-0320-4000-8000-000000000053
-    topic_id: 60bef9d5-2b63-74c2-81f4-480d7188635a
-    difficulty: 1
-    stem: "Which of the following is a negotiable instrument under the Negotiable Instruments Act, 1881?"
-    options:
-      - { id: a, text: "A share certificate" }
-      - { id: b, text: "A lease deed" }
-      - { id: c, text: "A will" }
-      - { id: d, text: "A promissory note" }
-    correct: d
-    explanation: "The Act recognises promissory notes, bills of exchange and cheques."
   - id: 5e350000-0320-4000-8000-000000000054
     topic_id: 60bef9d5-2b63-74c2-81f4-480d7188635a
     difficulty: 2
@@ -624,17 +602,6 @@ questions:
       - { id: d, text: "2016" }
     correct: c
     explanation: "The LLP Act, 2008 gives a body corporate status with partnership-style internal flexibility."
-  - id: 5e350000-0320-4000-8000-000000000057
-    topic_id: 60bef9d5-2b63-74c2-81f4-480d7188635a
-    difficulty: 3
-    stem: "Under the Companies Act, 2013, the minimum number of members needed to form a public company is:"
-    options:
-      - { id: a, text: "Seven" }
-      - { id: b, text: "Two" }
-      - { id: c, text: "Five" }
-      - { id: d, text: "Twelve" }
-    correct: a
-    explanation: "A public company needs at least seven members, while a private company needs two."
   - id: 5e350000-0320-4000-8000-000000000058
     topic_id: 60bef9d5-2b63-74c2-81f4-480d7188635a
     difficulty: 3
@@ -822,17 +789,6 @@ questions:
       - { id: d, text: "The polluter bears the cost of remedying the damage" }
     correct: d
     explanation: "It places the financial burden of environmental damage on the person who caused it."
-  - id: 5e350000-0320-4000-8000-000000000075
-    topic_id: 76e8b220-78e7-7451-8b4d-78bad9bd13ef
-    difficulty: 2
-    stem: "The National Green Tribunal was established under the:"
-    options:
-      - { id: a, text: "Water Act, 1974" }
-      - { id: b, text: "National Green Tribunal Act, 2010" }
-      - { id: c, text: "Forest Act, 1927" }
-      - { id: d, text: "Wildlife Protection Act, 1972" }
-    correct: b
-    explanation: "The NGT hears civil cases on substantial environmental questions arising under the specified statutes."
   - id: 5e350000-0320-4000-8000-000000000076
     topic_id: 76e8b220-78e7-7451-8b4d-78bad9bd13ef
     difficulty: 2

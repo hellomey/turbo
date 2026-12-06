@@ -41,28 +41,6 @@ questions:
       - { id: d, text: "Article 356" }
     correct: d
     explanation: "Article 356 deals with failure of constitutional machinery in a state, while Article 352 deals with national emergency and Article 360 with financial emergency."
-  - id: 5e330000-0018-4000-8000-000000000004
-    topic_id: c3626830-74c5-71d0-8671-933e10b707e3
-    difficulty: 1
-    stem: "Which river is often called the Dakshin Ganga (Ganga of the South)?"
-    options:
-      - { id: a, text: "Krishna" }
-      - { id: b, text: "Godavari" }
-      - { id: c, text: "Cauvery" }
-      - { id: d, text: "Narmada" }
-    correct: b
-    explanation: "The Godavari is the longest peninsular river and is popularly called the Dakshin Ganga."
-  - id: 5e330000-0018-4000-8000-000000000005
-    topic_id: c3626830-74c5-71d0-8671-933e10b707e3
-    difficulty: 2
-    stem: "Through how many Indian states does the Tropic of Cancer pass?"
-    options:
-      - { id: a, text: "6" }
-      - { id: b, text: "7" }
-      - { id: c, text: "8" }
-      - { id: d, text: "9" }
-    correct: c
-    explanation: "The Tropic of Cancer crosses Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura and Mizoram, which makes eight states."
   - id: 5e330000-0018-4000-8000-000000000006
     topic_id: c3626830-74c5-71d0-8671-933e10b707e3
     difficulty: 3
@@ -74,17 +52,6 @@ questions:
       - { id: d, text: "National Green Tribunal" }
     correct: a
     explanation: "The Disaster Management Act, 2005 created the NDMA, headed by the Prime Minister, as the apex national body for disaster management."
-  - id: 5e330000-0018-4000-8000-000000000007
-    topic_id: 63185c5c-9088-712a-825c-4ae67b255f4a
-    difficulty: 1
-    stem: "Which institution is the central bank of India?"
-    options:
-      - { id: a, text: "State Bank of India" }
-      - { id: b, text: "Reserve Bank of India" }
-      - { id: c, text: "NABARD" }
-      - { id: d, text: "SEBI" }
-    correct: b
-    explanation: "The Reserve Bank of India regulates money and credit and issues currency, so it is the central bank."
   - id: 5e330000-0018-4000-8000-000000000008
     topic_id: 63185c5c-9088-712a-825c-4ae67b255f4a
     difficulty: 2
@@ -272,39 +239,6 @@ questions:
       - { id: d, text: "2015" }
     correct: c
     explanation: "The tsunami hit the Tamil Nadu coast on 26 December 2004, causing heavy loss at places such as Nagapattinam."
-  - id: 5e330000-0018-4000-8000-000000000025
-    topic_id: 04291990-d754-7684-8740-383bdb855ee6
-    difficulty: 1
-    stem: "Bird : Nest :: Bee : ?"
-    options:
-      - { id: a, text: "Den" }
-      - { id: b, text: "Hive" }
-      - { id: c, text: "Sty" }
-      - { id: d, text: "Stable" }
-    correct: b
-    explanation: "A nest is the home of a bird, and a hive is the home of bees."
-  - id: 5e330000-0018-4000-8000-000000000026
-    topic_id: 04291990-d754-7684-8740-383bdb855ee6
-    difficulty: 2
-    stem: "3 : 27 :: 4 : ?"
-    options:
-      - { id: a, text: "16" }
-      - { id: b, text: "48" }
-      - { id: c, text: "64" }
-      - { id: d, text: "81" }
-    correct: c
-    explanation: "27 is 3 cubed, so the second number is the cube of the first; 4 cubed is 64."
-  - id: 5e330000-0018-4000-8000-000000000027
-    topic_id: 04291990-d754-7684-8740-383bdb855ee6
-    difficulty: 3
-    stem: "CAT : ECV :: DOG : ?"
-    options:
-      - { id: a, text: "FQI" }
-      - { id: b, text: "EPH" }
-      - { id: c, text: "FPI" }
-      - { id: d, text: "FQJ" }
-    correct: a
-    explanation: "Each letter moves two places forward: C to E, A to C, T to V. So D to F, O to Q, G to I gives FQI."
   - id: 5e330000-0018-4000-8000-000000000028
     topic_id: 6a3c671c-2383-796e-81d6-a87c51a83751
     difficulty: 1
@@ -327,17 +261,6 @@ questions:
       - { id: d, text: "3" }
     correct: b
     explanation: "11, 5 and 3 are prime numbers, but 9 is divisible by 3."
-  - id: 5e330000-0018-4000-8000-000000000030
-    topic_id: 6a3c671c-2383-796e-81d6-a87c51a83751
-    difficulty: 3
-    stem: "Find the odd one out: 16, 25, 36, 48."
-    options:
-      - { id: a, text: "16" }
-      - { id: b, text: "25" }
-      - { id: c, text: "36" }
-      - { id: d, text: "48" }
-    correct: d
-    explanation: "16, 25 and 36 are perfect squares, but 48 is not."
   - id: 5e330000-0018-4000-8000-000000000031
     topic_id: a2d73160-c6ed-7079-8f8b-18a6a33cbac6
     difficulty: 1
@@ -382,17 +305,6 @@ questions:
       - { id: d, text: "maternal uncle" }
     correct: d
     explanation: "A mother's brother is the maternal uncle."
-  - id: 5e330000-0018-4000-8000-000000000035
-    topic_id: 0d082bda-0b74-7b9a-80aa-1a832bc1fcee
-    difficulty: 2
-    stem: "Pointing to a man, a woman says, \"He is the son of my mother's only brother.\" How is the man related to the woman?"
-    options:
-      - { id: a, text: "Brother" }
-      - { id: b, text: "Cousin" }
-      - { id: c, text: "Uncle" }
-      - { id: d, text: "Nephew" }
-    correct: b
-    explanation: "The mother's brother is the woman's maternal uncle, and his son is her cousin."
   - id: 5e330000-0018-4000-8000-000000000036
     topic_id: 0d082bda-0b74-7b9a-80aa-1a832bc1fcee
     difficulty: 3
@@ -437,17 +349,6 @@ questions:
       - { id: d, text: "15 years" }
     correct: b
     explanation: "If the son is x, then (x + 10) + (3x + 10) = 60, so 4x = 40 and x = 10."
-  - id: 5e330000-0018-4000-8000-000000000040
-    topic_id: ce3fc0df-2597-7d10-8173-5a26786c3bc1
-    difficulty: 1
-    stem: "On a standard die, which number is on the face opposite to 2?"
-    options:
-      - { id: a, text: "5" }
-      - { id: b, text: "4" }
-      - { id: c, text: "3" }
-      - { id: d, text: "6" }
-    correct: a
-    explanation: "Opposite faces of a standard die add up to 7, and 2 + 5 = 7."
   - id: 5e330000-0018-4000-8000-000000000041
     topic_id: ce3fc0df-2597-7d10-8173-5a26786c3bc1
     difficulty: 2
@@ -1064,17 +965,6 @@ questions:
       - { id: d, text: "13" }
     correct: b
     explanation: "There are 9 squares of side 1, 4 of side 2 and 1 of side 3, and 9 + 4 + 1 = 14."
-  - id: 5e330000-0018-4000-8000-000000000097
-    topic_id: 075669f5-35e7-784b-8206-759fb69f54c9
-    difficulty: 1
-    stem: "How many faces does a cube have?"
-    options:
-      - { id: a, text: "8" }
-      - { id: b, text: "4" }
-      - { id: c, text: "6" }
-      - { id: d, text: "12" }
-    correct: c
-    explanation: "A cube has six square faces."
   - id: 5e330000-0018-4000-8000-000000000098
     topic_id: 075669f5-35e7-784b-8206-759fb69f54c9
     difficulty: 2
@@ -1174,28 +1064,6 @@ questions:
       - { id: d, text: "110 degrees Celsius" }
     correct: a
     explanation: "Pure water boils at 100 degrees Celsius at sea-level pressure."
-  - id: 5e330000-0018-4000-8000-000000000107
-    topic_id: 3cf40396-fe82-74e7-85ac-015c6df05db1
-    difficulty: 2
-    stem: "Which gas do green plants take in from the air for photosynthesis?"
-    options:
-      - { id: a, text: "Oxygen" }
-      - { id: b, text: "Nitrogen" }
-      - { id: c, text: "Carbon dioxide" }
-      - { id: d, text: "Hydrogen" }
-    correct: c
-    explanation: "Plants use carbon dioxide, water and sunlight to make food and release oxygen."
-  - id: 5e330000-0018-4000-8000-000000000108
-    topic_id: 3cf40396-fe82-74e7-85ac-015c6df05db1
-    difficulty: 3
-    stem: "What is the SI unit of force?"
-    options:
-      - { id: a, text: "Joule" }
-      - { id: b, text: "Pascal" }
-      - { id: c, text: "Watt" }
-      - { id: d, text: "Newton" }
-    correct: d
-    explanation: "Force is measured in newtons, while joule is for energy, pascal for pressure and watt for power."
   - id: 5e330000-0018-4000-8000-000000000109
     topic_id: df331b54-e37f-74dc-82fd-7b02cade860a
     difficulty: 1
@@ -1218,17 +1086,6 @@ questions:
       - { id: d, text: "Haryana" }
     correct: c
     explanation: "Most of the Thar Desert lies in western Rajasthan."
-  - id: 5e330000-0018-4000-8000-000000000111
-    topic_id: df331b54-e37f-74dc-82fd-7b02cade860a
-    difficulty: 3
-    stem: "Which strait separates India from Sri Lanka?"
-    options:
-      - { id: a, text: "Palk Strait" }
-      - { id: b, text: "Strait of Malacca" }
-      - { id: c, text: "Strait of Hormuz" }
-      - { id: d, text: "Bering Strait" }
-    correct: a
-    explanation: "The Palk Strait lies between the south-east coast of Tamil Nadu and northern Sri Lanka."
   - id: 5e330000-0018-4000-8000-000000000112
     topic_id: 56295c3e-be89-738e-8e3e-26583e109159
     difficulty: 1
@@ -1240,17 +1097,6 @@ questions:
       - { id: d, text: "1947" }
     correct: c
     explanation: "Gandhi gave the call of Quit India in August 1942."
-  - id: 5e330000-0018-4000-8000-000000000113
-    topic_id: 56295c3e-be89-738e-8e3e-26583e109159
-    difficulty: 2
-    stem: "In which year was the Indian National Congress founded?"
-    options:
-      - { id: a, text: "1857" }
-      - { id: b, text: "1885" }
-      - { id: c, text: "1905" }
-      - { id: d, text: "1919" }
-    correct: b
-    explanation: "The Indian National Congress held its first session in Bombay in December 1885."
   - id: 5e330000-0018-4000-8000-000000000114
     topic_id: 56295c3e-be89-738e-8e3e-26583e109159
     difficulty: 3
@@ -1262,17 +1108,6 @@ questions:
       - { id: d, text: "Partition of Bengal" }
     correct: a
     explanation: "Gandhi marched from Sabarmati to Dandi to break the British salt law and tax."
-  - id: 5e330000-0018-4000-8000-000000000115
-    topic_id: 5e6e1ea3-3bb8-7f63-855a-b7cbcbb1e5e1
-    difficulty: 1
-    stem: "On which date did the Constitution of India come into force?"
-    options:
-      - { id: a, text: "15 August 1947" }
-      - { id: b, text: "26 November 1949" }
-      - { id: c, text: "2 October 1950" }
-      - { id: d, text: "26 January 1950" }
-    correct: d
-    explanation: "The Constitution came into force on 26 January 1950, which is celebrated as Republic Day."
   - id: 5e330000-0018-4000-8000-000000000116
     topic_id: 5e6e1ea3-3bb8-7f63-855a-b7cbcbb1e5e1
     difficulty: 2

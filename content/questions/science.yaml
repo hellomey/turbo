@@ -31,17 +31,6 @@ questions:
       - { id: d, text: "Lungs" }
     correct: a
     explanation: "The skin covers the whole body and is its largest organ. The liver is the largest internal organ and gland."
-  - id: 5e000000-0501-4000-8000-000000000003
-    topic_id: 0199f5a0-0501-7000-8000-000000000501
-    difficulty: 1
-    stem: "Which is the largest gland in the human body?"
-    options:
-      - { id: a, text: "Pancreas" }
-      - { id: b, text: "Thyroid" }
-      - { id: c, text: "Pituitary" }
-      - { id: d, text: "Liver" }
-    correct: d
-    explanation: "The liver is the largest gland. It makes bile, stores glycogen and removes toxins."
   - id: 5e000000-0501-4000-8000-000000000004
     topic_id: 0199f5a0-0501-7000-8000-000000000501
     difficulty: 2
@@ -64,17 +53,6 @@ questions:
       - { id: d, text: "Radius" }
     correct: c
     explanation: "The femur, or thigh bone, is the longest and strongest bone."
-  - id: 5e000000-0501-4000-8000-000000000006
-    topic_id: 0199f5a0-0501-7000-8000-000000000501
-    difficulty: 1
-    stem: "How many chambers does the human heart have?"
-    options:
-      - { id: a, text: "Four" }
-      - { id: b, text: "Two" }
-      - { id: c, text: "Three" }
-      - { id: d, text: "Five" }
-    correct: a
-    explanation: "The heart has two atria and two ventricles, four chambers in all."
   - id: 5e000000-0501-4000-8000-000000000007
     topic_id: 0199f5a0-0501-7000-8000-000000000501
     difficulty: 1
@@ -97,28 +75,6 @@ questions:
       - { id: d, text: "Haemoglobin" }
     correct: b
     explanation: "Platelets gather at a cut and help form a clot to stop bleeding."
-  - id: 5e000000-0501-4000-8000-000000000009
-    topic_id: 0199f5a0-0501-7000-8000-000000000501
-    difficulty: 2
-    stem: "Which gland is called the master gland?"
-    options:
-      - { id: a, text: "Thyroid" }
-      - { id: b, text: "Adrenal" }
-      - { id: c, text: "Pituitary" }
-      - { id: d, text: "Pancreas" }
-    correct: c
-    explanation: "The pituitary controls several other glands through its hormones, so it is called the master gland."
-  - id: 5e000000-0501-4000-8000-000000000010
-    topic_id: 0199f5a0-0501-7000-8000-000000000501
-    difficulty: 1
-    stem: "Insulin is produced by the:"
-    options:
-      - { id: a, text: "pancreas" }
-      - { id: b, text: "liver" }
-      - { id: c, text: "kidney" }
-      - { id: d, text: "thyroid" }
-    correct: a
-    explanation: "The pancreas makes insulin, which lowers blood sugar. A lack of insulin causes diabetes."
   - id: 5e000000-0501-4000-8000-000000000011
     topic_id: 0199f5a0-0501-7000-8000-000000000501
     difficulty: 2
@@ -862,17 +818,6 @@ questions:
       - { id: d, text: "vitamin D" }
     correct: c
     explanation: "Lack of niacin, vitamin B3, causes pellagra, which affects the skin, gut and nerves."
-  - id: 5e000000-0504-4000-8000-000000000018
-    topic_id: 0199f5a0-0504-7000-8000-000000000504
-    difficulty: 1
-    stem: "Which of these is a rich source of vitamin C?"
-    options:
-      - { id: a, text: "Amla (Indian gooseberry)" }
-      - { id: b, text: "White rice" }
-      - { id: c, text: "Sugar" }
-      - { id: d, text: "Cooking oil" }
-    correct: a
-    explanation: "Amla and citrus fruits such as lemon and orange are rich in vitamin C."
   - id: 5e000000-0504-4000-8000-000000000019
     topic_id: 0199f5a0-0504-7000-8000-000000000504
     difficulty: 2

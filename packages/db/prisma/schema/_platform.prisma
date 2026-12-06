@@ -15,6 +15,18 @@ model IdempotencyRecord {
   @@index([expiresAt])
 }
 
+/// Webhook events already handled, so a replayed delivery is skipped (Razorpay sends `x-razorpay-event-id`). Written
+/// only after the signature was verified and the event was processed. Kept 30 days, then removed by the `cleanup` job.
+model WebhookEvent {
+  source     String // razorpay
+  eventId    String
+  receivedAt DateTime @default(now())
+  expiresAt  DateTime
+
+  @@id([source, eventId])
+  @@index([expiresAt])
+}
+
 /// Sync outbox acceptance log (§39): each client action UUID is accepted exactly once.
 model SyncReceipt {
   clientActionId String   @id @db.Uuid

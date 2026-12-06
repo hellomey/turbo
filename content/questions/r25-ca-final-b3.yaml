@@ -337,13 +337,3 @@ questions:
       - { id: d, text: "A contingent asset arises" }
     correct: a
     explanation: "All three conditions must be met: a present obligation, a probable outflow and a reliable estimate."
-  - topic_id: 995ff848-c885-7223-8a89-497cffe1bf91
-    difficulty: 4
-    stem: "Under Ind AS 36, the recoverable amount of an asset is:"
-    options:
-      - { id: a, text: "The lower of fair value less costs of disposal and value in use" }
-      - { id: b, text: "The higher of fair value less costs of disposal and value in use" }
-      - { id: c, text: "The original cost" }
-      - { id: d, text: "The carrying amount" }
-    correct: b
-    explanation: "Recoverable amount is the higher of fair value less costs of disposal and value in use. An impairment loss is the excess of carrying amount over it."

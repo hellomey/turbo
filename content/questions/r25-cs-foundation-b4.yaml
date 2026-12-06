@@ -47,16 +47,6 @@ questions:
     explanation: "LLPs are formed and regulated under the LLP Act, 2008. Partners' liability is limited to their agreed contribution."
   - topic_id: cbcdb3f7-56d3-746e-8992-19a10d921849
     difficulty: 2
-    stem: "In a Hindu Undivided Family business, the manager is called the:"
-    options:
-      - { id: a, text: "Karta" }
-      - { id: b, text: "Director" }
-      - { id: c, text: "Proprietor" }
-      - { id: d, text: "Trustee" }
-    correct: a
-    explanation: "The Karta, usually the eldest member, manages the business of the HUF."
-  - topic_id: cbcdb3f7-56d3-746e-8992-19a10d921849
-    difficulty: 2
     stem: "A key principle of cooperative societies is:"
     options:
       - { id: a, text: "One share, one vote" }

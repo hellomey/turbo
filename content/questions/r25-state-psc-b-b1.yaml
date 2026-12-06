@@ -556,16 +556,6 @@ questions:
     correct: c
     explanation: "Kunwar Singh, a veteran zamindar of Jagdishpur, led rebels in Bihar and Uttar Pradesh despite his age."
   - topic_id: 34e9f210-d62f-7dcd-845f-7c44c5d903c1
-    difficulty: 1
-    stem: "Which river is called the 'Sorrow of Bihar' because of its floods?"
-    options:
-      - { id: a, text: "Gandak" }
-      - { id: b, text: "Son" }
-      - { id: c, text: "Bagmati" }
-      - { id: d, text: "Kosi" }
-    correct: d
-    explanation: "The Kosi shifts its course often and has caused devastating floods in north Bihar."
-  - topic_id: 34e9f210-d62f-7dcd-845f-7c44c5d903c1
     difficulty: 3
     stem: "Which of these is a right-bank (southern) tributary of the Ganga in Bihar?"
     options:

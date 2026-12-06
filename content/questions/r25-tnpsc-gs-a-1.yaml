@@ -424,16 +424,6 @@ questions:
   # Communalism and partition
   - topic_id: 219d31f9-c1fc-7bde-818b-a39fdbb3af20
     difficulty: 3
-    stem: "The All-India Muslim League was founded in 1906 at"
-    options:
-      - { id: a, text: "Lucknow" }
-      - { id: b, text: "Aligarh" }
-      - { id: c, text: "Dacca" }
-      - { id: d, text: "Lahore" }
-    correct: c
-    explanation: "The Muslim League was founded at Dacca (now Dhaka) in December 1906. Lucknow is linked to the 1916 Congress-League pact."
-  - topic_id: 219d31f9-c1fc-7bde-818b-a39fdbb3af20
-    difficulty: 3
     stem: "Separate electorates for Muslims were first introduced by the"
     options:
       - { id: a, text: "Indian Councils Act, 1892" }
@@ -632,16 +622,6 @@ questions:
   # Elements, compounds, acids, bases and salts
   - topic_id: aea5ee9a-828e-7f51-8bda-d1668b782a13
     difficulty: 1
-    stem: "What is the pH of pure water at 25 °C?"
-    options:
-      - { id: a, text: "0" }
-      - { id: b, text: "7" }
-      - { id: c, text: "10" }
-      - { id: d, text: "14" }
-    correct: b
-    explanation: "Pure water is neutral, and a neutral solution has pH 7 at 25 °C. Below 7 is acidic and above 7 is basic."
-  - topic_id: aea5ee9a-828e-7f51-8bda-d1668b782a13
-    difficulty: 1
     stem: "An acid turns blue litmus paper"
     options:
       - { id: a, text: "Red" }
@@ -650,16 +630,6 @@ questions:
       - { id: d, text: "Colourless" }
     correct: a
     explanation: "Acids turn blue litmus red; bases turn red litmus blue."
-  - topic_id: aea5ee9a-828e-7f51-8bda-d1668b782a13
-    difficulty: 2
-    stem: "The chemical name of baking soda is"
-    options:
-      - { id: a, text: "Sodium carbonate" }
-      - { id: b, text: "Calcium carbonate" }
-      - { id: c, text: "Sodium chloride" }
-      - { id: d, text: "Sodium hydrogen carbonate" }
-    correct: d
-    explanation: "Baking soda is sodium hydrogen carbonate (NaHCO₃). Sodium carbonate is washing soda and sodium chloride is common salt."
   - topic_id: aea5ee9a-828e-7f51-8bda-d1668b782a13
     difficulty: 2
     stem: "Vinegar gets its sour taste mainly from"

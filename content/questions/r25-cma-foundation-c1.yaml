@@ -511,20 +511,6 @@ questions:
     explanation: "10,000 + 2,000 − 3,000 = ₹9,000."
   - topic_id: "a456419e-29f8-70d3-805a-99e72cb20042"
     difficulty: 1
-    stem: "What is 15% of 240?"
-    options:
-      - id: "a"
-        text: "32"
-      - id: "b"
-        text: "40"
-      - id: "c"
-        text: "36"
-      - id: "d"
-        text: "24"
-    correct: "c"
-    explanation: "240 × 15 ÷ 100 = 36."
-  - topic_id: "a456419e-29f8-70d3-805a-99e72cb20042"
-    difficulty: 1
     stem: "The ratio 45 : 75 in its simplest form is"
     options:
       - id: "a"
@@ -578,7 +564,7 @@ questions:
       - id: "d"
         text: "6"
     correct: "b"
-    explanation: "√(4 × 16) = 8."
+    explanation: "The mean proportional x between a and b satisfies x² = a × b, so x = √(4 × 16) = √64 = 8."
   - topic_id: "a456419e-29f8-70d3-805a-99e72cb20042"
     difficulty: 2
     stem: "The third proportional to 4 and 12 is"
@@ -847,20 +833,6 @@ questions:
     explanation: "The factors are land, labour, capital and enterprise."
   - topic_id: "a042d6b2-2aa1-79b7-81d9-96cfae17f965"
     difficulty: 3
-    stem: "A point inside the production possibility curve shows"
-    options:
-      - id: "a"
-        text: "an unattainable output"
-      - id: "b"
-        text: "full employment"
-      - id: "c"
-        text: "underused resources"
-      - id: "d"
-        text: "economic growth"
-    correct: "c"
-    explanation: "The economy could produce more with its present resources."
-  - topic_id: "a042d6b2-2aa1-79b7-81d9-96cfae17f965"
-    difficulty: 3
     stem: "The production possibility curve is usually concave to the origin because of"
     options:
       - id: "a"
@@ -998,7 +970,7 @@ questions:
       - id: "d"
         text: "66"
     correct: "c"
-    explanation: "36 − 30 = 6."
+    explanation: "Marginal utility is the change in total utility from one more unit: 36 − 30 = 6."
   - topic_id: "a042d6b2-2aa1-79b7-81d9-96cfae17f965"
     difficulty: 4
     stem: "Indifference curves cannot intersect because it would violate"

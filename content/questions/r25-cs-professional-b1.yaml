@@ -306,16 +306,6 @@ questions:
     correct: c
     explanation: "The Constitution (101st Amendment) Act, 2016 enabled GST and inserted Articles 246A, 269A and 279A."
   - topic_id: ef16e8c5-fb06-731e-8aaf-995df1762197
-    difficulty: 3
-    stem: "Which Article of the Constitution provides for the GST Council?"
-    options:
-      - { id: a, text: "Article 246A" }
-      - { id: b, text: "Article 265" }
-      - { id: c, text: "Article 268" }
-      - { id: d, text: "Article 279A" }
-    correct: d
-    explanation: "Article 279A provides for the GST Council. Article 246A, the tempting option, gives Parliament and State Legislatures the power to make laws on GST."
-  - topic_id: ef16e8c5-fb06-731e-8aaf-995df1762197
     difficulty: 1
     stem: "What does input tax credit (ITC) allow a registered person to do?"
     options:

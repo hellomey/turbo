@@ -228,17 +228,6 @@ questions:
       - { id: d, text: "Mathura" }
     correct: b
     explanation: "Rajagriha (Girivraja) was Magadha's early capital before it moved to Pataliputra."
-  - id: 5e350000-0012-4000-8000-000000000021
-    topic_id: fa0329e0-c60e-76fa-866e-316a8ac72c90
-    difficulty: 1
-    stem: "The Brihadisvara temple at Thanjavur was built by:"
-    options:
-      - { id: a, text: "Rajendra I" }
-      - { id: b, text: "Krishna I" }
-      - { id: c, text: "Rajaraja I" }
-      - { id: d, text: "Narasimhavarman I" }
-    correct: c
-    explanation: "Rajaraja I, the Chola king, completed the temple around 1010 CE."
   - id: 5e350000-0012-4000-8000-000000000022
     topic_id: fa0329e0-c60e-76fa-866e-316a8ac72c90
     difficulty: 1
@@ -1547,7 +1536,7 @@ questions:
       - { id: c, text: "Weight in kg divided by height in cm" }
       - { id: d, text: "Height squared divided by age" }
     correct: a
-    explanation: "BMI = kg/m2."
+    explanation: "BMI is body weight in kilograms divided by the square of height in metres (kg/m²)."
   - id: 5e350000-0012-4000-8000-000000000141
     topic_id: 952c9552-1a00-7b9e-8a43-9791cc39ffd5
     difficulty: 1

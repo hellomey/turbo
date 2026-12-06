@@ -233,7 +233,7 @@ class _TrackPickerState extends ConsumerState<TrackPicker> {
                 onChanged: (v) => setState(() => _q = v),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search_rounded),
-                  hintText: 'Search ${all.length} exams: TNPSC, SSC, CA...',
+                  hintText: 'Search ${all.length} exams',
                   suffixIcon: _q.isEmpty
                       ? null
                       : IconButton(

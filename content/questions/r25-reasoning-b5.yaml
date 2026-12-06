@@ -237,7 +237,7 @@ questions:
     explanation: "A captain commands a ship; a pilot flies an aeroplane. The pair is vehicle : person in charge."
   - topic_id: f2c3a129-90ec-79a2-81e7-864d85d720bc
     difficulty: 2
-    stem: "Given P < Q, Q ≤ R and R < S, which of the following is definitely true?"
+    stem: "Given P is less than Q, Q is at most R and R is less than S, which of the following is definitely true?"
     options:
       - { id: a, text: "Q > S" }
       - { id: b, text: "Q < S" }

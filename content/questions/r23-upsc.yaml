@@ -11,17 +11,6 @@ source:
   exam: upsc-cse
 questions:
   # GS: Ancient India
-  - id: 5e230000-0401-4000-8000-000000000001
-    topic_id: 51e2e79e-f213-7c4b-8a99-76c8a6f741e7
-    difficulty: 1
-    stem: "The Great Bath was found at which Harappan site?"
-    options:
-      - { id: a, text: "Lothal" }
-      - { id: b, text: "Kalibangan" }
-      - { id: c, text: "Mohenjo-daro" }
-      - { id: d, text: "Dholavira" }
-    correct: c
-    explanation: "The Great Bath is at Mohenjo-daro, on the Indus in present-day Sindh, Pakistan."
   - id: 5e230000-0401-4000-8000-000000000002
     topic_id: 51e2e79e-f213-7c4b-8a99-76c8a6f741e7
     difficulty: 2
@@ -211,17 +200,6 @@ questions:
       - { id: d, text: "4:30 pm" }
     correct: b
     explanation: "Each degree is 4 minutes. 45 × 4 = 180 minutes = 3 hours, and places east are ahead, so it is 3:00 pm."
-  - id: 5e230000-0402-4000-8000-000000000009
-    topic_id: 89bb22d7-d7e2-7368-84aa-836974588535
-    difficulty: 2
-    stem: "The Himalayas are an example of:"
-    options:
-      - { id: a, text: "Fold mountains" }
-      - { id: b, text: "Block mountains" }
-      - { id: c, text: "Volcanic mountains" }
-      - { id: d, text: "Residual mountains" }
-    correct: a
-    explanation: "The Himalayas formed when the Indian plate pushed against the Eurasian plate and folded the rock layers."
   - id: 5e230000-0402-4000-8000-000000000010
     topic_id: 89bb22d7-d7e2-7368-84aa-836974588535
     difficulty: 2
@@ -235,17 +213,6 @@ questions:
     explanation: "The lithosphere is the rigid outer shell: the crust plus the top part of the mantle. It is broken into plates."
 
   # GS: Indian economy basics
-  - id: 5e230000-0403-4000-8000-000000000001
-    topic_id: 56e90935-4b79-79d1-806a-af3a0ef5f140
-    difficulty: 1
-    stem: "GNP is equal to GDP plus:"
-    options:
-      - { id: a, text: "Depreciation" }
-      - { id: b, text: "Indirect taxes" }
-      - { id: c, text: "Net factor income from abroad" }
-      - { id: d, text: "Subsidies" }
-    correct: c
-    explanation: "GNP adds the net income earned by residents from abroad to the output produced inside the country."
   - id: 5e230000-0403-4000-8000-000000000002
     topic_id: 56e90935-4b79-79d1-806a-af3a0ef5f140
     difficulty: 1

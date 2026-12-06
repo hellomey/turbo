@@ -20,6 +20,7 @@ import type { PrismaClient } from "@heymey/db";
 import { DomainError, type Clock } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { purgeExpiredPlatformRows } from "../../platform/pg-stores.js";
+import { purgeExpiredWebhookEvents } from "../../platform/webhook-events.js";
 import {
   ANALYTICS_API,
   ENGAGEMENT_API,
@@ -126,7 +127,7 @@ export class JobsController {
         return { done: r.done, counts: { users: r.users, created: r.created, existing: r.existing, failed: r.failed } };
       }
       case "cleanup": {
-        const rows = await purgeExpiredPlatformRows(this.prisma, CLEANUP_ROWS_PER_TABLE);
+        const rows = { ...(await purgeExpiredPlatformRows(this.prisma, CLEANUP_ROWS_PER_TABLE)), webhookEvents: await purgeExpiredWebhookEvents(this.prisma, CLEANUP_ROWS_PER_TABLE) };
         const otpCodes = await this.otps.purgeExpiredOtpCodes(new Date(this.clock.now().getTime() - AUTH_POLICY.otpRetentionMs));
         // Pending guardian requests are erased after 7 days (DPDP data minimisation).
         const guardianRequests = await this.guardian.sweepExpired();
@@ -187,6 +188,7 @@ export class JobsController {
           users: this.users,
           sessions: this.auth,
           otps: this.otps,
+          credentials: this.otps,
           notifications: this.notifications,
           feed: this.feed,
           institutions: this.institutions,

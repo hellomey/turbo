@@ -24,7 +24,7 @@ questions:
       - { id: c, text: "30%" }
       - { id: d, text: "25%" }
     correct: c
-    explanation: "12 ÷ 40 = 0.3."
+    explanation: "The increase is 52 − 40 = 12. As a percentage of the original, 12 ÷ 40 = 0.30, which is 30%."
   - topic_id: 605c1362-7de7-74f3-8548-2c0dbf9b32ae
     difficulty: 2
     stem: "The straight line through (0, 2) and (4, 10) has slope"
@@ -86,16 +86,6 @@ questions:
     correct: b
     explanation: "n(n - 3)/2 = 8 × 5 / 2 = 20."
   - topic_id: 605c1362-7de7-74f3-8548-2c0dbf9b32ae
-    difficulty: 3
-    stem: "Two fair dice are thrown. The probability that the sum is 7 is"
-    options:
-      - { id: a, text: "1/6" }
-      - { id: b, text: "7/36" }
-      - { id: c, text: "1/12" }
-      - { id: d, text: "5/36" }
-    correct: a
-    explanation: "Six of the 36 outcomes give 7."
-  - topic_id: 605c1362-7de7-74f3-8548-2c0dbf9b32ae
     difficulty: 4
     stem: "The sides of a cube are increased by 10%. The volume increases by"
     options:
@@ -104,7 +94,7 @@ questions:
       - { id: c, text: "33.1%" }
       - { id: d, text: "10%" }
     correct: c
-    explanation: "1.1³ = 1.331."
+    explanation: "Volume scales with the cube of the side. A 10% increase gives 1.1³ = 1.331, an increase of 33.1%."
   - topic_id: 605c1362-7de7-74f3-8548-2c0dbf9b32ae
     difficulty: 4
     stem: "The area under a velocity-time graph that rises uniformly from 0 to 20 m/s in 6 s is"
@@ -215,16 +205,6 @@ questions:
       - { id: d, text: "9" }
     correct: c
     explanation: "After 7 days it is at 7 m; on day 8 it reaches 10 m."
-  - topic_id: e2df0614-74f8-7f94-83bb-969af8554333
-    difficulty: 3
-    stem: "Find the next number: 2, 5, 10, 17, 26, ?"
-    options:
-      - { id: a, text: "37" }
-      - { id: b, text: "35" }
-      - { id: c, text: "36" }
-      - { id: d, text: "39" }
-    correct: a
-    explanation: "The terms are n² + 1."
   - topic_id: e2df0614-74f8-7f94-83bb-969af8554333
     difficulty: 4
     stem: "In a drawer are 10 black and 10 white socks. How many must be drawn in the dark to be sure of a matching pair?"
@@ -364,7 +344,7 @@ questions:
       - { id: c, text: "n³" }
       - { id: d, text: "n²" }
     correct: d
-    explanation: "E = n²h²/8mL²."
+    explanation: "For a particle in a one-dimensional box, E = n²h²/(8mL²), so the energy varies as n²."
   - topic_id: ae321f69-0a95-736e-87cb-38972f5e2894
     difficulty: 1
     stem: "Which layer of the atmosphere contains most weather phenomena?"
@@ -474,7 +454,7 @@ questions:
       - { id: c, text: "1/9" }
       - { id: d, text: "1/8" }
     correct: d
-    explanation: "(1/2)³ = 1/8."
+    explanation: "Each half-life halves the amount left. After 3 half-lives the fraction is (1/2)³ = 1/8."
   - topic_id: ae321f69-0a95-736e-87cb-38972f5e2894
     difficulty: 3
     stem: "Which planet in the solar system is the largest?"
@@ -664,7 +644,7 @@ questions:
       - { id: c, text: "32" }
       - { id: d, text: "120" }
     correct: c
-    explanation: "2⁵ = 32."
+    explanation: "Each of the 5 elements is either in or out of a subset, so there are 2⁵ = 32 subsets."
   - topic_id: 8fe970a6-01b8-72fa-80a4-1eb4979b1608
     difficulty: 3
     stem: "A group of prime order is necessarily"
@@ -784,7 +764,7 @@ questions:
       - { id: c, text: "30%" }
       - { id: d, text: "25%" }
     correct: a
-    explanation: "1 - 300/600."
+    explanation: "Carnot efficiency is 1 − Tc/Th = 1 − 300/600 = 0.5, which is 50%."
   - topic_id: 172622df-17be-7faa-86d8-46eb327b98f4
     difficulty: 3
     stem: "Which Maxwell equation expresses the absence of magnetic monopoles?"

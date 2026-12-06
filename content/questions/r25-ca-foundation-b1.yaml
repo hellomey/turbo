@@ -747,7 +747,7 @@ questions:
     explanation: "LEVEL has 5 letters with L repeated twice and E repeated twice. Arrangements = 5!/(2! × 2!) = 120/4 = 30."
   - topic_id: 84ea8e2b-1850-798f-8732-4ae66717c867
     difficulty: 2
-    stem: "The value of ¹⁰C₇ is"
+    stem: "Evaluate the combination \"ten choose seven\", written ¹⁰C₇."
     options:
       - { id: a, text: "210" }
       - { id: b, text: "720" }

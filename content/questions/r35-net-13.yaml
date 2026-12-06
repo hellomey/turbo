@@ -668,17 +668,6 @@ questions:
       - { id: d, text: "Cooperative banks" }
     correct: a
     explanation: "The Act deals with private trusts. Public charitable trusts are covered by state laws."
-  - id: 5e350000-0013-4000-8000-000000000061
-    topic_id: 20b408e2-4905-7cf2-8e5d-8cbd2c24867d
-    difficulty: 1
-    stem: "NITI Aayog replaced which body in 2015?"
-    options:
-      - { id: a, text: "Finance Commission" }
-      - { id: b, text: "Election Commission" }
-      - { id: c, text: "Planning Commission" }
-      - { id: d, text: "National Development Council" }
-    correct: c
-    explanation: "NITI Aayog came into being on 1 January 2015, replacing the Planning Commission set up in 1950."
   - id: 5e350000-0013-4000-8000-000000000062
     topic_id: 20b408e2-4905-7cf2-8e5d-8cbd2c24867d
     difficulty: 1
@@ -778,17 +767,6 @@ questions:
       - { id: d, text: "2015" }
     correct: c
     explanation: "The Act was passed in 2009 and came into force on 1 April 2010."
-  - id: 5e350000-0013-4000-8000-000000000071
-    topic_id: 88fc49a9-ee9a-7094-8c56-6bbef6b57570
-    difficulty: 1
-    stem: "The Constitution of India came into force on:"
-    options:
-      - { id: a, text: "15 August 1947" }
-      - { id: b, text: "26 November 1949" }
-      - { id: c, text: "26 January 1950" }
-      - { id: d, text: "2 October 1950" }
-    correct: c
-    explanation: "It was adopted on 26 November 1949 and came into force on 26 January 1950."
   - id: 5e350000-0013-4000-8000-000000000072
     topic_id: 88fc49a9-ee9a-7094-8c56-6bbef6b57570
     difficulty: 1
@@ -844,17 +822,6 @@ questions:
       - { id: d, text: "Article 51A" }
     correct: c
     explanation: "Article 32 lets a person approach the Supreme Court directly to enforce Fundamental Rights."
-  - id: 5e350000-0013-4000-8000-000000000077
-    topic_id: 88fc49a9-ee9a-7094-8c56-6bbef6b57570
-    difficulty: 2
-    stem: "The Scheduled Castes and Scheduled Tribes (Prevention of Atrocities) Act was enacted in:"
-    options:
-      - { id: a, text: "1955" }
-      - { id: b, text: "1976" }
-      - { id: c, text: "1993" }
-      - { id: d, text: "1989" }
-    correct: d
-    explanation: "The Atrocities Act dates from 1989. The Protection of Civil Rights Act of 1955 deals with untouchability."
   - id: 5e350000-0013-4000-8000-000000000078
     topic_id: 88fc49a9-ee9a-7094-8c56-6bbef6b57570
     difficulty: 3
@@ -910,17 +877,6 @@ questions:
       - { id: d, text: "1098" }
     correct: d
     explanation: "Childline 1098 is the 24-hour helpline for children in distress."
-  - id: 5e350000-0013-4000-8000-000000000083
-    topic_id: 16642731-2e27-7a87-80db-491f7dd2dc04
-    difficulty: 1
-    stem: "The Dowry Prohibition Act was passed in:"
-    options:
-      - { id: a, text: "1961" }
-      - { id: b, text: "1971" }
-      - { id: c, text: "1986" }
-      - { id: d, text: "2005" }
-    correct: a
-    explanation: "The Dowry Prohibition Act was enacted in 1961 and later amended."
   - id: 5e350000-0013-4000-8000-000000000084
     topic_id: 16642731-2e27-7a87-80db-491f7dd2dc04
     difficulty: 2
@@ -932,17 +888,6 @@ questions:
       - { id: d, text: "18 for both" }
     correct: a
     explanation: "The Act treats a girl under 18 or a boy under 21 as a child for marriage."
-  - id: 5e350000-0013-4000-8000-000000000085
-    topic_id: 16642731-2e27-7a87-80db-491f7dd2dc04
-    difficulty: 2
-    stem: "The Protection of Women from Domestic Violence Act was passed in:"
-    options:
-      - { id: a, text: "1993" }
-      - { id: b, text: "2000" }
-      - { id: c, text: "2013" }
-      - { id: d, text: "2005" }
-    correct: d
-    explanation: "The Act of 2005 provides civil remedies such as protection orders and residence orders."
   - id: 5e350000-0013-4000-8000-000000000086
     topic_id: 16642731-2e27-7a87-80db-491f7dd2dc04
     difficulty: 2
@@ -1911,17 +1856,6 @@ questions:
       - { id: d, text: "1991" }
     correct: c
     explanation: "The gas leak from a pesticide plant occurred on the night of 2-3 December 1984."
-  - id: 5e350000-0013-4000-8000-000000000174
-    topic_id: 1137b5ac-01fc-7bdf-8d79-857a88b7121c
-    difficulty: 2
-    stem: "The Sendai Framework for Disaster Risk Reduction covers the period:"
-    options:
-      - { id: a, text: "1990-2000" }
-      - { id: b, text: "2005-2015" }
-      - { id: c, text: "2010-2020" }
-      - { id: d, text: "2015-2030" }
-    correct: d
-    explanation: "Adopted in 2015, it succeeded the Hyogo Framework (2005-2015)."
   - id: 5e350000-0013-4000-8000-000000000175
     topic_id: 1137b5ac-01fc-7bdf-8d79-857a88b7121c
     difficulty: 2
@@ -2153,17 +2087,6 @@ questions:
       - { id: d, text: "Destroyer" }
     correct: a
     explanation: "Arihant is an indigenous SSBN and a key part of India's sea-based deterrent."
-  - id: 5e350000-0013-4000-8000-000000000196
-    topic_id: a434433a-30f7-7bdb-89d3-c64855977323
-    difficulty: 2
-    stem: "The Tejas is a:"
-    options:
-      - { id: a, text: "Main battle tank" }
-      - { id: b, text: "Light combat aircraft" }
-      - { id: c, text: "Frigate" }
-      - { id: d, text: "Air defence missile" }
-    correct: b
-    explanation: "Tejas is a single-engine light combat aircraft developed by ADA with HAL as the manufacturer."
   - id: 5e350000-0013-4000-8000-000000000197
     topic_id: a434433a-30f7-7bdb-89d3-c64855977323
     difficulty: 2

@@ -173,17 +173,6 @@ questions:
       - { id: d, text: "The Trade Marks Act, 1999" }
     correct: a
     explanation: "The Designs Act, 2000 repealed and replaced the old Designs Act, 1911."
-  - id: 5e330000-0009-4000-8000-000000000016
-    topic_id: 7189986e-1991-7a68-866f-3909c89aac52
-    difficulty: 1
-    stem: "Which of the following is a direct tax?"
-    options:
-      - { id: a, text: "Goods and services tax" }
-      - { id: b, text: "Customs duty" }
-      - { id: c, text: "Income tax" }
-      - { id: d, text: "Excise duty" }
-    correct: c
-    explanation: "Income tax is charged on a person's income and is paid directly by that person, so it is a direct tax."
   - id: 5e330000-0009-4000-8000-000000000017
     topic_id: 7189986e-1991-7a68-866f-3909c89aac52
     difficulty: 2
@@ -228,17 +217,6 @@ questions:
       - { id: d, text: "240 days or more" }
     correct: c
     explanation: "Section 6(1)(a) treats an individual as resident if he stays in India for 182 days or more during the previous year."
-  - id: 5e330000-0009-4000-8000-000000000021
-    topic_id: 7d814bb4-b781-76bb-8e47-fc0d838dc8ae
-    difficulty: 3
-    stem: "A non-resident is taxable in India on income that"
-    options:
-      - { id: a, text: "is received only outside India" }
-      - { id: b, text: "is received or deemed received in India, or accrues or arises or is deemed to do so in India" }
-      - { id: c, text: "arises anywhere in the world" }
-      - { id: d, text: "is earned in any foreign country" }
-    correct: b
-    explanation: "Under Section 5, the total income of a non-resident includes only income received or deemed received in India or accruing or arising, or deemed to do so, in India."
   - id: 5e330000-0009-4000-8000-000000000022
     topic_id: 83404b25-7373-7cbd-8547-b56ed8a12209
     difficulty: 1
@@ -382,17 +360,6 @@ questions:
       - { id: d, text: "capital asset" }
     correct: d
     explanation: "Section 45 charges profits or gains arising from the transfer of a capital asset as capital gains."
-  - id: 5e330000-0009-4000-8000-000000000035
-    topic_id: 7d0053a2-ee62-7c66-8e24-4b71f5e170a4
-    difficulty: 2
-    stem: "A listed equity share is a long-term capital asset if it is held for more than"
-    options:
-      - { id: a, text: "12 months" }
-      - { id: b, text: "24 months" }
-      - { id: c, text: "36 months" }
-      - { id: d, text: "6 months" }
-    correct: a
-    explanation: "Listed securities, including listed equity shares, are long term when held for more than 12 months."
   - id: 5e330000-0009-4000-8000-000000000036
     topic_id: 7d0053a2-ee62-7c66-8e24-4b71f5e170a4
     difficulty: 3
@@ -613,17 +580,6 @@ questions:
       - { id: d, text: "is borne by the government" }
     correct: a
     explanation: "The seller or importer pays an indirect tax to the government but recovers it through the price from the consumer."
-  - id: 5e330000-0009-4000-8000-000000000056
-    topic_id: 6b31d7a9-29ae-75ce-8327-08ed9c570039
-    difficulty: 2
-    stem: "Customs duty is levied on"
-    options:
-      - { id: a, text: "salaries of employees" }
-      - { id: b, text: "agricultural land" }
-      - { id: c, text: "goods imported into or exported from India" }
-      - { id: d, text: "agricultural income" }
-    correct: c
-    explanation: "Customs duty is an indirect tax on goods that cross India's borders, in either direction."
   - id: 5e330000-0009-4000-8000-000000000057
     topic_id: 6b31d7a9-29ae-75ce-8327-08ed9c570039
     difficulty: 3
@@ -679,17 +635,6 @@ questions:
       - { id: d, text: "production of goods" }
     correct: b
     explanation: "GST is charged on the supply of goods or services, which replaced earlier events such as manufacture and sale."
-  - id: 5e330000-0009-4000-8000-000000000062
-    topic_id: fb23d2b9-9630-79b6-81c1-f1af3ece07ca
-    difficulty: 2
-    stem: "IGST is levied on"
-    options:
-      - { id: a, text: "supplies of goods made within one State only" }
-      - { id: b, text: "supplies made by a composition dealer only" }
-      - { id: c, text: "exempt supplies" }
-      - { id: d, text: "inter-State supplies of goods or services" }
-    correct: d
-    explanation: "Integrated GST is charged on supplies moving between States and on imports, while CGST and SGST apply to intra-State supplies."
   - id: 5e330000-0009-4000-8000-000000000063
     topic_id: fb23d2b9-9630-79b6-81c1-f1af3ece07ca
     difficulty: 3
@@ -767,28 +712,6 @@ questions:
       - { id: d, text: "The goods must be exported" }
     correct: b
     explanation: "Section 16(2) requires, among other conditions, a tax invoice or other prescribed document in the claimant's possession."
-  - id: 5e330000-0009-4000-8000-000000000070
-    topic_id: 9caea3a7-6780-7191-8037-30906a49c000
-    difficulty: 1
-    stem: "A GSTIN has how many characters?"
-    options:
-      - { id: a, text: "10" }
-      - { id: b, text: "12" }
-      - { id: c, text: "14" }
-      - { id: d, text: "15" }
-    correct: d
-    explanation: "The Goods and Services Tax Identification Number is a 15-character number, which includes the PAN of the taxpayer."
-  - id: 5e330000-0009-4000-8000-000000000071
-    topic_id: 9caea3a7-6780-7191-8037-30906a49c000
-    difficulty: 2
-    stem: "GSTR-3B is"
-    options:
-      - { id: a, text: "a summary return showing tax liability and input tax credit, filed with payment of tax" }
-      - { id: b, text: "the annual return of a taxpayer" }
-      - { id: c, text: "an application for registration" }
-      - { id: d, text: "a claim form for refund" }
-    correct: a
-    explanation: "GSTR-3B is the monthly or quarterly summary return in which a taxpayer declares liability and ITC and pays the tax."
   - id: 5e330000-0009-4000-8000-000000000072
     topic_id: 9caea3a7-6780-7191-8037-30906a49c000
     difficulty: 3
@@ -965,17 +888,6 @@ questions:
       - { id: d, text: "the goods are pledged with a bank for a loan" }
     correct: a
     explanation: "A consignor sends goods to a consignee who sells them on his behalf, and the goods remain the consignor's property until sold."
-  - id: 5e330000-0009-4000-8000-000000000088
-    topic_id: d4660fb8-e6f3-7832-8ef4-6d5675fc47b9
-    difficulty: 1
-    stem: "The accounting equation is"
-    options:
-      - { id: a, text: "Capital = Assets + Liabilities" }
-      - { id: b, text: "Assets = Liabilities - Capital" }
-      - { id: c, text: "Assets = Liabilities + Capital" }
-      - { id: d, text: "Liabilities = Assets + Capital" }
-    correct: c
-    explanation: "Everything a business owns (assets) is financed either by outsiders (liabilities) or by the owner (capital)."
   - id: 5e330000-0009-4000-8000-000000000089
     topic_id: d4660fb8-e6f3-7832-8ef4-6d5675fc47b9
     difficulty: 2
@@ -1031,17 +943,6 @@ questions:
       - { id: d, text: "Wrong balancing of an account" }
     correct: b
     explanation: "If a transaction is left out entirely, both its debit and credit are missing, so the trial balance still agrees."
-  - id: 5e330000-0009-4000-8000-000000000094
-    topic_id: 2e8eaf37-6885-7400-8904-50e7c9e58f42
-    difficulty: 1
-    stem: "A bank reconciliation statement is prepared to"
-    options:
-      - { id: a, text: "calculate the profit of the business" }
-      - { id: b, text: "prepare the balance sheet" }
-      - { id: c, text: "record depreciation" }
-      - { id: d, text: "reconcile the cash book balance with the pass book balance" }
-    correct: d
-    explanation: "It explains the differences between the bank column of the cash book and the bank's pass book."
   - id: 5e330000-0009-4000-8000-000000000095
     topic_id: 2e8eaf37-6885-7400-8904-50e7c9e58f42
     difficulty: 2
@@ -1130,17 +1031,6 @@ questions:
       - { id: d, text: "Rs 40,000" }
     correct: d
     explanation: "Cost of goods sold = 10,000 + 60,000 - 20,000 = 50,000, so gross profit = 90,000 - 50,000 = Rs 40,000."
-  - id: 5e330000-0009-4000-8000-000000000103
-    topic_id: c8de85c6-fa9a-7ab1-85a7-bfc6efa0ee71
-    difficulty: 1
-    stem: "A limited liability partnership in India is governed by"
-    options:
-      - { id: a, text: "the Limited Liability Partnership Act, 2008" }
-      - { id: b, text: "the Societies Registration Act, 1860" }
-      - { id: c, text: "the Sale of Goods Act, 1930" }
-      - { id: d, text: "the Negotiable Instruments Act, 1881" }
-    correct: a
-    explanation: "LLPs are incorporated and regulated under the Limited Liability Partnership Act, 2008."
   - id: 5e330000-0009-4000-8000-000000000104
     topic_id: c8de85c6-fa9a-7ab1-85a7-bfc6efa0ee71
     difficulty: 2
@@ -1251,17 +1141,6 @@ questions:
       - { id: d, text: "monopolistic competition" }
     correct: b
     explanation: "Monopoly means one seller and no close substitutes, which gives the seller control over price."
-  - id: 5e330000-0009-4000-8000-000000000114
-    topic_id: d3924cb4-4e7e-7cad-80f0-ff90c94b3fc1
-    difficulty: 3
-    stem: "If the market price is above the equilibrium price, there will be"
-    options:
-      - { id: a, text: "excess demand" }
-      - { id: b, text: "a shortage" }
-      - { id: c, text: "no change in the market" }
-      - { id: d, text: "excess supply (a surplus)" }
-    correct: d
-    explanation: "At a price above equilibrium, quantity supplied exceeds quantity demanded, so a surplus builds up and puts downward pressure on price."
   - id: 5e330000-0009-4000-8000-000000000115
     topic_id: 10ca4fb7-3c22-75f7-8a10-e96a2386ba0f
     difficulty: 1

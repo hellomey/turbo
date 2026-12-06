@@ -16,16 +16,6 @@ questions:
     correct: c
     explanation: "Section 13(d) of the Partnership Act allows 6% per annum on an advance beyond the capital a partner has agreed to contribute."
   - topic_id: f314128e-56d9-76ea-8a1a-34ab3caec598
-    difficulty: 3
-    stem: "Under section 52 of the Companies Act, 2013, the securities premium account may be applied for:"
-    options:
-      - { id: a, text: "Paying dividend" }
-      - { id: b, text: "Writing off fixed assets" }
-      - { id: c, text: "Paying directors' remuneration" }
-      - { id: d, text: "Issuing fully paid bonus shares" }
-    correct: d
-    explanation: "Section 52(2) lists permitted uses: bonus shares, preliminary expenses, issue expenses, premium on redemption, and buy-back. Dividend is not one."
-  - topic_id: f314128e-56d9-76ea-8a1a-34ab3caec598
     difficulty: 4
     stem: "The first auditor of a company (other than a government company) is appointed by the Board within how many days of the company's registration?"
     options:

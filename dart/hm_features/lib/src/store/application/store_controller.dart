@@ -365,10 +365,23 @@ class BuyController extends Notifier<String?> {
       return BuyCancelled(e.message);
     } on HmApiException catch (e) {
       return BuyFailed(e.message);
-    } on Object {
+    } on TimeoutException {
       return const BuyFailed(
-        'Something went wrong. If money was taken, it shows in Receipts '
-        'within a few minutes, or it is refunded.',
+        'The payment took too long to confirm. If money was taken, it shows '
+        'in Receipts within a few minutes, or it is refunded.',
+      );
+    } on Object catch (e) {
+      if (!e.runtimeType.toString().contains('Socket') &&
+          !e.runtimeType.toString().contains('ClientException')) {
+        return const BuyFailed(
+          'We could not finish this payment. If money was taken, it shows in '
+          'Receipts within a few minutes, or it is refunded.',
+        );
+      }
+      return const BuyFailed(
+        'You look offline, so we could not confirm the payment. If money was '
+        'taken, it shows in Receipts once you are back online, or it is '
+        'refunded.',
       );
     } finally {
       if (ref.mounted) state = null;

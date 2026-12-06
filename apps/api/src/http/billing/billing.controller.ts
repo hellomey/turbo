@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, Inject, Param, Post, Query, Req, Res } from "@nestjs/common";
+import { Body, Controller, Get, Headers, HttpCode, Inject, Param, PayloadTooLargeException, Post, Query, Req, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, SetPromoBody, UpdateProductBody, VerifyPaymentBody, VerifyPlayPurchaseBody, z } from "@heymey/contracts";
 import type { BillingApi } from "@heymey/domain/modules/billing";
@@ -6,7 +6,14 @@ import type { UsersApi } from "@heymey/domain/modules/users";
 import { DomainError } from "@heymey/domain/shared";
 import { actorOf, type HmRequest, requireAuth } from "../../platform/request-context.js";
 import { parse } from "../../platform/zod.js";
-import { BILLING_API, USERS_API } from "../../platform/tokens.js";
+import { BILLING_API, USERS_API, WEBHOOK_EVENTS } from "../../platform/tokens.js";
+import { normaliseEventId, type PgWebhookEventStore } from "../../platform/webhook-events.js";
+
+/** Razorpay's own header with the id of the event in a delivery. */
+const RAZORPAY_EVENT_ID_HEADER = "x-razorpay-event-id";
+const RAZORPAY_SOURCE = "razorpay";
+/** A real Razorpay event is a few KB. Anything bigger is refused before the signature or the database is touched. */
+export const WEBHOOK_MAX_BODY_BYTES = 64 * 1024;
 
 const OrderId = z.string().min(4).max(64).regex(/^[A-Za-z0-9_]+$/);
 const ProductCode = z.string().regex(/^[a-z0-9_]{2,40}$/);
@@ -20,6 +27,7 @@ export class BillingController {
   constructor(
     @Inject(BILLING_API) private readonly billing: BillingApi,
     @Inject(USERS_API) private readonly users: UsersApi,
+    @Inject(WEBHOOK_EVENTS) private readonly webhookEvents: Pick<PgWebhookEventStore, "seen" | "record">,
   ) {}
 
   @Get("v1/billing/products")
@@ -75,11 +83,27 @@ export class BillingController {
     return this.billing.cancelSubscription(requireAuth(req).userId, parse(z.uuid(), id));
   }
 
+  /**
+   * Razorpay's signed webhook. Three guards before anything is changed: a size cap, the signature (checked by billing),
+   * and replay protection. A delivery whose `x-razorpay-event-id` was already handled is acknowledged with 200 and not
+   * handled again. The id is stored only AFTER the signature checked out and the event was processed: a forged request
+   * cannot use up a real event id, and an event that failed is retried by Razorpay. Two identical deliveries at the very
+   * same moment can both run; the payment and subscription handlers repeat safely, so that is the second line of defence.
+   */
   @Post("v1/webhooks/razorpay")
   @HttpCode(200)
-  webhook(@Req() req: HmRequest & { rawBody?: Buffer }, @Headers(RAZORPAY_SIGNATURE_HEADER) signature: string | undefined) {
+  async webhook(
+    @Req() req: HmRequest & { rawBody?: Buffer },
+    @Headers(RAZORPAY_SIGNATURE_HEADER) signature: string | undefined,
+    @Headers(RAZORPAY_EVENT_ID_HEADER) eventIdHeader?: string,
+  ) {
     if (!signature || !req.rawBody) throw new DomainError("WEBHOOK_UNAUTHORIZED");
-    return this.billing.webhook(req.rawBody.toString("utf8"), signature);
+    if (req.rawBody.length > WEBHOOK_MAX_BODY_BYTES) throw new PayloadTooLargeException();
+    const eventId = normaliseEventId(eventIdHeader);
+    if (eventId && (await this.webhookEvents.seen(RAZORPAY_SOURCE, eventId))) return { ok: true as const };
+    const result = await this.billing.webhook(req.rawBody.toString("utf8"), signature);
+    if (eventId) await this.webhookEvents.record(RAZORPAY_SOURCE, eventId);
+    return result;
   }
 
   @Get("v1/me/subscription")
