@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../feed/application/feed_controller.dart';
 import '../../feed/presentation/feed_screens.dart';
 import '../../profile/application/profile_controller.dart';
+import '../../limits/pro_promo.dart';
 import '../../progress/application/progress_controller.dart';
 import '../../shell/shell_chrome.dart';
 import '../../store/application/cosmetics_controller.dart';
@@ -25,7 +26,11 @@ class HomeTopBar extends ConsumerWidget {
     required this.onOpenSearch,
     required this.onOpenChat,
     this.onOpenAlertSettings,
+    this.onOpenPro,
   });
+
+  /// Opens the Pro screen from the quiet "Pro" chip. The chip shows for free adult learners only; null hides it.
+  final VoidCallback? onOpenPro;
 
   final VoidCallback onOpenSheet;
   final VoidCallback onOpenSearch;
@@ -63,6 +68,7 @@ class HomeTopBar extends ConsumerWidget {
               ),
             ),
           ),
+          if (onOpenPro != null) ProTopBarChip(onOpen: onOpenPro!),
           const SizedBox(width: HmSpace.md),
           Expanded(
             child: Semantics(
@@ -177,6 +183,7 @@ class ProfileSideSheet extends ConsumerWidget {
     final progress = ref.watch(myProgressProvider).value;
     final week = ref.watch(weekFocusProvider).value;
     final isPro = ref.watch(isProProvider);
+    final showFreePro = ref.watch(proPromoAllowedProvider);
     final p = context.hm;
     final text = Theme.of(context).textTheme;
     final name = (me?.nickname?.trim().isNotEmpty ?? false)
@@ -288,6 +295,19 @@ class ProfileSideSheet extends ConsumerWidget {
                   ),
                 ),
               ),
+            if (links.onSubscription != null && (isPro || showFreePro))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  HmSpace.lg,
+                  HmSpace.md,
+                  HmSpace.lg,
+                  0,
+                ),
+                child: _SheetProCard(
+                  isPro: isPro,
+                  onTap: () => go(links.onSubscription),
+                ),
+              ),
             const Divider(height: HmSpace.xl),
             link(Icons.bar_chart_rounded, 'My study stats', links.onStats),
             link(Icons.event_note_rounded, 'My plan', links.onPlan),
@@ -316,12 +336,6 @@ class ProfileSideSheet extends ConsumerWidget {
               links.onTrophies,
             ),
             link(Icons.bookmark_border_rounded, 'Saved posts', links.onSaved),
-            link(
-              Icons.workspace_premium_outlined,
-              isPro ? 'My Pro plan' : 'Get HeyMey Pro',
-              links.onSubscription,
-              key: const Key('sheet-pro'),
-            ),
             link(Icons.receipt_long_outlined, 'Receipts', links.onReceipts),
             const Divider(),
             link(
@@ -338,6 +352,71 @@ class ProfileSideSheet extends ConsumerWidget {
             link(Icons.logout_rounded, 'Log out', links.onLogout),
             const SizedBox(height: HmSpace.lg),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The compact Pro card under the learner's name. Free: one honest line and "See Pro". Pro: "Your Pro plan".
+class _SheetProCard extends StatelessWidget {
+  const _SheetProCard({required this.isPro, required this.onTap});
+
+  final bool isPro;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.hm;
+    final text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: isPro
+          ? ProPromoCopy.yourPlan
+          : 'HeyMey Pro. ${ProPromoCopy.sideLine}',
+      excludeSemantics: true,
+      child: InkWell(
+        key: const Key('sheet-pro'),
+        borderRadius: BorderRadius.circular(HmRadius.md),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.all(HmSpace.md),
+          decoration: BoxDecoration(
+            color: p.surface2,
+            borderRadius: BorderRadius.circular(HmRadius.md),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.workspace_premium_outlined, color: p.primaryText),
+              const SizedBox(width: HmSpace.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isPro ? ProPromoCopy.yourPlan : ProPromoCopy.title,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      isPro ? ProPromoCopy.yourPlanLine : ProPromoCopy.sideLine,
+                      style: text.bodySmall?.copyWith(color: p.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: HmSpace.sm),
+              Text(
+                isPro ? 'Open' : ProPromoCopy.seePro,
+                style: text.labelLarge?.copyWith(
+                  color: p.primaryText,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
