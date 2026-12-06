@@ -51,7 +51,7 @@ jobs:
           stamp=$(date -u +%Y%m%dT%H%M%SZ)
           echo "STAMP=$stamp" >> "$GITHUB_ENV"
           pg_dump --version
-          pg_dump "$PRIMARY_DIRECT_URL" --schema=public --no-owner -Fc -Z 9 -f "heymey-$stamp.dump"
+          pg_dump "$PRIMARY_DIRECT_URL" --schema=public --no-owner --no-privileges -Fc -Z 9 -f "heymey-$stamp.dump"
           bytes=$(stat -c %s "heymey-$stamp.dump")
           echo "Compressed dump: $((bytes / 1024 / 1024)) MB"
           db_bytes=$(psql "$PRIMARY_DIRECT_URL" -Atc "select pg_database_size(current_database())")
@@ -65,8 +65,8 @@ jobs:
           set -euo pipefail
           psql "$BACKUP_DIRECT_URL" -v ON_ERROR_STOP=1 -qc "drop schema if exists public cascade; create schema public;"
           # Newer pg_dump versions put CREATE SCHEMA public in the dump; we create it above, so leave that entry out.
-          pg_restore -l "heymey-$STAMP.dump" | grep -v -E "[0-9]+ SCHEMA - public " > restore.list || true
-          pg_restore --no-owner --exit-on-error -L restore.list -d "$BACKUP_DIRECT_URL" "heymey-$STAMP.dump"
+          pg_restore -l "heymey-$STAMP.dump" | grep -v -E "[0-9]+ SCHEMA - public | DEFAULT ACL " > restore.list || true
+          pg_restore --no-owner --no-privileges --exit-on-error -L restore.list -d "$BACKUP_DIRECT_URL" "heymey-$STAMP.dump"
           psql "$BACKUP_DIRECT_URL" -Atc "select count(*) || ' tables restored' from information_schema.tables where table_schema = 'public'"
 
       - name: Upload artifact (7 days)

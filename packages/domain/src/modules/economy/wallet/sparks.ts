@@ -8,6 +8,11 @@ import { DomainError } from "../../../shared/errors.js";
 export interface SparksStore {
   /** Append-only. False if this idempotency key was already used (a repeated webhook). */
   append(a: { userId: string; delta: number; source: "purchase" | "spend" | "reversal"; reference: string; key: string }): Promise<boolean>;
+  /**
+   * Atomic spend: in one step, false if the key was already used, else throw NOT_ENOUGH_SPARKS when the balance is below
+   * `amount`, else append the debit. Two parallel spends can never both pass the balance check.
+   */
+  spend(a: { userId: string; amount: number; reference: string; key: string }): Promise<boolean>;
   balance(userId: string): Promise<number>;
   /** True when a spend row exists for the user at or after `since`. */
   spentSince(userId: string, since: Date): Promise<boolean>;
@@ -43,8 +48,7 @@ export function createSparksWallet(store: SparksStore): SparksWallet {
     },
     async spend(userId, amount, itemId, key) {
       positive(amount);
-      if ((await store.balance(userId)) < amount) throw new DomainError("NOT_ENOUGH_SPARKS");
-      return store.append({ userId, delta: -amount, source: "spend", reference: itemId, key: `spend:${key}` });
+      return store.spend({ userId, amount, reference: itemId, key: `spend:${key}` });
     },
     async refundSpend(userId, amount, itemId, key) {
       positive(amount);
