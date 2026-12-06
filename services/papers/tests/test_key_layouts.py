@@ -179,4 +179,4 @@ def test_scanned_key_with_noisy_numbers_and_series_headers():
 
     kp = parse_key_detail(block("A", 0) + "\n" + block("B", 1))
     assert kp.answers >= 150 and len(kp.sections) == 2
-    assert kp.series == ["PG-A", "PG-B"]
+    assert kp.series == ["A", "B"]
