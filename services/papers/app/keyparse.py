@@ -25,7 +25,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 # Bump when the reading or pairing rules change: the `rekey` job then re-opens every stuck key and paper once more.
-PARSER_VERSION = "2"
+PARSER_VERSION = "3"
 MIN_ANSWERS = 5
 MAX_NUMBER = 400
 LETTERS = "ABCDE"
@@ -38,6 +38,9 @@ _SPECIAL = {
 }
 _MULTI = re.compile(r"^[A-Ea-e]([/,&+][A-Ea-e])+$")
 _SERIES_HEAD = re.compile(r"^\W*(?:test\s+)?(?:booklet\s+)?(series|set|code|version|booklet)\s*[:\-–]?\s*([A-D])\b", re.I)
+# Headers that end in the series ("SUBJECT : LIBRARY SCIENCE (071) PG -- A SERIES", "VERSION KEY - A"). Capitals only, so prose
+# such as "a series of" is never a header.
+_SERIES_TAIL = re.compile(r"\b([A-D])\s+SERIES\b|\bVERSION\s+KEY\s*[-:–]?\s*([A-D])\b|\bVERSION\s*[-:–]\s*([A-D])\b")
 _SECTION_HEAD = re.compile(r"^\W*(part|section|paper|subject)\s*[-:–]?\s*([IVX]+|\d+|[A-D])\b", re.I)
 _SERIES_COLS_LABELS = {"q", "qn", "qno", "no", "sl", "slno", "s", "question", "ques", "series", "set", "code", "version", "booklet", "answer", "answers", "ans", "key"}
 
@@ -77,8 +80,28 @@ def _clean(line: str) -> str:
     return s
 
 
+# Marks a scanned key leaves after an answer: tick strokes and specks read as punctuation ("D /", "B,-", "A..,,"). Never "*",
+# which can mean a cancelled or footnoted entry.
+_NOISE = frozenset("/\\,.~'\"`´‘’“”^_-·•¬!<>")
+
+
+# On a ticked scan the tick stroke often merges with the answer and is read as one extra letter that is not an option
+# ("DZ", "BY", "AS", "CK"). The answer is the first letter; the stray one is dropped. A second option letter ("BA") is
+# never treated this way: two option letters cannot be told apart from a real "B" with an "A" next to it.
+_TICK_LETTERS = frozenset("ZYSKVHJGFXWUTILNRPMQO")
+
+
 def _tokens(line: str) -> list[str]:
-    return [t for t in _clean(line).split() if t]
+    out: list[str] = []
+    for t in _clean(line).split():
+        if out and _is_letter(out[-1]) and all(c in _NOISE for c in t):
+            continue  # a tick mark after an answer letter
+        if len(t) >= 2 and t[0].upper() in LETTERS and all(c in _NOISE for c in t[1:]):
+            t = t[0]  # "D/" or "B..-": the letter, then specks
+        if len(t) == 2 and t[0].upper() in "ABCD" and t[1].upper() in _TICK_LETTERS:
+            t = t[0]  # an answer with a tick read as a letter
+        out.append(t)
+    return out
 
 
 def _is_num(t: str) -> bool:
@@ -117,6 +140,8 @@ def _units(toks: list[str], digit_ok: bool) -> list[tuple[int, str | None]] | No
             return None
         t = toks[i]
         if _is_letter(t):
+            if digit_ok:  # a key read as digits has no letters: a stray letter is a glyph we cannot trust, so the line is dropped
+                return None
             out.append((num, t.upper()))
         elif _is_special(t):
             out.append((num, None))
@@ -162,6 +187,26 @@ def _regular(nums: list[int]) -> bool:
         return True
     step = nums[1] - nums[0]
     return step >= 1 and all(b - a == step for a, b in zip(nums, nums[1:]))
+
+
+def _column_runs(lines: list[str]) -> set[int]:
+    """Indexes of lines that are rows of a multi-column key whose columns start at different numbers ("1 2 51 3 76 4"):
+    the numbers rise along the line and every number is exactly one more than the same column of the neighbouring entry
+    line. Such a line is as regular as a constant step, so digit answers on it can be trusted."""
+    entries: list[tuple[int, list[int]]] = []
+    for i, raw in enumerate(lines):
+        units = _units(_strip_labels(_tokens(raw)), True)
+        if units and len(units) >= 2:
+            nums = [n for n, _ in units]
+            if all(b > a for a, b in zip(nums, nums[1:])):
+                entries.append((i, nums))
+    def step(a: list[int], b: list[int]) -> bool:
+        return len(a) == len(b) and all(y - x == 1 for x, y in zip(a, b))
+    ok: set[int] = set()
+    for k, (i, nums) in enumerate(entries):
+        if (k > 0 and step(entries[k - 1][1], nums)) or (k + 1 < len(entries) and step(nums, entries[k + 1][1])):
+            ok.add(i)
+    return ok
 
 
 def _consecutive(toks: list[str]) -> list[int] | None:
@@ -240,7 +285,8 @@ def _parse(lines: list[str], digit_ok: bool) -> tuple[_Builder, list[tuple[str, 
     series_cols: list[str] = []
     cols: dict[str, dict[int, str]] = {}
     col_blocked: set[tuple[str, int]] = set()
-    for raw in lines:
+    column_rows = _column_runs(lines) if digit_ok else set()
+    for li, raw in enumerate(lines):
         raw = raw.strip()
         if not raw:
             continue
@@ -252,9 +298,14 @@ def _parse(lines: list[str], digit_ok: bool) -> tuple[_Builder, list[tuple[str, 
             continue
         m = _SERIES_HEAD.match(raw) or _SECTION_HEAD.match(raw)
         toks = _strip_labels(_tokens(raw))
-        if m and _units(toks, digit_ok) is None and not _consecutive(toks):
-            kind, label = m.group(1).lower(), m.group(2).upper()
-            b.header(label if kind in ("series", "set", "code", "version", "booklet") and len(label) == 1 else None)
+        tail = None if m else _SERIES_TAIL.search(raw)
+        if (m or tail) and _units(toks, digit_ok) is None and not _consecutive(toks):
+            if m:
+                kind, label = m.group(1).lower(), m.group(2).upper()
+                b.header(label if kind in ("series", "set", "code", "version", "booklet") and len(label) == 1 else None)
+            else:
+                assert tail is not None
+                b.header(next(g for g in tail.groups() if g))
             series_cols, grid_numbers = [], None
             continue
         if not toks:
@@ -296,7 +347,7 @@ def _parse(lines: list[str], digit_ok: bool) -> tuple[_Builder, list[tuple[str, 
             units = _lenient_units(toks)
             if units is None:
                 continue
-        elif digit_ok and any(a is not None for _, a in units) and not _regular([n for n, _ in units]):
+        elif digit_ok and any(a is not None for _, a in units) and not _regular([n for n, _ in units]) and li not in column_rows:
             continue
         for num, ans in units:
             b.add(num, ans)
@@ -367,7 +418,21 @@ def parse_key_readings(texts: list[str]) -> KeyParse:
     best = ok[0]
     for other in ok[1:]:
         shared = diff = 0
-        for sa, sb in zip(best.sections, other.sections):
+        if len(best.sections) == len(other.sections):
+            pairs = list(zip(best.sections, other.sections))
+        else:
+            # A reading that covers only some pages (OCR of the scanned pages next to a text layer) has fewer sections, so
+            # each of its sections is compared with the section of the fuller reading it agrees with best.
+            pairs = []
+            for sb in other.sections:
+                scored = []
+                for sa in best.sections:
+                    sh = [n for n in sb if n in sa]
+                    if sh:
+                        scored.append((sum(1 for n in sh if sa[n] != sb[n]) / len(sh), len(sh), sa))
+                if scored:
+                    pairs.append((min(scored, key=lambda t: (t[0], -t[1]))[2], sb))
+        for sa, sb in pairs:
             for n, a in sa.items():
                 if n in sb:
                     shared += 1
