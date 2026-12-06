@@ -110,7 +110,7 @@ export const billingRoutes: HmRoute[] = [
     // keyed by the order id, so a repeated event changes nothing.
     auth: "public", idempotent: false,
     rateLimit: [{ scope: "ip", limit: 600, windowSeconds: 600 }],
-    summary: "Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.",
+    summary: "Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.",
     request: { headers: z.object({ "x-razorpay-signature": z.string().min(16) }), body: json(z.object({}).passthrough()) },
     responses: { 200: { description: "Received", ...json(RazorpayWebhookAck) }, 401: err("Bad signature") },
   },

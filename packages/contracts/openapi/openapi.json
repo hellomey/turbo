@@ -45552,7 +45552,7 @@
           "webhooks"
         ],
         "operationId": "razorpayWebhook",
-        "summary": "Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.",
+        "summary": "Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.",
         "x-heymey-auth": "public",
         "x-heymey-idempotent": false,
         "x-heymey-rate-limit": [

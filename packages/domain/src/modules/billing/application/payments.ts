@@ -580,6 +580,7 @@ interface RazorpayEvent {
   event?: string;
   payload?: {
     payment?: { entity?: { id?: string; order_id?: string; subscription_id?: string; status?: string; amount?: number; currency?: string; method?: string; amount_refunded?: number } };
+    dispute?: { entity?: { id?: string; payment_id?: string; amount?: number; reason_code?: string; status?: string } };
     refund?: { entity?: { id?: string; payment_id?: string; amount?: number; notes?: Record<string, string> | unknown[] } };
     subscription?: { entity?: { id?: string; status?: string; current_end?: number; charge_at?: number } };
   };
@@ -635,6 +636,15 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
     await grant(d, row, payment.id, { via: "webhook", event: e.event, paymentId: payment.id }, payment.method ?? null);
   } else if (e.event === "payment.failed" && row.status === "pending") {
     await d.store.markFailed(key, { event: e.event, paymentId: payment?.id ?? null });
+  } else if (e.event === "payment.dispute.created" || e.event === "payment.dispute.lost" || e.event === "payment.dispute.won") {
+    const dispute = e.payload?.dispute?.entity;
+    const disputedPayment = dispute?.payment_id ?? payment?.id ?? null;
+    const outcome = e.event.slice("payment.dispute.".length);
+    const base = { disputeId: dispute?.id ?? null, paymentId: disputedPayment, amountPaise: dispute?.amount ?? null, reason: dispute?.reason_code ?? null };
+    await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: `billing.dispute_${outcome}`, target: `order:${key}`, after: base });
+    if (outcome === "created") console.warn(`razorpay dispute opened order=${key} dispute=${base.disputeId ?? "?"} reason=${base.reason ?? "?"}`);
+    // A lost chargeback takes the money for good: same as a full refund, Pro and Sparks from it go. A dispute on a duplicate charge is audit only.
+    else if (outcome === "lost" && (!row.paymentId || !disputedPayment || row.paymentId === disputedPayment)) await applyRefund(d, row, { keepAccess: false });
   } else if ((e.event === "refund.processed" || e.event === "refund.created") && !duplicate) {
     const refund = e.payload?.refund?.entity;
     const refundedSoFar = payment?.amount_refunded ?? refund?.amount;
@@ -656,7 +666,16 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
  */
 export async function applyRefund(d: BillingDeps, row: PurchaseRow, o: { keepAccess: boolean }): Promise<boolean> {
   const key = row.orderId;
-  if (!(await d.store.markRefunded(key, d.clock.now(), { keepAccess: o.keepAccess }))) return false;
+  const fresh = await d.store.markRefunded(key, d.clock.now(), { keepAccess: o.keepAccess });
+  // Already refunded: a run that stopped after the status change may have skipped the reversal. Redo it (both steps are
+  // idempotent: the Sparks ledger key is the order, revoking twice changes nothing); no second receipt or audit row.
+  if (!fresh) {
+    if ((await d.store.byOrderId(key))?.status !== "refunded" || row.productId === SEAT_PLAN_PRODUCT) return false;
+    const product = await productOf(d, row.productId);
+    if (product?.kind === "sparks") await d.sparks.reversePurchase(row.userId, product.sparks ?? 0, key);
+    else if (!o.keepAccess) await d.store.revokeBySource(key, d.clock.now());
+    return false;
+  }
   let title: string;
   if (row.productId === SEAT_PLAN_PRODUCT) {
     // The institute's plan ends and its learners' seat Pro goes with it.
