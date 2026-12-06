@@ -60,6 +60,10 @@ class KeyParse:
         return self.answers >= MIN_ANSWERS and "key_reason:conflicts" not in self.flags and "key_reason:low_coverage" not in self.flags
 
 
+# scanned keys: "PG -- A SERIES", "UG / - - C SERIE S /", "A S E R I E S"
+_SERIES_NOISY = re.compile(r"(?:\b(PG|UG)\b[^A-Za-z]*)?\b([A-D])\s*S\s*E\s*R\s*I\s*E\s*S\b", re.I)
+
+
 def _clean(line: str) -> str:
     s = unicodedata.normalize("NFKC", line)
     s = "".join(ch for ch in s if unicodedata.category(ch) not in ("Cf", "Cc") or ch in "\t")
@@ -122,6 +126,35 @@ def _units(toks: list[str], digit_ok: bool) -> list[tuple[int, str | None]] | No
             return None
         i += 1
     return out or None
+
+
+_JUNK = re.compile(r"^[^A-Za-z0-9]+$|^[Il]$")
+
+
+def _lenient_units(toks: list[str]) -> list[tuple[int, str | None]] | None:
+    """Second pass for scanned keys: skip stray marks, join split numbers ("1 4" -> 14), drop unreadable entries."""
+    toks = [t for t in toks if not _JUNK.match(t) and t.lower() not in _ANS_LABELS]
+    out: list[tuple[int, str | None]] = []
+    i, n = 0, len(toks)
+    while i < n:
+        if not toks[i].isdigit():
+            i += 1
+            continue
+        num_s = toks[i]
+        i += 1
+        while i < n and toks[i].isdigit() and len(num_s) < 3 and (len(num_s) == 1 or len(toks[i]) <= 2):
+            nxt = toks[i + 1] if i + 1 < n else ""
+            if not (_is_letter(nxt) or _is_special(nxt)):
+                break
+            num_s += toks[i]
+            i += 1
+        if i < n and (_is_letter(toks[i]) or _is_special(toks[i])) and _is_num(num_s):
+            out.append((int(num_s), toks[i].upper() if _is_letter(toks[i]) else None))
+            i += 1
+    nums = [n for n, _ in out]
+    if len(out) < 2 or nums != sorted(nums):
+        return None
+    return out
 
 
 def _regular(nums: list[int]) -> bool:
@@ -211,6 +244,12 @@ def _parse(lines: list[str], digit_ok: bool) -> tuple[_Builder, list[tuple[str, 
         raw = raw.strip()
         if not raw:
             continue
+        noisy = _SERIES_NOISY.search(raw)
+        if noisy and not re.match(r"^\s*\d", raw):
+            grp = (noisy.group(1) or "").upper()
+            b.header(f"{grp}-{noisy.group(2).upper()}" if grp else noisy.group(2).upper())
+            series_cols, grid_numbers = [], None
+            continue
         m = _SERIES_HEAD.match(raw) or _SECTION_HEAD.match(raw)
         toks = _strip_labels(_tokens(raw))
         if m and _units(toks, digit_ok) is None and not _consecutive(toks):
@@ -254,8 +293,10 @@ def _parse(lines: list[str], digit_ok: bool) -> tuple[_Builder, list[tuple[str, 
             continue
         units = _units(toks, digit_ok)
         if units is None:
-            continue
-        if digit_ok and any(a is not None for _, a in units) and not _regular([n for n, _ in units]):
+            units = _lenient_units(toks)
+            if units is None:
+                continue
+        elif digit_ok and any(a is not None for _, a in units) and not _regular([n for n, _ in units]):
             continue
         for num, ans in units:
             b.add(num, ans)
@@ -277,7 +318,7 @@ def _finish(kp: KeyParse, digit_ok: bool) -> KeyParse:
     if kp.cancelled:
         kp.flags.append("key_has_cancelled")
     if kp.series:
-        kp.flags.append("key_series:" + "".join(kp.series))
+        kp.flags.append("key_series:" + ",".join(kp.series))
     if kp.conflicts > max(2, kp.answers // 10):
         kp.flags.append("key_reason:conflicts")
     cov = _coverage(kp.sections)
