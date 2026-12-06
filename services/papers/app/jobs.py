@@ -579,9 +579,11 @@ def run_map(env: Env, job: Job) -> None:
     if key_file is not None:
         sections = env.store.key(str(key_file["id"]))
         series = next((x.split(":", 1)[1] for x in (key_file["flags"] or []) if x.startswith("key_series:")), "")
+        series = [x for x in series.split(",") if x] if "," in series else list(series)
         mine = pairing.signature(f)["series"]
-        if series and len(series) == len(sections) and mine and mine.upper() in series:
-            sections = [sections[series.index(mine.upper())]]  # the paper's own series: nothing to guess
+        own = [i for i, lab in enumerate(series) if mine and (lab == mine.upper() or lab.endswith("-" + mine.upper()))] if len(series) == len(sections) else []
+        if len(own) == 1:
+            sections = [sections[own[0]]]  # the paper's own series: nothing to guess
         elif series and len(series) == len(sections):
             unresolved_series = True  # a key with several series and a paper that does not say which one it is
         paper_sections = {m["section"] for m in metas}
