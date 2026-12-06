@@ -378,10 +378,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen>
                 ? OutlinedButton(
                     key: Key('search-group-requested-${g.id}'),
                     onPressed: null,
-                    child: const Semantics(
+                    child: Semantics(
                       label: 'Join request sent, waiting for approval',
                       excludeSemantics: true,
-                      child: Text('Requested'),
+                      child: const Text('Requested'),
                     ),
                   )
                 : FilledButton(
