@@ -52,7 +52,7 @@ describe("job exam-alert-fanout", () => {
 });
 
 describe("job deletion-sweep", () => {
-  function setup(batches: { id: string; email: string | null }[][], opts: { outOfTimeAfter?: number } = {}) {
+  function setup(batches: { id: string; email: string | null }[][], opts: { outOfTimeAfter?: number; feedFails?: string } = {}) {
     const log: string[] = [];
     let call = 0;
     let checks = 0;
@@ -61,14 +61,30 @@ describe("job deletion-sweep", () => {
         scheduleInactiveGuestErasure: async () => 2,
         eraseDueAccounts: async (hooks: { beforeErase(u: { id: string; email: string | null }): Promise<void> }) => {
           const batch = batches[call++] ?? [];
-          for (const u of batch) await hooks.beforeErase(u);
-          return batch.map((u) => u.id);
+          const erased: string[] = [];
+          // Like the users module: a failed clean-up leaves the account due (not erased) and the batch carries on.
+          for (const u of batch) {
+            try {
+              await hooks.beforeErase(u);
+            } catch {
+              log.push(`kept:${u.id}`);
+              continue;
+            }
+            erased.push(u.id);
+          }
+          return erased;
         },
       },
       sessions: { revokeAllForUser: async (id: string, reason: string, actor: { role: string }) => (log.push(`revoke:${id}:${reason}:${actor.role}`), 1) },
       otps: { purgeOtpCodesFor: async (email: string) => (log.push(`otp:${email}`), 3) },
       notifications: { forgetUser: async (id: string) => (log.push(`push:${id}`), 1) },
-      feed: { forgetUser: async (id: string) => (log.push(`photos:${id}`), { imagesRemoved: id === "u1" ? 2 : 0 }) },
+      feed: {
+        forgetUser: async (id: string) => {
+          if (id === opts.feedFails) throw new Error("storage unavailable");
+          return (log.push(`photos:${id}`), { imagesRemoved: id === "u1" ? 2 : 0 });
+        },
+      },
+      credentials: { purgeCredentialsFor: async (id: string) => (log.push(`credentials:${id}`), id === "u1" ? 2 : 0) },
       institutions: { eraseLearner: async (id: string) => void log.push(`seat:${id}`) },
       billing: { cancelAllSubscriptions: async (id: string) => (log.push(`mandates:${id}`), id === "u1" ? 1 : 0) },
       engagement: { forgetUser: async (id: string) => (log.push(`engagement:${id}`), 3) },
@@ -80,9 +96,22 @@ describe("job deletion-sweep", () => {
   it("schedules idle guests, erases due accounts, and leaves no OTP rows, sessions or push tokens", async () => {
     const s = setup([[{ id: "u1", email: "a@example.test" }, { id: "g1", email: null }]]);
     const r = await deletionSweep(s.deps);
-    expect(r).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 2, otpRowsPurged: 3, sessionsRevoked: 2, pushTokensRemoved: 2, mandatesCancelled: 1, imagesRemoved: 2, engagementRows: 6 } });
-    // Before an account goes, its institute seat (and shared progress) ends and every UPI Autopay mandate is stopped.
-    expect(s.log).toEqual(["otp:a@example.test", "seat:u1", "mandates:u1", "seat:g1", "mandates:g1", "revoke:u1:deleted:SYSTEM", "push:u1", "photos:u1", "engagement:u1", "revoke:g1:deleted:SYSTEM", "push:g1", "photos:g1", "engagement:g1"]);
+    expect(r).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 2, otpRowsPurged: 3, sessionsRevoked: 2, pushTokensRemoved: 2, mandatesCancelled: 1, imagesRemoved: 2, engagementRows: 6, credentialsRemoved: 2 } });
+    // Everything goes BEFORE the account is marked erased, so a failure is retried: seat and shared progress end, every
+    // UPI Autopay mandate is stopped, sessions, push tokens, photos, chats and sign-in credentials are removed.
+    expect(s.log).toEqual([
+      "otp:a@example.test", "seat:u1", "mandates:u1", "revoke:u1:deleted:SYSTEM", "push:u1", "photos:u1", "engagement:u1", "credentials:u1",
+      "seat:g1", "mandates:g1", "revoke:g1:deleted:SYSTEM", "push:g1", "photos:g1", "engagement:g1", "credentials:g1",
+    ]);
+  });
+
+  it("a clean-up that fails keeps that account due for the next run and does not erase it", async () => {
+    const s = setup([[{ id: "u1", email: "a@example.test" }, { id: "g1", email: null }]], { feedFails: "u1" });
+    const r = await deletionSweep(s.deps);
+    expect(r).toMatchObject({ done: true, counts: { erased: 1 } });
+    expect(s.log).toContain("kept:u1");
+    expect(s.log).not.toContain("credentials:u1"); // credentials go last, after every step that can fail
+    expect(s.log).toContain("credentials:g1");
   });
 
   it("keeps going while batches are full, and stops at the time budget", async () => {
@@ -94,6 +123,6 @@ describe("job deletion-sweep", () => {
   });
 
   it("an empty day is a clean no-op", async () => {
-    expect(await deletionSweep(setup([]).deps)).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, engagementRows: 0 } });
+    expect(await deletionSweep(setup([]).deps)).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, engagementRows: 0, credentialsRemoved: 0 } });
   });
 });

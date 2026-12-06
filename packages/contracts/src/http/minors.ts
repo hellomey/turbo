@@ -54,8 +54,13 @@ export const MINOR_BLOCKED_OPERATIONS = {
   setChatPrivacy: "no_public_profile",
   getChatPresence: "no_public_profile",
   shareToChat: "feed_write",
+  // The Expo result is posted to the public feed.
+  shareExpoResult: "feed_write",
   // Nearby discovery and public groups.
   discoverSquads: "no_discovery",
+  // Searching groups by name is discovery too, and a join request to a private group by id skips the invite-only rule.
+  searchSquads: "no_discovery",
+  requestJoinSquad: "group_invite_only",
   createSquad: "no_group_creation",
   // Money: a guardian pays, never the minor.
   createOrder: "no_payments",

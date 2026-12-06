@@ -266,6 +266,9 @@ export function createPrismaAuthRepositories(prisma: PrismaClient): AuthReposito
         const r = await prisma.passwordCredential.createMany({ data: [{ userId, hash, createdAt: at, updatedAt: at }], skipDuplicates: true });
         return r.count === 1;
       },
+      async remove(userId) {
+        return (await prisma.passwordCredential.deleteMany({ where: { userId } })).count > 0;
+      },
     },
     passkeys: {
       async find(id) {
@@ -286,6 +289,9 @@ export function createPrismaAuthRepositories(prisma: PrismaClient): AuthReposito
       },
       async remove(id, userId) {
         return (await prisma.passkey.deleteMany({ where: { id, userId } })).count > 0;
+      },
+      async removeAllForUser(userId) {
+        return (await prisma.passkey.deleteMany({ where: { userId } })).count;
       },
     },
     ceremonies: {

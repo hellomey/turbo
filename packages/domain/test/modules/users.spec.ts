@@ -193,6 +193,42 @@ describe("users: erasure safety (SEC-M3)", () => {
   });
 });
 
+describe("users: erasure is retried when a clean-up step fails (Kaaval sweep)", () => {
+  it("a beforeErase failure leaves that account due (retried next run) and does not stop the others", async () => {
+    const h = identityHarness();
+    const a = await newUser(h, "a@example.com");
+    const b = await newUser(h, "b@example.com");
+    await h.users.requestDeletion(a.id, ACTOR);
+    await h.users.requestDeletion(b.id, ACTOR);
+    h.clock.advanceDays(8);
+    let failA = true;
+    const hooks = { beforeErase: async (u: { id: string }) => { if (u.id === a.id && failA) throw new Error("storage unavailable for a@example.com"); } };
+    expect(await h.users.eraseDueAccounts(hooks)).toEqual([b.id]);
+    expect((await h.users.getById(a.id))!).toMatchObject({ email: "a@example.com", deletedAt: null });
+    const failed = h.auditRows.filter((x) => x.action === "users.erase_failed");
+    expect(failed.map((x) => x.target)).toEqual([`user:${a.id}`]);
+    expect(JSON.stringify(h.auditRows)).not.toContain("a@example.com");
+    failA = false;
+    expect(await h.users.eraseDueAccounts(hooks)).toEqual([a.id]);
+  });
+
+  it("an account whose deletion was cancelled after the list was read is not touched, not even by beforeErase", async () => {
+    const h = identityHarness();
+    const a = await newUser(h, "a@example.com");
+    await h.users.requestDeletion(a.id, ACTOR);
+    h.clock.advanceDays(8);
+    const original = h.userRepo.dueForErasure.bind(h.userRepo);
+    h.userRepo.dueForErasure = async (cutoff: Date, batch: number) => {
+      const ids = await original(cutoff, batch);
+      await h.users.cancelDeletion(a.id); // signs in right after the list was read
+      return ids;
+    };
+    const seen: string[] = [];
+    expect(await h.users.eraseDueAccounts({ beforeErase: async (u) => void seen.push(u.id) })).toEqual([]);
+    expect(seen).toEqual([]);
+  });
+});
+
 describe("users: avatar key", () => {
   it("stores an avatar only when the catalogue allows it for that learner", async () => {
     const { updateMe } = await import("../../src/modules/users/application/users-service.js");

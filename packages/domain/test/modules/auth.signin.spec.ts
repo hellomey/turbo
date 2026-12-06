@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { createOtpMaintenance } from "../../src/modules/auth/index.js";
 import { ACTOR, identityHarness } from "./auth.fakes.js";
 
 // r24 sign-in: the email code only verifies a new email; after that, email + password, passkeys or Google.
@@ -305,5 +306,27 @@ describe("auth: Continue with Google", () => {
   it("says which sign-in options are configured", () => {
     const h = identityHarness();
     expect(h.auth.signInMethods()).toEqual({ password: true, google: true, passkey: true, emailCodes: true });
+  });
+});
+
+// Kaaval sweep (DPDP erasure): sign-in credentials of an erased account are deleted, not just made unusable.
+describe("auth: erasing sign-in credentials", () => {
+  it("purgeCredentialsFor removes the password, the passkeys and the authenticator of that person only", async () => {
+    const h = identityHarness();
+    const a = await signUpWithPassword(h, "a@example.com");
+    const b = await signUpWithPassword(h, "b@example.com");
+    for (const [who, id] of [[a, "cred-a"], [b, "cred-b"]] as const) {
+      const { ceremonyId, options } = (await h.auth.passkeyRegisterOptions(who.userId)) as { ceremonyId: string; options: { challenge: string } };
+      await h.auth.passkeyRegister(who.userId, ceremonyId, { id, challenge: options.challenge, counter: 0 }, ACTOR);
+    }
+    await h.mem.repos.twoFactors.savePending(a.userId, "v2.sealed", h.clock.now(), new Date(0));
+    const m = createOtpMaintenance({ repositories: h.mem.repos });
+    expect(await m.purgeCredentialsFor(a.userId)).toBe(3);
+    expect(await h.mem.repos.passwords.find(a.userId)).toBeNull();
+    expect(await h.mem.repos.passkeys.listForUser(a.userId)).toEqual([]);
+    expect(await h.mem.repos.twoFactors.find(a.userId)).toBeNull();
+    expect(await h.mem.repos.passwords.find(b.userId)).not.toBeNull();
+    expect(await h.mem.repos.passkeys.listForUser(b.userId)).toHaveLength(1);
+    expect(await m.purgeCredentialsFor(a.userId)).toBe(0); // repeating is safe
   });
 });

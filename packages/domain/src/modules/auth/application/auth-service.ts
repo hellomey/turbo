@@ -377,6 +377,19 @@ export async function refresh(d: AuthDeps, refreshToken: string, actor: Actor): 
   const now = d.clock.now();
 
   if (session.revokedAt || session.expiresAt <= now) throw new DomainError("SESSION_REVOKED");
+  // The account may have changed since the token was issued: an erased account has no session, a guardian pause blocks
+  // refresh without ending the session, and a Desk session ends once the person holds no Desk role (the next Desk
+  // sign-in needs the email code and the authenticator again).
+  const owner = await d.users.getById(session.userId);
+  if (!owner || owner.deletedAt) {
+    await revokeAndAudit(d, session.id, session.userId, "deleted", actor);
+    throw new DomainError("SESSION_REVOKED");
+  }
+  if (owner.pausedByGuardianAt) throw new DomainError("ACCOUNT_PAUSED");
+  if (session.isDesk && !hasDeskRole(await d.roles.rolesOf(owner.id))) {
+    await revokeAndAudit(d, session.id, session.userId, "role_removed", actor);
+    throw new DomainError("SESSION_REVOKED");
+  }
   // A reply lost to a timeout, a closed app or a second browser tab makes the phone send the token it just used.
   // Inside the short grace window that is the same device retrying, not theft: issue a fresh pair, keep the session.
   const inGrace = (usedAt: Date) => now.getTime() - usedAt.getTime() <= AUTH_POLICY.refreshReuseGraceMs;
@@ -575,6 +588,17 @@ export async function verifyDeskTotp(d: AuthDeps, challengeToken: string, code: 
 /** Erasure: delete every OTP row (email + request IP) for this address. Called before the email is replaced. */
 export function purgeOtpCodesFor(d: { repos: Pick<AuthRepositories, "otps"> }, email: string): Promise<number> {
   return d.repos.otps.purgeByEmail(normalizeEmail(email));
+}
+
+/**
+ * Erasure: delete the password hash, every passkey and the Desk authenticator of an erased account. Sign-in already
+ * refuses an erased account; this removes the credential material itself. Returns how many rows went; safe to repeat.
+ */
+export async function purgeCredentialsFor(d: { repos: Pick<AuthRepositories, "passwords" | "passkeys" | "twoFactors"> }, userId: string): Promise<number> {
+  const password = (await d.repos.passwords.remove(userId)) ? 1 : 0;
+  const passkeys = await d.repos.passkeys.removeAllForUser(userId);
+  const authenticator = (await d.repos.twoFactors.remove(userId)) ? 1 : 0;
+  return password + passkeys + authenticator;
 }
 
 /** Scheduled GC (`auth.otp-gc`): delete OTP rows created before `olderThan`. */

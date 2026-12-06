@@ -73,7 +73,7 @@ export interface SessionRecord {
   revokedReason: string | null;
 }
 
-export type RevokeReason = "logout" | "logout_all" | "token_reuse" | "deleted" | "expired";
+export type RevokeReason = "logout" | "logout_all" | "token_reuse" | "deleted" | "expired" | "role_removed";
 
 export interface SessionRepository {
   create(input: { userId: string; deviceId: string; isDesk: boolean; expiresAt: Date; at: Date }): Promise<SessionRecord>;
@@ -148,6 +148,8 @@ export interface PasswordRepository {
   save(userId: string, hash: string, at: Date): Promise<void>;
   /** Creates the hash only if the account has none. False if one already exists. */
   createIfAbsent(userId: string, hash: string, at: Date): Promise<boolean>;
+  /** Erasure: deletes the hash. False if there was none. */
+  remove(userId: string): Promise<boolean>;
 }
 
 export interface PasskeyRecord {
@@ -169,6 +171,8 @@ export interface PasskeyRepository {
   markUsed(id: string, counter: number, at: Date): Promise<void>;
   /** Deletes the passkey if it belongs to `userId`. */
   remove(id: string, userId: string): Promise<boolean>;
+  /** Erasure: deletes every passkey of the account. Returns how many. */
+  removeAllForUser(userId: string): Promise<number>;
 }
 
 /** A WebAuthn ceremony in flight: the issued challenge, single use. */

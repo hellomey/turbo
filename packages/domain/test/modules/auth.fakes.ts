@@ -200,6 +200,9 @@ export function memAuthRepos() {
         passwords.set(userId, { hash, at });
         return true;
       },
+      async remove(userId) {
+        return passwords.delete(userId);
+      },
     },
     passkeys: {
       async find(id) {
@@ -220,6 +223,11 @@ export function memAuthRepos() {
       async remove(id, userId) {
         if (passkeys.get(id)?.userId !== userId) return false;
         return passkeys.delete(id);
+      },
+      async removeAllForUser(userId) {
+        const ids = [...passkeys.values()].filter((p) => p.userId === userId).map((p) => p.id);
+        for (const id of ids) passkeys.delete(id);
+        return ids.length;
       },
     },
     ceremonies: {

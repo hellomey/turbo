@@ -72,6 +72,16 @@ CREATE TABLE "IdempotencyRecord" (
 );
 
 -- CreateTable
+CREATE TABLE "WebhookEvent" (
+    "source" TEXT NOT NULL,
+    "eventId" TEXT NOT NULL,
+    "receivedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "WebhookEvent_pkey" PRIMARY KEY ("source","eventId")
+);
+
+-- CreateTable
 CREATE TABLE "SyncReceipt" (
     "clientActionId" UUID NOT NULL,
     "userId" UUID NOT NULL,
@@ -2450,6 +2460,9 @@ CREATE TABLE "Consent" (
 
 -- CreateIndex
 CREATE INDEX "IdempotencyRecord_expiresAt_idx" ON "IdempotencyRecord"("expiresAt");
+
+-- CreateIndex
+CREATE INDEX "WebhookEvent_expiresAt_idx" ON "WebhookEvent"("expiresAt");
 
 -- CreateIndex
 CREATE INDEX "SyncReceipt_userId_acceptedAt_idx" ON "SyncReceipt"("userId", "acceptedAt");
