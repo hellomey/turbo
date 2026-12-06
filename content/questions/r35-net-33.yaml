@@ -602,17 +602,6 @@ questions:
       - { id: d, text: "Abraham Maslow" }
     correct: b
     explanation: "Drucker introduced MBO in 1954."
-  - id: 5e350000-0330-4000-8000-000000000055
-    topic_id: 096001d7-e9b6-750c-8b8f-c5d696731927
-    difficulty: 2
-    stem: "In Maslow's hierarchy, the highest need is:"
-    options:
-      - { id: a, text: "Safety" }
-      - { id: b, text: "Self-actualisation" }
-      - { id: c, text: "Esteem" }
-      - { id: d, text: "Physiological" }
-    correct: b
-    explanation: "Self-actualisation sits at the top of the pyramid."
   - id: 5e350000-0330-4000-8000-000000000056
     topic_id: 096001d7-e9b6-750c-8b8f-c5d696731927
     difficulty: 2

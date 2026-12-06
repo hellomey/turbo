@@ -256,7 +256,7 @@ questions:
       - id: "d"
         text: "₹360"
     correct: "b"
-    explanation: "18% of 20,000."
+    explanation: "An inter-State sale attracts IGST at the full rate. 18% of ₹20,000 is ₹3,600."
   - topic_id: "32b9c991-2e4c-79a1-86cc-077de831a7ae"
     difficulty: 4
     stem: "A price of ₹11,800 includes GST at an assumed rate of 18%. The taxable value is"
@@ -270,7 +270,7 @@ questions:
       - id: "d"
         text: "₹10,000"
     correct: "d"
-    explanation: "11,800 ÷ 1.18."
+    explanation: "The price includes tax, so taxable value = ₹11,800 ÷ 1.18 = ₹10,000, and the GST is ₹1,800."
   - topic_id: "7f651a00-7fb7-722d-87ec-b82525f4571a"
     difficulty: 1
     stem: "Cost accounting differs from financial accounting mainly in that it"
@@ -550,7 +550,7 @@ questions:
       - id: "d"
         text: "₹22"
     correct: "c"
-    explanation: "18,000 ÷ 900."
+    explanation: "A normal loss of 10% of 1,000 units leaves 900 good units. Cost per good unit is ₹18,000 ÷ 900 = ₹20."
   - topic_id: "7f651a00-7fb7-722d-87ec-b82525f4571a"
     difficulty: 3
     stem: "Equivalent units are used mainly to value"
@@ -844,7 +844,7 @@ questions:
       - id: "d"
         text: "80%"
     correct: "d"
-    explanation: "400 ÷ 500."
+    explanation: "Efficiency is actual output ÷ effective capacity = 400 ÷ 500 = 80%."
   - topic_id: "53dcabcb-c368-79b8-8109-8af05426b3ac"
     difficulty: 3
     stem: "In a PERT/CPM network, the critical path is the"

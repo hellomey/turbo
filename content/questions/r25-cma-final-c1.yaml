@@ -186,7 +186,7 @@ questions:
       - id: "d"
         text: "Debts Recovery Tribunal"
     correct: "c"
-    explanation: "Section 421."
+    explanation: "Section 421 of the Companies Act, 2013 provides that appeals against orders of the NCLT go to the National Company Law Appellate Tribunal."
   - topic_id: "759b8bd3-62d6-7440-8f9b-72c9c69a9123"
     difficulty: 3
     stem: "Securities appeals against SEBI orders lie to the"
@@ -480,7 +480,7 @@ questions:
       - id: "d"
         text: "₹1,000"
     correct: "d"
-    explanation: "1,331 ÷ 1.331."
+    explanation: "Present value is the future sum divided by (1 + rate)^years. At 10% for 3 years, 1.1³ = 1.331, so ₹1,331 ÷ 1.331 = ₹1,000."
   - topic_id: "7a103335-5cdf-79f1-88c3-aeb15f6f68a6"
     difficulty: 3
     stem: "Beta of 1.2, risk-free rate 7% and market premium 8% give a required return of"
@@ -494,7 +494,7 @@ questions:
       - id: "d"
         text: "9.6%"
     correct: "c"
-    explanation: "7 + 1.2 × 8."
+    explanation: "CAPM gives required return = risk-free rate + beta × market premium = 7% + 1.2 × 8% = 7% + 9.6% = 16.6%."
   - topic_id: "7a103335-5cdf-79f1-88c3-aeb15f6f68a6"
     difficulty: 3
     stem: "A security with beta greater than 1 is"
@@ -592,7 +592,7 @@ questions:
       - id: "d"
         text: "0.3"
     correct: "a"
-    explanation: "12 ÷ 20."
+    explanation: "The Sharpe ratio is excess return over the risk-free rate divided by standard deviation: (18% − 6%) ÷ 20% = 0.6."
   - topic_id: "7a103335-5cdf-79f1-88c3-aeb15f6f68a6"
     difficulty: 4
     stem: "Beta 1.2, risk-free 6%, market return 12% and actual return 15%. Jensen's alpha is"
@@ -690,7 +690,7 @@ questions:
       - id: "d"
         text: "₹8"
     correct: "a"
-    explanation: "15 − 8."
+    explanation: "A long call earns spot minus strike (₹115 − ₹100 = ₹15) at expiry. Deducting the ₹8 premium paid leaves a net profit of ₹7 per unit."
   - topic_id: "7a103335-5cdf-79f1-88c3-aeb15f6f68a6"
     difficulty: 4
     stem: "A put with strike ₹200 bought for ₹10; spot at expiry ₹180. Net profit is"
@@ -704,7 +704,7 @@ questions:
       - id: "d"
         text: "₹10"
     correct: "d"
-    explanation: "20 − 10."
+    explanation: "A long put earns strike minus spot (₹200 − ₹180 = ₹20) at expiry. Deducting the ₹10 premium paid leaves a net profit of ₹10 per unit."
   - topic_id: "7a103335-5cdf-79f1-88c3-aeb15f6f68a6"
     difficulty: 3
     stem: "A futures contract differs from a forward mainly because it is"
@@ -872,7 +872,7 @@ questions:
       - id: "d"
         text: "8.1%"
     correct: "b"
-    explanation: "90 ÷ 900."
+    explanation: "Current yield is annual coupon divided by current market price: ₹90 ÷ ₹900 = 10%."
   - topic_id: "7a103335-5cdf-79f1-88c3-aeb15f6f68a6"
     difficulty: 4
     stem: "A share pays next dividend ₹6, growth 8% and required return 14%. Its value is"
@@ -1068,7 +1068,7 @@ questions:
       - id: "d"
         text: "₹55"
     correct: "a"
-    explanation: "30 − 25."
+    explanation: "Under an ordinary credit the home country allows foreign tax paid up to the home tax on that income. Home tax is 30% of ₹100 = ₹30, foreign tax paid is ₹25, so ₹30 − ₹25 = ₹5 is still payable."
   - topic_id: "2c9be7f4-a527-7c6d-8c13-611b3e474ae9"
     difficulty: 4
     stem: "Foreign income is ₹100, foreign tax 40% and home tax 30%. With ordinary credit, home tax payable is"

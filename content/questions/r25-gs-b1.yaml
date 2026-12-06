@@ -56,16 +56,6 @@ questions:
     correct: c
     explanation: "The 42nd Amendment Act, 1976 added 'Socialist', 'Secular' and 'Integrity' to the Preamble."
   - topic_id: df00946d-e8cc-7fc7-8611-e32cf1eb438f
-    difficulty: 1
-    stem: "What is the minimum age to become a member of the Lok Sabha?"
-    options:
-      - { id: a, text: "21 years" }
-      - { id: b, text: "25 years" }
-      - { id: c, text: "30 years" }
-      - { id: d, text: "35 years" }
-    correct: b
-    explanation: "Article 84 sets 25 years for the Lok Sabha and 30 years for the Rajya Sabha."
-  - topic_id: df00946d-e8cc-7fc7-8611-e32cf1eb438f
     difficulty: 2
     stem: "Equality before law and equal protection of the laws is guaranteed by which Article?"
     options:
@@ -95,16 +85,6 @@ questions:
       - { id: d, text: "Article 17" }
     correct: d
     explanation: "Article 17 abolishes untouchability. Article 18 abolishes titles, and Article 15 prohibits discrimination."
-  - topic_id: df00946d-e8cc-7fc7-8611-e32cf1eb438f
-    difficulty: 1
-    stem: "On which date was the Constitution of India adopted by the Constituent Assembly?"
-    options:
-      - { id: a, text: "15 August 1947" }
-      - { id: b, text: "26 January 1950" }
-      - { id: c, text: "26 November 1949" }
-      - { id: d, text: "9 December 1946" }
-    correct: c
-    explanation: "The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950. The Assembly first met on 9 December 1946."
   - topic_id: df00946d-e8cc-7fc7-8611-e32cf1eb438f
     difficulty: 3
     stem: "Article 40, which asks the State to organise village panchayats, is found in which Part of the Constitution?"
@@ -175,26 +155,6 @@ questions:
       - { id: d, text: "The President" }
     correct: d
     explanation: "Article 155 says the Governor is appointed by the President by warrant, and holds office during the pleasure of the President."
-  - topic_id: 2cd4a0cb-acba-7d9c-84a8-7cdf06129a3b
-    difficulty: 3
-    stem: "A Money Bill can be introduced only in:"
-    options:
-      - { id: a, text: "The Rajya Sabha" }
-      - { id: b, text: "The Lok Sabha" }
-      - { id: c, text: "Either House" }
-      - { id: d, text: "A joint sitting" }
-    correct: b
-    explanation: "Article 109 permits a Money Bill to be introduced only in the Lok Sabha. The Rajya Sabha can only recommend changes within 14 days."
-  - topic_id: 2cd4a0cb-acba-7d9c-84a8-7cdf06129a3b
-    difficulty: 1
-    stem: "Who is the ex-officio Chairman of the Rajya Sabha?"
-    options:
-      - { id: a, text: "The Speaker" }
-      - { id: b, text: "The Vice-President" }
-      - { id: c, text: "The Prime Minister" }
-      - { id: d, text: "The Leader of the Opposition" }
-    correct: b
-    explanation: "Article 89 makes the Vice-President of India the ex-officio Chairman of the Rajya Sabha."
   - topic_id: 2cd4a0cb-acba-7d9c-84a8-7cdf06129a3b
     difficulty: 3
     stem: "President's Rule in a State is imposed under which Article?"
@@ -307,16 +267,6 @@ questions:
     explanation: "Panchayati Raj was inaugurated at Nagaur in Rajasthan on 2 October 1959, followed by Andhra Pradesh."
   - topic_id: c22ca433-3f27-70d5-8fdd-4173e302e8c4
     difficulty: 3
-    stem: "How many subjects are listed in the Eleventh Schedule for Panchayats?"
-    options:
-      - { id: a, text: "18" }
-      - { id: b, text: "29" }
-      - { id: c, text: "36" }
-      - { id: d, text: "97" }
-    correct: b
-    explanation: "The Eleventh Schedule lists 29 subjects such as agriculture, minor irrigation and rural housing. The Twelfth Schedule for municipalities lists 18."
-  - topic_id: c22ca433-3f27-70d5-8fdd-4173e302e8c4
-    difficulty: 3
     stem: "How many subjects does the Twelfth Schedule list for municipalities?"
     options:
       - { id: a, text: "29" }
@@ -335,16 +285,6 @@ questions:
       - { id: d, text: "The Governor" }
     correct: c
     explanation: "Article 243K gives superintendence of panchayat elections to a State Election Commission, headed by a State Election Commissioner."
-  - topic_id: c22ca433-3f27-70d5-8fdd-4173e302e8c4
-    difficulty: 2
-    stem: "The Gram Sabha consists of:"
-    options:
-      - { id: a, text: "Only the elected panchayat members" }
-      - { id: b, text: "Government officials of the village" }
-      - { id: c, text: "Persons registered in the electoral roll of the village" }
-      - { id: d, text: "Only landowners of the village" }
-    correct: c
-    explanation: "Article 243(b) defines the Gram Sabha as a body of persons registered in the electoral rolls relating to a village within the panchayat area."
   - topic_id: c22ca433-3f27-70d5-8fdd-4173e302e8c4
     difficulty: 3
     stem: "The Constitution reserves for women not less than what fraction of seats in Panchayats?"
@@ -505,16 +445,6 @@ questions:
       - { id: d, text: "₹30 crore" }
     correct: d
     explanation: "Primary deficit = fiscal deficit − interest payments = 50 − 20 = ₹30 crore."
-  - topic_id: 6f374d9d-a806-7644-8df8-0774f82e2532
-    difficulty: 3
-    stem: "The repo rate is the rate at which:"
-    options:
-      - { id: a, text: "Commercial banks lend to the public" }
-      - { id: b, text: "The RBI lends short-term funds to banks against securities" }
-      - { id: c, text: "Banks pay interest on savings accounts" }
-      - { id: d, text: "The RBI borrows from banks" }
-    correct: b
-    explanation: "Repo rate is the interest on short-term loans from the RBI to banks against government securities. The reverse repo rate is what the RBI pays when banks park money."
   - topic_id: 6f374d9d-a806-7644-8df8-0774f82e2532
     difficulty: 3
     stem: "NABARD was set up in 1982 as the apex institution for:"

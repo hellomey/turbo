@@ -52,17 +52,6 @@ questions:
       - { id: d, text: "-infinity and +infinity" }
     correct: a
     explanation: "Perfect negative correlation is -1 and perfect positive correlation is +1, so no value falls outside this range."
-  - id: 5e350000-0001-4000-8000-000000000005
-    topic_id: b8e558a2-71e1-7e0f-8753-55cf15e425c6
-    difficulty: 2
-    stem: "A Type I error occurs when:"
-    options:
-      - { id: a, text: "A false null hypothesis is accepted" }
-      - { id: b, text: "A true null hypothesis is rejected" }
-      - { id: c, text: "A true null hypothesis is accepted" }
-      - { id: d, text: "A false null hypothesis is rejected" }
-    correct: b
-    explanation: "Rejecting a null hypothesis that is actually true is a Type I error, and its probability is the level of significance."
   - id: 5e350000-0001-4000-8000-000000000006
     topic_id: b8e558a2-71e1-7e0f-8753-55cf15e425c6
     difficulty: 2
@@ -250,17 +239,6 @@ questions:
       - { id: d, text: "SEBI" }
     correct: a
     explanation: "The RBI has the sole right to issue bank notes in India, apart from the one rupee note, which the Government issues."
-  - id: 5e350000-0001-4000-8000-000000000023
-    topic_id: a7bad567-c557-76fd-8640-f9e9157f133e
-    difficulty: 1
-    stem: "The repo rate is the rate at which:"
-    options:
-      - { id: a, text: "Commercial banks lend to the public" }
-      - { id: b, text: "The RBI lends short-term funds to commercial banks" }
-      - { id: c, text: "The RBI borrows from commercial banks" }
-      - { id: d, text: "Banks lend to each other" }
-    correct: b
-    explanation: "Repo is a repurchase agreement under which the RBI lends against government securities."
   - id: 5e350000-0001-4000-8000-000000000024
     topic_id: a7bad567-c557-76fd-8640-f9e9157f133e
     difficulty: 2
@@ -316,17 +294,6 @@ questions:
       - { id: d, text: "Nine" }
     correct: c
     explanation: "Three members come from the RBI and three external members are appointed by the Government."
-  - id: 5e350000-0001-4000-8000-000000000029
-    topic_id: a7bad567-c557-76fd-8640-f9e9157f133e
-    difficulty: 3
-    stem: "Which of the following is a money market instrument?"
-    options:
-      - { id: a, text: "Equity share" }
-      - { id: b, text: "Preference share" }
-      - { id: c, text: "Ten-year debenture" }
-      - { id: d, text: "Treasury bill" }
-    correct: d
-    explanation: "Treasury bills are short-term government securities, so they trade in the money market."
   - id: 5e350000-0001-4000-8000-000000000030
     topic_id: a7bad567-c557-76fd-8640-f9e9157f133e
     difficulty: 3
@@ -393,17 +360,6 @@ questions:
       - { id: d, text: "Adding a fixed mark-up to cost" }
     correct: a
     explanation: "Skimming does the opposite, with a high initial price that falls over time."
-  - id: 5e350000-0001-4000-8000-000000000036
-    topic_id: e088a8f9-e170-7dfe-8005-7b5a0c7b8bcb
-    difficulty: 2
-    stem: "In the BCG matrix, a business with a high market share in a low-growth market is called a:"
-    options:
-      - { id: a, text: "Star" }
-      - { id: b, text: "Cash cow" }
-      - { id: c, text: "Question mark" }
-      - { id: d, text: "Dog" }
-    correct: b
-    explanation: "Cash cows earn steady cash with little need for investment in growth."
   - id: 5e350000-0001-4000-8000-000000000037
     topic_id: e088a8f9-e170-7dfe-8005-7b5a0c7b8bcb
     difficulty: 2
@@ -679,17 +635,6 @@ questions:
       - { id: d, text: "10" }
     correct: d
     explanation: "A complete graph on n vertices has n(n-1)/2 edges, which is 10 for n = 5."
-  - id: 5e350000-0001-4000-8000-000000000062
-    topic_id: 3741a9c9-78f5-71c5-8427-04c0f279cc67
-    difficulty: 1
-    stem: "How many subsets does a set with 3 elements have?"
-    options:
-      - { id: a, text: "8" }
-      - { id: b, text: "6" }
-      - { id: c, text: "9" }
-      - { id: d, text: "3" }
-    correct: a
-    explanation: "A set with n elements has 2 to the power n subsets."
   - id: 5e350000-0001-4000-8000-000000000063
     topic_id: 3741a9c9-78f5-71c5-8427-04c0f279cc67
     difficulty: 1

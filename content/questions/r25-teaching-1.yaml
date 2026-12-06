@@ -198,7 +198,7 @@ questions:
     explanation: "Readiness depends on both biological maturity and what the child has already learned."
   - topic_id: 9e55338c-da84-7b8a-896c-3ab9c1efabc3
     difficulty: 4
-    stem: "Which pair is correctly matched?"
+    stem: "Which pair of child-development terms and meanings is correctly matched?"
     options:
       - { id: a, text: "Growth: qualitative and lifelong" }
       - { id: b, text: "Maturation: change produced mainly by practice" }

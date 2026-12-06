@@ -257,7 +257,7 @@ questions:
     explanation: "i⁴ = 1, so i¹⁰ = (i⁴)² × i² = i² = −1."
   - topic_id: 25ba7241-628f-7dc1-8103-5af67079603a
     difficulty: 2
-    stem: "What is the coefficient of x² in the expansion of (1 + x)⁵?"
+    stem: "What is the coefficient of x squared (x²) in the expansion of (1 + x) raised to the power 5?"
     options:
       - { id: a, text: "10" }
       - { id: b, text: "5" }

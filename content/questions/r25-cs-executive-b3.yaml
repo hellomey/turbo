@@ -427,16 +427,6 @@ questions:
     explanation: "Under the GST Rules, an e-way bill is generated for a consignment value exceeding ₹50,000, with a few exceptions."
   - topic_id: 31fb062b-fbd6-7a0f-8f8c-23ff480e3072
     difficulty: 3
-    stem: "Under the reverse charge mechanism, the liability to pay GST is on:"
-    options:
-      - { id: a, text: "The supplier of the goods" }
-      - { id: b, text: "The recipient of the goods or services" }
-      - { id: c, text: "The Government" }
-      - { id: d, text: "The transporter always" }
-    correct: b
-    explanation: "For notified supplies, the recipient pays the tax to the Government instead of the supplier."
-  - topic_id: 31fb062b-fbd6-7a0f-8f8c-23ff480e3072
-    difficulty: 3
     stem: "The first two digits of a GSTIN denote:"
     options:
       - { id: a, text: "The state code" }

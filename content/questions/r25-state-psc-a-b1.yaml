@@ -76,16 +76,6 @@ questions:
     correct: d
     explanation: "Idukki, with about 4,358 sq km of hills and forest, is the largest district by area. Palakkad is the tempting but smaller choice."
   - topic_id: 5f56cf88-b929-7905-85fa-09696512fa3b
-    difficulty: 2
-    stem: "Which is the longest river of Kerala?"
-    options:
-      - { id: a, text: "Periyar" }
-      - { id: b, text: "Bharathapuzha" }
-      - { id: c, text: "Pamba" }
-      - { id: d, text: "Chaliyar" }
-    correct: a
-    explanation: "The Periyar, about 244 km long, is Kerala's longest river. The Bharathapuzha is second at about 209 km."
-  - topic_id: 5f56cf88-b929-7905-85fa-09696512fa3b
     difficulty: 3
     stem: "The Vaikom Satyagraha of 1924-25 was a movement to:"
     options:

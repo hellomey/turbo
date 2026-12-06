@@ -176,16 +176,6 @@ questions:
     correct: a
     explanation: "There is no tax by implication, and clear words are needed to impose a charge."
   - topic_id: b623d8c0-2d32-7222-80ad-a01f12509016
-    difficulty: 1
-    stem: "Under Section 2(h) of the Indian Contract Act, 1872, a contract is:"
-    options:
-      - { id: a, text: "Any promise made in writing" }
-      - { id: b, text: "An agreement between two companies" }
-      - { id: c, text: "Any offer and counter-offer" }
-      - { id: d, text: "An agreement enforceable by law" }
-    correct: d
-    explanation: "Every contract is an agreement, but only those enforceable by law are contracts."
-  - topic_id: b623d8c0-2d32-7222-80ad-a01f12509016
     difficulty: 2
     stem: "An agreement made by a minor is:"
     options:
@@ -266,26 +256,6 @@ questions:
     correct: d
     explanation: "A warranty gives only a right to damages, whereas a condition may be treated as repudiation of the contract."
   - topic_id: b623d8c0-2d32-7222-80ad-a01f12509016
-    difficulty: 1
-    stem: "The doctrine of 'caveat emptor' means:"
-    options:
-      - { id: a, text: "Let the seller beware" }
-      - { id: b, text: "Let the court decide" }
-      - { id: c, text: "Let the goods be inspected by a surveyor" }
-      - { id: d, text: "Let the buyer beware" }
-    correct: d
-    explanation: "The buyer must examine the goods before buying; the seller is not generally liable for defects the buyer could discover."
-  - topic_id: b623d8c0-2d32-7222-80ad-a01f12509016
-    difficulty: 4
-    stem: "Which of the following is NOT a right of an unpaid seller against the goods?"
-    options:
-      - { id: a, text: "Right of lien" }
-      - { id: b, text: "Right of stoppage in transit" }
-      - { id: c, text: "Right to sue the buyer's guarantor for the price" }
-      - { id: d, text: "Right of resale" }
-    correct: c
-    explanation: "The seller's rights against the goods are lien, stoppage in transit and resale. Suing a guarantor is a personal remedy."
-  - topic_id: b623d8c0-2d32-7222-80ad-a01f12509016
     difficulty: 4
     stem: "For specific goods in a deliverable state, the property in the goods passes to the buyer, unless a different intention appears:"
     options:
@@ -295,16 +265,6 @@ questions:
       - { id: d, text: "When the goods are weighed" }
     correct: b
     explanation: "Section 20 provides that property passes when the contract is made, even if payment or delivery is later."
-  - topic_id: b623d8c0-2d32-7222-80ad-a01f12509016
-    difficulty: 2
-    stem: "The maxim 'nemo dat quod non habet' means:"
-    options:
-      - { id: a, text: "No one can sell without a licence" }
-      - { id: b, text: "No one can give a better title than he himself has" }
-      - { id: c, text: "No one is above the law" }
-      - { id: d, text: "Every buyer gets a clear title" }
-    correct: b
-    explanation: "A seller who has no title cannot pass a good title, subject to exceptions such as a sale by a mercantile agent."
   - topic_id: b623d8c0-2d32-7222-80ad-a01f12509016
     difficulty: 4
     stem: "Under Section 73 of the Indian Contract Act, compensation for breach of contract is NOT payable for:"

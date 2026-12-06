@@ -37,16 +37,6 @@ questions:
     explanation: "Sender and receiver are the same person."
   - topic_id: 602db4ad-62d5-78ba-86d5-cccd2526cdd8
     difficulty: 3
-    stem: "The study of the use of space in communication is"
-    options:
-      - { id: a, text: "Chronemics" }
-      - { id: b, text: "Kinesics" }
-      - { id: c, text: "Haptics" }
-      - { id: d, text: "Proxemics" }
-    correct: d
-    explanation: "Proxemics deals with distance; kinesics with body movement."
-  - topic_id: 602db4ad-62d5-78ba-86d5-cccd2526cdd8
-    difficulty: 3
     stem: "Chronemics refers to communication through"
     options:
       - { id: a, text: "Touch" }
@@ -114,7 +104,7 @@ questions:
       - { id: c, text: "140" }
       - { id: d, text: "125" }
     correct: b
-    explanation: "480 ÷ 4 = 120."
+    explanation: "25% is one quarter, and 480 ÷ 4 = 120."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 2
     stem: "Find the next term: 1, 4, 9, 16, 25, ?"
@@ -215,16 +205,6 @@ questions:
       - { id: d, text: "2% decrease" }
     correct: c
     explanation: "1.2 × 0.8 = 0.96."
-  - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
-    difficulty: 4
-    stem: "Find the next term: 2, 6, 12, 20, 30, ?"
-    options:
-      - { id: a, text: "42" }
-      - { id: b, text: "40" }
-      - { id: c, text: "36" }
-      - { id: d, text: "44" }
-    correct: a
-    explanation: "Differences are 4, 6, 8, 10, so the next is 12."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 1
     stem: "In a valid deductive argument, if all premises are true then the conclusion"
@@ -434,7 +414,7 @@ questions:
       - { id: c, text: "18 lakh" }
       - { id: d, text: "19 lakh" }
     correct: b
-    explanation: "68 ÷ 4 = 17."
+    explanation: "The total is 12 + 18 + 15 + 23 = 68 lakh. Dividing by 4 years gives an average of 17 lakh."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 3
     stem: "Men and women in a firm are in ratio 5:3 with 160 employees. The number of women is"
@@ -464,7 +444,7 @@ questions:
       - { id: c, text: "20%" }
       - { id: d, text: "75%" }
     correct: a
-    explanation: "200/250 = 80%."
+    explanation: "Exports as a percentage of imports is (200 ÷ 250) × 100 = 80%."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 4
     stem: "A value of 1000 grows 10% each year. After 2 years it is"
@@ -524,7 +504,7 @@ questions:
       - { id: c, text: "5" }
       - { id: d, text: "10" }
     correct: d
-    explanation: "8 + 2 = 10."
+    explanation: "In binary 1010, the place values are 8, 4, 2 and 1. Adding the 8 and the 2 gives 10."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 2
     stem: "An operating system is"

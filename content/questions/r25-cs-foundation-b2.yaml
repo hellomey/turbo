@@ -366,16 +366,6 @@ questions:
     correct: b
     explanation: "Cc stands for carbon copy, showing others who received the same letter."
   - topic_id: 237563d4-0591-7f34-85d7-b5a63b410154
-    difficulty: 1
-    stem: "Under Section 2(h) of the Indian Contract Act, 1872, a contract is:"
-    options:
-      - { id: a, text: "Any promise made orally" }
-      - { id: b, text: "An agreement enforceable by law" }
-      - { id: c, text: "Any social agreement" }
-      - { id: d, text: "A written document signed by two persons" }
-    correct: b
-    explanation: "Section 2(h) defines a contract as an agreement enforceable by law."
-  - topic_id: 237563d4-0591-7f34-85d7-b5a63b410154
     difficulty: 2
     stem: "Which is an essential of a valid contract under Section 10?"
     options:
@@ -625,16 +615,6 @@ questions:
       - { id: d, text: "A separate legal entity from its members" }
     correct: d
     explanation: "A registered company has its own legal personality apart from its shareholders."
-  - topic_id: c706ca67-64c3-7b18-8efb-ec15e931a1ab
-    difficulty: 3
-    stem: "Under the Companies Act, 2013, the minimum number of members required to form a public company is:"
-    options:
-      - { id: a, text: "Seven" }
-      - { id: b, text: "Two" }
-      - { id: c, text: "Three" }
-      - { id: d, text: "Ten" }
-    correct: a
-    explanation: "A public company needs at least seven members, a private company at least two."
   - topic_id: c706ca67-64c3-7b18-8efb-ec15e931a1ab
     difficulty: 3
     stem: "Under the Companies Act, 2013, the maximum number of members in a private company is:"

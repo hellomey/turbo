@@ -4,17 +4,26 @@
 // Checks: topic ids exist in content/syllabus/*.yaml, stable UUIDs, no duplicate ids, 4 distinct options,
 // exactly one correct option that exists, non-empty explanation, a cited source, and the review_status label.
 // Still to build (not checked here): Tamil script only in Tamil Language paper content.
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
 
 const root = new URL("../", import.meta.url);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const LEVELS = new Set(["basics", "core", "advanced", "practice"]);
+// Same derivation as tools/gen-content-sql.mjs: a question without an `id` gets a stable UUID from its set and stem.
+const uuidFrom = (text) => {
+  const h = createHash("sha256").update(text).digest("hex");
+  const variant = ((parseInt(h[16], 16) & 0x3) | 0x8).toString(16);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${variant}${h.slice(17, 20)}-${h.slice(20, 32)}`;
+};
+const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9஀-௿]+/g, " ").trim();
 const errors = [];
 const fail = (where, msg) => errors.push(`${where}: ${msg}`);
 const load = (dir) =>
   readdirSync(new URL(`${dir}/`, root))
     .filter((f) => f.endsWith(".yaml"))
+    .sort()
     .map((f) => ({ file: `${dir}/${f}`, doc: parse(readFileSync(new URL(`${dir}/${f}`, root), "utf8")) }));
 
 // Topic ids from every syllabus file.
@@ -29,6 +38,7 @@ for (const { file, doc } of load("syllabus")) {
 
 const REVIEW = new Set(["sample", "in_review", "verified"]);
 const ids = new Set();
+const stems = new Map();
 let lessons = 0;
 let questions = 0;
 
@@ -51,10 +61,18 @@ for (const { file, doc } of load("questions")) {
   if (!doc.source?.citation || !doc.source?.kind) fail(file, "source.kind and source.citation are required");
   for (const q of doc.questions ?? []) {
     questions++;
-    const w = `${file} question ${q.id}`;
-    if (!UUID.test(q.id)) fail(w, "id is not a UUID");
-    if (ids.has(q.id)) fail(w, "duplicate id");
-    ids.add(q.id);
+    const set = doc.set ?? file.replace(/^questions\//, "").replace(/\.yaml$/, "");
+    const key = norm(q.stem ?? "");
+    const qid = q.id ?? uuidFrom(`heymey-question:${set}:${key}`);
+    const w = `${file} question ${q.id ?? `(derived ${qid})`}`;
+    if (q.id !== undefined && !UUID.test(q.id)) fail(w, "id is not a UUID");
+    if (ids.has(qid)) fail(w, "duplicate id");
+    ids.add(qid);
+    // The Expo Challenge has its own tables (Desk > Expo bank), so it may repeat a bank stem; the seed skips it too.
+    if (!file.endsWith("/expo-challenge.yaml")) {
+      if (stems.has(key)) fail(w, `duplicate stem of ${stems.get(key)}`);
+      else stems.set(key, `${file} (${qid})`);
+    }
     if (!topics.has(q.topic_id)) fail(w, "topic_id is not in the syllabus");
     if (!q.stem || String(q.stem).length < 10) fail(w, "stem too short");
     if (!Number.isInteger(q.difficulty) || q.difficulty < 1 || q.difficulty > 5) fail(w, "difficulty must be 1..5");

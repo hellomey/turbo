@@ -41,17 +41,6 @@ questions:
       - { id: d, text: "Freedom of the press" }
     correct: b
     explanation: "A fixed, oversimplified idea about the roles of women or men is a gender stereotype."
-  - id: 5e330000-0015-4000-8000-000000000004
-    topic_id: b30feb95-d491-7ce7-8f28-0fa025b7b0f0
-    difficulty: 1
-    stem: "The Constitution of India came into effect on"
-    options:
-      - { id: a, text: "15 August 1947" }
-      - { id: b, text: "26 November 1949" }
-      - { id: c, text: "2 October 1950" }
-      - { id: d, text: "26 January 1950" }
-    correct: d
-    explanation: "The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950, which is celebrated as Republic Day."
   - id: 5e330000-0015-4000-8000-000000000005
     topic_id: b30feb95-d491-7ce7-8f28-0fa025b7b0f0
     difficulty: 2
@@ -338,17 +327,6 @@ questions:
       - { id: d, text: "Doing what gives the largest reward" }
     correct: b
     explanation: "At the conventional level people judge right and wrong by social approval, duty and keeping the social order."
-  - id: 5e330000-0015-4000-8000-000000000031
-    topic_id: 895d7698-3444-729b-8a32-bb4ca03812e1
-    difficulty: 1
-    stem: "Learning is best described as"
-    options:
-      - { id: a, text: "A relatively permanent change in behaviour due to experience" }
-      - { id: b, text: "A change caused only by growth" }
-      - { id: c, text: "A temporary change due to tiredness" }
-      - { id: d, text: "A reflex action" }
-    correct: a
-    explanation: "Learning is a relatively lasting change in behaviour or understanding that results from experience or practice."
   - id: 5e330000-0015-4000-8000-000000000032
     topic_id: 895d7698-3444-729b-8a32-bb4ca03812e1
     difficulty: 2
@@ -583,7 +561,7 @@ questions:
   - id: 5e330000-0015-4000-8000-000000000053
     topic_id: 4e720d7e-fff3-78b7-8557-ac964e682a59
     difficulty: 2
-    stem: "Choose the correct sentence."
+    stem: "Choose the correct sentence in the simple present tense."
     options:
       - { id: a, text: "He go to school every day." }
       - { id: b, text: "He goes to school every day." }
@@ -682,7 +660,7 @@ questions:
   - id: 5e330000-0015-4000-8000-000000000062
     topic_id: c39e0202-dd28-7521-8051-f05cbaf47404
     difficulty: 2
-    stem: "Which statement about development is correct?"
+    stem: "Which statement about the nature of development is correct?"
     options:
       - { id: a, text: "It happens only in childhood" }
       - { id: b, text: "It is only physical" }
@@ -899,17 +877,6 @@ questions:
       - { id: d, text: "Chronosystem" }
     correct: c
     explanation: "The microsystem is the layer of settings the child directly interacts with, such as family, school and peers."
-  - id: 5e330000-0015-4000-8000-000000000082
-    topic_id: ae608014-cb75-7acb-8675-b7458f062189
-    difficulty: 1
-    stem: "Inclusive education means"
-    options:
-      - { id: a, text: "Educating all children, including those with disabilities, in regular classrooms" }
-      - { id: b, text: "Teaching only high achievers" }
-      - { id: c, text: "Separating children by ability" }
-      - { id: d, text: "Teaching only through lectures" }
-    correct: a
-    explanation: "Inclusive education brings learners of all backgrounds and abilities into the same classroom with support."
   - id: 5e330000-0015-4000-8000-000000000083
     topic_id: ae608014-cb75-7acb-8675-b7458f062189
     difficulty: 2
@@ -976,17 +943,6 @@ questions:
       - { id: d, text: "Lecturing without questions" }
     correct: c
     explanation: "Group discussion and projects make learners active participants, which is the mark of learner-centred teaching."
-  - id: 5e330000-0015-4000-8000-000000000089
-    topic_id: 58dd30e6-dd54-79ff-85b4-33fd07b1e0e0
-    difficulty: 2
-    stem: "A lesson plan is"
-    options:
-      - { id: a, text: "A teacher's written plan of objectives, activities and evaluation for a lesson" }
-      - { id: b, text: "A list of students' marks" }
-      - { id: c, text: "A school's fee structure" }
-      - { id: d, text: "A timetable of holidays" }
-    correct: a
-    explanation: "A lesson plan sets out what will be taught, how, and how learning will be checked."
   - id: 5e330000-0015-4000-8000-000000000090
     topic_id: 58dd30e6-dd54-79ff-85b4-33fd07b1e0e0
     difficulty: 3
@@ -998,17 +954,6 @@ questions:
       - { id: d, text: "Create" }
     correct: d
     explanation: "The revised taxonomy runs from remember, understand, apply, analyse and evaluate up to create."
-  - id: 5e330000-0015-4000-8000-000000000091
-    topic_id: 1e056e38-1d2c-77ae-8e7c-97ad945cc809
-    difficulty: 1
-    stem: "'பாஞ்சாலி சபதம்' என்னும் நூலை இயற்றியவர் யார்?"
-    options:
-      - { id: a, text: "பாரதிதாசன்" }
-      - { id: b, text: "பாரதியார்" }
-      - { id: c, text: "கம்பர்" }
-      - { id: d, text: "கண்ணதாசன்" }
-    correct: b
-    explanation: "பாஞ்சாலி சபதம் மகாகவி சுப்பிரமணிய பாரதியார் இயற்றிய காவிய நூல்."
   - id: 5e330000-0015-4000-8000-000000000092
     topic_id: 1e056e38-1d2c-77ae-8e7c-97ad945cc809
     difficulty: 2
@@ -1086,17 +1031,6 @@ questions:
       - { id: d, text: "Hydrogen" }
     correct: b
     explanation: "Plants use carbon dioxide, water and sunlight to make food and release oxygen."
-  - id: 5e330000-0015-4000-8000-000000000099
-    topic_id: 4c9d370a-558a-7957-8011-a9bc8843d9f6
-    difficulty: 3
-    stem: "What is the area of a triangle with base 10 cm and height 6 cm?"
-    options:
-      - { id: a, text: "60 square cm" }
-      - { id: b, text: "16 square cm" }
-      - { id: c, text: "30 square cm" }
-      - { id: d, text: "36 square cm" }
-    correct: c
-    explanation: "Area is half of base times height, so 1/2 x 10 x 6 = 30 square cm."
   - id: 5e330000-0015-4000-8000-000000000100
     topic_id: 1d9c0b81-2035-7e7c-88c0-79f884bcd584
     difficulty: 1
@@ -1119,17 +1053,6 @@ questions:
       - { id: d, text: "Tropic of Capricorn" }
     correct: c
     explanation: "The Equator, at 0 degrees latitude, divides the Earth into two hemispheres."
-  - id: 5e330000-0015-4000-8000-000000000102
-    topic_id: 1d9c0b81-2035-7e7c-88c0-79f884bcd584
-    difficulty: 3
-    stem: "Who was the first Prime Minister of independent India?"
-    options:
-      - { id: a, text: "Sardar Vallabhbhai Patel" }
-      - { id: b, text: "Dr B. R. Ambedkar" }
-      - { id: c, text: "Lal Bahadur Shastri" }
-      - { id: d, text: "Jawaharlal Nehru" }
-    correct: d
-    explanation: "Jawaharlal Nehru became the first Prime Minister of India in August 1947."
   - id: 5e330000-0015-4000-8000-000000000103
     topic_id: a0d2c0bc-fd57-7ffe-80d2-47b1be72fd50
     difficulty: 1
@@ -1163,17 +1086,6 @@ questions:
       - { id: d, text: "A final conclusion with no further testing" }
     correct: a
     explanation: "A hypothesis is a proposed explanation that can be tested by observation or experiment."
-  - id: 5e330000-0015-4000-8000-000000000106
-    topic_id: 17e0923d-9d02-713a-8424-61d39b3c5f29
-    difficulty: 1
-    stem: "The SI unit of force is the"
-    options:
-      - { id: a, text: "Joule" }
-      - { id: b, text: "Watt" }
-      - { id: c, text: "Newton" }
-      - { id: d, text: "Pascal" }
-    correct: c
-    explanation: "Force is measured in newtons in the SI system."
   - id: 5e330000-0015-4000-8000-000000000107
     topic_id: 17e0923d-9d02-713a-8424-61d39b3c5f29
     difficulty: 2
@@ -1262,17 +1174,6 @@ questions:
       - { id: d, text: "Slaked lime" }
     correct: b
     explanation: "Urea contains a high proportion of nitrogen and is widely used as a nitrogen fertiliser."
-  - id: 5e330000-0015-4000-8000-000000000115
-    topic_id: e05fc12f-26e2-7cf4-816b-0679185d65b3
-    difficulty: 1
-    stem: "Deficiency of vitamin C causes"
-    options:
-      - { id: a, text: "Rickets" }
-      - { id: b, text: "Night blindness" }
-      - { id: c, text: "Beriberi" }
-      - { id: d, text: "Scurvy" }
-    correct: d
-    explanation: "Lack of vitamin C leads to scurvy, marked by bleeding gums and weakness."
   - id: 5e330000-0015-4000-8000-000000000116
     topic_id: e05fc12f-26e2-7cf4-816b-0679185d65b3
     difficulty: 2
@@ -1284,14 +1185,3 @@ questions:
       - { id: d, text: "Robert Hooke" }
     correct: a
     explanation: "Charles Darwin proposed natural selection as the mechanism of evolution."
-  - id: 5e330000-0015-4000-8000-000000000117
-    topic_id: e05fc12f-26e2-7cf4-816b-0679185d65b3
-    difficulty: 3
-    stem: "Which of these diseases is caused by a virus?"
-    options:
-      - { id: a, text: "Malaria" }
-      - { id: b, text: "Measles" }
-      - { id: c, text: "Cholera" }
-      - { id: d, text: "Typhoid" }
-    correct: b
-    explanation: "Measles is a viral disease, while malaria is caused by a protozoan and cholera and typhoid by bacteria."

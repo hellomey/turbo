@@ -186,8 +186,9 @@ questions:
     correct: c
     explanation: "OR accepts a record that has any one of the terms."
   - topic_id: 19c27591-8f62-7443-8f0a-8941ef50b292
+    id: d2b7751c-7418-58db-81f3-db0e0d36f1db
     difficulty: 3
-    stem: "A DOI is"
+    stem: "In scholarly publishing, a DOI (Digital Object Identifier) is"
     options:
       - { id: a, text: "A measure of a journal's prestige" }
       - { id: b, text: "A persistent identifier for a digital object such as an article" }
@@ -535,16 +536,6 @@ questions:
       - { id: d, text: "10" }
     correct: c
     explanation: "The sum is 40 and 40 ÷ 5 = 8."
-  - topic_id: 146a54bd-d4ed-7c16-82d0-13013f5da0f0
-    difficulty: 1
-    stem: "The median of 7, 3, 9, 5, 11 is"
-    options:
-      - { id: a, text: "7" }
-      - { id: b, text: "9" }
-      - { id: c, text: "5" }
-      - { id: d, text: "35" }
-    correct: a
-    explanation: "In order 3, 5, 7, 9, 11 the middle value is 7."
   - topic_id: 146a54bd-d4ed-7c16-82d0-13013f5da0f0
     difficulty: 2
     stem: "The mode of 2, 3, 3, 5, 7, 3, 5 is"

@@ -7,16 +7,6 @@ source:
 questions:
   # ---------------------------------------------------------------- CSAT: Basic numeracy (basics)
   - topic_id: d8f58070-3183-7a96-88e0-52c115fa03ff
-    difficulty: 1
-    stem: "What is 15% of 240?"
-    options:
-      - { id: a, text: "32" }
-      - { id: b, text: "36" }
-      - { id: c, text: "38" }
-      - { id: d, text: "42" }
-    correct: b
-    explanation: "10% of 240 is 24 and 5% is 12, so 15% is 24 + 12 = 36."
-  - topic_id: d8f58070-3183-7a96-88e0-52c115fa03ff
     difficulty: 2
     stem: "What is the LCM of 12, 18 and 30?"
     options:

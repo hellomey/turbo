@@ -30,28 +30,6 @@ questions:
       - { id: d, text: "Assurance only about the cash balance" }
     correct: c
     explanation: "Reasonable assurance is a high level of assurance, but because of inherent limitations it is never absolute."
-  - id: 5e330000-0006-4000-8000-000000000003
-    topic_id: 850a2e09-4f5c-7f52-8a38-871d8fd74788
-    difficulty: 3
-    stem: "Which of the following is an inherent limitation of an audit?"
-    options:
-      - { id: a, text: "The auditor's use of selective testing of items" }
-      - { id: b, text: "The auditor's independence from management" }
-      - { id: c, text: "The signing of an engagement letter" }
-      - { id: d, text: "The auditor's use of professional skepticism" }
-    correct: a
-    explanation: "Testing on a selective basis is a built-in limit of an audit, so the auditor can only obtain reasonable, not absolute, assurance."
-  - id: 5e330000-0006-4000-8000-000000000004
-    topic_id: cb3f42e1-4b9b-75af-89fb-5dae77968764
-    difficulty: 1
-    stem: "Which Standard on Auditing deals with planning an audit of financial statements?"
-    options:
-      - { id: a, text: "SA 230" }
-      - { id: b, text: "SA 300" }
-      - { id: c, text: "SA 500" }
-      - { id: d, text: "SA 700" }
-    correct: b
-    explanation: "SA 300 is the Standard on Planning an Audit of Financial Statements."
   - id: 5e330000-0006-4000-8000-000000000005
     topic_id: cb3f42e1-4b9b-75af-89fb-5dae77968764
     difficulty: 2
@@ -547,17 +525,6 @@ questions:
       - { id: d, text: "Logistics" }
     correct: b
     explanation: "PESTEL stands for Political, Economic, Social, Technological, Environmental and Legal factors."
-  - id: 5e330000-0006-4000-8000-000000000050
-    topic_id: 3354a0b6-bf2e-7840-866e-84b73782e620
-    difficulty: 2
-    stem: "Which of the following is NOT one of Porter's five forces?"
-    options:
-      - { id: a, text: "Threat of new entrants" }
-      - { id: b, text: "Bargaining power of buyers" }
-      - { id: c, text: "Organisational culture" }
-      - { id: d, text: "Threat of substitutes" }
-    correct: c
-    explanation: "The five forces are new entrants, supplier power, buyer power, substitutes and rivalry; culture is an internal factor."
   - id: 5e330000-0006-4000-8000-000000000051
     topic_id: 3354a0b6-bf2e-7840-866e-84b73782e620
     difficulty: 3
@@ -591,17 +558,6 @@ questions:
       - { id: d, text: "Regulated" }
     correct: c
     explanation: "VRIO asks whether a resource is Valuable, Rare, costly to Imitate, and supported by the Organisation."
-  - id: 5e330000-0006-4000-8000-000000000054
-    topic_id: 3ecfde67-e8b2-783a-8dce-1e28bcb18e4b
-    difficulty: 3
-    stem: "In Porter's value chain, which of the following is a support activity?"
-    options:
-      - { id: a, text: "Inbound logistics" }
-      - { id: b, text: "Operations" }
-      - { id: c, text: "Outbound logistics" }
-      - { id: d, text: "Human resource management" }
-    correct: d
-    explanation: "Primary activities are inbound logistics, operations, outbound logistics, marketing and sales, and service; human resource management is a support activity."
   - id: 5e330000-0006-4000-8000-000000000055
     topic_id: 551a0381-c147-7867-87c3-aff8c814678d
     difficulty: 1
@@ -734,17 +690,6 @@ questions:
       - { id: d, text: "Habeas corpus" }
     correct: d
     explanation: "Habeas corpus requires the detaining authority to produce the detained person before the court."
-  - id: 5e330000-0006-4000-8000-000000000067
-    topic_id: 31df2e2d-6bd5-7f76-8236-e18bd54984af
-    difficulty: 1
-    stem: "Under the literal rule of interpretation, words of a statute are given:"
-    options:
-      - { id: a, text: "Their ordinary natural meaning" }
-      - { id: b, text: "A meaning that suits the judge" }
-      - { id: c, text: "Their meaning in a foreign law" }
-      - { id: d, text: "A meaning based on the preamble only" }
-    correct: a
-    explanation: "The literal rule reads the words in their plain, ordinary sense."
   - id: 5e330000-0006-4000-8000-000000000068
     topic_id: 31df2e2d-6bd5-7f76-8236-e18bd54984af
     difficulty: 2
@@ -1064,28 +1009,6 @@ questions:
       - { id: d, text: "Late payment of GST" }
     correct: a
     explanation: "Section 66C deals with identity theft, including dishonest use of another person's electronic signature, password or unique identification feature."
-  - id: 5e330000-0006-4000-8000-000000000097
-    topic_id: bf71848b-4792-7c2a-8445-fbf8eb8adb9f
-    difficulty: 1
-    stem: "Under Section 2(h) of the Indian Contract Act, 1872, a contract is:"
-    options:
-      - { id: a, text: "Any promise made in jest" }
-      - { id: b, text: "Any social arrangement" }
-      - { id: c, text: "An agreement enforceable by law" }
-      - { id: d, text: "A verbal wish" }
-    correct: c
-    explanation: "Section 2(h) defines a contract as an agreement enforceable by law."
-  - id: 5e330000-0006-4000-8000-000000000098
-    topic_id: bf71848b-4792-7c2a-8445-fbf8eb8adb9f
-    difficulty: 2
-    stem: "An agreement with a minor is:"
-    options:
-      - { id: a, text: "Valid" }
-      - { id: b, text: "Voidable at the option of the minor" }
-      - { id: c, text: "Void ab initio" }
-      - { id: d, text: "Valid if a guardian is absent" }
-    correct: c
-    explanation: "Following Mohori Bibee v Dharmodas Ghose, an agreement with a minor is void from the start."
   - id: 5e330000-0006-4000-8000-000000000099
     topic_id: bf71848b-4792-7c2a-8445-fbf8eb8adb9f
     difficulty: 3

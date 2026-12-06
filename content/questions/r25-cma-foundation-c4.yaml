@@ -144,7 +144,7 @@ questions:
       - id: "d"
         text: "100"
     correct: "b"
-    explanation: "1 ÷ 0.10."
+    explanation: "The simple deposit multiplier is 1 ÷ the reserve ratio = 1 ÷ 0.10 = 10."
   - topic_id: "08772691-f175-7e6c-8a7b-932e38eb1e0a"
     difficulty: 3
     stem: "A sustained rise in the general price level is"
@@ -173,20 +173,6 @@ questions:
         text: "Alfred Marshall"
     correct: "a"
     explanation: "It is Fisher's equation of exchange."
-  - topic_id: "0e65fd16-c629-7484-8b4d-8e9c89efbe88"
-    difficulty: 1
-    stem: "Who is known as the father of scientific management?"
-    options:
-      - id: "a"
-        text: "F. W. Taylor"
-      - id: "b"
-        text: "Henri Fayol"
-      - id: "c"
-        text: "Max Weber"
-      - id: "d"
-        text: "Elton Mayo"
-    correct: "a"
-    explanation: "Taylor studied work methods scientifically."
   - topic_id: "0e65fd16-c629-7484-8b4d-8e9c89efbe88"
     difficulty: 1
     stem: "How many principles of management did Henri Fayol give?"
@@ -522,7 +508,7 @@ questions:
       - id: "d"
         text: "13"
     correct: "d"
-    explanation: "5 + 8."
+    explanation: "Substitute x = 4 into y = 5 + 2x: y = 5 + 8 = 13."
   - topic_id: "17bd513f-1625-7663-8bcf-54ce2f50959b"
     difficulty: 3
     stem: "If r = ±1, the two regression lines"
@@ -648,7 +634,7 @@ questions:
       - id: "d"
         text: "110"
     correct: "d"
-    explanation: "√12100 = 110."
+    explanation: "Fisher's ideal index is the geometric mean of the Laspeyres and Paasche indices: √(121 × 100) = √12,100 = 110."
   - topic_id: "17bd513f-1625-7663-8bcf-54ce2f50959b"
     difficulty: 3
     stem: "A price rises from ₹20 to ₹25. The price relative is"
@@ -662,7 +648,7 @@ questions:
       - id: "d"
         text: "25"
     correct: "b"
-    explanation: "25 ÷ 20 × 100."
+    explanation: "The price relative is (current price ÷ base price) × 100 = (25 ÷ 20) × 100 = 125."
   - topic_id: "17bd513f-1625-7663-8bcf-54ce2f50959b"
     difficulty: 5
     stem: "Money wage is ₹12,000 and the price index is 150. Real wage at base prices is"
@@ -676,7 +662,7 @@ questions:
       - id: "d"
         text: "₹9,000"
     correct: "c"
-    explanation: "12,000 ÷ 1.5."
+    explanation: "Real wage is money wage deflated by the price index: ₹12,000 ÷ (150/100) = ₹8,000."
   - topic_id: "a3b6fae6-3665-7ed0-8fec-16e8264ea191"
     difficulty: 2
     stem: "A trial balance is prepared mainly to"
@@ -746,7 +732,7 @@ questions:
       - id: "d"
         text: "750 units"
     correct: "c"
-    explanation: "30,000 ÷ 10."
+    explanation: "Break-even output is fixed cost ÷ contribution per unit. Contribution is ₹25 − ₹15 = ₹10, so ₹30,000 ÷ ₹10 = 3,000 units."
   - topic_id: "a3b6fae6-3665-7ed0-8fec-16e8264ea191"
     difficulty: 3
     stem: "If price rises from ₹10 to ₹12 and demand falls from 100 to 90 units, elasticity by the percentage method is"
@@ -900,7 +886,7 @@ questions:
       - id: "d"
         text: "1/5"
     correct: "c"
-    explanation: "3/5 × 2/4."
+    explanation: "The first ball is red with probability 3/5. With one red gone, the second is red with probability 2/4. The joint probability is 3/5 × 2/4 = 6/20 = 3/10."
   - topic_id: "a3b6fae6-3665-7ed0-8fec-16e8264ea191"
     difficulty: 4
     stem: "Which function of management links all others and runs through them?"

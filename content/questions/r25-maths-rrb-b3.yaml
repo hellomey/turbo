@@ -7,16 +7,6 @@ source:
 questions:
   - topic_id: b0ef69db-abe4-7ab8-86dc-6af5e228a420
     difficulty: 1
-    stem: "What is the SI unit of force?"
-    options:
-      - { id: a, text: "Newton" }
-      - { id: b, text: "Joule" }
-      - { id: c, text: "Pascal" }
-      - { id: d, text: "Watt" }
-    correct: a
-    explanation: "Force is measured in newtons (N). Joule is for work, pascal for pressure and watt for power."
-  - topic_id: b0ef69db-abe4-7ab8-86dc-6af5e228a420
-    difficulty: 1
     stem: "A force acts on a 5 kg body and gives it an acceleration of 4 m/s². What is the force?"
     options:
       - { id: a, text: "1.25 N" }

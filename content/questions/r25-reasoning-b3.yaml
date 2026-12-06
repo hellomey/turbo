@@ -37,16 +37,6 @@ questions:
     explanation: "The day before yesterday was Thursday, so yesterday was Friday and today is Saturday. The day after tomorrow is Monday."
   - topic_id: 5d22565e-a33c-7773-87f3-4fa37ef8af26
     difficulty: 1
-    stem: "What is the angle between the hour hand and the minute hand of a clock at 3:00?"
-    options:
-      - { id: a, text: "90°" }
-      - { id: b, text: "60°" }
-      - { id: c, text: "120°" }
-      - { id: d, text: "75°" }
-    correct: a
-    explanation: "At 3:00 the minute hand is on 12 and the hour hand is on 3. Each hour mark is 30° apart, so the angle is 3 × 30° = 90°."
-  - topic_id: 5d22565e-a33c-7773-87f3-4fa37ef8af26
-    difficulty: 1
     stem: "What is the angle between the hands of a clock at 6:00?"
     options:
       - { id: a, text: "90°" }
@@ -65,16 +55,6 @@ questions:
       - { id: d, text: "105°" }
     correct: c
     explanation: "The minute hand is at 180°. The hour hand has moved 3 × 30° + 30 × 0.5° = 105°. The angle is 180° − 105° = 75°."
-  - topic_id: 5d22565e-a33c-7773-87f3-4fa37ef8af26
-    difficulty: 2
-    stem: "How many times do the hour hand and the minute hand of a clock coincide in 12 hours?"
-    options:
-      - { id: a, text: "12" }
-      - { id: b, text: "10" }
-      - { id: c, text: "24" }
-      - { id: d, text: "11" }
-    correct: d
-    explanation: "The hands overlap once every 12/11 hours. In a 12-hour period this happens 11 times, because the overlap at 12:00 at the end is the same as the one at the start."
   - topic_id: 5d22565e-a33c-7773-87f3-4fa37ef8af26
     difficulty: 4
     stem: "15 August 1947 was a Friday. Which day was 15 August 1948?"

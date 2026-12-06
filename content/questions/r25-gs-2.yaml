@@ -566,16 +566,6 @@ questions:
     explanation: "The Palk Strait lies between Tamil Nadu and the northern coast of Sri Lanka."
   - topic_id: 61b4de1b-90c9-7461-818d-1cca9e8ad496
     difficulty: 2
-    stem: "Which is the longest river of peninsular India?"
-    options:
-      - { id: a, text: "Krishna" }
-      - { id: b, text: "Kaveri" }
-      - { id: c, text: "Mahanadi" }
-      - { id: d, text: "Godavari" }
-    correct: d
-    explanation: "The Godavari, rising at Trimbakeshwar near Nashik, is the longest peninsular river and is often called the Dakshin Ganga."
-  - topic_id: 61b4de1b-90c9-7461-818d-1cca9e8ad496
-    difficulty: 2
     stem: "Which river flows westward through a rift valley into the Arabian Sea?"
     options:
       - { id: a, text: "Narmada" }

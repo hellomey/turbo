@@ -6,8 +6,9 @@ source:
   url: null
 questions:
   - topic_id: 89e233e0-1000-7535-8cee-cc917b0a6b5f
+    id: 9703d05b-9650-5dee-b175-6d2c6b4c0191
     difficulty: 1
-    stem: "A tort is"
+    stem: "In the law of torts, a tort is"
     options:
       - { id: a, text: "A civil wrong remedied mainly by damages" }
       - { id: b, text: "A crime punished only with prison" }
@@ -225,16 +226,6 @@ questions:
       - { id: d, text: "Plaintiff, defendant and witness" }
     correct: a
     explanation: "Each organ checks the others."
-  - topic_id: 47510f35-442a-75a8-85b2-7f44d3c395ba
-    difficulty: 2
-    stem: "Which Article abolishes untouchability?"
-    options:
-      - { id: a, text: "Article 15" }
-      - { id: b, text: "Article 23" }
-      - { id: c, text: "Article 24" }
-      - { id: d, text: "Article 17" }
-    correct: d
-    explanation: "Article 17 abolishes it in any form."
   - topic_id: 47510f35-442a-75a8-85b2-7f44d3c395ba
     difficulty: 3
     stem: "Article 19(1)(a) guarantees"

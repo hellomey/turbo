@@ -679,17 +679,6 @@ questions:
       - { id: d, text: "30 years" }
     correct: c
     explanation: "Article 84 sets 25 years for the Lok Sabha and 30 years for the Rajya Sabha."
-  - id: 5e350000-0010-4000-8000-000000000062
-    topic_id: df4a8fa2-0586-7d3a-89a5-4fb00935433a
-    difficulty: 1
-    stem: "Who is the ex officio Chairman of the Rajya Sabha?"
-    options:
-      - { id: a, text: "The Vice-President" }
-      - { id: b, text: "The Prime Minister" }
-      - { id: c, text: "The Speaker" }
-      - { id: d, text: "The Chief Justice of India" }
-    correct: a
-    explanation: "Under Article 89 the Vice-President of India chairs the Rajya Sabha."
   - id: 5e350000-0010-4000-8000-000000000063
     topic_id: df4a8fa2-0586-7d3a-89a5-4fb00935433a
     difficulty: 1
@@ -844,17 +833,6 @@ questions:
       - { id: d, text: "Vote Verification and Preservation Tool" }
     correct: a
     explanation: "VVPAT prints a slip showing the candidate chosen, so the voter can check the vote."
-  - id: 5e350000-0010-4000-8000-000000000077
-    topic_id: f4a0498e-b5f4-75d8-8c13-3ea5299155e5
-    difficulty: 2
-    stem: "Panchayati Raj institutions were given constitutional status by which Amendment?"
-    options:
-      - { id: a, text: "42nd Amendment" }
-      - { id: b, text: "44th Amendment" }
-      - { id: c, text: "73rd Amendment" }
-      - { id: d, text: "86th Amendment" }
-    correct: c
-    explanation: "The 73rd Amendment (1992) added Part IX and the Eleventh Schedule."
   - id: 5e350000-0010-4000-8000-000000000078
     topic_id: f4a0498e-b5f4-75d8-8c13-3ea5299155e5
     difficulty: 3

@@ -338,17 +338,6 @@ questions:
       - { id: d, text: "Latin America" }
     correct: d
     explanation: "It reread Christianity from the standpoint of the poor and oppressed."
-  - id: 5e350000-0350-4000-8000-000000000031
-    topic_id: 0237de08-c734-756d-8987-62b004a13d4a
-    difficulty: 1
-    stem: "Which is the oldest of the four Vedas?"
-    options:
-      - { id: a, text: "Samaveda" }
-      - { id: b, text: "Yajurveda" }
-      - { id: c, text: "Atharvaveda" }
-      - { id: d, text: "Rigveda" }
-    correct: d
-    explanation: "The Rigveda is a collection of hymns and is the earliest Vedic text."
   - id: 5e350000-0350-4000-8000-000000000032
     topic_id: 0237de08-c734-756d-8987-62b004a13d4a
     difficulty: 1
@@ -437,17 +426,6 @@ questions:
       - { id: d, text: "Jnana, bhakti and karma yoga" }
     correct: d
     explanation: "Knowledge, devotion and selfless action are taught as ways to liberation."
-  - id: 5e350000-0350-4000-8000-000000000040
-    topic_id: 0237de08-c734-756d-8987-62b004a13d4a
-    difficulty: 4
-    stem: "The Upanishads are also called Vedanta because they:"
-    options:
-      - { id: a, text: "Come at the end of the Vedic corpus" }
-      - { id: b, text: "Reject all Vedas" }
-      - { id: c, text: "Are older than the Samhitas" }
-      - { id: d, text: "Deal only with ritual" }
-    correct: a
-    explanation: "Vedanta means end of the Veda, in both position and culmination."
   - id: 5e350000-0350-4000-8000-000000000041
     topic_id: 93f22625-96ac-7d14-8cc5-1339eb012666
     difficulty: 1
@@ -1031,17 +1009,6 @@ questions:
       - { id: d, text: "A free community kitchen" }
     correct: d
     explanation: "It expresses equality, as all sit together to eat."
-  - id: 5e350000-0350-4000-8000-000000000094
-    topic_id: 31853374-25e3-78ab-8352-749ad1dad748
-    difficulty: 2
-    stem: "The Khalsa was founded in 1699 by:"
-    options:
-      - { id: a, text: "Guru Gobind Singh" }
-      - { id: b, text: "Guru Hargobind" }
-      - { id: c, text: "Guru Nanak" }
-      - { id: d, text: "Guru Ram Das" }
-    correct: a
-    explanation: "The initiation took place at Anandpur."
   - id: 5e350000-0350-4000-8000-000000000095
     topic_id: 31853374-25e3-78ab-8352-749ad1dad748
     difficulty: 2

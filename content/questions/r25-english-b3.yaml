@@ -6,36 +6,6 @@ source:
   url: null
 questions:
   - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
-    difficulty: 1
-    stem: "Choose the synonym of 'abundant'."
-    options:
-      - { id: a, text: "plentiful" }
-      - { id: b, text: "scarce" }
-      - { id: c, text: "costly" }
-      - { id: d, text: "rare" }
-    correct: a
-    explanation: "'Abundant' means available in large quantity, that is, plentiful."
-  - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
-    difficulty: 2
-    stem: "Choose the antonym of 'ancient'."
-    options:
-      - { id: a, text: "old" }
-      - { id: b, text: "modern" }
-      - { id: c, text: "historic" }
-      - { id: d, text: "aged" }
-    correct: b
-    explanation: "'Ancient' means very old, so its opposite is modern."
-  - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
-    difficulty: 3
-    stem: "Choose the correctly spelt word."
-    options:
-      - { id: a, text: "Acommodation" }
-      - { id: b, text: "Accomodation" }
-      - { id: c, text: "Accommodation" }
-      - { id: d, text: "Acomodation" }
-    correct: c
-    explanation: "Accommodation has double 'c' and double 'm'."
-  - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
     difficulty: 3
     stem: "What does the idiom 'to burn the midnight oil' mean?"
     options:
@@ -105,36 +75,6 @@ questions:
       - { id: d, text: "He said that he would like mangoes." }
     correct: b
     explanation: "The simple present changes to the simple past, and 'I' becomes 'he'."
-  - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
-    difficulty: 3
-    stem: "Choose the synonym of 'diligent'."
-    options:
-      - { id: a, text: "lazy" }
-      - { id: b, text: "careless" }
-      - { id: c, text: "hardworking" }
-      - { id: d, text: "greedy" }
-    correct: c
-    explanation: "A diligent person works with steady effort."
-  - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
-    difficulty: 3
-    stem: "Choose the antonym of 'generous'."
-    options:
-      - { id: a, text: "kind" }
-      - { id: b, text: "helpful" }
-      - { id: c, text: "liberal" }
-      - { id: d, text: "stingy" }
-    correct: d
-    explanation: "'Generous' means giving freely; 'stingy' means unwilling to give."
-  - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
-    difficulty: 4
-    stem: "Choose the correctly spelt word."
-    options:
-      - { id: a, text: "Necessary" }
-      - { id: b, text: "Neccessary" }
-      - { id: c, text: "Necesary" }
-      - { id: d, text: "Neccesary" }
-    correct: a
-    explanation: "Necessary has one 'c' and double 's'."
   - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
     difficulty: 3
     stem: "What does the idiom 'a piece of cake' mean?"
@@ -215,16 +155,6 @@ questions:
       - { id: d, text: "has been" }
     correct: a
     explanation: "With 'neither...nor', the verb agrees with the nearer subject 'friends', which is plural."
-  - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
-    difficulty: 5
-    stem: "Choose the correctly spelt word."
-    options:
-      - { id: a, text: "Seperate" }
-      - { id: b, text: "Separate" }
-      - { id: c, text: "Separete" }
-      - { id: d, text: "Saperate" }
-    correct: b
-    explanation: "'Separate' has 'a' after the 'p' ('sep-a-rate')."
   - topic_id: ba63a2ec-f650-77dc-878e-be88c91b9a25
     difficulty: 3
     stem: "Choose one word for 'one who can speak many languages'."

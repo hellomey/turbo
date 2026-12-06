@@ -154,7 +154,7 @@ questions:
       - { id: c, text: "Within thirty days of reopening" }
       - { id: d, text: "On the day the court reopens" }
     correct: d
-    explanation: "Section 4."
+    explanation: "Section 4 of the Limitation Act, 1963 allows the suit to be instituted on the day the court reopens when the prescribed period expires on a day the court is closed."
   - topic_id: 2d92418b-36c1-7cb7-81ea-b2872b0a01d0
     difficulty: 3
     stem: "A written and signed acknowledgment made before expiry of the period"
@@ -164,7 +164,7 @@ questions:
       - { id: c, text: "Has no effect" }
       - { id: d, text: "Converts the debt into a gift" }
     correct: b
-    explanation: "Section 18."
+    explanation: "Under Section 18 of the Limitation Act, a written and signed acknowledgment of liability made before the period expires gives a fresh period of limitation from the date of acknowledgment."
   - topic_id: 2d92418b-36c1-7cb7-81ea-b2872b0a01d0
     difficulty: 3
     stem: "Time spent bona fide in a court without jurisdiction may be excluded under"
@@ -584,7 +584,7 @@ questions:
       - { id: c, text: "Void" }
       - { id: d, text: "Compulsorily registrable" }
     correct: c
-    explanation: "Section 30."
+    explanation: "Section 30 of the Indian Contract Act declares agreements by way of wager void."
   - topic_id: 9fb87158-c794-7e09-815a-ce72276aed2c
     difficulty: 4
     stem: "A suit for declaration alone, where the plaintiff could seek further relief but omits it, is affected by"
@@ -615,16 +615,6 @@ questions:
       - { id: d, text: "A witness" }
     correct: c
     explanation: "The plaintiff seeks relief."
-  - topic_id: 4444403b-308b-7248-8804-027be4c9874e
-    difficulty: 1
-    stem: "The maxim 'ignorantia juris non excusat' means"
-    options:
-      - { id: a, text: "Ignorance of law is no excuse" }
-      - { id: b, text: "Ignorance of fact is never an excuse" }
-      - { id: c, text: "The king can do no wrong" }
-      - { id: d, text: "Delay defeats equity" }
-    correct: a
-    explanation: "Everyone is presumed to know the law."
   - topic_id: 4444403b-308b-7248-8804-027be4c9874e
     difficulty: 2
     stem: "'Actus reus' refers to"
@@ -705,16 +695,6 @@ questions:
       - { id: d, text: "No one is punished twice" }
     correct: a
     explanation: "It links rights with remedies."
-  - topic_id: 91ed1435-5ac2-741d-8266-18b84631ec43
-    difficulty: 1
-    stem: "A valid acceptance must be"
-    options:
-      - { id: a, text: "Conditional on new terms" }
-      - { id: b, text: "Silent in every case" }
-      - { id: c, text: "Made by a stranger" }
-      - { id: d, text: "Absolute and unqualified" }
-    correct: d
-    explanation: "A changed term is a counter offer."
   - topic_id: 91ed1435-5ac2-741d-8266-18b84631ec43
     difficulty: 2
     stem: "A price list in a catalogue is ordinarily"

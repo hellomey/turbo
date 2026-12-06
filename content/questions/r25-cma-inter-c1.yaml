@@ -35,20 +35,6 @@ questions:
     explanation: "Section 3 of the Companies Act, 2013 needs two or more for a private company."
   - topic_id: "a7cf6852-822a-7a1e-8e6e-427db27216f8"
     difficulty: 2
-    stem: "The minimum number of members required to form a public company is"
-    options:
-      - id: "a"
-        text: "2"
-      - id: "b"
-        text: "3"
-      - id: "c"
-        text: "7"
-      - id: "d"
-        text: "50"
-    correct: "c"
-    explanation: "Section 3 requires seven or more."
-  - topic_id: "a7cf6852-822a-7a1e-8e6e-427db27216f8"
-    difficulty: 2
     stem: "The maximum number of members of a private company under the Companies Act, 2013 is"
     options:
       - id: "a"
@@ -662,7 +648,7 @@ questions:
       - id: "d"
         text: "₹2,000"
     correct: "a"
-    explanation: "10% of 24,000."
+    explanation: "The financed balance is ₹30,000 − ₹6,000 = ₹24,000. Interest for the first year at 10% is ₹2,400."
   - topic_id: "bb6a74c4-1558-7b9c-81a4-c0207bf15fda"
     difficulty: 3
     stem: "Stock worth ₹1,00,000 is insured for ₹60,000 under a policy with an average clause. The loss is ₹50,000. The claim is"
@@ -1042,8 +1028,9 @@ questions:
     correct: "d"
     explanation: "The IGST Act applies."
   - topic_id: "32b9c991-2e4c-79a1-86cc-077de831a7ae"
+    id: 22ed4dd3-febd-5259-a3c3-e12b042b5927
     difficulty: 3
-    stem: "GST is a"
+    stem: "Goods and Services Tax (GST) in India is best described as a"
     options:
       - id: "a"
         text: "origin based production tax"

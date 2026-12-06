@@ -635,17 +635,6 @@ questions:
       - { id: d, text: "accepts every document without checking" }
     correct: c
     explanation: "Scepticism is an attitude of alertness to possible misstatement and critical assessment of evidence, without assuming bad faith."
-  - id: 5e330000-0002-4000-8000-000000000058
-    topic_id: 651935ab-99f3-7af5-8e0c-ec69af2dd02d
-    difficulty: 1
-    stem: "Which Standard on Auditing deals with planning an audit of financial statements?"
-    options:
-      - { id: a, text: "SA 200" }
-      - { id: b, text: "SA 300" }
-      - { id: c, text: "SA 700" }
-      - { id: d, text: "SA 570" }
-    correct: b
-    explanation: "SA 300 is titled Planning an Audit of Financial Statements."
   - id: 5e330000-0002-4000-8000-000000000059
     topic_id: 651935ab-99f3-7af5-8e0c-ec69af2dd02d
     difficulty: 2
@@ -767,17 +756,6 @@ questions:
       - { id: d, text: "disclaims an opinion on all matters" }
     correct: b
     explanation: "When disclosure is adequate, the opinion is unmodified, and the report draws attention to the uncertainty in a separate section."
-  - id: 5e330000-0002-4000-8000-000000000070
-    topic_id: f9b804c8-e1da-7df3-89b2-5c0ce1aa25ae
-    difficulty: 1
-    stem: "Which Standard on Auditing deals with forming an opinion and reporting on financial statements?"
-    options:
-      - { id: a, text: "SA 200" }
-      - { id: b, text: "SA 300" }
-      - { id: c, text: "SA 500" }
-      - { id: d, text: "SA 700" }
-    correct: d
-    explanation: "SA 700 is Forming an Opinion and Reporting on Financial Statements."
   - id: 5e330000-0002-4000-8000-000000000071
     topic_id: f9b804c8-e1da-7df3-89b2-5c0ce1aa25ae
     difficulty: 2
@@ -1262,17 +1240,6 @@ questions:
       - { id: d, text: "keep and maintain records of voluntary contributions exceeding Rs 20,000 with names and addresses of the contributors" }
     correct: d
     explanation: "Section 13A requires records of voluntary contributions above Rs 20,000, together with an audited account and a return of income."
-  - id: 5e330000-0002-4000-8000-000000000115
-    topic_id: 8f15a93c-943d-77eb-8e9f-4d7d8768c730
-    difficulty: 1
-    stem: "The General Anti-Avoidance Rule (GAAR) is contained in which Chapter of the Income-tax Act, 1961?"
-    options:
-      - { id: a, text: "Chapter X-A" }
-      - { id: b, text: "Chapter IV-A" }
-      - { id: c, text: "Chapter VI-A" }
-      - { id: d, text: "Chapter XVII" }
-    correct: a
-    explanation: "Chapter X-A, sections 95 to 102, contains GAAR."
   - id: 5e330000-0002-4000-8000-000000000116
     topic_id: 8f15a93c-943d-77eb-8e9f-4d7d8768c730
     difficulty: 2

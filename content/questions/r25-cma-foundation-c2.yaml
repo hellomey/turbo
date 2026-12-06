@@ -1040,7 +1040,7 @@ questions:
       - id: "d"
         text: "₹2,000"
     correct: "d"
-    explanation: "5% of 40,000."
+    explanation: "The provision is 5% of the debtors balance: 5/100 × ₹40,000 = ₹2,000."
   - topic_id: "f9d80f25-9394-776c-873b-47f32448ead8"
     difficulty: 3
     stem: "Carriage inward is shown in the"

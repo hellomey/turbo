@@ -1361,17 +1361,6 @@ questions:
       - { id: d, text: "Reaction" }
     correct: d
     explanation: "The four levels are reaction, learning, behaviour and results."
-  - id: 5e350000-0015-4000-8000-000000000124
-    topic_id: c14fbef3-24e4-755d-84eb-b34a6e430b9a
-    difficulty: 2
-    stem: "The Balanced Scorecard was developed by:"
-    options:
-      - { id: a, text: "Kaplan and Norton" }
-      - { id: b, text: "Porter and Ansoff" }
-      - { id: c, text: "Taylor and Fayol" }
-      - { id: d, text: "Herzberg and Maslow" }
-    correct: a
-    explanation: "Robert Kaplan and David Norton introduced it to measure performance beyond financial figures."
   - id: 5e350000-0015-4000-8000-000000000125
     topic_id: c14fbef3-24e4-755d-84eb-b34a6e430b9a
     difficulty: 2
@@ -1449,17 +1438,6 @@ questions:
       - { id: d, text: "Only the profit and loss account" }
     correct: a
     explanation: "Each transaction has a debit and an equal credit, so at least two accounts are involved."
-  - id: 5e350000-0015-4000-8000-000000000132
-    topic_id: 62a0d303-b3a3-7ae7-83e6-6f4904ebc0a6
-    difficulty: 1
-    stem: "The accounting equation is:"
-    options:
-      - { id: a, text: "Assets = Liabilities - Equity" }
-      - { id: b, text: "Assets + Equity = Liabilities" }
-      - { id: c, text: "Equity = Assets + Liabilities" }
-      - { id: d, text: "Assets = Liabilities + Equity" }
-    correct: d
-    explanation: "What a business owns equals what it owes plus what the owners have invested."
   - id: 5e350000-0015-4000-8000-000000000133
     topic_id: 62a0d303-b3a3-7ae7-83e6-6f4904ebc0a6
     difficulty: 1
@@ -1471,17 +1449,6 @@ questions:
       - { id: d, text: "Never make a profit" }
     correct: b
     explanation: "Assets and liabilities are recorded assuming the business is not about to be wound up."
-  - id: 5e350000-0015-4000-8000-000000000134
-    topic_id: 62a0d303-b3a3-7ae7-83e6-6f4904ebc0a6
-    difficulty: 2
-    stem: "Indian Accounting Standards (Ind AS) are converged with:"
-    options:
-      - { id: a, text: "US GAAP" }
-      - { id: b, text: "Japanese GAAP" }
-      - { id: c, text: "IFRS" }
-      - { id: d, text: "UK Companies Act 1948" }
-    correct: c
-    explanation: "Ind AS are based on and largely converged with International Financial Reporting Standards."
   - id: 5e350000-0015-4000-8000-000000000135
     topic_id: 62a0d303-b3a3-7ae7-83e6-6f4904ebc0a6
     difficulty: 2
@@ -1581,17 +1548,6 @@ questions:
       - { id: d, text: "Sold" }
     correct: c
     explanation: "A positive NPV means the project earns more than the required return and adds value."
-  - id: 5e350000-0015-4000-8000-000000000144
-    topic_id: 59fac872-7f59-7469-8e7d-01cafd2f97a7
-    difficulty: 2
-    stem: "The internal rate of return is the discount rate at which:"
-    options:
-      - { id: a, text: "Profit is highest" }
-      - { id: b, text: "Payback is one year" }
-      - { id: c, text: "Tax is zero" }
-      - { id: d, text: "NPV equals zero" }
-    correct: d
-    explanation: "IRR is the rate that makes the present value of inflows equal the present value of outflows."
   - id: 5e350000-0015-4000-8000-000000000145
     topic_id: 59fac872-7f59-7469-8e7d-01cafd2f97a7
     difficulty: 2
@@ -1658,17 +1614,6 @@ questions:
       - { id: d, text: "Rs 25" }
     correct: a
     explanation: "Price = D1 / (k - g) = 5 / (0.10 - 0.05) = Rs 100."
-  - id: 5e350000-0015-4000-8000-000000000151
-    topic_id: b28024fa-c597-7d4b-81a7-28bd9186e132
-    difficulty: 1
-    stem: "Which of the following is one of Porter's five forces?"
-    options:
-      - { id: a, text: "Government subsidies" }
-      - { id: b, text: "Employee morale" }
-      - { id: c, text: "Threat of new entrants" }
-      - { id: d, text: "Brand colour" }
-    correct: c
-    explanation: "Porter's five forces are new entrants, substitutes, buyer power, supplier power and rivalry."
   - id: 5e350000-0015-4000-8000-000000000152
     topic_id: b28024fa-c597-7d4b-81a7-28bd9186e132
     difficulty: 1
@@ -1680,17 +1625,6 @@ questions:
       - { id: d, text: "Relative market share" }
     correct: d
     explanation: "The two axes are market growth rate and relative market share."
-  - id: 5e350000-0015-4000-8000-000000000153
-    topic_id: b28024fa-c597-7d4b-81a7-28bd9186e132
-    difficulty: 1
-    stem: "In a SWOT analysis, strengths and weaknesses are:"
-    options:
-      - { id: a, text: "Internal factors" }
-      - { id: b, text: "External factors" }
-      - { id: c, text: "Legal factors" }
-      - { id: d, text: "Political factors" }
-    correct: a
-    explanation: "Strengths and weaknesses lie inside the firm, while opportunities and threats come from outside."
   - id: 5e350000-0015-4000-8000-000000000154
     topic_id: b28024fa-c597-7d4b-81a7-28bd9186e132
     difficulty: 2
@@ -2142,17 +2076,6 @@ questions:
       - { id: d, text: "2016" }
     correct: d
     explanation: "Startup India was launched in January 2016."
-  - id: 5e350000-0015-4000-8000-000000000195
-    topic_id: 9fc61f5e-ec33-7d97-80ec-2bb6a2489d9e
-    difficulty: 2
-    stem: "The Micro, Small and Medium Enterprises Development Act was passed in:"
-    options:
-      - { id: a, text: "1991" }
-      - { id: b, text: "2006" }
-      - { id: c, text: "2013" }
-      - { id: d, text: "2019" }
-    correct: b
-    explanation: "The MSMED Act, 2006 defines and supports micro, small and medium enterprises."
   - id: 5e350000-0015-4000-8000-000000000196
     topic_id: 9fc61f5e-ec33-7d97-80ec-2bb6a2489d9e
     difficulty: 2

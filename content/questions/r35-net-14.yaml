@@ -118,17 +118,6 @@ questions:
       - { id: d, text: "2013" }
     correct: c
     explanation: "The Food Safety and Standards Act was passed in 2006 and replaced older food laws such as the PFA Act, 1954."
-  - id: 5e350000-0014-4000-8000-000000000011
-    topic_id: 34921622-eb0c-756d-8cf4-e091dc12ef1c
-    difficulty: 1
-    stem: "Deficiency of vitamin C causes:"
-    options:
-      - { id: a, text: "Rickets" }
-      - { id: b, text: "Scurvy" }
-      - { id: c, text: "Beriberi" }
-      - { id: d, text: "Pellagra" }
-    correct: b
-    explanation: "Lack of vitamin C weakens connective tissue and causes scurvy, with bleeding gums."
   - id: 5e350000-0014-4000-8000-000000000012
     topic_id: 34921622-eb0c-756d-8cf4-e091dc12ef1c
     difficulty: 1
@@ -877,17 +866,6 @@ questions:
       - { id: d, text: "The husband's maternal uncle only" }
     correct: b
     explanation: "Matrilocal residence means living in the wife's family home."
-  - id: 5e350000-0014-4000-8000-000000000080
-    topic_id: 8c44d98d-a4cc-7e74-8b04-cfe7fbe1da1d
-    difficulty: 3
-    stem: "The Hindu Marriage Act was passed in:"
-    options:
-      - { id: a, text: "1955" }
-      - { id: b, text: "1925" }
-      - { id: c, text: "1971" }
-      - { id: d, text: "1986" }
-    correct: a
-    explanation: "The Hindu Marriage Act was enacted in 1955."
   - id: 5e350000-0014-4000-8000-000000000081
     topic_id: e5c65886-4884-775d-89e1-29a15fa31110
     difficulty: 1
@@ -1075,28 +1053,6 @@ questions:
       - { id: d, text: "10 to 20 members" }
     correct: d
     explanation: "SHGs are small groups of 10 to 20 people who save and lend among themselves."
-  - id: 5e350000-0014-4000-8000-000000000098
-    topic_id: 28b00723-d7e1-7f33-83ce-0aee8b4ea53c
-    difficulty: 3
-    stem: "The 73rd Constitutional Amendment gave constitutional status to:"
-    options:
-      - { id: a, text: "Municipalities" }
-      - { id: b, text: "Cooperative societies" }
-      - { id: c, text: "Panchayati Raj institutions" }
-      - { id: d, text: "Finance Commissions of the Union" }
-    correct: c
-    explanation: "The 73rd Amendment (1992) added Part IX on panchayats. The 74th dealt with municipalities."
-  - id: 5e350000-0014-4000-8000-000000000099
-    topic_id: 28b00723-d7e1-7f33-83ce-0aee8b4ea53c
-    difficulty: 3
-    stem: "The Integrated Child Development Services (ICDS) scheme was launched in:"
-    options:
-      - { id: a, text: "1965" }
-      - { id: b, text: "1975" }
-      - { id: c, text: "1985" }
-      - { id: d, text: "1995" }
-    correct: b
-    explanation: "ICDS began on 2 October 1975."
   - id: 5e350000-0014-4000-8000-000000000100
     topic_id: 28b00723-d7e1-7f33-83ce-0aee8b4ea53c
     difficulty: 3
@@ -1526,17 +1482,6 @@ questions:
       - { id: d, text: "86th Amendment" }
     correct: c
     explanation: "The 74th Amendment Act, 1992 gave constitutional status to urban local bodies."
-  - id: 5e350000-0014-4000-8000-000000000139
-    topic_id: 18978e55-ae78-78e5-874a-24b6c9ac60f3
-    difficulty: 3
-    stem: "The Gram Sabha consists of:"
-    options:
-      - { id: a, text: "All registered voters in the area of the village panchayat" }
-      - { id: b, text: "Only elected panchayat members" }
-      - { id: c, text: "Only officials posted in the village" }
-      - { id: d, text: "Only landowners" }
-    correct: a
-    explanation: "Under Article 243(b) the Gram Sabha is a body of persons registered in the electoral rolls of the village."
   - id: 5e350000-0014-4000-8000-000000000140
     topic_id: 18978e55-ae78-78e5-874a-24b6c9ac60f3
     difficulty: 3
@@ -1669,17 +1614,6 @@ questions:
       - { id: d, text: "Chief Justice" }
     correct: c
     explanation: "The Finance Minister presents the Union Budget on behalf of the Government."
-  - id: 5e350000-0014-4000-8000-000000000152
-    topic_id: 9764c0bc-6d8d-7ab4-8360-54af0b9573a7
-    difficulty: 1
-    stem: "India's financial year runs from:"
-    options:
-      - { id: a, text: "1 April to 31 March" }
-      - { id: b, text: "1 January to 31 December" }
-      - { id: c, text: "1 July to 30 June" }
-      - { id: d, text: "1 October to 30 September" }
-    correct: a
-    explanation: "The government's accounts follow the April to March financial year."
   - id: 5e350000-0014-4000-8000-000000000153
     topic_id: 9764c0bc-6d8d-7ab4-8360-54af0b9573a7
     difficulty: 1
@@ -2032,17 +1966,6 @@ questions:
       - { id: d, text: "Japan" }
     correct: b
     explanation: "Prime Minister John Major launched the Citizen's Charter in the UK in 1991."
-  - id: 5e350000-0014-4000-8000-000000000185
-    topic_id: 56c5f6dd-f134-73db-8fe1-aa91d01fe6ec
-    difficulty: 2
-    stem: "A social audit is:"
-    options:
-      - { id: a, text: "A review of a programme's work and spending by the people it serves" }
-      - { id: b, text: "A bank inspection" }
-      - { id: c, text: "A tax raid" }
-      - { id: d, text: "An annual company report" }
-    correct: a
-    explanation: "Social audit has beneficiaries and communities check records against what was delivered on the ground."
   - id: 5e350000-0014-4000-8000-000000000186
     topic_id: 56c5f6dd-f134-73db-8fe1-aa91d01fe6ec
     difficulty: 2

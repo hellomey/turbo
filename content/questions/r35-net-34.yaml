@@ -932,17 +932,6 @@ questions:
       - { id: d, text: "Sevagram" }
     correct: a
     explanation: "Gandhi began the salt march on 12 March 1930 from Sabarmati."
-  - id: 5e350000-0340-4000-8000-000000000085
-    topic_id: 137a79ef-6bb5-775f-83ae-17c5559ce708
-    difficulty: 2
-    stem: "The Quit India Movement was launched in:"
-    options:
-      - { id: a, text: "August 1942" }
-      - { id: b, text: "January 1930" }
-      - { id: c, text: "March 1931" }
-      - { id: d, text: "October 1920" }
-    correct: a
-    explanation: "Gandhi gave the 'Do or Die' call at Gowalia Tank, Bombay."
   - id: 5e350000-0340-4000-8000-000000000086
     topic_id: 137a79ef-6bb5-775f-83ae-17c5559ce708
     difficulty: 2
@@ -1834,17 +1823,6 @@ questions:
       - { id: d, text: "Food packaging" }
     correct: a
     explanation: "Electronic scrap contains recoverable and hazardous materials."
-  - id: 5e350000-0340-4000-8000-000000000167
-    topic_id: 2fcaa06b-1d37-7bb7-8ee9-4f9db421e3c2
-    difficulty: 3
-    stem: "The Basel Convention regulates:"
-    options:
-      - { id: a, text: "Transboundary movement of hazardous wastes" }
-      - { id: b, text: "Ozone substances" }
-      - { id: c, text: "Wetlands" }
-      - { id: d, text: "Whaling" }
-    correct: a
-    explanation: "It controls international trade in hazardous waste."
   - id: 5e350000-0340-4000-8000-000000000168
     topic_id: 2fcaa06b-1d37-7bb7-8ee9-4f9db421e3c2
     difficulty: 3
@@ -1911,17 +1889,6 @@ questions:
       - { id: d, text: "1972" }
     correct: c
     explanation: "The Water Act is of 1974 and created the pollution control boards."
-  - id: 5e350000-0340-4000-8000-000000000174
-    topic_id: 97a25b18-8a6e-783e-8530-ca7729957238
-    difficulty: 2
-    stem: "The Air (Prevention and Control of Pollution) Act was enacted in:"
-    options:
-      - { id: a, text: "1974" }
-      - { id: b, text: "1986" }
-      - { id: c, text: "1981" }
-      - { id: d, text: "1991" }
-    correct: c
-    explanation: "The Air Act dates from 1981."
   - id: 5e350000-0340-4000-8000-000000000175
     topic_id: 97a25b18-8a6e-783e-8530-ca7729957238
     difficulty: 2
@@ -1955,17 +1922,6 @@ questions:
       - { id: d, text: "Water testing" }
     correct: c
     explanation: "Public consultation is part of the EIA process for many projects."
-  - id: 5e350000-0340-4000-8000-000000000178
-    topic_id: 97a25b18-8a6e-783e-8530-ca7729957238
-    difficulty: 3
-    stem: "The National Green Tribunal was established in:"
-    options:
-      - { id: a, text: "1986" }
-      - { id: b, text: "2002" }
-      - { id: c, text: "2010" }
-      - { id: d, text: "1995" }
-    correct: c
-    explanation: "The NGT Act 2010 created a specialised environmental court."
   - id: 5e350000-0340-4000-8000-000000000179
     topic_id: 97a25b18-8a6e-783e-8530-ca7729957238
     difficulty: 4

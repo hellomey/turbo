@@ -272,28 +272,6 @@ questions:
       - { id: d, text: "கதிரவன் கிழக்கில் உதிக்கிறது." }
     correct: d
     explanation: "sun என்பது கதிரவன், rises என்பது உதிக்கிறது, east என்பது கிழக்கு."
-  - id: 5e330000-0019-4000-8000-000000000025
-    topic_id: 7a81ab96-894b-7f15-8ad5-a6da2e2905b7
-    difficulty: 1
-    stem: "திருக்குறளை இயற்றியவர் யார்?"
-    options:
-      - { id: a, text: "இளங்கோவடிகள்" }
-      - { id: b, text: "திருவள்ளுவர்" }
-      - { id: c, text: "கம்பர்" }
-      - { id: d, text: "பாரதியார்" }
-    correct: b
-    explanation: "திருக்குறளின் ஆசிரியர் திருவள்ளுவர்."
-  - id: 5e330000-0019-4000-8000-000000000026
-    topic_id: 7a81ab96-894b-7f15-8ad5-a6da2e2905b7
-    difficulty: 2
-    stem: "சிலப்பதிகாரத்தை இயற்றியவர் யார்?"
-    options:
-      - { id: a, text: "சீத்தலைச் சாத்தனார்" }
-      - { id: b, text: "திருத்தக்கதேவர்" }
-      - { id: c, text: "இளங்கோவடிகள்" }
-      - { id: d, text: "சேக்கிழார்" }
-    correct: c
-    explanation: "சிலப்பதிகாரம் இளங்கோவடிகளால் இயற்றப்பட்ட ஐம்பெருங்காப்பியங்களுள் ஒன்று."
   - id: 5e330000-0019-4000-8000-000000000027
     topic_id: 7a81ab96-894b-7f15-8ad5-a6da2e2905b7
     difficulty: 3
@@ -371,17 +349,6 @@ questions:
       - { id: d, text: "Tiruppur" }
     correct: d
     explanation: "Tiruppur is India's best-known centre for knitted garment manufacture and export."
-  - id: 5e330000-0019-4000-8000-000000000034
-    topic_id: 5dbb55f2-36c2-77c4-8623-ca8ad55c6234
-    difficulty: 1
-    stem: "On which date did the Constitution of India come into force?"
-    options:
-      - { id: a, text: "15 August 1947" }
-      - { id: b, text: "26 November 1949" }
-      - { id: c, text: "26 January 1950" }
-      - { id: d, text: "2 October 1950" }
-    correct: c
-    explanation: "The Constitution was adopted on 26 November 1949 and came into force on 26 January 1950."
   - id: 5e330000-0019-4000-8000-000000000035
     topic_id: 5dbb55f2-36c2-77c4-8623-ca8ad55c6234
     difficulty: 2
@@ -404,17 +371,6 @@ questions:
       - { id: d, text: "Article 21" }
     correct: d
     explanation: "Article 21 says no person shall be deprived of life or personal liberty except by procedure established by law."
-  - id: 5e330000-0019-4000-8000-000000000037
-    topic_id: 68060608-9bbc-7d75-8aa1-276dcbe3b998
-    difficulty: 1
-    stem: "What is the SI unit of force?"
-    options:
-      - { id: a, text: "Joule" }
-      - { id: b, text: "Watt" }
-      - { id: c, text: "Newton" }
-      - { id: d, text: "Pascal" }
-    correct: c
-    explanation: "Force is measured in newtons; one newton gives a 1 kg mass an acceleration of 1 m/s squared."
   - id: 5e330000-0019-4000-8000-000000000038
     topic_id: 68060608-9bbc-7d75-8aa1-276dcbe3b998
     difficulty: 2
@@ -437,17 +393,6 @@ questions:
       - { id: d, text: "7" }
     correct: d
     explanation: "Pure water at 25 degrees Celsius has equal hydrogen and hydroxide ion concentrations, giving a pH of 7."
-  - id: 5e330000-0019-4000-8000-000000000040
-    topic_id: 0c64f6d5-7558-7595-85ba-dafd2d0e7fb0
-    difficulty: 1
-    stem: "Where is the headquarters of the Indian Space Research Organisation (ISRO)?"
-    options:
-      - { id: a, text: "Bengaluru" }
-      - { id: b, text: "Chennai" }
-      - { id: c, text: "Sriharikota" }
-      - { id: d, text: "Thiruvananthapuram" }
-    correct: a
-    explanation: "ISRO is headquartered in Bengaluru; Sriharikota is only its launch site."
   - id: 5e330000-0019-4000-8000-000000000041
     topic_id: 0c64f6d5-7558-7595-85ba-dafd2d0e7fb0
     difficulty: 2
@@ -602,17 +547,6 @@ questions:
       - { id: d, text: "Nilgiri" }
     correct: d
     explanation: "The Nilgiri Biosphere Reserve, spread over Tamil Nadu, Kerala and Karnataka, was India's first."
-  - id: 5e330000-0019-4000-8000-000000000055
-    topic_id: 0a36ecc8-bac7-7f28-8925-6815b0b92625
-    difficulty: 1
-    stem: "In which year was the Quit India Movement launched?"
-    options:
-      - { id: a, text: "1930" }
-      - { id: b, text: "1920" }
-      - { id: c, text: "1942" }
-      - { id: d, text: "1947" }
-    correct: c
-    explanation: "Gandhi gave the call \"Do or Die\" and the Quit India Movement began in August 1942."
   - id: 5e330000-0019-4000-8000-000000000056
     topic_id: 0a36ecc8-bac7-7f28-8925-6815b0b92625
     difficulty: 2
@@ -690,28 +624,6 @@ questions:
       - { id: d, text: "Obedience" }
     correct: a
     explanation: "Impartiality means decisions are made without favour or bias towards any group."
-  - id: 5e330000-0019-4000-8000-000000000063
-    topic_id: 5c6f59f3-192b-789e-85be-fa09aa2dcab0
-    difficulty: 3
-    stem: "A conflict of interest arises when"
-    options:
-      - { id: a, text: "two departments disagree on a budget" }
-      - { id: b, text: "an officer takes a long holiday" }
-      - { id: c, text: "an officer's personal interest could influence an official duty" }
-      - { id: d, text: "a file is sent to the wrong office" }
-    correct: c
-    explanation: "A conflict of interest exists when private interests clash with, or could bias, public duties."
-  - id: 5e330000-0019-4000-8000-000000000064
-    topic_id: 0cb97cd8-47ca-7437-8408-c19ec488d423
-    difficulty: 1
-    stem: "Who presides over the sittings of the Lok Sabha?"
-    options:
-      - { id: a, text: "The President" }
-      - { id: b, text: "The Prime Minister" }
-      - { id: c, text: "The Vice-President" }
-      - { id: d, text: "The Speaker" }
-    correct: d
-    explanation: "The Speaker of the Lok Sabha presides over its sittings and maintains order."
   - id: 5e330000-0019-4000-8000-000000000065
     topic_id: 0cb97cd8-47ca-7437-8408-c19ec488d423
     difficulty: 2
@@ -745,17 +657,6 @@ questions:
       - { id: d, text: "A. P. J. Abdul Kalam" }
     correct: a
     explanation: "M. S. Swaminathan led the introduction of high-yielding wheat and rice varieties in India."
-  - id: 5e330000-0019-4000-8000-000000000068
-    topic_id: 315dc092-1fb0-7702-87d0-b79c88b4f0d6
-    difficulty: 2
-    stem: "In which year was the Digital India programme launched?"
-    options:
-      - { id: a, text: "2005" }
-      - { id: b, text: "2010" }
-      - { id: c, text: "2015" }
-      - { id: d, text: "2020" }
-    correct: c
-    explanation: "Digital India was launched on 1 July 2015 to make government services available digitally."
   - id: 5e330000-0019-4000-8000-000000000069
     topic_id: 315dc092-1fb0-7702-87d0-b79c88b4f0d6
     difficulty: 3
@@ -877,17 +778,6 @@ questions:
       - { id: d, text: "Mumbai" }
     correct: d
     explanation: "The Reserve Bank of India has its central office in Mumbai."
-  - id: 5e330000-0019-4000-8000-000000000080
-    topic_id: f34e7e52-2c24-7c31-8571-c1e11e062d0f
-    difficulty: 2
-    stem: "The repo rate is the rate at which"
-    options:
-      - { id: a, text: "banks lend to the public for home loans" }
-      - { id: b, text: "the RBI lends short-term funds to commercial banks" }
-      - { id: c, text: "banks pay interest on savings accounts" }
-      - { id: d, text: "the government borrows from foreign countries" }
-    correct: b
-    explanation: "Repo rate is the interest rate charged by the RBI when it lends short-term money to banks against securities."
   - id: 5e330000-0019-4000-8000-000000000081
     topic_id: f34e7e52-2c24-7c31-8571-c1e11e062d0f
     difficulty: 3

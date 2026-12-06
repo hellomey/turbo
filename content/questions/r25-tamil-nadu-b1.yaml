@@ -67,16 +67,6 @@ questions:
     explanation: "Bharatanatyam originated in Tamil Nadu and is its State dance."
   - topic_id: 93fc2214-7ac6-726f-8f5f-925a11d895a5
     difficulty: 2
-    stem: "Which is the highest peak in Tamil Nadu?"
-    options:
-      - { id: a, text: "Doddabetta" }
-      - { id: b, text: "Anamudi" }
-      - { id: c, text: "Mahendragiri" }
-      - { id: d, text: "Kolli Hills peak" }
-    correct: a
-    explanation: "Doddabetta in the Nilgiris, about 2,637 m, is the highest peak in Tamil Nadu. Anamudi is in Kerala."
-  - topic_id: 93fc2214-7ac6-726f-8f5f-925a11d895a5
-    difficulty: 2
     stem: "Tamil Nadu receives most of its annual rainfall from which monsoon?"
     options:
       - { id: a, text: "Southwest monsoon" }

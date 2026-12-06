@@ -1812,17 +1812,6 @@ questions:
       - { id: d, text: "Pyramidal vimana and gopuram" }
     correct: d
     explanation: "Dravida temples have storeyed vimanas and gateway towers."
-  - id: 5e350000-0220-4000-8000-000000000165
-    topic_id: e8ea94ce-a9a7-7a2e-84a7-32641a523a69
-    difficulty: 2
-    stem: "The Shore Temple at Mamallapuram was built by the:"
-    options:
-      - { id: a, text: "Pallavas" }
-      - { id: b, text: "Cholas" }
-      - { id: c, text: "Chalukyas" }
-      - { id: d, text: "Hoysalas" }
-    correct: a
-    explanation: "The Shore Temple dates to the Pallava ruler Narasimhavarman II."
   - id: 5e350000-0220-4000-8000-000000000166
     topic_id: e8ea94ce-a9a7-7a2e-84a7-32641a523a69
     difficulty: 2
@@ -1900,17 +1889,6 @@ questions:
       - { id: d, text: "Philology" }
     correct: c
     explanation: "Palaeography studies the forms and development of ancient scripts."
-  - id: 5e350000-0220-4000-8000-000000000173
-    topic_id: f50123a9-6fb4-7e42-8f7e-27e4123035b2
-    difficulty: 2
-    stem: "Who deciphered the Brahmi script in 1837?"
-    options:
-      - { id: a, text: "George Buhler" }
-      - { id: b, text: "Alexander Cunningham" }
-      - { id: c, text: "Charles Wilkins" }
-      - { id: d, text: "James Prinsep" }
-    correct: d
-    explanation: "James Prinsep deciphered Brahmi with the aid of Ashokan inscriptions."
   - id: 5e350000-0220-4000-8000-000000000174
     topic_id: f50123a9-6fb4-7e42-8f7e-27e4123035b2
     difficulty: 2
@@ -3264,28 +3242,6 @@ questions:
       - { id: d, text: "Office size" }
     correct: c
     explanation: "Span of control is the number of direct reports."
-  - id: 5e350000-0220-4000-8000-000000000297
-    topic_id: ffb6c96d-3d97-7ebd-8ca8-1f6fdec6e74d
-    difficulty: 3
-    stem: "Management by Objectives (MBO) was popularised by:"
-    options:
-      - { id: a, text: "Elton Mayo" }
-      - { id: b, text: "Max Weber" }
-      - { id: c, text: "Herbert Simon" }
-      - { id: d, text: "Peter Drucker" }
-    correct: d
-    explanation: "Drucker introduced MBO in The Practice of Management (1954)."
-  - id: 5e350000-0220-4000-8000-000000000298
-    topic_id: ffb6c96d-3d97-7ebd-8ca8-1f6fdec6e74d
-    difficulty: 3
-    stem: "The Hawthorne studies highlighted the importance of:"
-    options:
-      - { id: a, text: "Social and human factors at work" }
-      - { id: b, text: "Machine speed" }
-      - { id: c, text: "Raw materials" }
-      - { id: d, text: "Taxation" }
-    correct: a
-    explanation: "The studies led by Elton Mayo showed effects of social relations on productivity."
   - id: 5e350000-0220-4000-8000-000000000299
     topic_id: ffb6c96d-3d97-7ebd-8ca8-1f6fdec6e74d
     difficulty: 3

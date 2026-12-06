@@ -833,17 +833,6 @@ questions:
       - { id: d, text: "Muhammad bin Tughluq" }
     correct: d
     explanation: "The move was meant to better control the Deccan."
-  - id: 5e350000-0300-4000-8000-000000000076
-    topic_id: caeee868-2782-7a3d-81b8-d5fdb9782c6f
-    difficulty: 2
-    stem: "The Moroccan traveller Ibn Battuta visited India during the reign of:"
-    options:
-      - { id: a, text: "Muhammad bin Tughluq" }
-      - { id: b, text: "Alauddin Khalji" }
-      - { id: c, text: "Balban" }
-      - { id: d, text: "Sikandar Lodi" }
-    correct: a
-    explanation: "He served as a qazi at Delhi."
   - id: 5e350000-0300-4000-8000-000000000077
     topic_id: caeee868-2782-7a3d-81b8-d5fdb9782c6f
     difficulty: 2
@@ -888,17 +877,6 @@ questions:
       - { id: d, text: "Daulatabad" }
     correct: a
     explanation: "Jaunpur was founded by Firoz Shah in 1359."
-  - id: 5e350000-0300-4000-8000-000000000081
-    topic_id: 38f65aa8-b866-7493-87c4-c6951c6f97c2
-    difficulty: 1
-    stem: "In the First Battle of Panipat (1526), Babur defeated:"
-    options:
-      - { id: a, text: "Rana Sanga" }
-      - { id: b, text: "Ibrahim Lodi" }
-      - { id: c, text: "Hemu" }
-      - { id: d, text: "Sher Shah" }
-    correct: b
-    explanation: "This victory began Mughal rule."
   - id: 5e350000-0300-4000-8000-000000000082
     topic_id: 38f65aa8-b866-7493-87c4-c6951c6f97c2
     difficulty: 1
@@ -998,17 +976,6 @@ questions:
       - { id: d, text: "Kannauj" }
     correct: c
     explanation: "The Battle of Chausa preceded Kannauj in 1540."
-  - id: 5e350000-0300-4000-8000-000000000091
-    topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
-    difficulty: 1
-    stem: "The Revolt of 1857 began at:"
-    options:
-      - { id: a, text: "Delhi" }
-      - { id: b, text: "Kanpur" }
-      - { id: c, text: "Lucknow" }
-      - { id: d, text: "Meerut" }
-    correct: d
-    explanation: "The sepoys at Meerut rose on 10 May 1857."
   - id: 5e350000-0300-4000-8000-000000000092
     topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
     difficulty: 1
@@ -1965,7 +1932,7 @@ questions:
       - { id: c, text: "Counselling" }
       - { id: d, text: "Radio" }
     correct: c
-    explanation: "One-to-one."
+    explanation: "Counselling is a one-to-one, individual approach. Posters, television and radio are mass approaches that reach many people at once."
   - id: 5e350000-0300-4000-8000-000000000179
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 3
@@ -1998,7 +1965,7 @@ questions:
       - { id: c, text: "Services, Wages, Outcomes, Targets" }
       - { id: d, text: "Surveys, Welfare, Operations, Training" }
     correct: b
-    explanation: "Planning tool."
+    explanation: "SWOT stands for Strengths, Weaknesses, Opportunities and Threats. It is a planning tool that looks at internal strengths and weaknesses and external opportunities and threats."
   - id: 5e350000-0300-4000-8000-000000000182
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 1
@@ -2020,7 +1987,7 @@ questions:
       - { id: c, text: "No poverty" }
       - { id: d, text: "Good health and well-being" }
     correct: d
-    explanation: "Health goal."
+    explanation: "Sustainable Development Goal 3 is \"Good health and well-being\". Quality education is SDG 4 and clean energy is SDG 7."
   - id: 5e350000-0300-4000-8000-000000000184
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 2
@@ -2053,7 +2020,7 @@ questions:
       - { id: c, text: "Human, animal and environmental health" }
       - { id: d, text: "Only plants" }
     correct: c
-    explanation: "Cross-sector."
+    explanation: "The One Health approach links the health of people, animals and the environment, and works across those sectors together."
   - id: 5e350000-0300-4000-8000-000000000187
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 2
@@ -2064,7 +2031,7 @@ questions:
       - { id: c, text: "Waiting" }
       - { id: d, text: "Financial hardship" }
     correct: d
-    explanation: "Core UHC."
+    explanation: "Universal Health Coverage means everyone can get the health services they need without suffering financial hardship in paying for them."
   - id: 5e350000-0300-4000-8000-000000000188
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 3
@@ -2119,7 +2086,7 @@ questions:
       - { id: c, text: "1960" }
       - { id: d, text: "1978" }
     correct: a
-    explanation: "7 April 1948."
+    explanation: "The WHO Constitution came into force on 7 April 1948, which is why World Health Day is observed on 7 April."
   - id: 5e350000-0300-4000-8000-000000000193
     topic_id: 642e3f8e-3fbd-71a4-8e5b-76a9719bd652
     difficulty: 1
@@ -2130,7 +2097,7 @@ questions:
       - { id: c, text: "Workers" }
       - { id: d, text: "Farmers" }
     correct: b
-    explanation: "Child focus."
+    explanation: "UNICEF, the United Nations Children's Fund, works for the survival, protection and development of children."
   - id: 5e350000-0300-4000-8000-000000000194
     topic_id: 642e3f8e-3fbd-71a4-8e5b-76a9719bd652
     difficulty: 2

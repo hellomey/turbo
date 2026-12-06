@@ -8,7 +8,7 @@ questions:
   # Spelling
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 1
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"required; essential\"."
     options:
       - { id: a, text: "Necessary" }
       - { id: b, text: "Neccessary" }
@@ -17,18 +17,8 @@ questions:
     correct: a
     explanation: "Necessary has one c and a double s: ne-ce-ss-ary."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
-    difficulty: 1
-    stem: "Choose the correctly spelt word."
-    options:
-      - { id: a, text: "Accomodation" }
-      - { id: b, text: "Accommodation" }
-      - { id: c, text: "Acommodation" }
-      - { id: d, text: "Accommodasion" }
-    correct: b
-    explanation: "Accommodation has a double c and a double m, and ends in -tion."
-  - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 2
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"to make someone feel awkward or ashamed\"."
     options:
       - { id: a, text: "Embarass" }
       - { id: b, text: "Embaras" }
@@ -48,7 +38,7 @@ questions:
     explanation: "After c, the 'ee' sound is spelt ei, so the correct form is 'receive'. Believe and achieve follow the normal ie pattern."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 1
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"to divide or keep apart\"."
     options:
       - { id: a, text: "Separate" }
       - { id: b, text: "Seperate" }
@@ -58,7 +48,7 @@ questions:
     explanation: "Say it in parts, sep-a-rate: the vowel after 'sep' is 'a'."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 2
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"something that happens\"."
     options:
       - { id: a, text: "Occurence" }
       - { id: b, text: "Occurrence" }
@@ -68,7 +58,7 @@ questions:
     explanation: "Occurrence has a double c, a double r and ends in -ence."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 4
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"careful and diligent about doing what is right\"."
     options:
       - { id: a, text: "Consciencious" }
       - { id: b, text: "Conscientous" }
@@ -78,7 +68,7 @@ questions:
     explanation: "Conscientious keeps 'consci' from conscience and ends in -tious."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 3
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a period of a thousand years\"."
     options:
       - { id: a, text: "Millenium" }
       - { id: b, text: "Milennium" }
@@ -88,7 +78,7 @@ questions:
     explanation: "Millennium has a double l and a double n, and ends in -ium."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 1
-    stem: "Choose the wrongly spelt word."
+    stem: "Choose the wrongly spelt word (all four are adverbs)."
     options:
       - { id: a, text: "Definately" }
       - { id: b, text: "Definitely" }
@@ -98,7 +88,7 @@ questions:
     explanation: "The correct spelling is 'definitely', built from 'finite'. The other three words are spelt correctly."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 2
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a regular, repeated pattern of sound or movement\"."
     options:
       - { id: a, text: "Rythm" }
       - { id: b, text: "Rhythm" }
@@ -108,7 +98,7 @@ questions:
     explanation: "Rhythm has two silent h letters: r-h-y-t-h-m. It has no vowel other than y."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 3
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a set of written questions used to gather information\"."
     options:
       - { id: a, text: "Questionaire" }
       - { id: b, text: "Questionnair" }
@@ -118,7 +108,7 @@ questions:
     explanation: "Questionnaire has a double n and ends in -aire."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 2
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"the work of keeping something in good condition\"."
     options:
       - { id: a, text: "Maintainance" }
       - { id: b, text: "Maintenence" }
@@ -128,7 +118,7 @@ questions:
     explanation: "The verb is 'maintain', but the noun drops the second 'ai': mainten-ance."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 3
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a system of administration run by officials following fixed rules\"."
     options:
       - { id: a, text: "Bureaucracy" }
       - { id: b, text: "Beaurocracy" }
@@ -148,7 +138,7 @@ questions:
     explanation: "British English writes -re in words such as theatre, centre and metre. 'Theater' is the American form."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 3
-    stem: "Choose the wrongly spelt word."
+    stem: "Choose the wrongly spelt word (look closely at the vowels)."
     options:
       - { id: a, text: "Privilege" }
       - { id: b, text: "Pronunciation" }
@@ -158,7 +148,7 @@ questions:
     explanation: "The correct spelling is 'mischievous', with no 'i' before -ous. The other three are correct."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 3
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a person who starts and runs a business, taking financial risk\"."
     options:
       - { id: a, text: "Entrepeneur" }
       - { id: b, text: "Enterpreneur" }
@@ -168,7 +158,7 @@ questions:
     explanation: "Entrepreneur is a French word: entre-pre-neur, ending in -eur."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 1
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a group appointed to consider a particular matter\"."
     options:
       - { id: a, text: "Committee" }
       - { id: b, text: "Commitee" }
@@ -178,7 +168,7 @@ questions:
     explanation: "Committee has three double letters: mm, tt and ee."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 2
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a system in which people are ranked one above another\"."
     options:
       - { id: a, text: "Heirarchy" }
       - { id: b, text: "Hierarchy" }
@@ -188,7 +178,7 @@ questions:
     explanation: "Hierarchy begins with 'hier' (i before e) and ends with '-archy', meaning rule."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 2
-    stem: "Choose the wrongly spelt word."
+    stem: "Choose the wrongly spelt word (watch the \"ie\" and \"ei\" pairs)."
     options:
       - { id: a, text: "Grammar" }
       - { id: b, text: "Calendar" }
@@ -198,7 +188,7 @@ questions:
     explanation: "The correct spelling is 'leisure', an exception to the 'i before e' rule. Grammar, calendar and vacuum are correct."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 3
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a military officer ranking below a captain\"."
     options:
       - { id: a, text: "Lieutenent" }
       - { id: b, text: "Leiutenant" }
@@ -208,7 +198,7 @@ questions:
     explanation: "Lieutenant is spelt lieu-ten-ant: 'lieu' (place) plus 'tenant' (holder)."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 3
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"a person one knows slightly\"."
     options:
       - { id: a, text: "Acquaintance" }
       - { id: b, text: "Aquaintance" }
@@ -228,7 +218,7 @@ questions:
     explanation: "In British spelling the noun is 'licence' and the verb is 'license'. A driving licence is a noun."
   - topic_id: d1ef38aa-eae1-73fb-8a28-c4fd0a23fa9e
     difficulty: 2
-    stem: "Choose the correctly spelt word."
+    stem: "Choose the correctly spelt word that means \"to describe something as larger or better than it is\"."
     options:
       - { id: a, text: "Exagerate" }
       - { id: b, text: "Exaggarate" }

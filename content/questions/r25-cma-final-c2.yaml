@@ -172,7 +172,7 @@ questions:
       - id: "d"
         text: "₹400"
     correct: "b"
-    explanation: "500 × 1.2."
+    explanation: "The cost plus method adds the arm's length mark-up to cost: ₹500 × 1.20 = ₹600."
   - topic_id: "2c9be7f4-a527-7c6d-8c13-611b3e474ae9"
     difficulty: 4
     stem: "Resale price is ₹1,000 and arm's length gross margin 30%. The arm's length purchase price is"
@@ -186,7 +186,7 @@ questions:
       - id: "d"
         text: "₹300"
     correct: "a"
-    explanation: "1,000 − 300."
+    explanation: "The resale price method deducts the arm's length gross margin from the resale price. Margin is 30% of ₹1,000 = ₹300, so the purchase price is ₹1,000 − ₹300 = ₹700."
   - topic_id: "2c9be7f4-a527-7c6d-8c13-611b3e474ae9"
     difficulty: 3
     stem: "A function, asset and risk analysis is used to"
@@ -326,7 +326,7 @@ questions:
       - id: "d"
         text: "₹600"
     correct: "d"
-    explanation: "800 − 200."
+    explanation: "Target cost is market price less the required margin. A 25% margin on ₹800 is ₹200, so the target cost is ₹800 − ₹200 = ₹600."
   - topic_id: "5cf729a5-d679-7353-8302-52de6f8e5486"
     difficulty: 3
     stem: "The theory of constraints seeks to maximise"
@@ -368,7 +368,7 @@ questions:
       - id: "d"
         text: "₹20"
     correct: "d"
-    explanation: "60 ÷ 3."
+    explanation: "Throughput is selling price less material cost: ₹100 − ₹40 = ₹60. Dividing by 3 bottleneck minutes gives ₹20 per minute."
   - topic_id: "5cf729a5-d679-7353-8302-52de6f8e5486"
     difficulty: 3
     stem: "The bottleneck is the resource that"
@@ -424,7 +424,7 @@ questions:
       - id: "d"
         text: "20%"
     correct: "d"
-    explanation: "4 ÷ 20."
+    explanation: "Manufacturing cycle efficiency is processing time divided by total cycle time. Total time is 4 + 10 + 2 + 4 = 20 days, so 4 ÷ 20 = 20%."
   - topic_id: "5cf729a5-d679-7353-8302-52de6f8e5486"
     difficulty: 3
     stem: "In a learning curve of 80%, cumulative average time falls to 80% each time cumulative output"
@@ -494,7 +494,7 @@ questions:
       - id: "d"
         text: "₹6,000"
     correct: "b"
-    explanation: "500 × 30."
+    explanation: "The activity rate is ₹2,00,000 ÷ 400 setups = ₹500 per setup. Product A uses 30 setups, so its charge is ₹500 × 30 = ₹15,000."
   - topic_id: "5cf729a5-d679-7353-8302-52de6f8e5486"
     difficulty: 3
     stem: "Activity based management uses ABC information to"
@@ -662,7 +662,7 @@ questions:
       - id: "d"
         text: "₹40"
     correct: "c"
-    explanation: "100 − 40."
+    explanation: "Substitute Q = 20 into P = 100 − 2Q: P = 100 − 40 = ₹60."
   - topic_id: "5cf729a5-d679-7353-8302-52de6f8e5486"
     difficulty: 3
     stem: "Penetration pricing sets a"

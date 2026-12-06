@@ -360,17 +360,6 @@ questions:
       - { id: d, text: "property law" }
     correct: b
     explanation: "Criminal law defines offences treated as wrongs against society and prescribes punishment by the State."
-  - id: 5e330000-0010-4000-8000-000000000033
-    topic_id: 75a502ec-b8a7-7e5b-8866-6e58c923ea35
-    difficulty: 3
-    stem: "Under Article 141 of the Constitution, the law declared by the Supreme Court is binding on:"
-    options:
-      - { id: a, text: "all courts within the territory of India" }
-      - { id: b, text: "only the High Court of one state" }
-      - { id: c, text: "only district courts in one state" }
-      - { id: d, text: "no court other than the Supreme Court itself" }
-    correct: a
-    explanation: "Article 141 makes the law declared by the Supreme Court binding on all courts in India."
   - id: 5e330000-0010-4000-8000-000000000034
     topic_id: 24f13ef6-aecd-7fd6-8a96-0f4917e1794b
     difficulty: 1
@@ -382,17 +371,6 @@ questions:
       - { id: d, text: "a part of the Government" }
     correct: c
     explanation: "Incorporation creates a separate legal entity, a principle settled in Salomon v. Salomon."
-  - id: 5e330000-0010-4000-8000-000000000035
-    topic_id: 24f13ef6-aecd-7fd6-8a96-0f4917e1794b
-    difficulty: 2
-    stem: "The minimum number of members required to form a public company is:"
-    options:
-      - { id: a, text: "two" }
-      - { id: b, text: "seven" }
-      - { id: c, text: "three" }
-      - { id: d, text: "fifty" }
-    correct: b
-    explanation: "The Companies Act, 2013 requires at least seven members for a public company."
   - id: 5e330000-0010-4000-8000-000000000036
     topic_id: 24f13ef6-aecd-7fd6-8a96-0f4917e1794b
     difficulty: 3
@@ -448,17 +426,6 @@ questions:
       - { id: d, text: "2008" }
     correct: c
     explanation: "The Indian Partnership Act was passed in 1932; the LLP Act came in 2008."
-  - id: 5e330000-0010-4000-8000-000000000041
-    topic_id: 05afc4ae-c453-743d-835d-f70671ed9617
-    difficulty: 2
-    stem: "A Limited Liability Partnership under the LLP Act, 2008 is:"
-    options:
-      - { id: a, text: "not a legal entity" }
-      - { id: b, text: "a sole proprietorship" }
-      - { id: c, text: "an ordinary firm where all partners have unlimited liability" }
-      - { id: d, text: "a body corporate with a separate legal identity" }
-    correct: d
-    explanation: "An LLP is a body corporate separate from its partners, who generally have limited liability."
   - id: 5e330000-0010-4000-8000-000000000042
     topic_id: 05afc4ae-c453-743d-835d-f70671ed9617
     difficulty: 3
@@ -492,17 +459,6 @@ questions:
       - { id: d, text: "take ownership of the seller's shop" }
     correct: b
     explanation: "A warranty is a minor term, so its breach gives a right to damages only, unlike a breach of condition."
-  - id: 5e330000-0010-4000-8000-000000000045
-    topic_id: 42e25905-0f91-7892-800b-aa0e2b5a8153
-    difficulty: 3
-    stem: "\"Caveat emptor\" means:"
-    options:
-      - { id: a, text: "let the buyer beware" }
-      - { id: b, text: "let the seller beware" }
-      - { id: c, text: "let the court decide" }
-      - { id: d, text: "let the bank pay" }
-    correct: a
-    explanation: "Caveat emptor is the rule that the buyer must examine the goods and judge their quality, subject to exceptions."
   - id: 5e330000-0010-4000-8000-000000000046
     topic_id: 069aa5d2-d4ca-74ab-895a-8e02851e167c
     difficulty: 1
@@ -514,17 +470,6 @@ questions:
       - { id: d, text: "1932" }
     correct: c
     explanation: "The Negotiable Instruments Act was passed in 1881."
-  - id: 5e330000-0010-4000-8000-000000000047
-    topic_id: 069aa5d2-d4ca-74ab-895a-8e02851e167c
-    difficulty: 2
-    stem: "A promissory note contains:"
-    options:
-      - { id: a, text: "an order to a third party to pay money" }
-      - { id: b, text: "an unconditional written promise by the maker to pay a sum" }
-      - { id: c, text: "a request to a bank only" }
-      - { id: d, text: "a promise that depends on a condition" }
-    correct: b
-    explanation: "A promissory note is a written, unconditional undertaking by its maker to pay a fixed sum."
   - id: 5e330000-0010-4000-8000-000000000048
     topic_id: 069aa5d2-d4ca-74ab-895a-8e02851e167c
     difficulty: 3
@@ -558,17 +503,6 @@ questions:
       - { id: d, text: "Top level" }
     correct: d
     explanation: "Top management, such as the board and chief executive, decides objectives and policy."
-  - id: 5e330000-0010-4000-8000-000000000051
-    topic_id: 674cdea9-8008-7e65-84a8-32d35c2fbab4
-    difficulty: 3
-    stem: "Who is known as the father of scientific management?"
-    options:
-      - { id: a, text: "F. W. Taylor" }
-      - { id: b, text: "Henri Fayol" }
-      - { id: c, text: "Peter Drucker" }
-      - { id: d, text: "Max Weber" }
-    correct: a
-    explanation: "Frederick Winslow Taylor developed scientific management, while Fayol is linked to administrative principles."
   - id: 5e330000-0010-4000-8000-000000000052
     topic_id: 3480d1f3-84c2-7ee9-8d54-88df7e5fbbbf
     difficulty: 1

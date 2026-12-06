@@ -437,17 +437,6 @@ questions:
       - { id: d, text: "Thomas Carlyle" }
     correct: a
     explanation: "Burke published it in 1790; Paine's Rights of Man was a reply to it."
-  - id: 5e350000-0017-4000-8000-000000000040
-    topic_id: f3963192-75f2-7472-84ae-e0baeb1df5a5
-    difficulty: 3
-    stem: "The Discovery of India was written by:"
-    options:
-      - { id: a, text: "S. Radhakrishnan" }
-      - { id: b, text: "Mulk Raj Anand" }
-      - { id: c, text: "Jawaharlal Nehru" }
-      - { id: d, text: "R. K. Narayan" }
-    correct: c
-    explanation: "Nehru wrote The Discovery of India in 1944 while imprisoned at Ahmednagar Fort."
   - id: 5e350000-0017-4000-8000-000000000041
     topic_id: 03561053-3143-7c45-8a24-af1ca5de7970
     difficulty: 1

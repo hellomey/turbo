@@ -316,16 +316,6 @@ questions:
     correct: b
     explanation: "An Indian company is resident in India in every year. The place of effective management test is used for companies incorporated outside India."
   - topic_id: 22b89d90-f0af-75e2-8164-b2c2af43f262
-    difficulty: 3
-    stem: "A company incorporated outside India is resident in India for a year if:"
-    options:
-      - { id: a, text: "It has a branch office in India" }
-      - { id: b, text: "It earns some income from India" }
-      - { id: c, text: "Its place of effective management in that year is in India" }
-      - { id: d, text: "Any one of its directors is resident in India" }
-    correct: c
-    explanation: "A foreign company becomes resident only when its place of effective management (POEM) in that year is in India. A branch or Indian income alone does not make it resident."
-  - topic_id: 22b89d90-f0af-75e2-8164-b2c2af43f262
     difficulty: 4
     stem: "A resident individual is 'not ordinarily resident' if, among other alternatives, he has been a non-resident in India in:"
     options:
@@ -335,16 +325,6 @@ questions:
       - { id: d, text: "1 out of the 3 years preceding that year" }
     correct: a
     explanation: "An individual is RNOR if he was non-resident in 9 out of the 10 preceding years, or was in India for 729 days or less in the 7 preceding years."
-  - topic_id: 22b89d90-f0af-75e2-8164-b2c2af43f262
-    difficulty: 1
-    stem: "Agricultural income from land situated in India is:"
-    options:
-      - { id: a, text: "Fully taxable as business income" }
-      - { id: b, text: "Exempt from income-tax" }
-      - { id: c, text: "Taxable only in the hands of non-residents" }
-      - { id: d, text: "Taxable as income from other sources" }
-    correct: b
-    explanation: "Agricultural income from land in India is exempt from income-tax. It may be used only to work out the rate on other income in some cases."
   - topic_id: 22b89d90-f0af-75e2-8164-b2c2af43f262
     difficulty: 3
     stem: "A Hindu undivided family is treated as resident in India for a year unless:"
