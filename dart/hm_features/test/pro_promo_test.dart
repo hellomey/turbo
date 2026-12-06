@@ -156,28 +156,28 @@ void main() {
       expect(await kv.read('hm.pro_tile.dismissed_at'), isNotNull);
     });
 
-    testWidgets('stays hidden within 7 days and returns after 7 days', (
-      tester,
-    ) async {
-      Future<void> pumpWithDismissal(int daysAgo) async {
-        final h = Harness(extra: [_subscription('free')]);
-        await h.container
-            .read(secureKeyValueProvider)
-            .write(
-              'hm.pro_tile.dismissed_at',
-              fixedNow
-                  .subtract(Duration(days: daysAgo))
-                  .toUtc()
-                  .toIso8601String(),
-            );
-        await tester.pumpWidget(h.app(const Scaffold(body: ProTodayTile())));
-        await tester.pumpAndSettle();
-      }
+    Future<void> pumpWithDismissal(WidgetTester tester, int daysAgo) async {
+      final h = Harness(extra: [_subscription('free')]);
+      await h.container
+          .read(secureKeyValueProvider)
+          .write(
+            'hm.pro_tile.dismissed_at',
+            fixedNow
+                .subtract(Duration(days: daysAgo))
+                .toUtc()
+                .toIso8601String(),
+          );
+      await tester.pumpWidget(h.app(const Scaffold(body: ProTodayTile())));
+      await tester.pumpAndSettle();
+    }
 
-      await pumpWithDismissal(3);
+    testWidgets('stays hidden within 7 days of Not now', (tester) async {
+      await pumpWithDismissal(tester, 3);
       expect(find.byKey(const Key('pro-today-tile')), findsNothing);
+    });
 
-      await pumpWithDismissal(8);
+    testWidgets('returns after 7 days', (tester) async {
+      await pumpWithDismissal(tester, 8);
       expect(find.byKey(const Key('pro-today-tile')), findsOneWidget);
     });
   });
