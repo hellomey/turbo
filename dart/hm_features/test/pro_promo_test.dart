@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_core/hm_core.dart';
@@ -145,52 +144,40 @@ void main() {
     testWidgets('is hidden after Not now and the time is stored', (
       tester,
     ) async {
-      final kv = MemoryKeyValue();
-      await pump(
+      final h = await pump(
         tester,
-        ProviderScope(
-          overrides: [secureKeyValueProvider.overrideWithValue(kv)],
-          child: const ProTodayTile(),
-        ),
+        const ProTodayTile(),
         extra: [_subscription('free')],
       );
       await tester.tap(find.byKey(const Key('pro-today-not-now')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pro-today-tile')), findsNothing);
+      final kv = h.container.read(secureKeyValueProvider);
       expect(await kv.read('hm.pro_tile.dismissed_at'), isNotNull);
     });
 
     testWidgets('stays hidden within 7 days and returns after 7 days', (
       tester,
     ) async {
-      final recent = MemoryKeyValue();
-      await recent.write(
-        'hm.pro_tile.dismissed_at',
-        fixedNow.subtract(const Duration(days: 3)).toUtc().toIso8601String(),
-      );
-      await pump(
-        tester,
-        ProviderScope(
-          overrides: [secureKeyValueProvider.overrideWithValue(recent)],
-          child: const ProTodayTile(),
-        ),
-        extra: [_subscription('free')],
-      );
+      Future<void> pumpWithDismissal(int daysAgo) async {
+        final h = Harness(extra: [_subscription('free')]);
+        await h.container
+            .read(secureKeyValueProvider)
+            .write(
+              'hm.pro_tile.dismissed_at',
+              fixedNow
+                  .subtract(Duration(days: daysAgo))
+                  .toUtc()
+                  .toIso8601String(),
+            );
+        await tester.pumpWidget(h.app(const Scaffold(body: ProTodayTile())));
+        await tester.pumpAndSettle();
+      }
+
+      await pumpWithDismissal(3);
       expect(find.byKey(const Key('pro-today-tile')), findsNothing);
 
-      final old = MemoryKeyValue();
-      await old.write(
-        'hm.pro_tile.dismissed_at',
-        fixedNow.subtract(const Duration(days: 8)).toUtc().toIso8601String(),
-      );
-      await pump(
-        tester,
-        ProviderScope(
-          overrides: [secureKeyValueProvider.overrideWithValue(old)],
-          child: const ProTodayTile(),
-        ),
-        extra: [_subscription('free')],
-      );
+      await pumpWithDismissal(8);
       expect(find.byKey(const Key('pro-today-tile')), findsOneWidget);
     });
   });
