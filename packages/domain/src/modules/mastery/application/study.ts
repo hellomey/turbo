@@ -34,7 +34,11 @@ export async function startCheck(deps: MasteryDeps, userId: string, topicId: str
   if (kind === "lit") await assertTopicOpen(deps, userId, topicId);
   const now = deps.clock.now();
   const state = (await deps.repo.getState(userId, topicId)) ?? emptyLamp(userId, topicId, now);
-  if (!canStart(kind, state, now)) throw new DomainError("CHECK_NOT_AVAILABLE", { kind, nextCheck: nextCheck(state, now) });
+  if (!canStart(kind, state, now)) {
+    // Say why, so the app can offer the right next step instead of one dead end.
+    const reason = kind === "lit" ? (state.litAt ? "already_lit" : "lesson_not_done") : undefined;
+    throw new DomainError("CHECK_NOT_AVAILABLE", { kind, nextCheck: nextCheck(state, now), ...(reason ? { reason } : {}) });
+  }
   if (kind === "gold") {
     const today = await deps.repo.countChecksSince(userId, topicId, "gold", istDayStartPlusDays(now, 0));
     if (goldLimitReached(today)) throw new DomainError("GOLD_DAILY_LIMIT", { topicId });

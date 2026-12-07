@@ -296,6 +296,38 @@ class CheckBody extends StatelessWidget {
         );
       case CheckStage.loading:
         return const HmSkeletonList(count: 2, label: 'Loading the check');
+      case CheckStage.lessonNeeded:
+        return ListView(
+          padding: const EdgeInsets.all(HmSpace.lg),
+          children: [
+            HmEmptyView(
+              title: StudyCopy.lessonNeededTitle,
+              message: StudyCopy.lessonNeededBody,
+              actionLabel: StudyCopy.readLesson,
+              onAction: onReadLesson,
+            ),
+          ],
+        );
+      case CheckStage.alreadyLit:
+        return ListView(
+          padding: const EdgeInsets.all(HmSpace.lg),
+          children: [
+            HmEmptyView(
+              title: StudyCopy.alreadyLitTitle,
+              message: StudyCopy.alreadyLitBody,
+              actionLabel: onPracticeTopic == null
+                  ? null
+                  : StudyCopy.practiceThisTopic,
+              onAction: onPracticeTopic,
+            ),
+            const SizedBox(height: HmSpace.sm),
+            HmSecondaryButton(
+              key: const Key('check-try-another'),
+              label: StudyCopy.backToMap,
+              onPressed: onTryAnother,
+            ),
+          ],
+        );
       case CheckStage.preparing:
         final gold = kind == CheckKind.gold;
         return ListView(

@@ -19,6 +19,12 @@ enum CheckStage {
 
   /// The topic has fewer than 3 usable questions: a calm state, not an error.
   preparing,
+
+  /// Lit check asked before the server has the lesson step (and it could not be recorded now): offer the lesson.
+  lessonNeeded,
+
+  /// The lamp is already lit, so there is no Lit check to take: offer practice instead.
+  alreadyLit,
 }
 
 @immutable
@@ -130,21 +136,26 @@ class CheckController extends Notifier<CheckState> {
         state = const CheckState(stage: CheckStage.preparing);
         return;
       }
-      // A Lit check opens after the lesson step. The Study Map never locks topics (R30), so when that step is the
-      // only blocker, record it and try once more instead of dead-ending the learner.
-      if (e.code == 'CHECK_NOT_AVAILABLE' &&
-          request.kind == CheckKind.lit &&
-          !retried) {
-        if (!ref.mounted) return;
-        final saved = await ref
-            .read(studyRecorderProvider)
-            .lessonComplete(request.topicId);
-        if (!ref.mounted) return;
-        if (saved is NotSaved<void>) {
-          state = CheckState(stage: CheckStage.failed, message: saved.message);
+      if (e.code == 'CHECK_NOT_AVAILABLE' && request.kind == CheckKind.lit) {
+        if (e.details['reason'] == 'already_lit') {
+          state = const CheckState(stage: CheckStage.alreadyLit);
           return;
         }
-        return load(retried: true);
+        // The Study Map never locks topics (R30), so a missing lesson step is recorded and the check retried once.
+        // Only a confirmed record (Graded) is retried: a queued one (SavedOffline) has not reached the server.
+        if (!retried) {
+          final saved = await ref
+              .read(studyRecorderProvider)
+              .lessonComplete(request.topicId);
+          if (!ref.mounted) return;
+          if (saved is NotSaved<void>) {
+            state = CheckState(stage: CheckStage.failed, message: saved.message);
+            return;
+          }
+          if (saved is Graded<void>) return load(retried: true);
+        }
+        state = const CheckState(stage: CheckStage.lessonNeeded);
+        return;
       }
       if (e.code == 'CHECK_NOT_AVAILABLE') {
         state = const CheckState(
