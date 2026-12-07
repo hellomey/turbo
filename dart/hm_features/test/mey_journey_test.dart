@@ -45,25 +45,26 @@ void main() {
     expect(journey, isEmpty);
   });
 
-  testWidgets('after a lamp is lit Mey walks to the next one and the bars hide', (
-    t,
-  ) async {
-    final rested = <String>[];
-    final journey = <bool>[];
-    await t.pumpWidget(
-      _app(
-        [_t('a', lit: true), _t('b'), _t('c')],
-        restedAt: 'a',
-        rested: rested,
-        journey: journey,
-      ),
-    );
-    await t.pump(const Duration(seconds: 3)); // intro
-    await t.pump();
-    expect(journey, [true], reason: 'the bars hide when the walk starts');
-    await t.pump(const Duration(seconds: 6));
-    await t.pump();
-    expect(journey, [true, false], reason: 'and return when Mey arrives');
-    expect(rested.last, 'b');
-  });
+  testWidgets(
+    'after a lamp is lit Mey walks to the next one and the bars hide',
+    (t) async {
+      final rested = <String>[];
+      final journey = <bool>[];
+      await t.pumpWidget(
+        _app(
+          [_t('a', lit: true), _t('b'), _t('c')],
+          restedAt: 'a',
+          rested: rested,
+          journey: journey,
+        ),
+      );
+      await t.pump(const Duration(seconds: 3)); // intro
+      await t.pump();
+      expect(journey, [true], reason: 'the bars hide when the walk starts');
+      await t.pump(const Duration(seconds: 6));
+      await t.pump();
+      expect(journey, [true, false], reason: 'and return when Mey arrives');
+      expect(rested.last, 'b');
+    },
+  );
 }

@@ -334,10 +334,7 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
                       child: const IgnorePointer(
                         child: ExcludeSemantics(
                           child: Center(
-                            child: HmPicture(
-                              HmPic.meyWink,
-                              height: 98,
-                            ),
+                            child: HmPicture(HmPic.meyWink, height: 98),
                           ),
                         ),
                       ),
