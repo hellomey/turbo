@@ -44,3 +44,4 @@ export 'src/app_update/app_update.dart';
 export 'src/app_update/install_source.dart';
 export 'src/app_update/update_download.dart';
 export 'src/reader/reader.dart';
+export 'src/user_scope/user_scope.dart';

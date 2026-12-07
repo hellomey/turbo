@@ -15,15 +15,18 @@ class OutboxRepository {
     required TopicStateStore topicStates,
     required DateTime Function() clock,
     String Function()? newId,
+    Future<String?> Function()? userId,
   }) : _outbox = outbox,
        _topics = topicStates,
        _clock = clock,
-       _newId = newId ?? (() => const Uuid().v4());
+       _newId = newId ?? (() => const Uuid().v4()),
+       _userId = userId;
 
   final OutboxStore _outbox;
   final TopicStateStore _topics;
   final DateTime Function() _clock;
   final String Function() _newId;
+  final Future<String?> Function()? _userId;
 
   /// Queues [action] and returns its `clientActionId`. Pass [clientActionId] when the caller already has one
   /// (a repeated tap with the same id is stored once).
@@ -35,12 +38,14 @@ class OutboxRepository {
         kind: action.kind,
         payloadJson: jsonEncode(action.fieldsJson()),
         clientAt: _clock().toUtc(),
+        userId: await _userId?.call(),
       ),
     );
     return id;
   }
 
-  Future<int> pendingCount() => _outbox.pendingCount();
+  Future<int> pendingCount() async =>
+      _outbox.pendingCount(userId: await _userId?.call());
 
   /// Actions the server refused, for the "Couldn't save" list.
   Future<List<OutboxEntry>> rejected() => _outbox.rejected();

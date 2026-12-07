@@ -11,6 +11,7 @@ import '../data/hm_database.dart';
 import '../data/local_stores.dart';
 import '../data/mock_answer_store.dart';
 import 'outbox_repository.dart';
+import 'user_data_wiper.dart';
 import 'pack_downloader.dart';
 import 'sync_engine.dart';
 import 'sync_triggers.dart';
@@ -62,11 +63,27 @@ final packDirectoryProvider = Provider<Future<Directory> Function()>(
   },
 );
 
+/// The signed-in account id, read from the stored token. Null when signed out or unreadable.
+final currentUserIdProvider = Provider<Future<String?> Function()>(
+  (ref) =>
+      () async => (await ref.read(tokenStoreProvider).read())?.userId,
+);
+
 final outboxRepositoryProvider = Provider<OutboxRepository>(
   (ref) => OutboxRepository(
     outbox: ref.watch(outboxStoreProvider),
     topicStates: ref.watch(topicStateStoreProvider),
     clock: ref.watch(clockProvider),
+    userId: ref.watch(currentUserIdProvider),
+  ),
+);
+
+/// Clears everything on this phone that belongs to one account (call on sign-out).
+final userDataWiperProvider = Provider<UserDataWiper>(
+  (ref) => UserDataWiper(
+    outbox: ref.watch(outboxStoreProvider),
+    topicStates: ref.watch(topicStateStoreProvider),
+    mockAnswers: ref.watch(mockAnswerStoreProvider),
   ),
 );
 
@@ -78,6 +95,7 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     gateway: ref.watch(studySyncGatewayProvider),
     deviceId: devices.deviceId,
     clock: ref.watch(clockProvider),
+    currentUserId: ref.watch(currentUserIdProvider),
   );
 });
 

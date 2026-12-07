@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_data/hm_data.dart';
@@ -198,6 +200,8 @@ class FakeExamHallRepository implements ExamHallRepository {
     return session;
   }
 
+  Completer<void>? saveGate;
+  Object? saveCrash;
   Map<String, int> lastTimeSpent = const {};
 
   @override
@@ -208,6 +212,9 @@ class FakeExamHallRepository implements ExamHallRepository {
     Map<String, int> timeSpent = const {},
   }) async {
     calls.add('save:${answers.length}');
+    await saveGate?.future;
+    final crash = saveCrash;
+    if (crash != null) throw crash;
     lastTimeSpent = timeSpent;
     final e = saveError;
     if (e != null) throw e;

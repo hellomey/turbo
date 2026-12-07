@@ -11,6 +11,7 @@ class SyncReport {
     this.remaining = 0,
     this.failed = false,
     this.skippedOffline = false,
+    this.localError = false,
     this.retryAt,
   });
 
@@ -29,6 +30,9 @@ class SyncReport {
   /// The last send failed; it will be retried at [retryAt].
   final bool failed;
   final bool skippedOffline;
+
+  /// Saving failed on this phone (storage or an unreadable reply), not on the network.
+  final bool localError;
   final DateTime? retryAt;
 
   @override
@@ -45,4 +49,6 @@ abstract final class SyncCopy {
       'Saved as study history. Rings only change for the last 7 days.';
   static const packRetry = "Download didn't finish. We'll try again on Wi-Fi.";
   static const couldNotSave = "Couldn't save";
+  static const localSaveFailed =
+      'Could not save on this phone. Your work is safe on screen. Try again in a moment.';
 }

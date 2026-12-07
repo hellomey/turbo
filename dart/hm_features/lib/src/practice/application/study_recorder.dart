@@ -40,8 +40,16 @@ class StudyRecorder {
   static const limitCode = 'PRACTICE_DAILY_LIMIT';
 
   /// Server refusals of a single write that must not be retried by the outbox.
+  ///
+  /// Only statuses that mean "this write is wrong and will never work" are permanent. Everything else
+  /// (401 signed out, 408, 425, 429, 5xx, unknown) stays in the outbox and is retried.
+  static const _permanentStatuses = {400, 403, 404, 409, 410, 422};
+  static const _permanentCodes = {limitCode, 'TOPIC_LOCKED'};
+
   static bool _refused(HmApiException e) =>
-      !e.isNetwork && (e.statusCode == null || e.statusCode! < 500);
+      !e.isNetwork &&
+      (_permanentCodes.contains(e.code) ||
+          _permanentStatuses.contains(e.statusCode));
 
   Future<SaveOutcome<PracticeAnswerView>> practiceAnswer({
     required String sessionId,

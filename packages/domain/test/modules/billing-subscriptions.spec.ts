@@ -293,29 +293,46 @@ describe("UPI Autopay subscriptions: charges", () => {
     expect(h.audits.filter((a) => a.action === "billing.paid")).toHaveLength(1);
   });
 
-  it("a verified checkout whose payment is only authorized still grants Pro at once, once", async () => {
+  it("a verified checkout whose payment is only authorized grants nothing yet; the webhook then grants once", async () => {
     const h = harness();
     const c = await subscribed(h);
     h.rp.payments.set("pay_1", { status: "authorized", amount: 12_900, currency: "INR" });
     h.rp.subs.set(c.subscriptionId, { status: "authenticated" });
     const r = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
-    expect(r.status).toBe("paid");
-    expect(r.subscription.plan).toBe("pro");
+    expect(r.status).toBe("processing");
+    expect(proEnds(h)).toHaveLength(0);
+    expect(h.store.rows.find((x) => x.orderId === "sub:pay_1")!.status).toBe("pending");
+    const body = chargedEvent(c.subscriptionId, "pay_1");
+    await h.billing.webhook(body, sign(body));
+    await h.billing.webhook(body, sign(body));
     expect(proEnds(h)).toHaveLength(1);
-    const again = await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
-    expect(again.status).toBe("paid");
+    expect((await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId))).status).toBe("paid");
+  });
+
+  it("reconcile leaves an authorized charge pending, then grants it once Razorpay reports it captured", async () => {
+    const h = harness();
+    const c = await subscribed(h);
+    h.rp.payments.set("pay_1", { status: "authorized", amount: 12_900, currency: "INR" });
+    await h.billing.verifySubscription("u1", c.id, "pay_1", subSig("pay_1", c.subscriptionId));
+    h.clock.advance(2 * 3_600_000);
+    await h.billing.reconcile({ olderThanMs: 3_600_000, limit: 50, deadline: () => false });
+    expect(h.store.rows.find((x) => x.orderId === "sub:pay_1")!.status).toBe("pending");
+    expect(proEnds(h)).toHaveLength(0);
+    h.rp.payments.set("pay_1", { status: "captured", amount: 12_900, currency: "INR" });
+    const r = await h.billing.reconcile({ olderThanMs: 3_600_000, limit: 50, deadline: () => false });
+    expect(r.paid).toBe(1);
     expect(proEnds(h)).toHaveLength(1);
   });
 
-  it("a verified checkout grants even when Razorpay cannot be read back, using the subscription's own price", async () => {
+  it("a verified checkout whose payment cannot be read back answers processing and leaves the charge for the webhook or reconcile", async () => {
     const h = harness();
     const c = await subscribed(h);
     // No payment and no subscription state registered: the fake answers 404 for both.
     h.rp.subs.delete(c.subscriptionId);
     const r = await h.billing.verifySubscription("u1", c.id, "pay_9", subSig("pay_9", c.subscriptionId));
-    expect(r.status).toBe("paid");
-    expect(proEnds(h)).toHaveLength(1);
-    expect(h.store.rows[0]).toMatchObject({ orderId: "sub:pay_9", amountPaise: 12_900, status: "paid" });
+    expect(r.status).toBe("processing");
+    expect(proEnds(h)).toHaveLength(0);
+    expect(h.store.rows[0]).toMatchObject({ orderId: "sub:pay_9", amountPaise: 12_900, status: "pending" });
   });
 
   it("a failed payment grants nothing and answers processing", async () => {
@@ -779,5 +796,49 @@ describe("real promos: what Razorpay charges", () => {
     await promo(h, "pro_sub_1m");
     await subscribed(h, "pro_sub_1m", V);
     expect(h.rp.calls.filter((c) => c.path === "/subscriptions").at(-1)!.body).not.toMatchObject({ plan_id: "plan_env1" });
+  });
+});
+
+describe("a refunded or lost subscription charge stops the mandate", () => {
+  const cancelCalls = (h: ReturnType<typeof harness>, sid: string) => h.rp.calls.filter((c) => c.path === `/subscriptions/${sid}/cancel`);
+  const refundBody = (pay: string, notes?: Record<string, string>) =>
+    JSON.stringify({ event: "refund.processed", payload: { payment: { entity: { id: pay, order_id: "order_rzp_internal" } }, refund: { entity: { id: "rfnd_1", payment_id: pay, ...(notes ? { notes } : {}) } } } });
+  const disputeBody = (pay: string) =>
+    JSON.stringify({ event: "payment.dispute.lost", payload: { payment: { entity: { id: pay, order_id: "order_rzp_internal" } }, dispute: { entity: { id: "disp_1", payment_id: pay } } } });
+
+  async function charged(h: ReturnType<typeof harness>) {
+    const c = await subscribed(h);
+    h.subs.rows[0]!.status = "active";
+    const b = chargedEvent(c.subscriptionId, "pay_1");
+    await h.billing.webhook(b, sign(b));
+    return c;
+  }
+
+  it("dispute lost: Pro ends and the Razorpay subscription is cancelled", async () => {
+    const h = harness();
+    const c = await charged(h);
+    const b = disputeBody("pay_1");
+    await h.billing.webhook(b, sign(b));
+    expect(proEnds(h)).toHaveLength(0);
+    expect(cancelCalls(h, c.subscriptionId)).toHaveLength(1);
+    expect(h.subs.rows[0]!.status).toBe("cancelled");
+  });
+
+  it("Desk refund without keep_access cancels the subscription; a repeat does not cancel twice", async () => {
+    const h = harness();
+    const c = await charged(h);
+    const b = refundBody("pay_1");
+    await h.billing.webhook(b, sign(b));
+    await h.billing.webhook(b, sign(b));
+    expect(cancelCalls(h, c.subscriptionId)).toHaveLength(1);
+  });
+
+  it("Desk refund with keep_access keeps the mandate and the time", async () => {
+    const h = harness();
+    const c = await charged(h);
+    const b = refundBody("pay_1", { keep_access: "1" });
+    await h.billing.webhook(b, sign(b));
+    expect(cancelCalls(h, c.subscriptionId)).toHaveLength(0);
+    expect(h.subs.rows[0]!.status).toBe("active");
   });
 });
