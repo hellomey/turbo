@@ -8,9 +8,9 @@
   var installed = window.navigator.standalone === true ||
     (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
   if (installed) return;
-  var KEY = 'hm_a2hs_hidden_until';
+  var HIDE_UNTIL_NAME = 'hm_a2hs_hidden_until';
   try {
-    if (Number(localStorage.getItem(KEY) || 0) > Date.now()) return;
+    if (Number(localStorage.getItem(HIDE_UNTIL_NAME) || 0) > Date.now()) return;
   } catch (e) { /* private mode: show it anyway */ }
   // Facebook, Instagram, WhatsApp and similar in-app browsers cannot add to the Home Screen; Safari can.
   var inApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|Twitter|LinkedInApp|GSA\//i.test(ua);
@@ -65,7 +65,7 @@
     var no = el('button', 'Not now', 'no');
     var ok = el('button', 'Got it', 'ok');
     function close(days) {
-      try { localStorage.setItem(KEY, String(Date.now() + days * 864e5)); } catch (e) { /* ignore */ }
+      try { localStorage.setItem(HIDE_UNTIL_NAME, String(Date.now() + days * 864e5)); } catch (e) { /* ignore */ }
       card.classList.remove('on');
       setTimeout(function () { card.remove(); }, 450);
     }
