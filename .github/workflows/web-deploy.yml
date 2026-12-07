@@ -52,17 +52,29 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           DEPLOY_BRANCH: ${{ matrix.branch }}
+          TARGET: ${{ matrix.target }}
         run: |
           node -e '
             const api = process.env.API_BASE_URL;
             // Razorpay Checkout (plan v2 Phase 1): its script, its payment frames and its API.
             const rzp = "https://checkout.razorpay.com https://api.razorpay.com";
-            const csp = ["default-src '\''self'\''", `script-src '\''self'\'' '\''wasm-unsafe-eval'\'' https://checkout.razorpay.com https://accounts.google.com/gsi/client`,
-              "style-src '\''self'\'' '\''unsafe-inline'\'' https://accounts.google.com/gsi/style", "img-src '\''self'\'' data: blob: https://cdn.razorpay.com https://*.googleusercontent.com",
+            const q = "'''";
+            const isDesk = process.env.TARGET === "desk";
+            // Desk is staff-only: no Razorpay, no Google. Only its own files, the API and the font host.
+            const deskCsp = [`default-src ${q}self${q}`, `script-src ${q}self${q} ${q}wasm-unsafe-eval${q}`,
+              `style-src ${q}self${q} ${q}unsafe-inline${q}`, `img-src ${q}self${q} data: blob:`, "frame-src 'none'",
+              `font-src ${q}self${q} data: https://fonts.gstatic.com`, `connect-src ${q}self${q} ${api} https://fonts.gstatic.com`,
+              `worker-src ${q}self${q} blob:`, `object-src ${q}none${q}`, `base-uri ${q}self${q}`,
+              `form-action ${q}self${q}`, `frame-ancestors ${q}none${q}`].join("; ");
+            const appCsp = ["default-src '''self'''", `script-src '''self''' '''wasm-unsafe-eval''' https://checkout.razorpay.com https://accounts.google.com/gsi/client`,
+              "style-src '''self''' '''unsafe-inline''' https://accounts.google.com/gsi/style", "img-src '''self''' data: blob: https://cdn.razorpay.com https://*.googleusercontent.com",
               `frame-src ${rzp} https://accounts.google.com/gsi/`,
-              "font-src '\''self'\'' data: https://fonts.gstatic.com", `connect-src '\''self'\'' ${api} https://fonts.gstatic.com ${rzp} https://lumberjack.razorpay.com https://accounts.google.com/gsi/`,
-              "worker-src '\''self'\'' blob:", "object-src '\''none'\''", "base-uri '\''self'\''",
-              "frame-ancestors '\''none'\''"].join("; ");
+              "font-src '''self''' data: https://fonts.gstatic.com", `connect-src '''self''' ${api} https://fonts.gstatic.com ${rzp} https://lumberjack.razorpay.com https://accounts.google.com/gsi/`,
+              "worker-src '''self''' blob:", "object-src '''none'''", "base-uri '''self'''",
+              "frame-ancestors '''none'''"].join("; ");
+            const csp = isDesk ? deskCsp : appCsp;
+            const permissions = isDesk ? "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+              : "camera=(self), microphone=(self), geolocation=(), payment=(self), usb=()";
             const cfg = {
               // Only this deploy branch builds in its Vercel project (Hobby allows 100 deployments a day).
               git: { deploymentEnabled: { "**": false, [process.env.DEPLOY_BRANCH]: true } },
@@ -71,6 +83,8 @@ jobs:
               headers: [
                 { source: "/(.*)", headers: [
                   { key: "Content-Security-Policy", value: csp },
+                  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+                  { key: "Permissions-Policy", value: permissions },
                   { key: "X-Content-Type-Options", value: "nosniff" },
                   { key: "X-Frame-Options", value: "DENY" },
                   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" } ] },
