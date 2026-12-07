@@ -8,6 +8,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
+import '../../limits/pro_upsell.dart' show GameActiveScope;
 import '../../progress/application/progress_controller.dart';
 import '../application/play_controller.dart';
 import 'play_tab.dart';
@@ -266,15 +267,17 @@ class _DailySpinScreenState extends ConsumerState<DailySpinScreen>
           ),
         ),
       ],
-      body: spin.when(
-        loading: () => const Center(child: HmSpinner()),
-        error: (e, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(dailySpinProvider),
-            child: Text('${messageOf(e)} Try again'),
+      body: GameActiveScope(
+        child: spin.when(
+          loading: () => const Center(child: HmSpinner()),
+          error: (e, _) => Center(
+            child: TextButton(
+              onPressed: () => ref.invalidate(dailySpinProvider),
+              child: Text('${messageOf(e)} Try again'),
+            ),
           ),
+          data: (s) => _body(context, s),
         ),
-        data: (s) => _body(context, s),
       ),
     );
   }

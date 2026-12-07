@@ -32,6 +32,15 @@ export class PrismaSupportStore implements SupportStore {
     await this.prisma.ticketImage.updateMany({ where: { id: { in: ids }, ticketId: null }, data: { ticketId } });
   }
 
+  async imagePathsOfUser(userId: string): Promise<string[]> {
+    const rows = await this.prisma.ticketImage.findMany({ where: { userId }, select: { path: true } });
+    return rows.map((r) => r.path);
+  }
+
+  async deleteImagesOfUser(userId: string): Promise<number> {
+    return (await this.prisma.ticketImage.deleteMany({ where: { userId } })).count;
+  }
+
   imagesOfTicket(ticketId: string): Promise<TicketImageRow[]> {
     return this.prisma.ticketImage.findMany({ where: { ticketId }, orderBy: { createdAt: "asc" } });
   }

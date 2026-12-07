@@ -458,7 +458,7 @@ questions:
       - { id: c, text: "Building roads" }
       - { id: d, text: "Recruiting and selecting suitable personnel" }
     correct: d
-    explanation: "Staffing is a first function of HRM."
+    explanation: "Staffing is a first function of human resource management, so it begins with recruiting and selecting suitable personnel."
   - id: 5e350000-0270-4000-8000-000000000042
     topic_id: 706a3e33-30e4-7570-8209-3da61829ed22
     difficulty: 1
@@ -612,7 +612,7 @@ questions:
       - { id: c, text: "Transmission channel" }
       - { id: d, text: "Language rule" }
     correct: b
-    explanation: "Feedback closes the communication loop."
+    explanation: "Feedback is the receiver's response to the message. It closes the communication loop by telling the sender how the message was received."
   - id: 5e350000-0270-4000-8000-000000000056
     topic_id: 0aff70c0-15ac-7fe3-82ca-a420006a12f8
     difficulty: 3
@@ -799,7 +799,7 @@ questions:
       - { id: c, text: "Only research" }
       - { id: d, text: "Only sports" }
     correct: b
-    explanation: "Vocational education is job-oriented."
+    explanation: "Vocational education is job-oriented. It prepares learners for specific occupations and trades."
   - id: 5e350000-0270-4000-8000-000000000073
     topic_id: e60abe4e-dbff-7103-87d2-5526086f4af8
     difficulty: 2
@@ -942,7 +942,7 @@ questions:
       - { id: c, text: "Only mathematical proof" }
       - { id: d, text: "In-depth study of a single unit or few units" }
     correct: d
-    explanation: "Case studies explore units in detail."
+    explanation: "The case study method gives an in-depth study of a single unit or a few units, which are explored in detail."
   - id: 5e350000-0270-4000-8000-000000000086
     topic_id: 042126af-1e25-7dd5-8a9c-8c55031e769d
     difficulty: 3
@@ -1019,7 +1019,7 @@ questions:
       - { id: c, text: "Ending teaching" }
       - { id: d, text: "Stopping research" }
     correct: b
-    explanation: "ICT extends reach and flexibility."
+    explanation: "Information and communication technology widens access to learning resources and extends reach and flexibility for lifelong learners."
   - id: 5e350000-0270-4000-8000-000000000093
     topic_id: 531d8149-d9d8-7550-872e-23d229cbbf97
     difficulty: 2
@@ -1096,7 +1096,7 @@ questions:
       - { id: c, text: "Court orders" }
       - { id: d, text: "Currency notes" }
     correct: b
-    explanation: "They certify small units of learning."
+    explanation: "Micro-credentials are short certifications of specific skills, and each certifies a small unit of learning."
   - id: 5e350000-0270-4000-8000-000000000100
     topic_id: 531d8149-d9d8-7550-872e-23d229cbbf97
     difficulty: 4
@@ -1272,7 +1272,7 @@ questions:
       - { id: c, text: "Simone Weil" }
       - { id: d, text: "Audre Lorde" }
     correct: b
-    explanation: "Butler theorised gender performativity."
+    explanation: "Judith Butler wrote Gender Trouble, in which she theorised gender performativity."
   - id: 5e350000-0270-4000-8000-000000000116
     topic_id: 01386135-7070-765e-8b9d-4b39c481e1ed
     difficulty: 2
@@ -1514,7 +1514,7 @@ questions:
       - { id: c, text: "Mother Teresa" }
       - { id: d, text: "Kiran Bedi" }
     correct: b
-    explanation: "Ela Bhatt founded SEWA in Ahmedabad."
+    explanation: "Ela Bhatt founded the Self Employed Women's Association (SEWA) in Ahmedabad in 1972."
   - id: 5e350000-0270-4000-8000-000000000138
     topic_id: 81511219-314f-7be4-8aaa-1736293733c7
     difficulty: 3
@@ -1723,7 +1723,7 @@ questions:
       - { id: c, text: "Hindu Succession Act" }
       - { id: d, text: "Factories Act" }
     correct: b
-    explanation: "The PCPNDT Act bans sex selection."
+    explanation: "The Pre-Conception and Pre-Natal Diagnostic Techniques Act, 1994 bans sex determination and sex selection. The other Acts deal with dowry, succession and factories."
   - id: 5e350000-0270-4000-8000-000000000158
     topic_id: 32c87cf4-a5af-7e88-826d-389f9ece257f
     difficulty: 3
@@ -1767,7 +1767,7 @@ questions:
       - { id: c, text: "Limiting education" }
       - { id: d, text: "Enhancing their capacity to make choices and control resources" }
     correct: d
-    explanation: "Empowerment expands agency and power."
+    explanation: "Empowerment of women means enhancing their capacity to make choices and to control resources. It expands their agency and power."
   - id: 5e350000-0270-4000-8000-000000000162
     topic_id: f1b60e6d-5a21-73aa-8624-45a3d4b19b84
     difficulty: 1
@@ -1822,7 +1822,7 @@ questions:
       - { id: c, text: "Only health" }
       - { id: d, text: "Unequal social relations between women and men" }
     correct: d
-    explanation: "GAD analyses power relations of gender."
+    explanation: "The Gender and Development approach looks at the unequal social relations between women and men and analyses the power relations of gender."
   - id: 5e350000-0270-4000-8000-000000000167
     topic_id: f1b60e6d-5a21-73aa-8624-45a3d4b19b84
     difficulty: 3
@@ -1899,7 +1899,7 @@ questions:
       - { id: c, text: "1995" }
       - { id: d, text: "2013" }
     correct: b
-    explanation: "The PWDVA 2005 was enforced in 2006."
+    explanation: "The Protection of Women from Domestic Violence Act was passed in 2005 and came into force in 2006."
   - id: 5e350000-0270-4000-8000-000000000174
     topic_id: 015f9d0b-4f40-7d12-81ba-ee3407f8b637
     difficulty: 2
@@ -1954,7 +1954,7 @@ questions:
       - { id: c, text: "Charter for Equal Dignity and Welfare" }
       - { id: d, text: "Court for Equal Wages" }
     correct: b
-    explanation: "India ratified CEDAW in 1993."
+    explanation: "CEDAW is the Convention on the Elimination of All Forms of Discrimination Against Women. India ratified it in 1993."
   - id: 5e350000-0270-4000-8000-000000000180
     topic_id: 015f9d0b-4f40-7d12-81ba-ee3407f8b637
     difficulty: 4
@@ -1998,7 +1998,7 @@ questions:
       - { id: c, text: "Audre Lorde" }
       - { id: d, text: "Laura Mulvey" }
     correct: d
-    explanation: "Mulvey used it in her 1975 film essay."
+    explanation: "Laura Mulvey introduced the term male gaze in her 1975 film essay on visual pleasure and narrative cinema."
   - id: 5e350000-0270-4000-8000-000000000184
     topic_id: a139f964-bcd8-7fae-8bb9-c53a5a8bd1c9
     difficulty: 2
@@ -2086,7 +2086,7 @@ questions:
       - { id: c, text: "Only legal texts" }
       - { id: d, text: "Only weather data" }
     correct: b
-    explanation: "It centres women's lived experience."
+    explanation: "Feminist research typically starts from women's experiences and centres their lived experience."
   - id: 5e350000-0270-4000-8000-000000000192
     topic_id: d2e33fda-5669-7f2e-810f-c7fe761d2444
     difficulty: 1
@@ -2141,7 +2141,7 @@ questions:
       - { id: c, text: "Are not told anything" }
       - { id: d, text: "Are pressured" }
     correct: b
-    explanation: "Consent is a core ethical principle."
+    explanation: "Informed consent means participants know the purpose and risks of the research and agree voluntarily. It is a core ethical principle."
   - id: 5e350000-0270-4000-8000-000000000197
     topic_id: d2e33fda-5669-7f2e-810f-c7fe761d2444
     difficulty: 3
@@ -2163,7 +2163,7 @@ questions:
       - { id: c, text: "Avoiding verification" }
       - { id: d, text: "Drawing triangles" }
     correct: b
-    explanation: "Triangulation cross-checks results."
+    explanation: "Triangulation uses multiple methods or sources to validate findings, so that results are cross-checked."
   - id: 5e350000-0270-4000-8000-000000000199
     topic_id: d2e33fda-5669-7f2e-810f-c7fe761d2444
     difficulty: 3
@@ -2174,7 +2174,7 @@ questions:
       - { id: c, text: "Keeps results secret" }
       - { id: d, text: "Rejects action" }
     correct: b
-    explanation: "PAR links research and social change."
+    explanation: "Participatory action research fits feminist goals because it involves participants as co-researchers and links research with social change."
   - id: 5e350000-0270-4000-8000-000000000200
     topic_id: d2e33fda-5669-7f2e-810f-c7fe761d2444
     difficulty: 4
@@ -2251,7 +2251,7 @@ questions:
       - { id: c, text: "ICAR" }
       - { id: d, text: "Forest Survey of India" }
     correct: d
-    explanation: "FSI publishes it every two years."
+    explanation: "The Forest Survey of India publishes the State of Forest Report, which comes out every two years."
   - id: 5e350000-0270-4000-8000-000000000207
     topic_id: aba83f03-5db0-71da-8df0-3061904142ec
     difficulty: 3
@@ -2284,7 +2284,7 @@ questions:
       - { id: c, text: "Myrtaceae" }
       - { id: d, text: "Dipterocarpaceae" }
     correct: d
-    explanation: "Sal is a dipterocarp tree."
+    explanation: "Sal, Shorea robusta, is a dipterocarp tree and belongs to the family Dipterocarpaceae."
   - id: 5e350000-0270-4000-8000-000000000210
     topic_id: aba83f03-5db0-71da-8df0-3061904142ec
     difficulty: 4
@@ -2317,7 +2317,7 @@ questions:
       - { id: c, text: "Weigh logs" }
       - { id: d, text: "Sell fuel" }
     correct: b
-    explanation: "Nurseries produce planting stock."
+    explanation: "A forest nursery is used to raise seedlings that will be planted out, so it produces planting stock."
   - id: 5e350000-0270-4000-8000-000000000213
     topic_id: 24b75f6a-7309-7dc0-8396-e1f87713d0c1
     difficulty: 2
@@ -2339,7 +2339,7 @@ questions:
       - { id: c, text: "Aerial seed" }
       - { id: d, text: "Tissue culture" }
     correct: b
-    explanation: "Coppice regrows from cut stumps."
+    explanation: "The coppice system relies on regeneration from shoots that grow from cut stumps."
   - id: 5e350000-0270-4000-8000-000000000215
     topic_id: 24b75f6a-7309-7dc0-8396-e1f87713d0c1
     difficulty: 2
@@ -2350,7 +2350,7 @@ questions:
       - { id: c, text: "Plant new crop" }
       - { id: d, text: "Cut lianas only" }
     correct: b
-    explanation: "Thinning improves quality and growth."
+    explanation: "Thinning reduces stand density so that the remaining trees grow better and with better quality."
   - id: 5e350000-0270-4000-8000-000000000216
     topic_id: 24b75f6a-7309-7dc0-8396-e1f87713d0c1
     difficulty: 3
@@ -2361,7 +2361,7 @@ questions:
       - { id: c, text: "Girdling only" }
       - { id: d, text: "No cutting" }
     correct: b
-    explanation: "Clear felling removes the entire stand."
+    explanation: "Clear felling removes all the trees in an area at once, which means the entire stand is cut."
   - id: 5e350000-0270-4000-8000-000000000217
     topic_id: 24b75f6a-7309-7dc0-8396-e1f87713d0c1
     difficulty: 3
@@ -2383,7 +2383,7 @@ questions:
       - { id: c, text: "Lopping for fodder only" }
       - { id: d, text: "Felling" }
     correct: b
-    explanation: "Pruning improves timber quality."
+    explanation: "Pruning removes the lower branches, which gives a clear bole and improves timber quality."
   - id: 5e350000-0270-4000-8000-000000000219
     topic_id: 24b75f6a-7309-7dc0-8396-e1f87713d0c1
     difficulty: 3
@@ -2449,7 +2449,7 @@ questions:
       - { id: c, text: "Trees and rocks" }
       - { id: d, text: "Trees and pasture or livestock" }
     correct: d
-    explanation: "It integrates trees with grazing."
+    explanation: "A silvopastoral system integrates trees with pasture or livestock grazing."
   - id: 5e350000-0270-4000-8000-000000000225
     topic_id: 4ce42a7e-7b5f-7afe-8495-a55ba635ed81
     difficulty: 2
@@ -2471,7 +2471,7 @@ questions:
       - { id: c, text: "Produce coal" }
       - { id: d, text: "Reduce wind speed and erosion" }
     correct: d
-    explanation: "Shelterbelts protect crops from wind."
+    explanation: "Shelterbelts are rows of trees planted to reduce wind speed and erosion, and they protect crops from wind."
   - id: 5e350000-0270-4000-8000-000000000227
     topic_id: 4ce42a7e-7b5f-7afe-8495-a55ba635ed81
     difficulty: 3
@@ -2482,7 +2482,7 @@ questions:
       - { id: c, text: "2005" }
       - { id: d, text: "1990" }
     correct: d
-    explanation: "The 1990 MoEF circular encouraged JFM."
+    explanation: "Joint Forest Management began formally after the 1990 circular of the Ministry of Environment and Forests, which encouraged it."
   - id: 5e350000-0270-4000-8000-000000000228
     topic_id: 4ce42a7e-7b5f-7afe-8495-a55ba635ed81
     difficulty: 3
@@ -2504,7 +2504,7 @@ questions:
       - { id: c, text: "London" }
       - { id: d, text: "Nairobi" }
     correct: d
-    explanation: "ICRAF is based at Nairobi, Kenya."
+    explanation: "The World Agroforestry Centre (ICRAF) is headquartered in Nairobi, Kenya."
   - id: 5e350000-0270-4000-8000-000000000230
     topic_id: 4ce42a7e-7b5f-7afe-8495-a55ba635ed81
     difficulty: 4
@@ -2526,7 +2526,7 @@ questions:
       - { id: c, text: "Plywood" }
       - { id: d, text: "Hardboard" }
     correct: b
-    explanation: "Tendu leaves are used for beedi making."
+    explanation: "Tendu leaves, used for making beedis, are a major non-wood forest product. Teak logs, plywood and hardboard are wood products."
   - id: 5e350000-0270-4000-8000-000000000232
     topic_id: 59b22e40-d1b7-7ba2-8dda-0e619278eb90
     difficulty: 1
@@ -2548,7 +2548,7 @@ questions:
       - { id: c, text: "Colour wood" }
       - { id: d, text: "Increase weight" }
     correct: b
-    explanation: "Seasoning dries timber for use."
+    explanation: "Seasoning dries timber to reduce its moisture content, which prevents defects and prepares it for use."
   - id: 5e350000-0270-4000-8000-000000000234
     topic_id: 59b22e40-d1b7-7ba2-8dda-0e619278eb90
     difficulty: 2
@@ -2570,7 +2570,7 @@ questions:
       - { id: c, text: "Casting resin" }
       - { id: d, text: "Weaving bamboo" }
     correct: b
-    explanation: "Cross-layered veneers make plywood."
+    explanation: "Plywood is made by gluing thin veneers with the grain of adjacent layers at right angles."
   - id: 5e350000-0270-4000-8000-000000000236
     topic_id: 59b22e40-d1b7-7ba2-8dda-0e619278eb90
     difficulty: 3
@@ -2581,7 +2581,7 @@ questions:
       - { id: c, text: "Bridge piers" }
       - { id: d, text: "Furniture frames" }
     correct: b
-    explanation: "Pulpwood is fibre source for paper."
+    explanation: "Pulpwood is the fibre source for making paper."
   - id: 5e350000-0270-4000-8000-000000000237
     topic_id: 59b22e40-d1b7-7ba2-8dda-0e619278eb90
     difficulty: 3
@@ -2592,7 +2592,7 @@ questions:
       - { id: c, text: "Rain only" }
       - { id: d, text: "Light" }
     correct: b
-    explanation: "Creosote is a preservative oil."
+    explanation: "Creosote is a preservative oil. It protects wood against decay fungi and insects."
   - id: 5e350000-0270-4000-8000-000000000238
     topic_id: 59b22e40-d1b7-7ba2-8dda-0e619278eb90
     difficulty: 3
@@ -2603,7 +2603,7 @@ questions:
       - { id: c, text: "Shellac" }
       - { id: d, text: "Kino" }
     correct: b
-    explanation: "Gum arabic comes from Acacia senegal."
+    explanation: "Gum arabic comes from Acacia senegal. Rosin, shellac and kino are different products."
   - id: 5e350000-0270-4000-8000-000000000239
     topic_id: 59b22e40-d1b7-7ba2-8dda-0e619278eb90
     difficulty: 3
@@ -2614,7 +2614,7 @@ questions:
       - { id: c, text: "Teak" }
       - { id: d, text: "Neem" }
     correct: b
-    explanation: "Chir pine yields resin."
+    explanation: "Resin is tapped chiefly from chir pine, Pinus roxburghii."
   - id: 5e350000-0270-4000-8000-000000000240
     topic_id: 59b22e40-d1b7-7ba2-8dda-0e619278eb90
     difficulty: 4
@@ -2636,7 +2636,7 @@ questions:
       - { id: c, text: "Bark" }
       - { id: d, text: "Leaves" }
     correct: d
-    explanation: "Leaves contain chloroplasts."
+    explanation: "Photosynthesis in trees takes place mainly in the leaves, which contain chloroplasts."
   - id: 5e350000-0270-4000-8000-000000000242
     topic_id: c51fe0bf-5123-75f9-86ea-1abe5d36d24b
     difficulty: 1
@@ -2658,7 +2658,7 @@ questions:
       - { id: c, text: "Hold timber" }
       - { id: d, text: "Produce genetically improved seed" }
     correct: d
-    explanation: "They supply improved seed."
+    explanation: "Seed orchards are established to produce genetically improved seed."
   - id: 5e350000-0270-4000-8000-000000000244
     topic_id: c51fe0bf-5123-75f9-86ea-1abe5d36d24b
     difficulty: 2
@@ -2680,7 +2680,7 @@ questions:
       - { id: c, text: "Insects and bark" }
       - { id: d, text: "Fungi and plant roots" }
     correct: d
-    explanation: "Mycorrhiza helps nutrient uptake."
+    explanation: "Mycorrhiza is an association between fungi and plant roots, and it helps the plant take up nutrients."
   - id: 5e350000-0270-4000-8000-000000000246
     topic_id: c51fe0bf-5123-75f9-86ea-1abe5d36d24b
     difficulty: 3
@@ -2691,7 +2691,7 @@ questions:
       - { id: c, text: "Roots" }
       - { id: d, text: "Secondary xylem and phloem" }
     correct: d
-    explanation: "Vascular cambium forms wood and bast."
+    explanation: "The vascular cambium produces secondary xylem and phloem, that is, wood and bast."
   - id: 5e350000-0270-4000-8000-000000000247
     topic_id: c51fe0bf-5123-75f9-86ea-1abe5d36d24b
     difficulty: 3
@@ -2702,7 +2702,7 @@ questions:
       - { id: c, text: "Random planting" }
       - { id: d, text: "Vegetative propagation of selected genotypes" }
     correct: d
-    explanation: "Clones keep genetic gains."
+    explanation: "Clonal forestry uses vegetative propagation of selected genotypes, so the clones keep the genetic gains."
   - id: 5e350000-0270-4000-8000-000000000248
     topic_id: c51fe0bf-5123-75f9-86ea-1abe5d36d24b
     difficulty: 3
@@ -2713,7 +2713,7 @@ questions:
       - { id: c, text: "Rainfall" }
       - { id: d, text: "Performance of seed sources from different origins" }
     correct: d
-    explanation: "Provenance trials compare seed origins."
+    explanation: "A provenance trial compares the performance of seed sources from different origins."
   - id: 5e350000-0270-4000-8000-000000000249
     topic_id: c51fe0bf-5123-75f9-86ea-1abe5d36d24b
     difficulty: 3
@@ -2746,7 +2746,7 @@ questions:
       - { id: c, text: "Lists voters" }
       - { id: d, text: "Describes railway" }
     correct: b
-    explanation: "Working plans guide forest management."
+    explanation: "A working plan is a document that prescribes how a forest area is to be managed."
   - id: 5e350000-0270-4000-8000-000000000252
     topic_id: 8a9fa6a0-de56-78cf-8a0c-4875a5574a1c
     difficulty: 1
@@ -2757,7 +2757,7 @@ questions:
       - { id: c, text: "Two plantings of grass" }
       - { id: d, text: "Two rainfall events" }
     correct: b
-    explanation: "Rotation is the planned age at harvest."
+    explanation: "Rotation is the planned period between the establishment of a crop and its final harvest, that is, the age at harvest."
   - id: 5e350000-0270-4000-8000-000000000253
     topic_id: 8a9fa6a0-de56-78cf-8a0c-4875a5574a1c
     difficulty: 2
@@ -2801,7 +2801,7 @@ questions:
       - { id: c, text: "Seed production" }
       - { id: d, text: "Soil depth" }
     correct: b
-    explanation: "AAC controls sustainable harvest."
+    explanation: "The annual allowable cut is the volume that may be harvested each year, which keeps harvesting sustainable."
   - id: 5e350000-0270-4000-8000-000000000257
     topic_id: 8a9fa6a0-de56-78cf-8a0c-4875a5574a1c
     difficulty: 3
@@ -2812,7 +2812,7 @@ questions:
       - { id: c, text: "No harvest ever" }
       - { id: d, text: "Selling land" }
     correct: b
-    explanation: "Yield equals growth for continuity."
+    explanation: "Sustained yield means that harvesting does not exceed growth over time, so the forest can keep producing."
   - id: 5e350000-0270-4000-8000-000000000258
     topic_id: 8a9fa6a0-de56-78cf-8a0c-4875a5574a1c
     difficulty: 3
@@ -2823,7 +2823,7 @@ questions:
       - { id: c, text: "Water plants" }
       - { id: d, text: "Mark roads for tourism" }
     correct: b
-    explanation: "Fire lines are cleared strips."
+    explanation: "Forest fire lines are cleared strips that stop the spread of fire."
   - id: 5e350000-0270-4000-8000-000000000259
     topic_id: 8a9fa6a0-de56-78cf-8a0c-4875a5574a1c
     difficulty: 3
@@ -2834,7 +2834,7 @@ questions:
       - { id: c, text: "Age to size" }
       - { id: d, text: "Leaf to bark" }
     correct: b
-    explanation: "Form factor adjusts for taper."
+    explanation: "Form factor is the ratio of a tree's volume to the volume of a cylinder of the same height and diameter, and it adjusts for taper."
   - id: 5e350000-0270-4000-8000-000000000260
     topic_id: 8a9fa6a0-de56-78cf-8a0c-4875a5574a1c
     difficulty: 4
@@ -2867,7 +2867,7 @@ questions:
       - { id: c, text: "Blocking rain" }
       - { id: d, text: "Storing carbon in biomass and soil" }
     correct: d
-    explanation: "Trees sequester carbon."
+    explanation: "Forests help mitigate climate change by storing carbon in biomass and soil, because trees sequester carbon."
   - id: 5e350000-0270-4000-8000-000000000263
     topic_id: 49c18551-e074-73e9-844a-718a97c149e9
     difficulty: 2
@@ -2878,7 +2878,7 @@ questions:
       - { id: c, text: "Reserve Emissions Debt" }
       - { id: d, text: "Reducing Emissions from Deforestation and forest Degradation plus conservation" }
     correct: d
-    explanation: "REDD+ is a UNFCCC mechanism."
+    explanation: "REDD+ stands for Reducing Emissions from Deforestation and forest Degradation plus conservation. It is a mechanism under the UNFCCC."
   - id: 5e350000-0270-4000-8000-000000000264
     topic_id: 49c18551-e074-73e9-844a-718a97c149e9
     difficulty: 2
@@ -2900,7 +2900,7 @@ questions:
       - { id: c, text: "2010" }
       - { id: d, text: "1992" }
     correct: d
-    explanation: "UNFCCC was adopted at Rio in 1992."
+    explanation: "The UN Framework Convention on Climate Change was adopted in 1992, at the Rio Earth Summit."
   - id: 5e350000-0270-4000-8000-000000000266
     topic_id: 49c18551-e074-73e9-844a-718a97c149e9
     difficulty: 3
@@ -2911,7 +2911,7 @@ questions:
       - { id: c, text: "A dam" }
       - { id: d, text: "A reservoir that absorbs more carbon than it releases" }
     correct: d
-    explanation: "Forests and oceans are sinks."
+    explanation: "A carbon sink is a reservoir that absorbs more carbon than it releases. Forests and oceans are examples."
   - id: 5e350000-0270-4000-8000-000000000267
     topic_id: 49c18551-e074-73e9-844a-718a97c149e9
     difficulty: 3
@@ -2933,7 +2933,7 @@ questions:
       - { id: c, text: "Rachel Carson" }
       - { id: d, text: "Norman Myers" }
     correct: d
-    explanation: "Myers identified hotspots in 1988."
+    explanation: "Norman Myers put forward the biodiversity hotspot concept, and he identified the first hotspots in 1988."
   - id: 5e350000-0270-4000-8000-000000000269
     topic_id: 49c18551-e074-73e9-844a-718a97c149e9
     difficulty: 3
@@ -2944,7 +2944,7 @@ questions:
       - { id: c, text: "Salt flats" }
       - { id: d, text: "Biodiversity hotspots in India" }
     correct: d
-    explanation: "They are recognised hotspots."
+    explanation: "The Western Ghats and the Eastern Himalaya are recognised as biodiversity hotspots in India."
   - id: 5e350000-0270-4000-8000-000000000270
     topic_id: 49c18551-e074-73e9-844a-718a97c149e9
     difficulty: 4
@@ -2966,7 +2966,7 @@ questions:
       - { id: c, text: "Global Index Scale" }
       - { id: d, text: "Geometric Image Standard" }
     correct: b
-    explanation: "GIS integrates spatial data."
+    explanation: "GIS stands for Geographic Information System, which integrates spatial data."
   - id: 5e350000-0270-4000-8000-000000000272
     topic_id: c1d15782-db8a-727b-8f9e-b19340481b5b
     difficulty: 1
@@ -2999,7 +2999,7 @@ questions:
       - { id: c, text: "Points only" }
       - { id: d, text: "Text only" }
     correct: b
-    explanation: "Rasters are pixel-based."
+    explanation: "A raster data model stores spatial data as a grid of cells, so it is pixel-based."
   - id: 5e350000-0270-4000-8000-000000000275
     topic_id: c1d15782-db8a-727b-8f9e-b19340481b5b
     difficulty: 2
@@ -3010,7 +3010,7 @@ questions:
       - { id: c, text: "Pixels" }
       - { id: d, text: "Sounds" }
     correct: b
-    explanation: "Vectors use coordinates."
+    explanation: "A vector data model represents features by points, lines and polygons, which are stored as coordinates."
   - id: 5e350000-0270-4000-8000-000000000276
     topic_id: c1d15782-db8a-727b-8f9e-b19340481b5b
     difficulty: 3
@@ -3021,7 +3021,7 @@ questions:
       - { id: c, text: "Thermal only" }
       - { id: d, text: "Radio only" }
     correct: b
-    explanation: "NDVI = (NIR - Red)/(NIR + Red)."
+    explanation: "NDVI is computed from the near-infrared and red bands, as (NIR - Red)/(NIR + Red)."
   - id: 5e350000-0270-4000-8000-000000000277
     topic_id: c1d15782-db8a-727b-8f9e-b19340481b5b
     difficulty: 3
@@ -3032,7 +3032,7 @@ questions:
       - { id: c, text: "X-ray" }
       - { id: d, text: "Gamma" }
     correct: b
-    explanation: "Leaf structure reflects NIR."
+    explanation: "Healthy vegetation reflects strongly in the near-infrared, because of the structure of its leaves."
   - id: 5e350000-0270-4000-8000-000000000278
     topic_id: c1d15782-db8a-727b-8f9e-b19340481b5b
     difficulty: 3
@@ -3043,7 +3043,7 @@ questions:
       - { id: c, text: "Measuring rainfall" }
       - { id: d, text: "Seed testing" }
     correct: b
-    explanation: "GPS fixes coordinates."
+    explanation: "GPS fixes coordinates, so in forestry it is used to locate positions on the ground."
   - id: 5e350000-0270-4000-8000-000000000279
     topic_id: c1d15782-db8a-727b-8f9e-b19340481b5b
     difficulty: 3
@@ -3054,7 +3054,7 @@ questions:
       - { id: c, text: "Cost" }
       - { id: d, text: "Colour of image" }
     correct: b
-    explanation: "It is ground area per pixel."
+    explanation: "Spatial resolution is the size of the smallest feature a sensor can distinguish, which is the ground area covered by one pixel."
   - id: 5e350000-0270-4000-8000-000000000280
     topic_id: c1d15782-db8a-727b-8f9e-b19340481b5b
     difficulty: 4
@@ -3098,7 +3098,7 @@ questions:
       - { id: c, text: "Sale of timber" }
       - { id: d, text: "Central approval for diversion of forest land for non-forest use" }
     correct: d
-    explanation: "It restricts forest diversion."
+    explanation: "The Forest (Conservation) Act, 1980 requires central approval before forest land is diverted to non-forest use, and so it restricts diversion."
   - id: 5e350000-0270-4000-8000-000000000284
     topic_id: 98115fb4-c8a2-7661-8d6b-80f541a0bc72
     difficulty: 2
@@ -3109,7 +3109,7 @@ questions:
       - { id: c, text: "2005" }
       - { id: d, text: "1973" }
     correct: d
-    explanation: "Project Tiger began in 1973."
+    explanation: "The Project Tiger conservation programme was launched in 1973 to protect the tiger and its habitat."
   - id: 5e350000-0270-4000-8000-000000000285
     topic_id: 98115fb4-c8a2-7661-8d6b-80f541a0bc72
     difficulty: 2
@@ -3120,7 +3120,7 @@ questions:
       - { id: c, text: "Oil trade" }
       - { id: d, text: "International trade in endangered species" }
     correct: d
-    explanation: "CITES controls wildlife trade."
+    explanation: "CITES regulates international trade in endangered species of wildlife and plants."
   - id: 5e350000-0270-4000-8000-000000000287
     topic_id: 98115fb4-c8a2-7661-8d6b-80f541a0bc72
     difficulty: 3
@@ -3142,7 +3142,7 @@ questions:
       - { id: c, text: "2005" }
       - { id: d, text: "1992" }
     correct: d
-    explanation: "CBD came at the Rio Earth Summit."
+    explanation: "The Convention on Biological Diversity was opened for signature in 1992, at the Rio Earth Summit."
   - id: 5e350000-0270-4000-8000-000000000289
     topic_id: 98115fb4-c8a2-7661-8d6b-80f541a0bc72
     difficulty: 3
@@ -3175,7 +3175,7 @@ questions:
       - { id: c, text: "6" }
       - { id: d, text: "12" }
     correct: b
-    explanation: "Sum 12 divided by 3 equals 4."
+    explanation: "The mean is the sum divided by the number of values: (2 + 4 + 6) / 3 = 12 / 3 = 4."
   - id: 5e350000-0270-4000-8000-000000000292
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 1
@@ -3197,7 +3197,7 @@ questions:
       - { id: c, text: "Skewness only" }
       - { id: d, text: "Population" }
     correct: b
-    explanation: "SD is spread of data."
+    explanation: "Standard deviation measures the dispersion of data around the mean. It is the spread of the data and not its central value."
   - id: 5e350000-0270-4000-8000-000000000294
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 2
@@ -3208,7 +3208,7 @@ questions:
       - { id: c, text: "Blocks are needed" }
       - { id: d, text: "Plots are huge" }
     correct: b
-    explanation: "CRD fits uniform conditions."
+    explanation: "A completely randomised design suits cases where the experimental units are homogeneous, with uniform conditions."
   - id: 5e350000-0270-4000-8000-000000000295
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 2
@@ -3219,7 +3219,7 @@ questions:
       - { id: c, text: "Avoid replication" }
       - { id: d, text: "Reduce treatments" }
     correct: b
-    explanation: "Blocking removes variation."
+    explanation: "A randomised block design groups similar units into blocks to control one source of variation."
   - id: 5e350000-0270-4000-8000-000000000296
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 3
@@ -3230,7 +3230,7 @@ questions:
       - { id: c, text: "Variances only" }
       - { id: d, text: "Proportions only" }
     correct: b
-    explanation: "t-test compares means."
+    explanation: "The t-test is used to compare the means of two groups."
   - id: 5e350000-0270-4000-8000-000000000297
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 3
@@ -3241,7 +3241,7 @@ questions:
       - { id: c, text: "Correlation only" }
       - { id: d, text: "Frequency counts only" }
     correct: b
-    explanation: "ANOVA tests multiple means."
+    explanation: "ANOVA tests for differences among three or more means."
   - id: 5e350000-0270-4000-8000-000000000298
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 3
@@ -3252,7 +3252,7 @@ questions:
       - { id: c, text: "-10 and 10" }
       - { id: d, text: "0 and 100" }
     correct: b
-    explanation: "r lies between -1 and +1."
+    explanation: "The correlation coefficient r always lies between -1 and +1."
   - id: 5e350000-0270-4000-8000-000000000299
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 3
@@ -3263,7 +3263,7 @@ questions:
       - { id: c, text: "Draw maps" }
       - { id: d, text: "Weigh logs" }
     correct: b
-    explanation: "Regression models relationships."
+    explanation: "Regression analysis models the relationship between variables, so it can predict one variable from another."
   - id: 5e350000-0270-4000-8000-000000000300
     topic_id: a9ee17d5-22cd-79b6-8442-55ac5792fe76
     difficulty: 4
@@ -3274,4 +3274,4 @@ questions:
       - { id: c, text: "Avoid treatments" }
       - { id: d, text: "Eliminate randomisation" }
     correct: b
-    explanation: "Replicates provide error estimate."
+    explanation: "Replication in field experiments is essential because the variation between replicates gives an estimate of experimental error."

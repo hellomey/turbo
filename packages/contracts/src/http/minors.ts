@@ -1,7 +1,11 @@
 /**
- * What an approved under-18 account (a "minor") cannot do. The API platform enforces this list on every request,
- * so the contract and the enforcement cannot disagree (apps/api/src/platform/platform.guard.ts). Hiding a button is
- * never the control. Plan v2 section 3; CLAUDE.md rule 3.
+ * What an approved under-18 account (a "minor") may do is an allow-list: `MINOR_ALLOWED_OPERATIONS` below. Any
+ * route that is not on it is refused with MINOR_RESTRICTED, so a new route is closed to minors until someone reviews
+ * it and adds it there. `MINOR_BLOCKED_OPERATIONS` is the reviewed deny list that carries the reason shown to the
+ * client for the operations we know are restricted. Desk routes are staff only and are refused for minors without
+ * being listed. The API platform enforces this on every request, so the contract and the enforcement cannot disagree
+ * (apps/api/src/platform/platform.guard.ts). Hiding a button is never the control. Plan v2 section 3; CLAUDE.md rule 3.
+ * packages/contracts/test/minors.spec.ts fails when a route has no classification.
  *
  * Squads need a finer rule (a minor may join only with an invite code, and may not create or discover squads); that
  * is checked in the squads module, with `discoverSquads` and `createSquad` blocked here.
@@ -94,6 +98,218 @@ export const MINOR_BLOCKED_OPERATIONS = {
 
 export type MinorBlockedOperation = keyof typeof MINOR_BLOCKED_OPERATIONS;
 
-export function isMinorBlocked(operationId: string | undefined): operationId is MinorBlockedOperation {
-  return operationId !== undefined && Object.hasOwn(MINOR_BLOCKED_OPERATIONS, operationId);
+/**
+ * Operations a minor may call: study, own account and settings, guardian link, safety and support, invite-only
+ * squads, and read-only feed. Nothing here pays, posts publicly, discovers people or records behavioural analytics.
+ * Add a route here only after a security and compliance review (Kaaval).
+ */
+export const MINOR_ALLOWED_OPERATIONS: ReadonlySet<string> = new Set([
+  // account_and_sign_in
+  "deleteAccount",
+  "deletePasskey",
+  "listPasskeys",
+  "loginWithPassword",
+  "logout",
+  "logoutAll",
+  "passkeyLogin",
+  "passkeyRegister",
+  "passkeyRegisterOptions",
+  "requestOtp",
+  "setPassword",
+  "signInWithGoogle",
+  "verifyOtp",
+  // feed_read_and_safety
+  "boostStatus",
+  "deleteComment",
+  "deletePost",
+  "getFeed",
+  "getPost",
+  "listComments",
+  "listReplies",
+  "reportPost",
+  "savePost",
+  // focus
+  "addFocusTask",
+  "currentFocus",
+  "deleteFocusTask",
+  "distractingApps",
+  "finishFocus",
+  "focusStats",
+  "focusTasks",
+  "setFocusGoal",
+  "startFocus",
+  "updateFocusTask",
+  // games_no_stake
+  "getDailySpin",
+  "getFlameDash",
+  "setFlameDashBoard",
+  "spinDailySpin",
+  "startConfidenceDuel",
+  "startFlameDash",
+  "submitConfidenceDuel",
+  "submitFlameDash",
+  "submitFlameDashPractice",
+  // guardian_link
+  "approveGuardianRequest",
+  "declineGuardianRequest",
+  "deleteGuardianChild",
+  "getGuardianChildSummary",
+  "getMyGuardian",
+  "listGuardianChildren",
+  "pauseGuardianChild",
+  "resumeGuardianChild",
+  // institutes
+  "acceptInstitutionInvite",
+  "getMyInstitute",
+  "joinInstitute",
+  "leaveInstitute",
+  "previewInstituteCode",
+  // own_account_and_settings
+  "appealSanction",
+  "deletePushToken",
+  "getAlertSettings",
+  "getAnalyticsConsent",
+  "getMe",
+  "getMyConsents",
+  "getMyInvoice",
+  "getMyInvoicePdf",
+  "getMyLimits",
+  "getMyStickerCode",
+  "getMySubscription",
+  "listMyInvoices",
+  "listMyNotices",
+  "markNoticesRead",
+  "myNudges",
+  "mySanctions",
+  "mySavedPosts",
+  "openNotice",
+  "putAlertSettings",
+  "putAnalyticsConsent",
+  "putProfile",
+  "recordConsents",
+  "registerPushToken",
+  "seenNudges",
+  "updateMe",
+  // points_and_cosmetics
+  "boostOffer",
+  "buyCosmetic",
+  "checkIn",
+  "checkMilestones",
+  "equipCosmetic",
+  "exportMyData",
+  "getChest",
+  "getExpoChecklist",
+  "getMyBadges",
+  "listCosmetics",
+  "listMilestones",
+  "listMyTrophies",
+  "markBadgesSeen",
+  "markTrophiesSeen",
+  "openChest",
+  "startExpoChallenge",
+  "submitExpoChallenge",
+  // squads_invite_only
+  "addSquadMembers",
+  "answerSquadJoinRequest",
+  "createChatImageUpload",
+  "deleteSquad",
+  "deleteSquadMessage",
+  "forwardChatMessages",
+  "joinSquad",
+  "leaveSquad",
+  "markSquadRead",
+  "muteSquad",
+  "mySquads",
+  "nudgeSquadMate",
+  "pinSquadMessage",
+  "postSquadMessage",
+  "reactToSquadMessage",
+  "removeSquadMember",
+  "reportSquadMessage",
+  "setSquadAdmin",
+  "setSquadPrivacy",
+  "squadChats",
+  "squadDetail",
+  "squadJoinRequests",
+  "squadMessageInfo",
+  "squadMessages",
+  "squadRanking",
+  "starSquadMessage",
+  "starredChatMessages",
+  "updateSquadInfo",
+  // study_content
+  "answerPracticeQuestion",
+  "completeLesson",
+  "createCalendarFeed",
+  "getCalendarFeed",
+  "getLesson",
+  "getMockAttempt",
+  "getMockBrief",
+  "getMockReport",
+  "getMyExams",
+  "getMyLearningPath",
+  "getMyMastery",
+  "getMyPlan",
+  "getMyProgress",
+  "getMyReadiness",
+  "getMyReadinessTrend",
+  "getNextActions",
+  "getPaperSet",
+  "getPlanDays",
+  "getPracticeTrend",
+  "getPracticeUsage",
+  "getPyqFacets",
+  "getRelightQueue",
+  "getStateMockSunday",
+  "getStudyMap",
+  "getSundayReport",
+  "getToday",
+  "listContentPacks",
+  "listMocks",
+  "listMyDrills",
+  "listMyExamAlerts",
+  "listMyMistakes",
+  "listMyMockAttempts",
+  "listMySundayReports",
+  "listMyTopicStates",
+  "listPaperQuestions",
+  "listPapers",
+  "putMyExams",
+  "putMyPlan",
+  "rebalanceMyPlan",
+  "reportQuestion",
+  "revokeCalendarFeed",
+  "saveMockAnswers",
+  "searchPyqs",
+  "startMockAttempt",
+  "startPracticeSession",
+  "startTopicCheck",
+  "submitMockAttempt",
+  "submitTopicCheck",
+  "syncStudyActions",
+  "updatePlanItem",
+  // support
+  "myTicket",
+  "myTickets",
+  "openTicket",
+  "replyToMyTicket",
+  "requestHelpImageUpload",
+]);
+
+/** Reason sent when a minor calls a route nobody has classified yet. */
+export const MINOR_UNCLASSIFIED_REASON = "not_reviewed_for_minors";
+
+export function isMinorAllowed(operationId: string | undefined): boolean {
+  return operationId !== undefined && MINOR_ALLOWED_OPERATIONS.has(operationId);
+}
+
+/** Closed to a minor: on the deny list, or not on the allow-list (the default for any new route). */
+export function isMinorBlocked(operationId: string | undefined): boolean {
+  return !isMinorAllowed(operationId);
+}
+
+export function minorBlockedReason(operationId: string | undefined): string {
+  return operationId !== undefined && Object.hasOwn(MINOR_BLOCKED_OPERATIONS, operationId)
+    ? MINOR_BLOCKED_OPERATIONS[operationId as MinorBlockedOperation]
+    : MINOR_UNCLASSIFIED_REASON;
 }

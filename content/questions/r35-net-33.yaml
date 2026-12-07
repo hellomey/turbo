@@ -491,7 +491,7 @@ questions:
       - { id: c, text: "The library is a growing organism" }
       - { id: d, text: "Books are for use" }
     correct: d
-    explanation: "The first law states Books are for use."
+    explanation: "Ranganathan's first law of library science is Books are for use. The other options are among his other four laws."
   - id: 5e350000-0330-4000-8000-000000000045
     topic_id: dcd4c7fc-589c-79da-895c-2fd3c51924ea
     difficulty: 2
@@ -502,7 +502,7 @@ questions:
       - { id: c, text: "Technology" }
       - { id: d, text: "Natural sciences and mathematics" }
     correct: d
-    explanation: "DDC 500 covers pure sciences."
+    explanation: "In the Dewey Decimal Classification, the main class 500 stands for natural sciences and mathematics, the pure sciences."
   - id: 5e350000-0330-4000-8000-000000000046
     topic_id: dcd4c7fc-589c-79da-895c-2fd3c51924ea
     difficulty: 2
@@ -568,7 +568,7 @@ questions:
       - { id: c, text: "F. W. Taylor" }
       - { id: d, text: "Elton Mayo" }
     correct: b
-    explanation: "Gulick coined POSDCORB in 1937."
+    explanation: "Luther Gulick coined POSDCORB in 1937 as a list of managerial functions. Fayol, Taylor and Mayo are linked to other management ideas."
   - id: 5e350000-0330-4000-8000-000000000052
     topic_id: 096001d7-e9b6-750c-8b8f-c5d696731927
     difficulty: 1
@@ -579,7 +579,7 @@ questions:
       - { id: c, text: "Peter Drucker" }
       - { id: d, text: "Chester Barnard" }
     correct: b
-    explanation: "Taylor founded scientific management."
+    explanation: "F. W. Taylor founded scientific management. Weber, Drucker and Barnard are linked to other management ideas."
   - id: 5e350000-0330-4000-8000-000000000053
     topic_id: 096001d7-e9b6-750c-8b8f-c5d696731927
     difficulty: 1
@@ -590,7 +590,7 @@ questions:
       - { id: c, text: "Binding" }
       - { id: d, text: "Shelving" }
     correct: b
-    explanation: "Planning is a core management function."
+    explanation: "Planning is one of the core functions of management in a library. Weeding, binding and shelving are routine operations."
   - id: 5e350000-0330-4000-8000-000000000054
     topic_id: 096001d7-e9b6-750c-8b8f-c5d696731927
     difficulty: 2
@@ -601,7 +601,7 @@ questions:
       - { id: c, text: "Douglas McGregor" }
       - { id: d, text: "Abraham Maslow" }
     correct: b
-    explanation: "Drucker introduced MBO in 1954."
+    explanation: "Peter Drucker popularised Management by Objectives, which he introduced in 1954."
   - id: 5e350000-0330-4000-8000-000000000056
     topic_id: 096001d7-e9b6-750c-8b8f-c5d696731927
     difficulty: 2
@@ -645,7 +645,7 @@ questions:
       - { id: c, text: "Supply, wages, orders, tax" }
       - { id: d, text: "Systems, writing, objects, texts" }
     correct: b
-    explanation: "SWOT is a strategic planning tool."
+    explanation: "SWOT analysis examines strengths, weaknesses, opportunities and threats, and it is a strategic planning tool."
   - id: 5e350000-0330-4000-8000-000000000060
     topic_id: 096001d7-e9b6-750c-8b8f-c5d696731927
     difficulty: 4
@@ -689,7 +689,7 @@ questions:
       - { id: c, text: "2 bits" }
       - { id: d, text: "8 bits" }
     correct: d
-    explanation: "A byte equals eight bits."
+    explanation: "A byte consists of eight bits, so the answer is 8 bits."
   - id: 5e350000-0330-4000-8000-000000000064
     topic_id: dc35c7b3-ab1c-7fc8-8dd3-48ba223d0921
     difficulty: 2
@@ -700,7 +700,7 @@ questions:
       - { id: c, text: "111" }
       - { id: d, text: "101" }
     correct: d
-    explanation: "5 = 4 + 1 = 101 in binary."
+    explanation: "Decimal 5 is 4 + 1, which is 101 in binary."
   - id: 5e350000-0330-4000-8000-000000000065
     topic_id: dc35c7b3-ab1c-7fc8-8dd3-48ba223d0921
     difficulty: 2
@@ -722,7 +722,7 @@ questions:
       - { id: c, text: "Utility hardware" }
       - { id: d, text: "System software" }
     correct: d
-    explanation: "The OS manages computer resources."
+    explanation: "An operating system is system software, because it manages the computer's resources and runs the applications."
   - id: 5e350000-0330-4000-8000-000000000067
     topic_id: dc35c7b3-ab1c-7fc8-8dd3-48ba223d0921
     difficulty: 3
@@ -766,7 +766,7 @@ questions:
       - { id: c, text: "Data link layer" }
       - { id: d, text: "Network layer" }
     correct: d
-    explanation: "Routing is a network layer function."
+    explanation: "The network layer of the OSI model handles routing of packets."
   - id: 5e350000-0330-4000-8000-000000000071
     topic_id: fcf11f62-1365-7b2b-8bc8-525bb5f0be8b
     difficulty: 1
@@ -788,7 +788,7 @@ questions:
       - { id: c, text: "Weeding" }
       - { id: d, text: "Indexing" }
     correct: b
-    explanation: "Barcodes speed up issue and return."
+    explanation: "A library barcode is used for quick identification of items in circulation, and it speeds up issue and return."
   - id: 5e350000-0330-4000-8000-000000000073
     topic_id: fcf11f62-1365-7b2b-8bc8-525bb5f0be8b
     difficulty: 1
@@ -799,7 +799,7 @@ questions:
       - { id: c, text: "Random Field Input Device" }
       - { id: d, text: "Real-time Format ID" }
     correct: b
-    explanation: "RFID uses radio waves to identify tags."
+    explanation: "RFID stands for Radio Frequency Identification, which uses radio waves to identify tags."
   - id: 5e350000-0330-4000-8000-000000000074
     topic_id: fcf11f62-1365-7b2b-8bc8-525bb5f0be8b
     difficulty: 2
@@ -843,7 +843,7 @@ questions:
       - { id: c, text: "Digital preservation" }
       - { id: d, text: "Subject headings" }
     correct: b
-    explanation: "Z39.50 allows cross-system search."
+    explanation: "Z39.50 is a standard for searching remote bibliographic databases, and it allows search across different systems."
   - id: 5e350000-0330-4000-8000-000000000078
     topic_id: fcf11f62-1365-7b2b-8bc8-525bb5f0be8b
     difficulty: 3
@@ -865,7 +865,7 @@ questions:
       - { id: c, text: "Official Print Access Card" }
       - { id: d, text: "Optical Page Access Computer" }
     correct: b
-    explanation: "OPAC lets users search holdings online."
+    explanation: "OPAC stands for Online Public Access Catalogue, which lets users search the library's holdings online."
   - id: 5e350000-0330-4000-8000-000000000080
     topic_id: fcf11f62-1365-7b2b-8bc8-525bb5f0be8b
     difficulty: 4
@@ -898,7 +898,7 @@ questions:
       - { id: c, text: "Abstract" }
       - { id: d, text: "Hypothesis" }
     correct: d
-    explanation: "A hypothesis is a testable proposition."
+    explanation: "A hypothesis is a tentative statement that is to be tested in research. It is a testable proposition."
   - id: 5e350000-0330-4000-8000-000000000083
     topic_id: fcb9db23-d9c0-7e72-884f-d1abdeb5aa90
     difficulty: 1
@@ -909,7 +909,7 @@ questions:
       - { id: c, text: "Data hiding" }
       - { id: d, text: "Data collection" }
     correct: d
-    explanation: "It gathers responses from respondents."
+    explanation: "A questionnaire is a tool for data collection, as it gathers responses from respondents."
   - id: 5e350000-0330-4000-8000-000000000084
     topic_id: fcb9db23-d9c0-7e72-884f-d1abdeb5aa90
     difficulty: 2
@@ -975,7 +975,7 @@ questions:
       - { id: c, text: "Book prices" }
       - { id: d, text: "Frequency of words in a text" }
     correct: d
-    explanation: "Zipf related word rank to frequency."
+    explanation: "Zipf's law relates the rank of a word to its frequency, so it deals with the frequency of words in a text."
   - id: 5e350000-0330-4000-8000-000000000090
     topic_id: fcb9db23-d9c0-7e72-884f-d1abdeb5aa90
     difficulty: 4
@@ -986,7 +986,7 @@ questions:
       - { id: c, text: "Using wrong units" }
       - { id: d, text: "Rejecting a true null hypothesis" }
     correct: d
-    explanation: "A Type I error is a false positive."
+    explanation: "A Type I error is rejecting a null hypothesis that is actually true, a false positive."
   - id: 5e350000-0330-4000-8000-000000000091
     topic_id: 9d6e6150-1560-7e84-8229-86ab95ae0cce
     difficulty: 1
@@ -1107,7 +1107,7 @@ questions:
       - { id: c, text: "5.0 eV" }
       - { id: d, text: "1.1 eV" }
     correct: d
-    explanation: "Silicon has a band gap near 1.12 eV."
+    explanation: "Silicon has a band gap of about 1.1 eV at room temperature, near 1.12 eV."
   - id: 5e350000-0330-4000-8000-000000000102
     topic_id: a3dfbbf6-70a2-713c-852e-13064ef1c744
     difficulty: 1
@@ -1118,7 +1118,7 @@ questions:
       - { id: c, text: "Positrons" }
       - { id: d, text: "Electrons" }
     correct: d
-    explanation: "Donor doping supplies free electrons."
+    explanation: "In an n-type semiconductor the majority carriers are electrons, because donor doping supplies free electrons."
   - id: 5e350000-0330-4000-8000-000000000103
     topic_id: a3dfbbf6-70a2-713c-852e-13064ef1c744
     difficulty: 1
@@ -1129,7 +1129,7 @@ questions:
       - { id: c, text: "Indium" }
       - { id: d, text: "Phosphorus" }
     correct: d
-    explanation: "Phosphorus has five valence electrons."
+    explanation: "Phosphorus, with five valence electrons, is a common pentavalent donor in silicon. Boron, gallium and indium are trivalent acceptors."
   - id: 5e350000-0330-4000-8000-000000000104
     topic_id: a3dfbbf6-70a2-713c-852e-13064ef1c744
     difficulty: 2
@@ -1151,7 +1151,7 @@ questions:
       - { id: c, text: "Becomes zero" }
       - { id: d, text: "Increases" }
     correct: d
-    explanation: "More carriers are thermally generated."
+    explanation: "As temperature rises, more carriers are thermally generated, so the conductivity of an intrinsic semiconductor increases."
   - id: 5e350000-0330-4000-8000-000000000106
     topic_id: a3dfbbf6-70a2-713c-852e-13064ef1c744
     difficulty: 2
@@ -1173,7 +1173,7 @@ questions:
       - { id: c, text: "D/mu = q/kT" }
       - { id: d, text: "D/mu = kT/q" }
     correct: d
-    explanation: "The relation is D/mu = kT/q."
+    explanation: "The Einstein relation links the diffusion constant D and the mobility mu as D/mu = kT/q."
   - id: 5e350000-0330-4000-8000-000000000108
     topic_id: a3dfbbf6-70a2-713c-852e-13064ef1c744
     difficulty: 3
@@ -1195,7 +1195,7 @@ questions:
       - { id: c, text: "Metal alloy" }
       - { id: d, text: "Compound semiconductor with direct gap" }
     correct: d
-    explanation: "GaAs is a III-V direct gap compound."
+    explanation: "Gallium arsenide is a III-V compound semiconductor with a direct band gap."
   - id: 5e350000-0330-4000-8000-000000000110
     topic_id: a3dfbbf6-70a2-713c-852e-13064ef1c744
     difficulty: 4
@@ -1360,7 +1360,7 @@ questions:
       - { id: c, text: "Two resistors only" }
       - { id: d, text: "A current source in parallel with a resistance" }
     correct: d
-    explanation: "Norton gives I_N in parallel with R_N."
+    explanation: "Norton's equivalent circuit is a current source I_N in parallel with a resistance R_N."
   - id: 5e350000-0330-4000-8000-000000000125
     topic_id: 93793431-a654-7b72-8883-76fe0cb55d19
     difficulty: 2
@@ -1393,7 +1393,7 @@ questions:
       - { id: c, text: "80 W" }
       - { id: d, text: "20 W" }
     correct: d
-    explanation: "P = V^2/(4R) = 400/20 = 20 W."
+    explanation: "Maximum power to a matched load is V^2/(4R) = 400/20 = 20 W, since the load equals R_th at maximum power transfer."
   - id: 5e350000-0330-4000-8000-000000000128
     topic_id: 93793431-a654-7b72-8883-76fe0cb55d19
     difficulty: 3
@@ -1448,7 +1448,7 @@ questions:
       - { id: c, text: "Two" }
       - { id: d, text: "Six" }
     correct: b
-    explanation: "A bridge rectifier has four diodes."
+    explanation: "A full-wave bridge rectifier uses four diodes."
   - id: 5e350000-0330-4000-8000-000000000133
     topic_id: 9a50d586-d27c-764a-829f-bb9d54575689
     difficulty: 1
@@ -1514,7 +1514,7 @@ questions:
       - { id: c, text: "555" }
       - { id: d, text: "741" }
     correct: b
-    explanation: "The 79xx family gives negative outputs."
+    explanation: "The 79xx series of regulator ICs gives a regulated negative output, while the 78xx series gives positive outputs."
   - id: 5e350000-0330-4000-8000-000000000139
     topic_id: 9a50d586-d27c-764a-829f-bb9d54575689
     difficulty: 3
@@ -1580,7 +1580,7 @@ questions:
       - { id: c, text: "Both inputs are 0" }
       - { id: d, text: "Inputs differ" }
     correct: d
-    explanation: "XOR is high for odd numbers of ones."
+    explanation: "The output of an XOR gate is 1 when its inputs differ, that is, when an odd number of inputs are 1."
   - id: 5e350000-0330-4000-8000-000000000145
     topic_id: 6e11e7e0-b073-7ad1-841a-bae7e448c481
     difficulty: 2
@@ -1591,7 +1591,7 @@ questions:
       - { id: c, text: "Ten" }
       - { id: d, text: "Two" }
     correct: d
-    explanation: "Groups of 1, 2, 4, 8 cells are used."
+    explanation: "A Karnaugh map groups adjacent cells in powers of two, that is, in groups of 1, 2, 4, 8 and so on."
   - id: 5e350000-0330-4000-8000-000000000146
     topic_id: 6e11e7e0-b073-7ad1-841a-bae7e448c481
     difficulty: 2
@@ -1624,7 +1624,7 @@ questions:
       - { id: c, text: "B" }
       - { id: d, text: "A + B" }
     correct: d
-    explanation: "Absorbing gives A + B."
+    explanation: "By absorption, A + A'B simplifies to A + B."
   - id: 5e350000-0330-4000-8000-000000000149
     topic_id: 6e11e7e0-b073-7ad1-841a-bae7e448c481
     difficulty: 3
@@ -1635,7 +1635,7 @@ questions:
       - { id: c, text: "32" }
       - { id: d, text: "16" }
     correct: d
-    explanation: "Two to the power four is sixteen."
+    explanation: "A 4-variable Karnaugh map has 2^4 = 16 cells."
   - id: 5e350000-0330-4000-8000-000000000150
     topic_id: 6e11e7e0-b073-7ad1-841a-bae7e448c481
     difficulty: 4
@@ -1657,7 +1657,7 @@ questions:
       - { id: c, text: "32 bits" }
       - { id: d, text: "4 bits" }
     correct: b
-    explanation: "The 8086 is a 16-bit processor."
+    explanation: "The 8086 is a 16-bit processor, so its data bus is 16 bits wide."
   - id: 5e350000-0330-4000-8000-000000000152
     topic_id: 21a7bbe3-ddd8-7b84-824a-1d9e9a13b656
     difficulty: 1
@@ -1679,7 +1679,7 @@ questions:
       - { id: c, text: "16 MB" }
       - { id: d, text: "4 GB" }
     correct: b
-    explanation: "2 to the power 20 is 1 MB."
+    explanation: "The 8086 has a 20-bit address bus, so it can address 2^20 bytes, which is 1 MB."
   - id: 5e350000-0330-4000-8000-000000000154
     topic_id: 21a7bbe3-ddd8-7b84-824a-1d9e9a13b656
     difficulty: 2
@@ -1701,7 +1701,7 @@ questions:
       - { id: c, text: "16 KB" }
       - { id: d, text: "256 bytes" }
     correct: b
-    explanation: "Each segment is up to 64 KB."
+    explanation: "Each segment in the 8086 can be up to 64 KB in size."
   - id: 5e350000-0330-4000-8000-000000000156
     topic_id: 21a7bbe3-ddd8-7b84-824a-1d9e9a13b656
     difficulty: 2
@@ -1734,7 +1734,7 @@ questions:
       - { id: c, text: "8 bytes" }
       - { id: d, text: "2 bytes" }
     correct: b
-    explanation: "The prefetch queue is 6 bytes long."
+    explanation: "The 8086 prefetch instruction queue holds 6 bytes."
   - id: 5e350000-0330-4000-8000-000000000159
     topic_id: 21a7bbe3-ddd8-7b84-824a-1d9e9a13b656
     difficulty: 3
@@ -1745,7 +1745,7 @@ questions:
       - { id: c, text: "100 MHz" }
       - { id: d, text: "500 kHz" }
     correct: b
-    explanation: "Versions ran at 5, 8 and 10 MHz."
+    explanation: "The original 8086 ran at clock frequencies of 5, 8 and 10 MHz, so up to about 10 MHz."
   - id: 5e350000-0330-4000-8000-000000000160
     topic_id: 21a7bbe3-ddd8-7b84-824a-1d9e9a13b656
     difficulty: 4
@@ -1811,7 +1811,7 @@ questions:
       - { id: c, text: "Current" }
       - { id: d, text: "Electric potential" }
     correct: d
-    explanation: "E equals minus grad V."
+    explanation: "The electric field is the negative gradient of the electric potential, E = -grad V."
   - id: 5e350000-0330-4000-8000-000000000166
     topic_id: 4ab37cdc-1a55-74eb-8655-db3c11eba14a
     difficulty: 2
@@ -1822,7 +1822,7 @@ questions:
       - { id: c, text: "Applied voltage" }
       - { id: d, text: "Plate area over separation" }
     correct: d
-    explanation: "C = epsilon A/d."
+    explanation: "The capacitance of a parallel plate capacitor is C = epsilon A/d, so it depends on plate area divided by separation."
   - id: 5e350000-0330-4000-8000-000000000167
     topic_id: 4ab37cdc-1a55-74eb-8655-db3c11eba14a
     difficulty: 3
@@ -1855,7 +1855,7 @@ questions:
       - { id: c, text: "Half E squared over epsilon" }
       - { id: d, text: "Half epsilon E squared" }
     correct: d
-    explanation: "u = 0.5 epsilon E^2."
+    explanation: "The energy density of an electric field is u = (1/2) epsilon E^2."
   - id: 5e350000-0330-4000-8000-000000000170
     topic_id: 4ab37cdc-1a55-74eb-8655-db3c11eba14a
     difficulty: 4
@@ -1877,7 +1877,7 @@ questions:
       - { id: c, text: "Phase" }
       - { id: d, text: "Wavelength" }
     correct: b
-    explanation: "AM varies the carrier amplitude."
+    explanation: "In amplitude modulation the amplitude of the carrier is varied in step with the message."
   - id: 5e350000-0330-4000-8000-000000000172
     topic_id: 5c5acd95-62e7-70de-8968-1d9ce886f464
     difficulty: 1
@@ -1888,7 +1888,7 @@ questions:
       - { id: c, text: "1 MHz" }
       - { id: d, text: "25 kHz" }
     correct: b
-    explanation: "Indian AM channels use a 9 kHz spacing."
+    explanation: "Medium wave AM broadcast channels in India are spaced 9 kHz apart."
   - id: 5e350000-0330-4000-8000-000000000173
     topic_id: 5c5acd95-62e7-70de-8968-1d9ce886f464
     difficulty: 1
@@ -1899,7 +1899,7 @@ questions:
       - { id: c, text: "W/2" }
       - { id: d, text: "4W" }
     correct: b
-    explanation: "Both sidebands each occupy W."
+    explanation: "A conventional AM wave has two sidebands, each of width W, so its bandwidth is 2W."
   - id: 5e350000-0330-4000-8000-000000000174
     topic_id: 5c5acd95-62e7-70de-8968-1d9ce886f464
     difficulty: 2
@@ -1910,7 +1910,7 @@ questions:
       - { id: c, text: "Phase shift" }
       - { id: d, text: "Power gain" }
     correct: b
-    explanation: "Over-modulation distorts the envelope."
+    explanation: "If the modulation index exceeds 1, over-modulation distorts the envelope, so it should be kept at 1 or below."
   - id: 5e350000-0330-4000-8000-000000000175
     topic_id: 5c5acd95-62e7-70de-8968-1d9ce886f464
     difficulty: 2
@@ -1932,7 +1932,7 @@ questions:
       - { id: c, text: "PM" }
       - { id: d, text: "PCM" }
     correct: b
-    explanation: "The envelope follows message amplitude."
+    explanation: "An envelope detector demodulates AM, because the envelope of the wave follows the message amplitude."
   - id: 5e350000-0330-4000-8000-000000000177
     topic_id: 5c5acd95-62e7-70de-8968-1d9ce886f464
     difficulty: 3
@@ -1987,7 +1987,7 @@ questions:
       - { id: c, text: "Photodiode" }
       - { id: d, text: "Silicon controlled rectifier" }
     correct: d
-    explanation: "The SCR is a four-layer device."
+    explanation: "A thyristor is also called a silicon controlled rectifier (SCR). It is a four-layer device."
   - id: 5e350000-0330-4000-8000-000000000182
     topic_id: 790e3391-3cce-7e42-8315-9604acc91975
     difficulty: 1
@@ -1998,7 +1998,7 @@ questions:
       - { id: c, text: "Five" }
       - { id: d, text: "Three" }
     correct: d
-    explanation: "Anode, cathode and gate."
+    explanation: "An SCR has three terminals: anode, cathode and gate."
   - id: 5e350000-0330-4000-8000-000000000183
     topic_id: 790e3391-3cce-7e42-8315-9604acc91975
     difficulty: 1
@@ -2031,7 +2031,7 @@ questions:
       - { id: c, text: "GTO" }
       - { id: d, text: "Triac" }
     correct: d
-    explanation: "A triac is a bidirectional thyristor."
+    explanation: "A triac is a bidirectional thyristor, so it conducts in both directions with a single gate."
   - id: 5e350000-0330-4000-8000-000000000186
     topic_id: 790e3391-3cce-7e42-8315-9604acc91975
     difficulty: 2
@@ -2042,7 +2042,7 @@ questions:
       - { id: c, text: "Heat controlled" }
       - { id: d, text: "Voltage controlled" }
     correct: d
-    explanation: "Gate voltage controls the channel."
+    explanation: "Power MOSFETs are voltage controlled, since the gate voltage controls the channel."
   - id: 5e350000-0330-4000-8000-000000000187
     topic_id: 790e3391-3cce-7e42-8315-9604acc91975
     difficulty: 3
@@ -2075,7 +2075,7 @@ questions:
       - { id: c, text: "Removing cathode" }
       - { id: d, text: "Negative gate current" }
     correct: d
-    explanation: "A GTO is gate turn-off."
+    explanation: "A GTO thyristor is a gate turn-off device, so a negative gate current can switch it off."
   - id: 5e350000-0330-4000-8000-000000000190
     topic_id: 790e3391-3cce-7e42-8315-9604acc91975
     difficulty: 4
@@ -2086,7 +2086,7 @@ questions:
       - { id: c, text: "Triac" }
       - { id: d, text: "Power MOSFET" }
     correct: d
-    explanation: "MOSFETs switch very fast."
+    explanation: "A power MOSFET switches very fast, so it is preferred for high switching frequency at low power."
   - id: 5e350000-0330-4000-8000-000000000191
     topic_id: a7eb9b9c-d3e3-7503-856c-1ba35b567f5f
     difficulty: 1
@@ -2108,7 +2108,7 @@ questions:
       - { id: c, text: "Voltage with pH" }
       - { id: d, text: "Frequency with sound" }
     correct: b
-    explanation: "Strain alters wire resistance."
+    explanation: "A strain gauge measures strain through the change it produces in the resistance of a wire."
   - id: 5e350000-0330-4000-8000-000000000193
     topic_id: a7eb9b9c-d3e3-7503-856c-1ba35b567f5f
     difficulty: 1
@@ -2130,7 +2130,7 @@ questions:
       - { id: c, text: "Resistance per unit length" }
       - { id: d, text: "Voltage per strain" }
     correct: b
-    explanation: "GF = (dR/R)/strain."
+    explanation: "Gauge factor is the fractional change in resistance per unit strain, GF = (dR/R)/strain."
   - id: 5e350000-0330-4000-8000-000000000195
     topic_id: a7eb9b9c-d3e3-7503-856c-1ba35b567f5f
     difficulty: 2
@@ -2163,7 +2163,7 @@ questions:
       - { id: c, text: "25 degrees Celsius" }
       - { id: d, text: "-273 degrees Celsius" }
     correct: b
-    explanation: "Pt100 reads 100 ohm at 0 C."
+    explanation: "A Pt100 platinum RTD has a resistance of 100 ohm at 0 degrees Celsius."
   - id: 5e350000-0330-4000-8000-000000000198
     topic_id: a7eb9b9c-d3e3-7503-856c-1ba35b567f5f
     difficulty: 3

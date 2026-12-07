@@ -13,7 +13,7 @@ const [A, B, C, MINOR] = [id(1), id(2), id(3), id(99)];
 const T0 = new Date(Date.UTC(2026, 11, 4, 6, 0, 0));
 const KEY = randomBytes(32).toString("hex");
 
-function setup(o: { follows?: [string, string][]; open?: string[]; restricted?: Record<string, string>; actioned?: string[] } = {}) {
+function setup(o: { follows?: [string, string][]; open?: string[]; restricted?: Record<string, string>; actioned?: string[]; images?: { remove(paths: string[]): Promise<void> } } = {}) {
   const store = new MemStore();
   let clock = T0;
   const reports: { snapshot: string; targetKind: string; targetUserId: string | null; context: unknown }[] = [];
@@ -22,6 +22,7 @@ function setup(o: { follows?: [string, string][]; open?: string[]; restricted?: 
     store,
     cipher: createChatCipher(KEY),
     now: () => clock,
+    ...(o.images ? { images: { signUpload: async () => ({ url: "u", expiresAt: new Date() }), stat: async () => null, signRead: async () => new Map<string, string>(), remove: o.images.remove } } : {}),
     people: {
       people: async (ids) => new Map(ids.map((i) => [i, { id: i, displayName: `Name ${i.slice(-2)}`, avatarId: null, avatarKey: null }])),
       isMinor: async (u) => u === MINOR,
@@ -244,6 +245,40 @@ describe("reports and the purge job", () => {
     await s.api.send(A, chat.chatId, "bye");
     expect(await s.api.forgetUser(A)).toBe(1);
     expect(s.store.chats).toEqual([]);
+  });
+
+  it("account erasure deletes the photos of those chats from storage before the rows go (DPDP)", async () => {
+    const removed: string[][] = [];
+    const s = setup({ images: { remove: async (p) => void removed.push(p) } });
+    const chat = await s.api.open(A, B);
+    await s.api.send(A, chat.chatId, "hi");
+    s.store.rows[0]!.imagePath = `direct/${chat.chatId}/mine.jpg`;
+    s.store.rows.push({ ...s.store.rows[0]!, id: "other", senderId: B, imagePath: `direct/${chat.chatId}/theirs.jpg` });
+    expect(await s.api.forgetUser(A)).toBe(2);
+    expect(removed).toEqual([[`direct/${chat.chatId}/mine.jpg`, `direct/${chat.chatId}/theirs.jpg`]]);
+    expect(s.store.chats).toEqual([]);
+  });
+
+  it("a storage failure keeps the chat rows, so the account stays due; missing storage does the same", async () => {
+    const s = setup({ images: { remove: async () => { throw new Error("storage down"); } } });
+    const chat = await s.api.open(A, B);
+    await s.api.send(A, chat.chatId, "hi");
+    s.store.rows[0]!.imagePath = `direct/${chat.chatId}/mine.jpg`;
+    await expect(s.api.forgetUser(A)).rejects.toThrow("storage down");
+    expect(s.store.chats).toHaveLength(1);
+    const none = setup();
+    const c2 = await none.api.open(A, B);
+    await none.api.send(A, c2.chatId, "hi");
+    none.store.rows[0]!.imagePath = `direct/${c2.chatId}/mine.jpg`;
+    await expect(none.api.forgetUser(A)).rejects.toThrow("not configured");
+    expect(none.store.chats).toHaveLength(1);
+  });
+
+  it("a chat with no photos needs no storage at all", async () => {
+    const s = setup();
+    const chat = await s.api.open(A, B);
+    await s.api.send(A, chat.chatId, "hi");
+    expect(await s.api.forgetUser(A)).toBe(1);
   });
 });
 

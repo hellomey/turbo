@@ -614,7 +614,7 @@ questions:
       - { id: c, text: "x = 8" }
       - { id: d, text: "x = 15" }
     correct: a
-    explanation: "3x = 20 − 5 = 15, so x = 5."
+    explanation: "Subtract 5 from both sides to get 3x = 15, then divide by 3 to get x = 5. Putting x = 5 back gives 15 + 5 = 20, which checks."
   - topic_id: 35c35da6-0fee-7997-88c3-f3d65ac20a23
     difficulty: 2
     stem: "What is the sum of the roots of x² − 5x + 6 = 0?"
@@ -694,7 +694,7 @@ questions:
       - { id: c, text: "x > 2" }
       - { id: d, text: "x < 2" }
     correct: a
-    explanation: "2x > 10, so x > 5."
+    explanation: "Add 3 to both sides to get 2x > 10, then divide by 2 to get x > 5. Dividing by a positive number keeps the inequality sign, so the option x < 5 is wrong."
   - topic_id: 35c35da6-0fee-7997-88c3-f3d65ac20a23
     difficulty: 2
     stem: "If x + y = 10 and x − y = 2, the value of xy is"
@@ -714,7 +714,7 @@ questions:
       - { id: c, text: "120" }
       - { id: d, text: "720" }
     correct: c
-    explanation: "5! = 5 × 4 × 3 × 2 × 1 = 120."
+    explanation: "A factorial multiplies every whole number from 5 down to 1: 5 × 4 = 20, × 3 = 60, × 2 = 120. The option 720 is 6!."
   - topic_id: 84ea8e2b-1850-798f-8732-4ae66717c867
     difficulty: 2
     stem: "The value of ⁸P₂ is"
@@ -724,7 +724,7 @@ questions:
       - { id: c, text: "64" }
       - { id: d, text: "56" }
     correct: d
-    explanation: "⁸P₂ = 8 × 7 = 56."
+    explanation: "⁸P₂ counts ordered selections of 2 from 8: 8 choices for the first place and 7 for the second, so 8 × 7 = 56. The option 28 is ⁸C₂, which ignores order."
   - topic_id: 84ea8e2b-1850-798f-8732-4ae66717c867
     difficulty: 2
     stem: "The value of ⁶C₂ is"
@@ -734,7 +734,7 @@ questions:
       - { id: c, text: "12" }
       - { id: d, text: "36" }
     correct: a
-    explanation: "⁶C₂ = (6 × 5)/(2 × 1) = 15."
+    explanation: "⁶C₂ counts unordered selections, so divide the ordered count 6 × 5 = 30 by 2! = 2 to get 15. The option 30 is ⁶P₂."
   - topic_id: 84ea8e2b-1850-798f-8732-4ae66717c867
     difficulty: 3
     stem: "In how many ways can the letters of the word LEVEL be arranged?"

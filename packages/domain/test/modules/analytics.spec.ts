@@ -7,10 +7,10 @@ const U = "0199f5a0-0000-7000-8000-000000000001";
 
 describe("event sanitising (no personal data)", () => {
   it("keeps a known event with short code props", () => {
-    expect(sanitizeEvent({ name: "lesson_complete", at: NOW.toISOString(), props: { topic_level: "core", minutes: 12, offline: false } }, NOW)).toEqual({
+    expect(sanitizeEvent({ name: "lesson_complete", at: NOW.toISOString(), props: { level: "core", minutes: 12, source: "today" } }, NOW)).toEqual({
       name: "lesson_complete",
       at: NOW,
-      props: { topic_level: "core", minutes: 12, offline: false },
+      props: { level: "core", minutes: 12, source: "today" },
     });
   });
 
@@ -28,9 +28,16 @@ describe("event sanitising (no personal data)", () => {
     expect(sanitizeEvent({ name: "app_open", at: "2020-01-01T00:00:00Z" }, NOW)).toBeNull();
   });
 
-  it("keeps at most 8 props", () => {
-    const props = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`k${i}`, i]));
-    expect(Object.keys(sanitizeEvent({ name: "app_open", at: NOW.toISOString(), props }, NOW)?.props ?? {})).toHaveLength(8);
+  it("keeps only allow-listed prop keys", () => {
+    const props = { screen: "today", count: 3, device_id: "abc", topic_title: "Polity notes", offline: true };
+    expect(sanitizeEvent({ name: "screen_view", at: NOW.toISOString(), props }, NOW)?.props).toEqual({ screen: "today", count: 3 });
+  });
+
+  it("accepts every event name the app sends, plus install and first lesson", () => {
+    for (const name of ["action_start", "activity_done", "next_chosen", "done_for_today", "notify_prompt", "milestone", "app_first_open", "first_lesson_complete", "paywall_view"]) {
+      expect(sanitizeEvent({ name, at: NOW.toISOString() }, NOW), name).not.toBeNull();
+    }
+    expect(sanitizeEvent({ name: "search", at: NOW.toISOString(), props: { q: "my name" } }, NOW)).toBeNull();
   });
 });
 
@@ -83,6 +90,13 @@ describe("Desk engagement cards", () => {
     { istDay: "2026-12-01", metric: "funnel:onboarding", key: "goal", value: 7 },
     { istDay: "2026-12-01", metric: "users:lesson_complete", key: "", value: 30 },
     { istDay: "2026-12-01", metric: "feature:focus", key: "", value: 12 },
+    { istDay: "2026-11-30", metric: "screen", key: "today", value: 30 },
+    { istDay: "2026-12-01", metric: "screen", key: "today", value: 25 },
+    { istDay: "2026-12-01", metric: "screen", key: "map", value: 9 },
+    { istDay: "2026-12-01", metric: "screen", key: "rare", value: 4 },
+    { istDay: "2026-12-01", metric: "users:app_first_open", key: "", value: 20 },
+    { istDay: "2026-12-01", metric: "users:first_lesson_complete", key: "", value: 8 },
+    { istDay: "2026-12-01", metric: "users:paywall_view", key: "", value: 3 },
   ];
   const cards = engagementCards(rows, ["2026-11-30", "2026-12-01"], [{ templateKey: "nudge.recall_due", sent: 20, opened: 5 }]);
   const card = (k: string) => cards.find((c) => c.key === k)?.data as Record<string, unknown>;
@@ -99,6 +113,26 @@ describe("Desk engagement cards", () => {
     expect(card("engagement_onboarding")).toMatchObject({ started: 10, completed: 6, rate: 0.6, steps: [{ step: "exam", users: 10 }, { step: "goal", users: 7 }] });
     expect(card("engagement_core_actions")).toMatchObject({ lesson_complete: 30, practice_done: 0 });
     expect(card("engagement_features")).toMatchObject({ focus: 12 });
+  });
+
+  it("top screens by learners, groups under 5 left out", () => {
+    expect(card("engagement_screens")).toEqual({ minGroup: 5, screens: [{ screen: "today", users: 55 }, { screen: "map", users: 9 }] });
+  });
+
+  it("install to first lesson to Pro screen, a step under 5 is hidden", () => {
+    expect(card("engagement_conversion")).toEqual({
+      minGroup: 5,
+      steps: [
+        { event: "app_first_open", users: 20, rate: null },
+        { event: "first_lesson_complete", users: 8, rate: 0.4 },
+        { event: "paywall_view", users: null, rate: null },
+      ],
+    });
+  });
+
+  it("never shows a daily count under 5", () => {
+    const small = engagementCards([{ istDay: "2026-12-01", metric: "dau", key: "", value: 3 }, { istDay: "2026-12-01", metric: "wau", key: "", value: 4 }], ["2026-12-01"], []);
+    expect((small.find((c) => c.key === "engagement_active")?.data as Record<string, unknown>)).toMatchObject({ dau: [null], wau: null, sessionsPerActive: null });
   });
 
   it("open rate per template", () => {

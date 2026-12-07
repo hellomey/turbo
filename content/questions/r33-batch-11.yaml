@@ -590,7 +590,7 @@ questions:
       - { id: c, text: "Kolkata" }
       - { id: d, text: "Chennai" }
     correct: a
-    explanation: "ICSI has its headquarters in New Delhi."
+    explanation: "The Institute of Company Secretaries of India has its headquarters in New Delhi, with regional councils and chapters elsewhere in the country."
   - id: 5e330000-0011-4000-8000-000000000057
     topic_id: e5754099-7670-7b5d-8998-4c82d0b83d35
     difficulty: 3

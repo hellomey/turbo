@@ -1976,7 +1976,7 @@ questions:
       - { id: c, text: "Three" }
       - { id: d, text: "Five" }
     correct: c
-    explanation: "It has two premises and one conclusion."
+    explanation: "A categorical syllogism has three propositions: two premises and one conclusion."
   - id: 5e350000-0010-4000-8000-000000000182
     topic_id: bc903d6c-7269-7fca-8d64-980fc50891f3
     difficulty: 1
@@ -2064,7 +2064,7 @@ questions:
       - { id: c, text: "True under every assignment of truth values" }
       - { id: d, text: "Neither true nor false" }
     correct: c
-    explanation: "'p or not p' is a standard example."
+    explanation: "A tautology is a compound statement that is true under every assignment of truth values. For example, p or not p is always true."
   - id: 5e350000-0010-4000-8000-000000000190
     topic_id: bc903d6c-7269-7fca-8d64-980fc50891f3
     difficulty: 3

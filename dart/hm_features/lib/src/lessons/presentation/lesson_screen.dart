@@ -292,7 +292,15 @@ class LessonBody extends ConsumerWidget {
           HmPrimaryButton(
             key: const Key('lesson-done'),
             label: "I've finished",
-            onPressed: onFinished,
+            onPressed: () async {
+              // The lesson is a finished step: one calm Pro sheet may show, then the Lit check follows.
+              await ref.read(proUpsellHookProvider)(
+                context,
+                ref,
+                ProUpsellMoment.lessonDone,
+              );
+              if (context.mounted) onFinished!();
+            },
           ),
         ],
       ],

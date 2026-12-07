@@ -20,6 +20,16 @@ export const EVENT_NAMES = [
   "notification_open",
   "next_action_tap",
   "paywall_view",
+  // Sent by the app today (dart/hm_features analytics.dart `Ev`).
+  "action_start",
+  "activity_done",
+  "next_chosen",
+  "done_for_today",
+  "notify_prompt",
+  "milestone",
+  // Funnel: first launch after install, and the learner's first finished lesson.
+  "app_first_open",
+  "first_lesson_complete",
 ] as const;
 export type EventName = (typeof EVENT_NAMES)[number];
 
@@ -33,6 +43,8 @@ export const MAX_EVENT_AGE_MS = 2 * 86_400_000;
 
 const KEY = /^[a-z][a-z0-9_]{0,31}$/;
 const DENY_KEYS = /^(email|e_mail|mail|phone|mobile|name|nickname|full_name|query|q|text|body|message|note|comment|address|dob|birth)/;
+/** Only these prop keys are stored (the app's list plus `feature` and `level` used by the rollup). */
+export const ALLOWED_PROP_KEYS: readonly string[] = ["screen", "kind", "step", "count", "minutes", "source", "result", "category", "exam", "feature", "level"];
 const SAFE_VALUE = /^[A-Za-z0-9_\-.:/ ]{0,64}$/;
 const LONG_DIGITS = /\d{7,}/;
 
@@ -50,7 +62,7 @@ export function sanitizeEvent(e: { name: string; at: string; props?: Record<stri
   const props: Record<string, PropValue> = {};
   for (const [k, v] of Object.entries(e.props ?? {})) {
     if (Object.keys(props).length >= MAX_PROPS) break;
-    if (!KEY.test(k) || DENY_KEYS.test(k)) continue;
+    if (!ALLOWED_PROP_KEYS.includes(k) || !KEY.test(k) || DENY_KEYS.test(k)) continue;
     if (typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v))) props[k] = v;
     else if (typeof v === "string" && SAFE_VALUE.test(v) && !LONG_DIGITS.test(v)) props[k] = v;
   }

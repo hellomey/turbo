@@ -20,6 +20,8 @@ export interface SupportApi {
   mine(userId: string): Promise<svc.TicketRow[]>;
   myTicket(userId: string, id: string): ReturnType<typeof svc.myTicket>;
   userReply(userId: string, id: string, body: string, imageIds?: readonly string[]): ReturnType<typeof svc.myTicket>;
+  /** Account erasure: deletes the person's Help photos from storage. Throws if storage fails, so the account stays due. */
+  forgetUserImages(userId: string): Promise<{ imagesRemoved: number }>;
   summary(me: string): ReturnType<typeof svc.summary>;
   inbox(f: svc.InboxFilter): ReturnType<typeof svc.inbox>;
   ticket(id: string): ReturnType<typeof svc.ticketDetail>;
@@ -50,6 +52,7 @@ export function createSupportModule(
   };
   return {
     open: (u, i) => svc.openTicket(d, u, i),
+    forgetUserImages: (u) => svc.forgetUserImages(d, u),
     mine: (u) => svc.myTickets(d, u),
     myTicket: (u, id) => svc.myTicket(d, u, id),
     requestImageUpload: (u, i) => svc.requestImageUpload(d, u, i),

@@ -54,6 +54,8 @@ export interface BillingApi extends EntitlementReader {
   endPromo(actor: Actor, id: string): ReturnType<typeof payments.endPromo>;
   createOrder(user: { userId: string; email: string | null; isGuest: boolean }, productId: string): ReturnType<typeof payments.createOrder>;
   verify(userId: string, orderId: string, paymentId: string, signature: string): ReturnType<typeof payments.verifyPayment>;
+  /** True when the signature matches the raw body. Checked before an event id is claimed, so a forgery cannot burn one. */
+  verifyWebhookSignature(rawBody: string, signature: string): boolean;
   webhook(rawBody: string, signature: string): Promise<{ ok: true }>;
   subscription(userId: string): ReturnType<typeof payments.mySubscription>;
   isPro(userId: string): Promise<boolean>;
@@ -170,6 +172,7 @@ export function createBilling(
     endPromo: (actor, id) => payments.endPromo(d, actor, id),
     createOrder: (user, productId) => payments.createOrder(d, user, productId),
     verify: (userId, orderId, paymentId, signature) => payments.verifyPayment(d, userId, orderId, paymentId, signature),
+    verifyWebhookSignature: (raw, sig) => d.gateway.verifyWebhook(raw, sig),
     webhook: (raw, sig) =>
       payments.handleWebhook(d, raw, sig, {
         event: (e) => subscriptions.handleSubscriptionEvent(d, e),

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, HttpCode, Inject, Param, PayloadTooLargeException, Post, Query, Req, Res } from "@nestjs/common";
+import { Body, ConflictException, Controller, Get, Headers, HttpCode, Inject, Param, PayloadTooLargeException, Post, Query, Req, Res } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 import { CreateOrderBody, CreateSubscriptionBody, DeskPaymentsQuery, RAZORPAY_SIGNATURE_HEADER, SetPromoBody, UpdateProductBody, VerifyPaymentBody, VerifyPlayPurchaseBody, z } from "@heymey/contracts";
 import type { BillingApi } from "@heymey/domain/modules/billing";
@@ -27,7 +27,7 @@ export class BillingController {
   constructor(
     @Inject(BILLING_API) private readonly billing: BillingApi,
     @Inject(USERS_API) private readonly users: UsersApi,
-    @Inject(WEBHOOK_EVENTS) private readonly webhookEvents: Pick<PgWebhookEventStore, "seen" | "record">,
+    @Inject(WEBHOOK_EVENTS) private readonly webhookEvents: Pick<PgWebhookEventStore, "claim" | "complete" | "release">,
   ) {}
 
   @Get("v1/billing/products")
@@ -85,10 +85,11 @@ export class BillingController {
 
   /**
    * Razorpay's signed webhook. Three guards before anything is changed: a size cap, the signature (checked by billing),
-   * and replay protection. A delivery whose `x-razorpay-event-id` was already handled is acknowledged with 200 and not
-   * handled again. The id is stored only AFTER the signature checked out and the event was processed: a forged request
-   * cannot use up a real event id, and an event that failed is retried by Razorpay. Two identical deliveries at the very
-   * same moment can both run; the payment and subscription handlers repeat safely, so that is the second line of defence.
+   * and replay protection. The signature is verified first, so a forged request never touches the event table. Then the
+   * `x-razorpay-event-id` is claimed atomically in state "processing": a delivery whose id was already handled is
+   * acknowledged with 200, one whose id is being handled right now gets 409 (Razorpay retries), and the first one runs
+   * the handler and marks the id done. If the handler fails the claim is released so Razorpay's retry runs it again.
+   * The payment and subscription handlers also repeat safely, which stays the second line of defence.
    */
   @Post("v1/webhooks/razorpay")
   @HttpCode(200)
@@ -99,11 +100,26 @@ export class BillingController {
   ) {
     if (!signature || !req.rawBody) throw new DomainError("WEBHOOK_UNAUTHORIZED");
     if (req.rawBody.length > WEBHOOK_MAX_BODY_BYTES) throw new PayloadTooLargeException();
+    const raw = req.rawBody.toString("utf8");
+    // Signature first: a forged request is refused here and never touches the event table, so it cannot claim a real id.
+    if (!this.billing.verifyWebhookSignature(raw, signature)) throw new DomainError("WEBHOOK_UNAUTHORIZED");
     const eventId = normaliseEventId(eventIdHeader);
-    if (eventId && (await this.webhookEvents.seen(RAZORPAY_SOURCE, eventId))) return { ok: true as const };
-    const result = await this.billing.webhook(req.rawBody.toString("utf8"), signature);
-    if (eventId) await this.webhookEvents.record(RAZORPAY_SOURCE, eventId);
-    return result;
+    if (!eventId) return this.billing.webhook(raw, signature);
+
+    const claim = await this.webhookEvents.claim(RAZORPAY_SOURCE, eventId);
+    if (claim === "done") return { ok: true as const };
+    // Another delivery of this event is running right now. A non-2xx answer makes Razorpay retry later, and the retry
+    // is acknowledged as handled (or runs, if the first one failed).
+    if (claim === "busy") throw new ConflictException("event is being processed");
+    try {
+      const result = await this.billing.webhook(raw, signature);
+      await this.webhookEvents.complete(RAZORPAY_SOURCE, eventId);
+      return result;
+    } catch (err) {
+      // Free the id so Razorpay's retry can run it. If this fails too, the lease expires and the retry takes over.
+      await this.webhookEvents.release(RAZORPAY_SOURCE, eventId).catch(() => undefined);
+      throw err;
+    }
   }
 
   @Get("v1/me/subscription")

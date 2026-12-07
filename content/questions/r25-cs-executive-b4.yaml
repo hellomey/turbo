@@ -364,7 +364,7 @@ questions:
       - { id: c, text: "0.5 : 1" }
       - { id: d, text: "0.33 : 1" }
     correct: c
-    explanation: "Ratio = 4,00,000 / 8,00,000 = 0.5."
+    explanation: "The debt-equity ratio divides debt by shareholders' equity: ₹4,00,000 ÷ ₹8,00,000 = 0.5, which is 0.5 : 1. The option 2 : 1 turns the ratio upside down."
   - topic_id: 57596d08-574d-77ef-8eed-7275dcab89d4
     difficulty: 3
     stem: "EBIT ₹3,00,000 and interest ₹50,000. The interest coverage ratio is:"
@@ -384,7 +384,7 @@ questions:
       - { id: c, text: "9%" }
       - { id: d, text: "30%" }
     correct: b
-    explanation: "30,000 / 3,00,000 × 100 = 10%."
+    explanation: "Net profit margin is net profit as a share of sales: ₹30,000 ÷ ₹3,00,000 = 0.10, or 10%. The option 30% wrongly uses the profit figure as a percentage."
   - topic_id: 57596d08-574d-77ef-8eed-7275dcab89d4
     difficulty: 3
     stem: "Cost of goods sold ₹6,00,000, opening inventory ₹90,000 and closing inventory ₹1,10,000. The inventory turnover ratio is:"
@@ -414,7 +414,7 @@ questions:
       - { id: c, text: "8.33%" }
       - { id: d, text: "15%" }
     correct: b
-    explanation: "ROE = 60,000 / 5,00,000 × 100 = 12%."
+    explanation: "Return on equity is profit after tax divided by shareholders' equity: ₹60,000 ÷ ₹5,00,000 = 12%. The option 8.33% comes from dividing the equity by the profit."
   - topic_id: 57596d08-574d-77ef-8eed-7275dcab89d4
     difficulty: 2
     stem: "Net working capital is:"
@@ -434,7 +434,7 @@ questions:
       - { id: c, text: "₹1,100" }
       - { id: d, text: "₹1,220" }
     correct: a
-    explanation: "1,000 × 1.1 × 1.1 = 1,210."
+    explanation: "Compounding applies interest to the earlier interest too. ₹1,000 becomes ₹1,100 after year one and ₹1,210 after year two. The option ₹1,200 is simple interest."
   - topic_id: 57596d08-574d-77ef-8eed-7275dcab89d4
     difficulty: 3
     stem: "The present value of ₹1,100 receivable after one year, at a 10% discount rate, is:"
@@ -444,7 +444,7 @@ questions:
       - { id: c, text: "₹1,000" }
       - { id: d, text: "₹1,100" }
     correct: c
-    explanation: "PV = 1,100 / 1.10 = 1,000."
+    explanation: "Discount the future sum back one year by dividing by 1.10: ₹1,100 ÷ 1.10 = ₹1,000. Multiplying by 1.10 would instead give the ₹1,210 option."
   - topic_id: 57596d08-574d-77ef-8eed-7275dcab89d4
     difficulty: 3
     stem: "An investment of ₹1,00,000 gives equal annual cash inflows of ₹25,000. The payback period is:"
@@ -454,7 +454,7 @@ questions:
       - { id: c, text: "5 years" }
       - { id: d, text: "3 years" }
     correct: a
-    explanation: "Payback = 1,00,000 / 25,000 = 4 years."
+    explanation: "Payback is the outlay divided by the yearly inflow when inflows are equal: ₹1,00,000 ÷ ₹25,000 = 4 years. The option 2.5 years divides in the wrong direction."
   - topic_id: 57596d08-574d-77ef-8eed-7275dcab89d4
     difficulty: 3
     stem: "Under the net present value method, a project is accepted when:"
@@ -524,7 +524,7 @@ questions:
       - { id: c, text: "3%" }
       - { id: d, text: "13%" }
     correct: a
-    explanation: "After-tax cost = 10% × (1 - 0.30) = 7%."
+    explanation: "Interest is tax deductible, so the real cost is the interest rate times (1 − tax rate): 10% × 0.70 = 7%. The option 3% is only the amount of tax saved."
   - topic_id: b7eb7862-004d-7f8f-8ca0-b1f117b4e9f5
     difficulty: 3
     stem: "The risk-free rate is 6%, the market return is 10% and the beta is 1.5. Under CAPM, the cost of equity is:"

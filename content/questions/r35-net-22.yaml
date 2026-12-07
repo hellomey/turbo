@@ -964,7 +964,7 @@ questions:
       - { id: c, text: "Fermer" }
       - { id: d, text: "Partir" }
     correct: c
-    explanation: "Fermer means to close."
+    explanation: "The opposite of ouvrir, to open, is fermer, to close. Finir means to finish, offrir to offer and partir to leave."
   - id: 5e350000-0220-4000-8000-000000000088
     topic_id: 54325daa-34a6-78fe-8f5d-e6659c94e6ae
     difficulty: 3
@@ -1239,7 +1239,7 @@ questions:
       - { id: c, text: "Copper Age" }
       - { id: d, text: "Iron Age" }
     correct: a
-    explanation: "Palaeolithic means 'old stone'."
+    explanation: "The Palaeolithic is also called the Old Stone Age, since Palaeolithic means old stone."
   - id: 5e350000-0220-4000-8000-000000000113
     topic_id: 450a5a5b-af97-75ca-8f5c-cb85b2849e33
     difficulty: 2
@@ -1536,7 +1536,7 @@ questions:
       - { id: c, text: "Beads" }
       - { id: d, text: "Seals" }
     correct: b
-    explanation: "A celt is a polished stone axe or adze."
+    explanation: "A Neolithic celt is a polished stone axe or adze. Microliths are tiny stone tools, which belong to an earlier period."
   - id: 5e350000-0220-4000-8000-000000000140
     topic_id: 0a7dc044-23f9-7fbe-8f9c-e08ff20963ce
     difficulty: 4
@@ -2317,7 +2317,7 @@ questions:
       - { id: c, text: "365.25 days" }
       - { id: d, text: "180 days" }
     correct: c
-    explanation: "A year is about 365.25 days."
+    explanation: "The Earth completes one revolution around the Sun in about 365.25 days, which is the length of a year."
   - id: 5e350000-0220-4000-8000-000000000213
     topic_id: 29a67646-f601-7151-8757-c8d7f1c8c618
     difficulty: 2
@@ -2878,7 +2878,7 @@ questions:
       - { id: c, text: "A camera" }
       - { id: d, text: "A brochure printed" }
     correct: a
-    explanation: "A guided tour is a performed activity."
+    explanation: "A guided tour is a service, a performed activity. A suitcase, a camera and a printed brochure are physical goods."
   - id: 5e350000-0220-4000-8000-000000000264
     topic_id: 9b1afc06-4be7-7f26-8d96-0333d4311b86
     difficulty: 2
@@ -2900,7 +2900,7 @@ questions:
       - { id: c, text: "Quality varies between occasions and providers" }
       - { id: d, text: "Services are owned" }
     correct: c
-    explanation: "Service output is variable."
+    explanation: "Heterogeneity of services means that quality varies between occasions and between providers, because service output is variable."
   - id: 5e350000-0220-4000-8000-000000000266
     topic_id: 9b1afc06-4be7-7f26-8d96-0333d4311b86
     difficulty: 2
@@ -3076,7 +3076,7 @@ questions:
       - { id: c, text: "6" }
       - { id: d, text: "20" }
     correct: a
-    explanation: "The sum is 20 and 20 divided by 4 is 5."
+    explanation: "The arithmetic mean is the sum divided by the count: (2 + 4 + 6 + 8) / 4 = 20 / 4 = 5."
   - id: 5e350000-0220-4000-8000-000000000282
     topic_id: 7cfbfc6e-db77-70c0-8343-4af2fd4a7565
     difficulty: 1
@@ -3098,7 +3098,7 @@ questions:
       - { id: c, text: "Mode" }
       - { id: d, text: "Standard deviation" }
     correct: c
-    explanation: "The mode is the most frequent value."
+    explanation: "The mode is the value that occurs most often in a data set. The median is the middle value and the mean is the average."
   - id: 5e350000-0220-4000-8000-000000000284
     topic_id: 7cfbfc6e-db77-70c0-8343-4af2fd4a7565
     difficulty: 2
@@ -3131,7 +3131,7 @@ questions:
       - { id: c, text: "Individual raw text" }
       - { id: d, text: "Maps" }
     correct: b
-    explanation: "Bars compare values across categories."
+    explanation: "A bar chart compares values across categories."
   - id: 5e350000-0220-4000-8000-000000000287
     topic_id: 7cfbfc6e-db77-70c0-8343-4af2fd4a7565
     difficulty: 3
@@ -3153,7 +3153,7 @@ questions:
       - { id: c, text: "0 and 1 only" }
       - { id: d, text: "-1 and +1" }
     correct: d
-    explanation: "Pearson's r ranges from -1 to +1."
+    explanation: "The correlation coefficient, Pearson's r, ranges from -1 to +1."
   - id: 5e350000-0220-4000-8000-000000000289
     topic_id: 7cfbfc6e-db77-70c0-8343-4af2fd4a7565
     difficulty: 3
@@ -3164,7 +3164,7 @@ questions:
       - { id: c, text: "A small group" }
       - { id: d, text: "No one" }
     correct: a
-    explanation: "Census enumerates every unit."
+    explanation: "A census enumerates every unit, so it covers the entire population, while a sample survey covers only part of it."
   - id: 5e350000-0220-4000-8000-000000000290
     topic_id: 7cfbfc6e-db77-70c0-8343-4af2fd4a7565
     difficulty: 4

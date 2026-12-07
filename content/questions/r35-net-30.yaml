@@ -128,7 +128,7 @@ questions:
       - { id: c, text: "Tamil" }
       - { id: d, text: "Vedic Sanskrit" }
     correct: d
-    explanation: "The Rigveda is in early Vedic Sanskrit."
+    explanation: "The hymns of the Rigveda were composed in early Vedic Sanskrit. Pali and Ardhamagadhi belong to later Buddhist and Jain traditions."
   - id: 5e350000-0300-4000-8000-000000000012
     topic_id: 1bfbf210-4fa6-72a2-831c-25dc28c1b3ea
     difficulty: 1
@@ -205,7 +205,7 @@ questions:
       - { id: c, text: "Banabhatta" }
       - { id: d, text: "Hemachandra" }
     correct: c
-    explanation: "Bana was the court poet of Harsha."
+    explanation: "Banabhatta, the court poet of Harsha, wrote the Harshacharita, a Sanskrit prose biography of the king."
   - id: 5e350000-0300-4000-8000-000000000019
     topic_id: 1bfbf210-4fa6-72a2-831c-25dc28c1b3ea
     difficulty: 3
@@ -249,7 +249,7 @@ questions:
       - { id: c, text: "Yet to be deciphered" }
       - { id: d, text: "Read through the Rosetta stone" }
     correct: c
-    explanation: "No accepted decipherment exists."
+    explanation: "The Harappan script has not been deciphered, and no accepted reading exists. It is not Brahmi or Kharosthi."
   - id: 5e350000-0300-4000-8000-000000000023
     topic_id: 292e7dbd-cb47-7a5d-8953-73b8dedc7508
     difficulty: 1
@@ -359,7 +359,7 @@ questions:
       - { id: c, text: "Yajurveda" }
       - { id: d, text: "Atharvaveda" }
     correct: a
-    explanation: "It is found in the Rigveda (3.62.10)."
+    explanation: "The Gayatri Mantra occurs in the Rigveda, in book 3, hymn 62."
   - id: 5e350000-0300-4000-8000-000000000033
     topic_id: 3835e918-e3b4-7ef4-816c-de3239d9c936
     difficulty: 1
@@ -568,7 +568,7 @@ questions:
       - { id: c, text: "Kumaragupta I" }
       - { id: d, text: "Samudragupta" }
     correct: d
-    explanation: "Smith praised Samudragupta's conquests."
+    explanation: "The historian V. A. Smith called Samudragupta the Napoleon of India because of his wide military conquests."
   - id: 5e350000-0300-4000-8000-000000000052
     topic_id: 753f36bb-3de4-7c46-848d-0550416a11cb
     difficulty: 1
@@ -579,7 +579,7 @@ questions:
       - { id: c, text: "Bhasa" }
       - { id: d, text: "Vishakhadatta" }
     correct: a
-    explanation: "Kalidasa wrote the Shakuntala drama."
+    explanation: "Kalidasa wrote the play Abhijnanashakuntalam. Shudraka, Bhasa and Vishakhadatta wrote other Sanskrit plays."
   - id: 5e350000-0300-4000-8000-000000000053
     topic_id: 753f36bb-3de4-7c46-848d-0550416a11cb
     difficulty: 1
@@ -590,7 +590,7 @@ questions:
       - { id: c, text: "Siddhanta Shiromani" }
       - { id: d, text: "Charaka Samhita" }
     correct: b
-    explanation: "Aryabhatiya dates to 499 CE."
+    explanation: "Aryabhata wrote the Aryabhatiya, which is traditionally dated to 499 CE. The other titles are works by different authors."
   - id: 5e350000-0300-4000-8000-000000000054
     topic_id: 753f36bb-3de4-7c46-848d-0550416a11cb
     difficulty: 2
@@ -733,7 +733,7 @@ questions:
       - { id: c, text: "Gopala" }
       - { id: d, text: "Mahipala" }
     correct: c
-    explanation: "Gopala was chosen king to end anarchy."
+    explanation: "Gopala founded the Pala dynasty of Bengal after being chosen king to end a period of anarchy. Dharmapala and Devapala were later rulers."
   - id: 5e350000-0300-4000-8000-000000000067
     topic_id: 15b7f280-7688-7c08-8525-7a3fbe1aabdc
     difficulty: 2
@@ -799,7 +799,7 @@ questions:
       - { id: c, text: "Firoz Shah Tughluq" }
       - { id: d, text: "Sikandar Lodi" }
     correct: a
-    explanation: "Iltutmish completed the tower."
+    explanation: "Qutb ud-Din Aibak started the Qutub Minar, and Iltutmish later completed it."
   - id: 5e350000-0300-4000-8000-000000000073
     topic_id: caeee868-2782-7a3d-81b8-d5fdb9782c6f
     difficulty: 1
@@ -810,7 +810,7 @@ questions:
       - { id: c, text: "Nur Jahan" }
       - { id: d, text: "Noor Inayat" }
     correct: b
-    explanation: "Razia ruled in 1236-1240."
+    explanation: "Razia Sultana, who ruled from 1236 to 1240, is the only woman to have ruled the Delhi Sultanate."
   - id: 5e350000-0300-4000-8000-000000000074
     topic_id: caeee868-2782-7a3d-81b8-d5fdb9782c6f
     difficulty: 2
@@ -843,7 +843,7 @@ questions:
       - { id: c, text: "Paper" }
       - { id: d, text: "Lead" }
     correct: b
-    explanation: "The experiment failed due to forgery."
+    explanation: "Muhammad bin Tughluq issued token coins of bronze or copper to stand in for silver. The experiment failed because the coins were widely forged."
   - id: 5e350000-0300-4000-8000-000000000078
     topic_id: caeee868-2782-7a3d-81b8-d5fdb9782c6f
     difficulty: 3
@@ -887,7 +887,7 @@ questions:
       - { id: c, text: "Shah Jahan" }
       - { id: d, text: "Aurangzeb" }
     correct: c
-    explanation: "It was built in memory of Mumtaz Mahal."
+    explanation: "Shah Jahan built the Taj Mahal in memory of his wife Mumtaz Mahal."
   - id: 5e350000-0300-4000-8000-000000000083
     topic_id: 38f65aa8-b866-7493-87c4-c6951c6f97c2
     difficulty: 1
@@ -898,7 +898,7 @@ questions:
       - { id: c, text: "Lahore" }
       - { id: d, text: "Fatehpur Sikri" }
     correct: d
-    explanation: "Fatehpur Sikri was built in the 1570s."
+    explanation: "Akbar built the city of Fatehpur Sikri in the 1570s and used it as his capital for a time."
   - id: 5e350000-0300-4000-8000-000000000084
     topic_id: 38f65aa8-b866-7493-87c4-c6951c6f97c2
     difficulty: 2
@@ -909,7 +909,7 @@ questions:
       - { id: c, text: "Dara Shikoh" }
       - { id: d, text: "Shah Jahan" }
     correct: a
-    explanation: "Akbar proposed it in 1582."
+    explanation: "Akbar promulgated the Din-i-Ilahi, a syncretic order that he proposed in 1582."
   - id: 5e350000-0300-4000-8000-000000000085
     topic_id: 38f65aa8-b866-7493-87c4-c6951c6f97c2
     difficulty: 2
@@ -942,7 +942,7 @@ questions:
       - { id: c, text: "Todar Mal" }
       - { id: d, text: "Abul Fazl" }
     correct: d
-    explanation: "Abul Fazl was Akbar's chronicler."
+    explanation: "Abul Fazl, Akbar's chronicler, wrote the Akbarnama."
   - id: 5e350000-0300-4000-8000-000000000088
     topic_id: 38f65aa8-b866-7493-87c4-c6951c6f97c2
     difficulty: 3
@@ -986,7 +986,7 @@ questions:
       - { id: c, text: "Keshab Chandra Sen" }
       - { id: d, text: "Swami Vivekananda" }
     correct: a
-    explanation: "It was founded in 1828."
+    explanation: "Raja Ram Mohan Roy founded the Brahmo Samaj in 1828."
   - id: 5e350000-0300-4000-8000-000000000093
     topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
     difficulty: 1
@@ -997,7 +997,7 @@ questions:
       - { id: c, text: "1942" }
       - { id: d, text: "1919" }
     correct: b
-    explanation: "It began on 12 March 1930."
+    explanation: "Gandhi began the Dandi March on 12 March 1930 as part of the Civil Disobedience Movement against the salt law."
   - id: 5e350000-0300-4000-8000-000000000094
     topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
     difficulty: 2
@@ -1008,7 +1008,7 @@ questions:
       - { id: c, text: "Dayananda Saraswati" }
       - { id: d, text: "Aurobindo" }
     correct: c
-    explanation: "It was founded in 1875 at Bombay."
+    explanation: "Dayananda Saraswati founded the Arya Samaj in 1875 at Bombay."
   - id: 5e350000-0300-4000-8000-000000000095
     topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
     difficulty: 2
@@ -1019,7 +1019,7 @@ questions:
       - { id: c, text: "M. G. Ranade" }
       - { id: d, text: "Jyotirao Phule" }
     correct: d
-    explanation: "Phule founded it in 1873."
+    explanation: "Jyotirao Phule founded the Satyashodhak Samaj in 1873 to work for the rights of lower castes."
   - id: 5e350000-0300-4000-8000-000000000096
     topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
     difficulty: 2
@@ -1030,7 +1030,7 @@ questions:
       - { id: c, text: "Badruddin Tyabji" }
       - { id: d, text: "Abul Kalam Azad" }
     correct: a
-    explanation: "He founded the MAO College."
+    explanation: "Syed Ahmad Khan led the Aligarh movement and founded the Muhammadan Anglo-Oriental College."
   - id: 5e350000-0300-4000-8000-000000000097
     topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
     difficulty: 2
@@ -1041,7 +1041,7 @@ questions:
       - { id: c, text: "Phule" }
       - { id: d, text: "Ranade" }
     correct: b
-    explanation: "Vidyasagar petitioned and wrote for it."
+    explanation: "Ishwar Chandra Vidyasagar petitioned and wrote in favour of widow remarriage, which led to the Act of 1856."
   - id: 5e350000-0300-4000-8000-000000000098
     topic_id: f12ad23b-0597-7fd9-8fb3-63f128bb4450
     difficulty: 3
@@ -1074,7 +1074,7 @@ questions:
       - { id: c, text: "Madan Mohan Malaviya" }
       - { id: d, text: "Lala Lajpat Rai" }
     correct: a
-    explanation: "Besant started hers at Madras."
+    explanation: "Annie Besant led a Home Rule League, started at Madras, alongside Tilak's league in 1916."
   - id: 5e350000-0300-4000-8000-000000000101
     topic_id: a8da45be-0ee2-7c00-8c73-814a02151612
     difficulty: 1
@@ -1085,7 +1085,7 @@ questions:
       - { id: c, text: "Ability to work only" }
       - { id: d, text: "Freedom from pain" }
     correct: b
-    explanation: "This is from WHO's 1948 Constitution."
+    explanation: "The WHO Constitution of 1948 defines health as complete physical, mental and social well-being, and not merely the absence of disease."
   - id: 5e350000-0300-4000-8000-000000000102
     topic_id: a8da45be-0ee2-7c00-8c73-814a02151612
     difficulty: 1
@@ -1173,7 +1173,7 @@ questions:
       - { id: c, text: "Tertiary prevention" }
       - { id: d, text: "Health promotion" }
     correct: b
-    explanation: "They aim to halt progress of disease."
+    explanation: "Early diagnosis and prompt treatment are secondary prevention. They aim to halt the progress of a disease already present."
   - id: 5e350000-0300-4000-8000-000000000110
     topic_id: a8da45be-0ee2-7c00-8c73-814a02151612
     difficulty: 3
@@ -1206,7 +1206,7 @@ questions:
       - { id: c, text: "1983" }
       - { id: d, text: "1992" }
     correct: a
-    explanation: "The third policy came in 2017."
+    explanation: "India's most recent National Health Policy, the third one, was announced in 2017."
   - id: 5e350000-0300-4000-8000-000000000113
     topic_id: 21e7077a-8843-7ebe-8836-65541d94941b
     difficulty: 1
@@ -1217,7 +1217,7 @@ questions:
       - { id: c, text: "2013" }
       - { id: d, text: "1978" }
     correct: b
-    explanation: "NRHM began in April 2005."
+    explanation: "The National Rural Health Mission began in April 2005."
   - id: 5e350000-0300-4000-8000-000000000114
     topic_id: 21e7077a-8843-7ebe-8836-65541d94941b
     difficulty: 2
@@ -1239,7 +1239,7 @@ questions:
       - { id: c, text: "10,000 population" }
       - { id: d, text: "5,000 population" }
     correct: d
-    explanation: "Sub-centres serve 5,000 in plains."
+    explanation: "The norm for a Sub-centre in plain areas is one per about 5,000 population."
   - id: 5e350000-0300-4000-8000-000000000116
     topic_id: 21e7077a-8843-7ebe-8836-65541d94941b
     difficulty: 2
@@ -1250,7 +1250,7 @@ questions:
       - { id: c, text: "5,000 population" }
       - { id: d, text: "50,000 population" }
     correct: a
-    explanation: "CHCs are first referral units."
+    explanation: "A Community Health Centre is the first referral unit and is meant to serve about 1,20,000 people in plain areas."
   - id: 5e350000-0300-4000-8000-000000000117
     topic_id: 21e7077a-8843-7ebe-8836-65541d94941b
     difficulty: 2
@@ -1261,7 +1261,7 @@ questions:
       - { id: c, text: "Rs 50,000 per person" }
       - { id: d, text: "Rs 10 lakh" }
     correct: b
-    explanation: "Cover is Rs 5 lakh per year."
+    explanation: "Ayushman Bharat PM-JAY gives hospital cover of up to Rs 5 lakh per family per year."
   - id: 5e350000-0300-4000-8000-000000000118
     topic_id: 21e7077a-8843-7ebe-8836-65541d94941b
     difficulty: 3
@@ -1272,7 +1272,7 @@ questions:
       - { id: c, text: "National Rural Health Mission" }
       - { id: d, text: "ESI Act" }
     correct: c
-    explanation: "ASHA is a community health volunteer."
+    explanation: "ASHA workers, community health volunteers, were introduced under the National Rural Health Mission."
   - id: 5e350000-0300-4000-8000-000000000119
     topic_id: 21e7077a-8843-7ebe-8836-65541d94941b
     difficulty: 3
@@ -1305,7 +1305,7 @@ questions:
       - { id: c, text: "Deaths only" }
       - { id: d, text: "Hospital admissions" }
     correct: b
-    explanation: "Incidence counts new cases."
+    explanation: "Incidence counts the new cases of a disease that appear in a population during a given period."
   - id: 5e350000-0300-4000-8000-000000000122
     topic_id: d2cde247-ee9f-7a5f-8532-7a971c254838
     difficulty: 1
@@ -1316,7 +1316,7 @@ questions:
       - { id: c, text: "All existing cases at a time" }
       - { id: d, text: "Mortality rate" }
     correct: c
-    explanation: "It includes old and new cases."
+    explanation: "Prevalence is all existing cases, old and new, at a point in time or over a period."
   - id: 5e350000-0300-4000-8000-000000000123
     topic_id: d2cde247-ee9f-7a5f-8532-7a971c254838
     difficulty: 1
@@ -1338,7 +1338,7 @@ questions:
       - { id: c, text: "Cross-sectional study" }
       - { id: d, text: "Ecological study" }
     correct: a
-    explanation: "Cohorts allow incidence calculation."
+    explanation: "A cohort study follows exposed and unexposed groups forward in time. Because it tracks new cases, it allows incidence to be calculated."
   - id: 5e350000-0300-4000-8000-000000000125
     topic_id: d2cde247-ee9f-7a5f-8532-7a971c254838
     difficulty: 2
@@ -1360,7 +1360,7 @@ questions:
       - { id: c, text: "Dispersion" }
       - { id: d, text: "Bias" }
     correct: c
-    explanation: "It shows spread about the mean."
+    explanation: "Standard deviation measures dispersion, the spread of values around the mean, and not central tendency."
   - id: 5e350000-0300-4000-8000-000000000127
     topic_id: d2cde247-ee9f-7a5f-8532-7a971c254838
     difficulty: 2
@@ -1371,7 +1371,7 @@ questions:
       - { id: c, text: "Prevalence" }
       - { id: d, text: "Those who truly have the disease" }
     correct: d
-    explanation: "It is the true positive rate."
+    explanation: "Sensitivity is the ability of a test to identify those who truly have the disease, the true positive rate."
   - id: 5e350000-0300-4000-8000-000000000128
     topic_id: d2cde247-ee9f-7a5f-8532-7a971c254838
     difficulty: 3
@@ -1382,7 +1382,7 @@ questions:
       - { id: c, text: "99.7 percent" }
       - { id: d, text: "50 percent" }
     correct: a
-    explanation: "Roughly 95 percent lies within two SD."
+    explanation: "In a normal distribution, roughly 95 percent of values lie within two standard deviations of the mean."
   - id: 5e350000-0300-4000-8000-000000000129
     topic_id: d2cde247-ee9f-7a5f-8532-7a971c254838
     difficulty: 3
@@ -1393,7 +1393,7 @@ questions:
       - { id: c, text: "Wrong sampling" }
       - { id: d, text: "Missing data" }
     correct: b
-    explanation: "It is a false positive conclusion."
+    explanation: "A Type I error is rejecting a null hypothesis that is actually true, a false positive conclusion."
   - id: 5e350000-0300-4000-8000-000000000130
     topic_id: d2cde247-ee9f-7a5f-8532-7a971c254838
     difficulty: 3
@@ -1404,7 +1404,7 @@ questions:
       - { id: c, text: "Disease prevalence increases" }
       - { id: d, text: "The sample shrinks" }
     correct: c
-    explanation: "PPV depends on prevalence."
+    explanation: "The positive predictive value of a test depends on prevalence, and it rises when disease prevalence increases."
   - id: 5e350000-0300-4000-8000-000000000131
     topic_id: 4dd3d16b-59f3-76c3-8783-5de845de7f81
     difficulty: 1
@@ -1426,7 +1426,7 @@ questions:
       - { id: c, text: "Extended family" }
       - { id: d, text: "Matrilineal family" }
     correct: a
-    explanation: "It is the smallest family unit."
+    explanation: "A nuclear family is parents and their unmarried children, the smallest family unit."
   - id: 5e350000-0300-4000-8000-000000000133
     topic_id: 4dd3d16b-59f3-76c3-8783-5de845de7f81
     difficulty: 1
@@ -1437,7 +1437,7 @@ questions:
       - { id: c, text: "Age" }
       - { id: d, text: "Language" }
     correct: b
-    explanation: "Caste shapes access to resources."
+    explanation: "Traditional social stratification in India is chiefly based on caste, which shapes access to resources."
   - id: 5e350000-0300-4000-8000-000000000134
     topic_id: 4dd3d16b-59f3-76c3-8783-5de845de7f81
     difficulty: 2
@@ -1448,7 +1448,7 @@ questions:
       - { id: c, text: "Culture on health behaviour" }
       - { id: d, text: "Occupation" }
     correct: c
-    explanation: "Beliefs shape health practices."
+    explanation: "Food taboos in pregnancy show how culture influences health behaviour."
   - id: 5e350000-0300-4000-8000-000000000135
     topic_id: 4dd3d16b-59f3-76c3-8783-5de845de7f81
     difficulty: 2
@@ -1481,7 +1481,7 @@ questions:
       - { id: c, text: "Form unions" }
       - { id: d, text: "Gain wealth" }
     correct: b
-    explanation: "It transmits culture."
+    explanation: "Socialization is the process by which individuals learn the norms and values of their society, and it transmits culture."
   - id: 5e350000-0300-4000-8000-000000000138
     topic_id: 4dd3d16b-59f3-76c3-8783-5de845de7f81
     difficulty: 3
@@ -1514,7 +1514,7 @@ questions:
       - { id: c, text: "A virus" }
       - { id: d, text: "A laboratory finding" }
     correct: a
-    explanation: "Illness is the patient's experience."
+    explanation: "In medical sociology, illness is the subjective experience of being unwell. Disease is the pathological condition that clinicians identify."
   - id: 5e350000-0300-4000-8000-000000000141
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 1
@@ -1525,7 +1525,7 @@ questions:
       - { id: c, text: "Plasmodium ovale" }
       - { id: d, text: "Plasmodium knowlesi" }
     correct: b
-    explanation: "P. vivax predominates."
+    explanation: "Plasmodium vivax is the most common malaria parasite in India."
   - id: 5e350000-0300-4000-8000-000000000142
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 1
@@ -1536,7 +1536,7 @@ questions:
       - { id: c, text: "Aedes aegypti" }
       - { id: d, text: "Sandfly" }
     correct: c
-    explanation: "Aedes bites by day."
+    explanation: "Aedes aegypti is the vector of dengue. It bites mainly by day."
   - id: 5e350000-0300-4000-8000-000000000143
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 1
@@ -1547,7 +1547,7 @@ questions:
       - { id: c, text: "Vibrio cholerae" }
       - { id: d, text: "Mycobacterium tuberculosis" }
     correct: d
-    explanation: "It is an acid-fast bacillus."
+    explanation: "Mycobacterium tuberculosis, an acid-fast bacillus, causes pulmonary tuberculosis in humans."
   - id: 5e350000-0300-4000-8000-000000000144
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 2
@@ -1558,7 +1558,7 @@ questions:
       - { id: c, text: "Drug Observed Therapy Scheme" }
       - { id: d, text: "Daily Observed Therapy Strategy" }
     correct: a
-    explanation: "It ensures adherence."
+    explanation: "DOTS stands for Directly Observed Treatment, Short-course. A health worker watches the patient take the drugs, which ensures adherence."
   - id: 5e350000-0300-4000-8000-000000000145
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 2
@@ -1569,7 +1569,7 @@ questions:
       - { id: c, text: "Penicillin" }
       - { id: d, text: "Streptomycin" }
     correct: b
-    explanation: "WHO MDT regimen."
+    explanation: "The WHO multidrug therapy for multibacillary leprosy combines rifampicin, clofazimine and dapsone."
   - id: 5e350000-0300-4000-8000-000000000146
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 2
@@ -1580,7 +1580,7 @@ questions:
       - { id: c, text: "At birth" }
       - { id: d, text: "At 10 years" }
     correct: c
-    explanation: "BCG protects against severe TB."
+    explanation: "Under the Universal Immunization Programme BCG is given at birth, and it protects against severe forms of TB."
   - id: 5e350000-0300-4000-8000-000000000147
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 2
@@ -1591,7 +1591,7 @@ questions:
       - { id: c, text: "160/100 only" }
       - { id: d, text: "140/90 mmHg or more" }
     correct: d
-    explanation: "It is the standard cut-off."
+    explanation: "WHO defines hypertension as blood pressure of 140/90 mmHg or more. This is the standard cut-off."
   - id: 5e350000-0300-4000-8000-000000000148
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 3
@@ -1602,7 +1602,7 @@ questions:
       - { id: c, text: "Tick" }
       - { id: d, text: "Louse" }
     correct: a
-    explanation: "Phlebotomus argentipes in India."
+    explanation: "The sandfly transmits kala-azar. In India the vector is Phlebotomus argentipes."
   - id: 5e350000-0300-4000-8000-000000000149
     topic_id: 4376a2b1-3ea1-7882-8574-ba0b8f0cd670
     difficulty: 3
@@ -1624,7 +1624,7 @@ questions:
       - { id: c, text: "9 months with measles vaccine" }
       - { id: d, text: "5 years" }
     correct: c
-    explanation: "1 lakh IU at 9 months."
+    explanation: "The first dose of vitamin A, 1 lakh IU, is given at 9 months along with the measles vaccine."
   - id: 5e350000-0300-4000-8000-000000000151
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 1
@@ -1635,7 +1635,7 @@ questions:
       - { id: c, text: "Aeration" }
       - { id: d, text: "Chlorination" }
     correct: d
-    explanation: "Chlorine kills pathogens."
+    explanation: "Chlorination is the usual large-scale method of disinfecting water, because chlorine kills pathogens."
   - id: 5e350000-0300-4000-8000-000000000152
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 1
@@ -1646,7 +1646,7 @@ questions:
       - { id: c, text: "Rickets" }
       - { id: d, text: "Beriberi" }
     correct: a
-    explanation: "Vitamin A is needed for vision."
+    explanation: "Vitamin A is needed for vision, so its deficiency leads to night blindness. Scurvy, rickets and beriberi come from other deficiencies."
   - id: 5e350000-0300-4000-8000-000000000153
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 1
@@ -1657,7 +1657,7 @@ questions:
       - { id: c, text: "Rickets" }
       - { id: d, text: "Anaemia" }
     correct: b
-    explanation: "It is protein deficiency malnutrition."
+    explanation: "Oedema is a characteristic feature of kwashiorkor, a form of malnutrition caused by protein deficiency."
   - id: 5e350000-0300-4000-8000-000000000154
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 2
@@ -1668,7 +1668,7 @@ questions:
       - { id: c, text: "0.5 mg/L" }
       - { id: d, text: "2.5 mg/L" }
     correct: c
-    explanation: "It ensures safety."
+    explanation: "After one hour of contact, a residual chlorine of 0.5 mg/L is recommended to keep the water safe."
   - id: 5e350000-0300-4000-8000-000000000155
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 2
@@ -1679,7 +1679,7 @@ questions:
       - { id: c, text: "30 to 35" }
       - { id: d, text: "18.5 to 24.9" }
     correct: d
-    explanation: "BMI is weight/height squared."
+    explanation: "The normal BMI range per WHO is 18.5 to 24.9. BMI is weight divided by height squared."
   - id: 5e350000-0300-4000-8000-000000000156
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 2
@@ -1690,7 +1690,7 @@ questions:
       - { id: c, text: "Iron and zinc" }
       - { id: d, text: "Lead" }
     correct: a
-    explanation: "They form scum."
+    explanation: "Hardness of water is mainly caused by calcium and magnesium salts, which form scum with soap."
   - id: 5e350000-0300-4000-8000-000000000157
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 2
@@ -1701,7 +1701,7 @@ questions:
       - { id: c, text: "Fat" }
       - { id: d, text: "Vitamin C" }
     correct: b
-    explanation: "It gives passive immunity."
+    explanation: "Colostrum is especially rich in immunoglobulin A, which gives the newborn passive immunity."
   - id: 5e350000-0300-4000-8000-000000000158
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 3
@@ -1712,7 +1712,7 @@ questions:
       - { id: c, text: "Escherichia coli" }
       - { id: d, text: "Giardia" }
     correct: c
-    explanation: "E. coli indicates faecal contamination."
+    explanation: "Escherichia coli is the most specific indicator organism of faecal pollution of water."
   - id: 5e350000-0300-4000-8000-000000000159
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 3
@@ -1723,7 +1723,7 @@ questions:
       - { id: c, text: "Salinity" }
       - { id: d, text: "Organic pollution of water" }
     correct: d
-    explanation: "BOD shows oxygen consumed by microbes."
+    explanation: "Biochemical Oxygen Demand shows how much oxygen microbes consume, so it measures organic pollution of water."
   - id: 5e350000-0300-4000-8000-000000000160
     topic_id: 1e2a5b23-d235-775d-8787-928c1edc97cd
     difficulty: 3
@@ -1734,7 +1734,7 @@ questions:
       - { id: c, text: "Coal dust" }
       - { id: d, text: "Asbestos" }
     correct: a
-    explanation: "It affects textile workers."
+    explanation: "Byssinosis is caused by inhaling cotton dust and affects textile workers."
   - id: 5e350000-0300-4000-8000-000000000161
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 1
@@ -1745,7 +1745,7 @@ questions:
       - { id: c, text: "Seven years" }
       - { id: d, text: "Fifteen years" }
     correct: b
-    explanation: "Decennial census."
+    explanation: "The Census of India is conducted every ten years, so it is a decennial census."
   - id: 5e350000-0300-4000-8000-000000000162
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 1
@@ -1756,7 +1756,7 @@ questions:
       - { id: c, text: "1000 population" }
       - { id: d, text: "1 lakh births" }
     correct: c
-    explanation: "Births per 1000 mid-year population."
+    explanation: "Crude birth rate is the number of births per 1000 mid-year population."
   - id: 5e350000-0300-4000-8000-000000000163
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 1
@@ -1767,7 +1767,7 @@ questions:
       - { id: c, text: "1 lakh women" }
       - { id: d, text: "100,000 live births" }
     correct: d
-    explanation: "MMR uses live births."
+    explanation: "The maternal mortality ratio is expressed per 100,000 live births."
   - id: 5e350000-0300-4000-8000-000000000164
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 2
@@ -1778,7 +1778,7 @@ questions:
       - { id: c, text: "1 lakh births" }
       - { id: d, text: "10,000 population" }
     correct: a
-    explanation: "Standard definition."
+    explanation: "The infant mortality rate is the number of deaths under one year of age per 1000 live births."
   - id: 5e350000-0300-4000-8000-000000000165
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 2
@@ -1789,7 +1789,7 @@ questions:
       - { id: c, text: "Number of pregnancies" }
       - { id: d, text: "Number of women" }
     correct: b
-    explanation: "It summarises fertility."
+    explanation: "Total fertility rate is the average number of children a woman would bear in her reproductive years, and it summarises fertility."
   - id: 5e350000-0300-4000-8000-000000000166
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 2
@@ -1800,7 +1800,7 @@ questions:
       - { id: c, text: "Institutional delivery" }
       - { id: d, text: "School health" }
     correct: c
-    explanation: "Cash incentive for hospital births."
+    explanation: "Janani Suraksha Yojana gives a cash incentive to promote institutional delivery, meaning births in a health facility."
   - id: 5e350000-0300-4000-8000-000000000167
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 2
@@ -1833,7 +1833,7 @@ questions:
       - { id: c, text: "Mortality" }
       - { id: d, text: "Parity" }
     correct: b
-    explanation: "It compares methods."
+    explanation: "The Pearl Index measures contraceptive failure per 100 woman-years of use, and it lets methods be compared."
   - id: 5e350000-0300-4000-8000-000000000170
     topic_id: 21d3dcda-7ada-7aa6-816e-609c3443ec52
     difficulty: 3
@@ -1844,7 +1844,7 @@ questions:
       - { id: c, text: "Early expanding stage" }
       - { id: d, text: "Low stationary" }
     correct: c
-    explanation: "Population grows fast."
+    explanation: "The early expanding stage has a high birth rate and a falling death rate, so the population grows fast."
   - id: 5e350000-0300-4000-8000-000000000171
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 1
@@ -1855,7 +1855,7 @@ questions:
       - { id: c, text: "Integrated Education Course" }
       - { id: d, text: "Information, Education and Communication" }
     correct: d
-    explanation: "Core health promotion approach."
+    explanation: "IEC stands for Information, Education and Communication, a core approach in health promotion."
   - id: 5e350000-0300-4000-8000-000000000172
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 1
@@ -1866,7 +1866,7 @@ questions:
       - { id: c, text: "Group discussion" }
       - { id: d, text: "Personal contact" }
     correct: a
-    explanation: "It reaches many."
+    explanation: "Television is mass media, because it reaches many people at once."
   - id: 5e350000-0300-4000-8000-000000000173
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 1
@@ -1877,7 +1877,7 @@ questions:
       - { id: c, text: "Income" }
       - { id: d, text: "Climate" }
     correct: b
-    explanation: "KAP is the target."
+    explanation: "Health education seeks to change people's knowledge, attitudes and practices."
   - id: 5e350000-0300-4000-8000-000000000174
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 2
@@ -1888,7 +1888,7 @@ questions:
       - { id: c, text: "Precontemplation" }
       - { id: d, text: "Preparation" }
     correct: c
-    explanation: "Person not yet considering change."
+    explanation: "Precontemplation is the first stage in the transtheoretical model, when the person is not yet considering change."
   - id: 5e350000-0300-4000-8000-000000000175
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 2
@@ -1899,7 +1899,7 @@ questions:
       - { id: c, text: "Role play" }
       - { id: d, text: "One-way communication" }
     correct: d
-    explanation: "Mostly teacher to audience."
+    explanation: "A lecture is mostly one-way communication from teacher to audience."
   - id: 5e350000-0300-4000-8000-000000000176
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 2
@@ -1910,7 +1910,7 @@ questions:
       - { id: c, text: "A ration card" }
       - { id: d, text: "A passport" }
     correct: a
-    explanation: "Digital health account."
+    explanation: "Under the Ayushman Bharat Digital Mission each citizen can create an ABHA health ID, which links to a digital health account."
   - id: 5e350000-0300-4000-8000-000000000177
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 2
@@ -1921,7 +1921,7 @@ questions:
       - { id: c, text: "Statistics" }
       - { id: d, text: "Law" }
     correct: b
-    explanation: "Learners see and practise."
+    explanation: "The demonstration method suits practical skills, because learners see the task done and then practise it."
   - id: 5e350000-0300-4000-8000-000000000178
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 3
@@ -1943,7 +1943,7 @@ questions:
       - { id: c, text: "Electronic aid" }
       - { id: d, text: "Non-projected visual aid" }
     correct: d
-    explanation: "Uses felt board."
+    explanation: "A flannelgraph, which uses a felt board, is a non-projected visual aid."
   - id: 5e350000-0300-4000-8000-000000000180
     topic_id: 77ab3d16-82d5-77c7-8165-452446666418
     difficulty: 3
@@ -1954,7 +1954,7 @@ questions:
       - { id: c, text: "Only posters" }
       - { id: d, text: "Printing" }
     correct: a
-    explanation: "Goes beyond information."
+    explanation: "Behaviour change communication goes beyond giving information. It stresses strategies tailored to bring about a change in behaviour."
   - id: 5e350000-0300-4000-8000-000000000181
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 1
@@ -1976,7 +1976,7 @@ questions:
       - { id: c, text: "Analysis of the situation" }
       - { id: d, text: "Budgeting" }
     correct: c
-    explanation: "Define problems first."
+    explanation: "Planning starts with an analysis of the situation, so that the health problems are defined before anything else."
   - id: 5e350000-0300-4000-8000-000000000183
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 1
@@ -1998,7 +1998,7 @@ questions:
       - { id: c, text: "Profit" }
       - { id: d, text: "Prices" }
     correct: a
-    explanation: "Common natural unit."
+    explanation: "Cost-effectiveness analysis compares the cost per unit of outcome, in a common natural unit, across alternatives."
   - id: 5e350000-0300-4000-8000-000000000185
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 2
@@ -2009,7 +2009,7 @@ questions:
       - { id: c, text: "Develop drugs" }
       - { id: d, text: "Teach medicine" }
     correct: b
-    explanation: "Practical research."
+    explanation: "Health systems research is practical research that aims to improve how health services function."
   - id: 5e350000-0300-4000-8000-000000000186
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 2
@@ -2042,7 +2042,7 @@ questions:
       - { id: c, text: "QALYs" }
       - { id: d, text: "Deaths averted" }
     correct: a
-    explanation: "Both sides in money."
+    explanation: "Cost-benefit analysis puts both the costs and the outcomes in monetary terms."
   - id: 5e350000-0300-4000-8000-000000000189
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 3
@@ -2053,7 +2053,7 @@ questions:
       - { id: c, text: "Policy" }
       - { id: d, text: "Price" }
     correct: b
-    explanation: "Three dimensions."
+    explanation: "Donabedian's framework for quality assesses structure, process and outcome."
   - id: 5e350000-0300-4000-8000-000000000190
     topic_id: 2e6413a2-d82a-72dc-89ce-e74f014d594a
     difficulty: 3
@@ -2064,7 +2064,7 @@ questions:
       - { id: c, text: "Interdependence of activities" }
       - { id: d, text: "Staff" }
     correct: c
-    explanation: "Network of tasks."
+    explanation: "Unlike a Gantt chart, PERT shows the interdependence of activities in a network of tasks."
   - id: 5e350000-0300-4000-8000-000000000191
     topic_id: 642e3f8e-3fbd-71a4-8e5b-76a9719bd652
     difficulty: 1
@@ -2174,4 +2174,4 @@ questions:
       - { id: c, text: "1995" }
       - { id: d, text: "2015" }
     correct: a
-    explanation: "First WHO treaty."
+    explanation: "The WHO Framework Convention on Tobacco Control was adopted in 2003, and it was the first treaty negotiated under WHO."

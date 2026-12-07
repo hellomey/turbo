@@ -164,7 +164,7 @@ questions:
       - { id: c, text: "are having" }
       - { id: d, text: "were having" }
     correct: b
-    explanation: "'Each' is singular, so it takes 'has'."
+    explanation: "The subject is 'each', which is treated as singular, so the verb must be 'has'. The plural members that follow it in the phrase do not change that."
   - topic_id: 090f5b2d-72de-73f4-86fe-40d63c280f2c
     difficulty: 3
     stem: "Read: \"A budget is a plan expressed in money terms. It helps a business control spending. Without one, owners may not know where their money goes.\" What is the main idea?"
@@ -184,7 +184,7 @@ questions:
       - { id: c, text: "9 hours" }
       - { id: d, text: "12 hours" }
     correct: a
-    explanation: "From 9 a.m. to 12 noon is 3 hours."
+    explanation: "On Sunday the shop opens at 9 a.m. and closes at 12 noon, so it is open for 12 − 9 = 3 hours. The 6 p.m. closing time applies only to weekdays."
   - topic_id: 6c6dcf14-a996-79e4-80fb-f548667d206d
     difficulty: 1
     stem: "In a business letter, the part that contains the sender's address and the date at the top is the:"

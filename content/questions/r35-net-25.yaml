@@ -810,7 +810,7 @@ questions:
       - { id: c, text: "A dictionary" }
       - { id: d, text: "An index" }
     correct: b
-    explanation: "Zieltext means target text."
+    explanation: "Zieltext is the German term for target text, meaning the translated text. The original is the Ausgangstext."
   - id: 5e350000-0250-4000-8000-000000000074
     topic_id: 3c0229b8-2126-790f-8e3c-1b2c5e361013
     difficulty: 2
@@ -898,7 +898,7 @@ questions:
       - { id: c, text: "Deutsch aus Frankfurt" }
       - { id: d, text: "Digital als Form" }
     correct: a
-    explanation: "DaF is German as a foreign language."
+    explanation: "DaF stands for Deutsch als Fremdsprache, which is German as a foreign language."
   - id: 5e350000-0250-4000-8000-000000000082
     topic_id: 6918dfb8-77fa-7177-8d86-8380b591f470
     difficulty: 1
@@ -1019,7 +1019,7 @@ questions:
       - { id: c, text: "10" }
       - { id: d, text: "20" }
     correct: a
-    explanation: "Germany consists of 16 Bundesländer."
+    explanation: "Germany is a federation of 16 federal states, called Bundesländer."
   - id: 5e350000-0250-4000-8000-000000000093
     topic_id: 8231f7e1-2e20-758e-8479-9fd94d90836f
     difficulty: 1
@@ -1030,7 +1030,7 @@ questions:
       - { id: c, text: "Oder" }
       - { id: d, text: "Rhine" }
     correct: d
-    explanation: "Cologne lies on the Rhine."
+    explanation: "Cologne lies on the Rhine. The Danube, Elbe and Oder flow through other regions."
   - id: 5e350000-0250-4000-8000-000000000094
     topic_id: 8231f7e1-2e20-758e-8479-9fd94d90836f
     difficulty: 2
@@ -1041,7 +1041,7 @@ questions:
       - { id: c, text: "1989" }
       - { id: d, text: "2000" }
     correct: c
-    explanation: "The Wall fell on 9 November 1989."
+    explanation: "The Berlin Wall fell on 9 November 1989. It had been built in 1961."
   - id: 5e350000-0250-4000-8000-000000000095
     topic_id: 8231f7e1-2e20-758e-8479-9fd94d90836f
     difficulty: 2
@@ -1063,7 +1063,7 @@ questions:
       - { id: c, text: "Franc" }
       - { id: d, text: "Krone" }
     correct: a
-    explanation: "Germany adopted the euro in 2002."
+    explanation: "Germany uses the euro. Euro notes and coins replaced the Deutsche Mark in 2002."
   - id: 5e350000-0250-4000-8000-000000000097
     topic_id: 8231f7e1-2e20-758e-8479-9fd94d90836f
     difficulty: 3
@@ -1371,7 +1371,7 @@ questions:
       - { id: c, text: "Riddle" }
       - { id: d, text: "Tongue-twister" }
     correct: b
-    explanation: "Ballads are narrative songs in stanzas."
+    explanation: "A ballad is a narrative song or poem, often in stanzas, that tells a story. Proverbs, riddles and tongue-twisters do not."
   - id: 5e350000-0250-4000-8000-000000000125
     topic_id: 638a7175-32f8-7517-8544-6785d40411c7
     difficulty: 2
@@ -1404,7 +1404,7 @@ questions:
       - { id: c, text: "A traditional question with a hidden answer" }
       - { id: d, text: "A song for the dead" }
     correct: c
-    explanation: "Riddles pose metaphorical puzzles."
+    explanation: "A riddle is a traditional question whose answer is hidden in a metaphorical puzzle."
   - id: 5e350000-0250-4000-8000-000000000128
     topic_id: 638a7175-32f8-7517-8544-6785d40411c7
     difficulty: 3
@@ -1679,7 +1679,7 @@ questions:
       - { id: c, text: "Cultural performance" }
       - { id: d, text: "A scientific lab" }
     correct: c
-    explanation: "Festivals are cultural performances."
+    explanation: "A festival procession with dance, music and costume is a cultural performance, a public event where a community expresses its traditions."
   - id: 5e350000-0250-4000-8000-000000000153
     topic_id: ba426dc9-17ac-73b0-899f-7691988bf3b0
     difficulty: 1
@@ -1712,7 +1712,7 @@ questions:
       - { id: c, text: "Court procedure" }
       - { id: d, text: "Symbolic action following traditional form" }
     correct: d
-    explanation: "Rituals are formalised symbolic acts."
+    explanation: "Ritual as folk performance follows a traditional form and uses symbolic action rather than random or practical acts."
   - id: 5e350000-0250-4000-8000-000000000156
     topic_id: ba426dc9-17ac-73b0-899f-7691988bf3b0
     difficulty: 2
@@ -2086,7 +2086,7 @@ questions:
       - { id: c, text: "Mithila region of Bihar" }
       - { id: d, text: "Andhra Pradesh" }
     correct: c
-    explanation: "Madhubani art is from Mithila, Bihar."
+    explanation: "Madhubani painting comes from the Mithila region of Bihar."
   - id: 5e350000-0250-4000-8000-000000000190
     topic_id: 8d95e14f-5d6c-74c7-8b5e-5bf7b8de6d40
     difficulty: 4
@@ -2097,7 +2097,7 @@ questions:
       - { id: c, text: "Assam" }
       - { id: d, text: "Goa" }
     correct: b
-    explanation: "Terukkoothu is Tamil street theatre."
+    explanation: "Terukkoothu is a street theatre form of Tamil Nadu."
   - id: 5e350000-0250-4000-8000-000000000191
     topic_id: f92a926f-a2a3-7c92-8953-011611a28002
     difficulty: 1
@@ -2163,7 +2163,7 @@ questions:
       - { id: c, text: "Date, place, performer and context" }
       - { id: d, text: "Only opinions" }
     correct: c
-    explanation: "Fieldnotes preserve contextual details."
+    explanation: "A fieldnote should record the date, place, performer and context, so that the item can be understood and checked later. Opinions alone are not enough."
   - id: 5e350000-0250-4000-8000-000000000197
     topic_id: f92a926f-a2a3-7c92-8953-011611a28002
     difficulty: 3
@@ -2240,7 +2240,7 @@ questions:
       - { id: c, text: "Earthquake" }
       - { id: d, text: "Nuclear accident" }
     correct: c
-    explanation: "Earthquakes are geological hazards."
+    explanation: "An earthquake is a natural hazard of geological origin. A chemical leak, industrial fire or nuclear accident is caused by human activity."
   - id: 5e350000-0250-4000-8000-000000000204
     topic_id: 616329c5-1c7f-70de-80df-4a90711bffbd
     difficulty: 2
@@ -2306,7 +2306,7 @@ questions:
       - { id: c, text: "Flash flood" }
       - { id: d, text: "Landslide" }
     correct: a
-    explanation: "Droughts develop gradually."
+    explanation: "A drought develops gradually over a long period, so it is a slow-onset disaster. Earthquakes, flash floods and landslides strike suddenly."
   - id: 5e350000-0250-4000-8000-000000000210
     topic_id: 616329c5-1c7f-70de-80df-4a90711bffbd
     difficulty: 4
@@ -2328,7 +2328,7 @@ questions:
       - { id: c, text: "Newspaper archive" }
       - { id: d, text: "Old report" }
     correct: b
-    explanation: "Primary data are collected first-hand."
+    explanation: "Primary data are collected first-hand, and a household survey does this. Textbooks, archives and old reports are secondary sources."
   - id: 5e350000-0250-4000-8000-000000000212
     topic_id: 16ce8e52-8003-73e8-8158-da28e8f1409a
     difficulty: 1
@@ -2339,7 +2339,7 @@ questions:
       - { id: c, text: "Ethnography only" }
       - { id: d, text: "Lab test" }
     correct: a
-    explanation: "Surveys use standard questions."
+    explanation: "A questionnaire survey puts the same structured questions to many people."
   - id: 5e350000-0250-4000-8000-000000000213
     topic_id: 16ce8e52-8003-73e8-8158-da28e8f1409a
     difficulty: 1
@@ -2361,7 +2361,7 @@ questions:
       - { id: c, text: "Selecting a subset of the population" }
       - { id: d, text: "Copying data" }
     correct: c
-    explanation: "A sample represents the population."
+    explanation: "Sampling means selecting a subset of the population to study. A sample is meant to represent the population."
   - id: 5e350000-0250-4000-8000-000000000215
     topic_id: 16ce8e52-8003-73e8-8158-da28e8f1409a
     difficulty: 2
@@ -2394,7 +2394,7 @@ questions:
       - { id: c, text: "Drawing triangles" }
       - { id: d, text: "Using several methods or sources to confirm findings" }
     correct: d
-    explanation: "Triangulation improves validity."
+    explanation: "Triangulation uses several methods or sources to confirm findings, which improves validity."
   - id: 5e350000-0250-4000-8000-000000000218
     topic_id: 16ce8e52-8003-73e8-8158-da28e8f1409a
     difficulty: 3
@@ -2405,7 +2405,7 @@ questions:
       - { id: c, text: "A small trial before the main study" }
       - { id: d, text: "A government order" }
     correct: c
-    explanation: "Pilot studies test instruments."
+    explanation: "A pilot study is a small trial run before the main study, used to test the instruments and procedures."
   - id: 5e350000-0250-4000-8000-000000000219
     topic_id: 16ce8e52-8003-73e8-8158-da28e8f1409a
     difficulty: 4
@@ -2438,7 +2438,7 @@ questions:
       - { id: c, text: "The Prime Minister" }
       - { id: d, text: "The Finance Secretary" }
     correct: c
-    explanation: "NDMA's chair is the Prime Minister."
+    explanation: "The National Disaster Management Authority is chaired by the Prime Minister."
   - id: 5e350000-0250-4000-8000-000000000222
     topic_id: e4d7dd6d-f20e-7e61-8e76-8a84c505776b
     difficulty: 1
@@ -2449,7 +2449,7 @@ questions:
       - { id: c, text: "Chief Secretary" }
       - { id: d, text: "DGP" }
     correct: b
-    explanation: "SDMAs are headed by the Chief Minister."
+    explanation: "A State Disaster Management Authority is chaired by the state's Chief Minister."
   - id: 5e350000-0250-4000-8000-000000000223
     topic_id: e4d7dd6d-f20e-7e61-8e76-8a84c505776b
     difficulty: 1
@@ -2482,7 +2482,7 @@ questions:
       - { id: c, text: "2005 to 2015" }
       - { id: d, text: "2020 to 2030" }
     correct: c
-    explanation: "Hyogo was the predecessor of Sendai."
+    explanation: "The Hyogo Framework for Action ran from 2005 to 2015. The Sendai Framework succeeded it."
   - id: 5e350000-0250-4000-8000-000000000226
     topic_id: e4d7dd6d-f20e-7e61-8e76-8a84c505776b
     difficulty: 2
@@ -2504,7 +2504,7 @@ questions:
       - { id: c, text: "2005" }
       - { id: d, text: "1980" }
     correct: a
-    explanation: "The Yokohama Strategy dates from 1994."
+    explanation: "The Yokohama Strategy was adopted in 1994, at the first World Conference on Natural Disaster Reduction."
   - id: 5e350000-0250-4000-8000-000000000228
     topic_id: e4d7dd6d-f20e-7e61-8e76-8a84c505776b
     difficulty: 3
@@ -2537,7 +2537,7 @@ questions:
       - { id: c, text: "Twelve" }
       - { id: d, text: "Twenty" }
     correct: b
-    explanation: "Sendai sets seven global targets."
+    explanation: "The Sendai Framework sets seven global targets."
   - id: 5e350000-0250-4000-8000-000000000231
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 1
@@ -2548,7 +2548,7 @@ questions:
       - { id: c, text: "Fewer roads" }
       - { id: d, text: "Dense settlement in hazard zones" }
     correct: d
-    explanation: "Unplanned growth raises exposure."
+    explanation: "Unplanned urbanisation puts dense settlement into hazard zones, which raises exposure and so disaster risk."
   - id: 5e350000-0250-4000-8000-000000000232
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 1
@@ -2559,7 +2559,7 @@ questions:
       - { id: c, text: "Resources to prepare and recover are limited" }
       - { id: d, text: "Poor have more insurance" }
     correct: c
-    explanation: "Poor households have fewer safeguards."
+    explanation: "Poverty raises vulnerability because poor households have limited resources to prepare for a hazard and to recover from it."
   - id: 5e350000-0250-4000-8000-000000000233
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 1
@@ -2570,7 +2570,7 @@ questions:
       - { id: c, text: "Emergency staff" }
       - { id: d, text: "Engineers" }
     correct: b
-    explanation: "Elderly and disabled face higher risk."
+    explanation: "The elderly and disabled are typically more vulnerable in disasters, as they find it harder to evacuate or protect themselves."
   - id: 5e350000-0250-4000-8000-000000000234
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 2
@@ -2581,7 +2581,7 @@ questions:
       - { id: c, text: "Ignore the environment" }
       - { id: d, text: "Avoid planning" }
     correct: a
-    explanation: "Brundtland definition."
+    explanation: "Sustainable development, as the Brundtland report defines it, meets present needs without harming the ability of future generations to meet theirs."
   - id: 5e350000-0250-4000-8000-000000000235
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 2
@@ -2603,7 +2603,7 @@ questions:
       - { id: c, text: "Reduce structural damage" }
       - { id: d, text: "Increase poverty" }
     correct: c
-    explanation: "Codes reduce building failure."
+    explanation: "Building codes set construction standards that reduce structural damage and building failure. They cannot prevent earthquakes."
   - id: 5e350000-0250-4000-8000-000000000237
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 3
@@ -2614,7 +2614,7 @@ questions:
       - { id: c, text: "Volcanoes" }
       - { id: d, text: "Eclipses" }
     correct: b
-    explanation: "Loss of cover increases runoff."
+    explanation: "Deforestation upstream removes the cover that slows runoff, which raises the risk of floods and landslides."
   - id: 5e350000-0250-4000-8000-000000000238
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 3
@@ -2636,7 +2636,7 @@ questions:
       - { id: c, text: "Moving everyone abroad" }
       - { id: d, text: "Rebuilding in a way that reduces future risk" }
     correct: d
-    explanation: "It is a Sendai principle."
+    explanation: "Build back better means rebuilding in a way that reduces future risk. It is a principle of the Sendai Framework."
   - id: 5e350000-0250-4000-8000-000000000240
     topic_id: 315bf205-0d57-7da9-8f24-56528c2e2e75
     difficulty: 4
@@ -2647,7 +2647,7 @@ questions:
       - { id: c, text: "Downstream flood" }
       - { id: d, text: "Meteor" }
     correct: c
-    explanation: "Sudden release floods downstream."
+    explanation: "A poorly managed dam can release water suddenly and cause flooding downstream."
   - id: 5e350000-0250-4000-8000-000000000241
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 1
@@ -2658,7 +2658,7 @@ questions:
       - { id: c, text: "Civil Bureau Disaster Review Rule" }
       - { id: d, text: "Common Bridge Defence Repair" }
     correct: a
-    explanation: "CBDRR places communities at the centre."
+    explanation: "CBDRR stands for Community Based Disaster Risk Reduction, an approach that places communities at the centre."
   - id: 5e350000-0250-4000-8000-000000000242
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 1
@@ -2669,7 +2669,7 @@ questions:
       - { id: c, text: "Costs vanish" }
       - { id: d, text: "Locals know local hazards" }
     correct: d
-    explanation: "Local knowledge improves planning."
+    explanation: "Community participation helps because local people know their local hazards, which improves planning."
   - id: 5e350000-0250-4000-8000-000000000243
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 1
@@ -2680,7 +2680,7 @@ questions:
       - { id: c, text: "Siren or mobile alert" }
       - { id: d, text: "Postal letter only" }
     correct: c
-    explanation: "Alerts reach people quickly."
+    explanation: "A community-level early warning is often a siren or a mobile alert, since these reach many people quickly."
   - id: 5e350000-0250-4000-8000-000000000244
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 2
@@ -2691,7 +2691,7 @@ questions:
       - { id: c, text: "Collect tax" }
       - { id: d, text: "Run elections" }
     correct: b
-    explanation: "They are local planning bodies."
+    explanation: "Village disaster management committees plan and coordinate preparedness locally. They support the state and do not replace it."
   - id: 5e350000-0250-4000-8000-000000000245
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 2
@@ -2702,7 +2702,7 @@ questions:
       - { id: c, text: "Cut budgets" }
       - { id: d, text: "Close schools" }
     correct: a
-    explanation: "Drills rehearse responses."
+    explanation: "Mock drills rehearse the response to a disaster, which tests how prepared people and agencies are."
   - id: 5e350000-0250-4000-8000-000000000246
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 2
@@ -2724,7 +2724,7 @@ questions:
       - { id: c, text: "Networks and trust that aid recovery" }
       - { id: d, text: "Gold" }
     correct: c
-    explanation: "Social ties help recovery."
+    explanation: "In disasters, social capital means the networks and trust within a community, and these help people recover."
   - id: 5e350000-0250-4000-8000-000000000248
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 3
@@ -2735,7 +2735,7 @@ questions:
       - { id: c, text: "Court mapping" }
       - { id: d, text: "Taxation" }
     correct: b
-    explanation: "Locals map risks and resources."
+    explanation: "When local people map hazards, risks and resources themselves, it is called participatory mapping."
   - id: 5e350000-0250-4000-8000-000000000249
     topic_id: 99e8584b-441a-775e-85db-1d6b3e9c9c03
     difficulty: 4
@@ -2757,7 +2757,7 @@ questions:
       - { id: c, text: "Exclusion" }
       - { id: d, text: "Ownership by the community" }
     correct: d
-    explanation: "Communities own and run the process."
+    explanation: "A core principle of CBDRR is ownership by the community. The community owns and runs the process."
   - id: 5e350000-0250-4000-8000-000000000251
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 1
@@ -2768,7 +2768,7 @@ questions:
       - { id: c, text: "Cataract" }
       - { id: d, text: "Arthritis" }
     correct: b
-    explanation: "Contaminated water spreads cholera."
+    explanation: "After floods the risk of cholera rises, because contaminated water spreads it."
   - id: 5e350000-0250-4000-8000-000000000252
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 1
@@ -2779,7 +2779,7 @@ questions:
       - { id: c, text: "Transport" }
       - { id: d, text: "Cleaning" }
     correct: a
-    explanation: "Triage prioritises treatment."
+    explanation: "Triage means sorting patients by the urgency of their needs so that treatment is prioritised."
   - id: 5e350000-0250-4000-8000-000000000253
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 1
@@ -2790,7 +2790,7 @@ questions:
       - { id: c, text: "A diet" }
       - { id: d, text: "Immediate help before medical care" }
     correct: d
-    explanation: "First aid is initial care."
+    explanation: "First aid is the immediate help given to a casualty before medical care arrives."
   - id: 5e350000-0250-4000-8000-000000000254
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 2
@@ -2801,7 +2801,7 @@ questions:
       - { id: c, text: "Psychological response to trauma" }
       - { id: d, text: "Bone fracture" }
     correct: c
-    explanation: "PTSD follows traumatic events."
+    explanation: "Post-traumatic stress is a psychological response that can follow a traumatic event."
   - id: 5e350000-0250-4000-8000-000000000255
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 2
@@ -2812,7 +2812,7 @@ questions:
       - { id: c, text: "Freezing" }
       - { id: d, text: "Stirring" }
     correct: b
-    explanation: "Disinfection kills pathogens."
+    explanation: "Chlorination or boiling makes water safe in an emergency, since disinfection kills pathogens."
   - id: 5e350000-0250-4000-8000-000000000256
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 2
@@ -2823,7 +2823,7 @@ questions:
       - { id: c, text: "No plan" }
       - { id: d, text: "Delay" }
     correct: a
-    explanation: "Mass events need systems."
+    explanation: "Mass casualty management needs coordinated triage and transport, because individual care alone cannot cope with large numbers."
   - id: 5e350000-0250-4000-8000-000000000257
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 3
@@ -2834,7 +2834,7 @@ questions:
       - { id: c, text: "Cancer" }
       - { id: d, text: "Malaria and dengue" }
     correct: d
-    explanation: "Standing water breeds mosquitoes."
+    explanation: "Standing flood water breeds mosquitoes, so malaria and dengue are the vector-borne diseases to expect after floods."
   - id: 5e350000-0250-4000-8000-000000000258
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 3
@@ -2845,7 +2845,7 @@ questions:
       - { id: c, text: "Help people cope emotionally" }
       - { id: d, text: "Build roads" }
     correct: c
-    explanation: "It addresses mental health needs."
+    explanation: "Psychosocial support helps people cope emotionally with the stress of a disaster and addresses mental health needs."
   - id: 5e350000-0250-4000-8000-000000000259
     topic_id: b1676b59-40d7-700b-8077-0b6da4f44225
     difficulty: 4
@@ -2867,7 +2867,7 @@ questions:
       - { id: c, text: "Cyclists" }
       - { id: d, text: "Pilots" }
     correct: a
-    explanation: "Heat stress affects those exposed."
+    explanation: "During heat waves the elderly and outdoor workers are most at risk, because heat stress hits those who are most exposed."
   - id: 5e350000-0250-4000-8000-000000000261
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 1
@@ -2878,7 +2878,7 @@ questions:
       - { id: c, text: "Global warming" }
       - { id: d, text: "Earthquake" }
     correct: c
-    explanation: "They trap heat."
+    explanation: "Greenhouse gases trap heat in the atmosphere, and this causes global warming."
   - id: 5e350000-0250-4000-8000-000000000262
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 1
@@ -2889,7 +2889,7 @@ questions:
       - { id: c, text: "Mountains" }
       - { id: d, text: "Plateaus" }
     correct: b
-    explanation: "Coastal zones are exposed."
+    explanation: "Rising sea level threatens coastal areas, since coastal zones are the ones exposed to flooding and erosion."
   - id: 5e350000-0250-4000-8000-000000000263
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 1
@@ -2900,7 +2900,7 @@ questions:
       - { id: c, text: "Raising tides" }
       - { id: d, text: "Blocking rain" }
     correct: a
-    explanation: "Mangroves buffer waves."
+    explanation: "Mangroves protect coasts by reducing wave energy, which acts as a buffer against waves and storm surge."
   - id: 5e350000-0250-4000-8000-000000000264
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 2
@@ -2911,7 +2911,7 @@ questions:
       - { id: c, text: "Trade" }
       - { id: d, text: "Climate science" }
     correct: d
-    explanation: "IPCC provides scientific assessments."
+    explanation: "The Intergovernmental Panel on Climate Change provides scientific assessments of climate science."
   - id: 5e350000-0250-4000-8000-000000000265
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 2
@@ -2922,7 +2922,7 @@ questions:
       - { id: c, text: "Natural systems such as wetlands" }
       - { id: d, text: "Cranes" }
     correct: c
-    explanation: "Ecosystems reduce hazards."
+    explanation: "Ecosystem-based disaster risk reduction uses natural systems such as wetlands and mangroves to reduce hazards."
   - id: 5e350000-0250-4000-8000-000000000266
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 2
@@ -2933,7 +2933,7 @@ questions:
       - { id: c, text: "Ignoring climate" }
       - { id: d, text: "Moving planets" }
     correct: b
-    explanation: "Adaptation reduces harm."
+    explanation: "Climate change adaptation means adjusting to the current or expected climate so as to reduce harm."
   - id: 5e350000-0250-4000-8000-000000000267
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 3
@@ -2955,7 +2955,7 @@ questions:
       - { id: c, text: "Drought" }
       - { id: d, text: "Glacier melting" }
     correct: d
-    explanation: "Melting forms unstable lakes."
+    explanation: "Glacial Lake Outburst Floods are linked to glacier melting, which forms unstable lakes that can burst."
   - id: 5e350000-0250-4000-8000-000000000269
     topic_id: aa9c5fb6-d5be-72b4-8151-550c677ebfe5
     difficulty: 4
@@ -2977,7 +2977,7 @@ questions:
       - { id: c, text: "Volcano" }
       - { id: d, text: "Tides only" }
     correct: b
-    explanation: "Wetlands absorb floods."
+    explanation: "Wetlands absorb flood water, so their loss increases flood risk."
   - id: 5e350000-0250-4000-8000-000000000271
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 1
@@ -2988,7 +2988,7 @@ questions:
       - { id: c, text: "Geological Index Series" }
       - { id: d, text: "Geographic Information System" }
     correct: d
-    explanation: "GIS stores and analyses spatial data."
+    explanation: "GIS stands for Geographic Information System, which stores and analyses spatial data."
   - id: 5e350000-0250-4000-8000-000000000272
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 1
@@ -2999,7 +2999,7 @@ questions:
       - { id: c, text: "Without physical contact" }
       - { id: d, text: "By surveying with chains" }
     correct: c
-    explanation: "Satellites sense from a distance."
+    explanation: "Remote sensing collects data without physical contact, for example by satellite sensing from a distance."
   - id: 5e350000-0250-4000-8000-000000000273
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 1
@@ -3010,7 +3010,7 @@ questions:
       - { id: c, text: "Bricks" }
       - { id: d, text: "Pipes" }
     correct: b
-    explanation: "Digital images consist of pixels."
+    explanation: "A digital satellite image is made up of pixels."
   - id: 5e350000-0250-4000-8000-000000000274
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 2
@@ -3032,7 +3032,7 @@ questions:
       - { id: c, text: "Compass" }
       - { id: d, text: "Radar" }
     correct: d
-    explanation: "Radar sees through clouds."
+    explanation: "Radar suits flood mapping because it can see through clouds, which are common during floods."
   - id: 5e350000-0250-4000-8000-000000000276
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 2
@@ -3043,7 +3043,7 @@ questions:
       - { id: c, text: "A thematic dataset" }
       - { id: d, text: "A paint coat" }
     correct: c
-    explanation: "GIS organises data into layers."
+    explanation: "A layer in GIS is a thematic dataset. GIS organises data into layers, such as roads or rivers."
   - id: 5e350000-0250-4000-8000-000000000277
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 3
@@ -3054,7 +3054,7 @@ questions:
       - { id: c, text: "Temperature" }
       - { id: d, text: "Wind" }
     correct: b
-    explanation: "GPS gives location."
+    explanation: "GPS provides position, that is, location. It does not measure weather."
   - id: 5e350000-0250-4000-8000-000000000278
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 3
@@ -3065,7 +3065,7 @@ questions:
       - { id: c, text: "Photos" }
       - { id: d, text: "Sounds" }
     correct: a
-    explanation: "Vectors store geometry."
+    explanation: "Vector data represents features as points, lines and polygons, and so stores geometry. Pixels belong to raster data."
   - id: 5e350000-0250-4000-8000-000000000279
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 4
@@ -3076,7 +3076,7 @@ questions:
       - { id: c, text: "Languages" }
       - { id: d, text: "Terrain and flood analysis" }
     correct: d
-    explanation: "DEMs represent elevation."
+    explanation: "Digital Elevation Models represent ground elevation, so they are used for terrain and flood analysis."
   - id: 5e350000-0250-4000-8000-000000000280
     topic_id: 7fefe55e-be45-743d-8e06-506c5434692a
     difficulty: 4
@@ -3087,7 +3087,7 @@ questions:
       - { id: c, text: "Smallest feature detectable" }
       - { id: d, text: "Colour" }
     correct: c
-    explanation: "It is pixel size on ground."
+    explanation: "Spatial resolution is the smallest feature a sensor can detect, which relates to pixel size on the ground."
   - id: 5e350000-0250-4000-8000-000000000281
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 1
@@ -3098,7 +3098,7 @@ questions:
       - { id: c, text: "Telegram" }
       - { id: d, text: "Pigeon" }
     correct: a
-    explanation: "Cell broadcast reaches all phones."
+    explanation: "Cell broadcast SMS sends alerts to all phones in an area at once."
   - id: 5e350000-0250-4000-8000-000000000282
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 1
@@ -3109,7 +3109,7 @@ questions:
       - { id: c, text: "Banking" }
       - { id: d, text: "Information sharing" }
     correct: d
-    explanation: "It spreads alerts."
+    explanation: "Social media helps in disasters by sharing information such as alerts and requests for help."
   - id: 5e350000-0250-4000-8000-000000000283
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 1
@@ -3120,7 +3120,7 @@ questions:
       - { id: c, text: "Monitoring, forecast, communication" }
       - { id: d, text: "Only cash" }
     correct: c
-    explanation: "Four elements include these."
+    explanation: "Early warning systems need monitoring, forecasting and communication, among other elements. Sirens or maps alone are not enough."
   - id: 5e350000-0250-4000-8000-000000000284
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 2
@@ -3131,7 +3131,7 @@ questions:
       - { id: c, text: "Dial-up" }
       - { id: d, text: "Fax" }
     correct: b
-    explanation: "Drones survey damage."
+    explanation: "A drone is a small flying device that sends back images, and it is used to survey damage."
   - id: 5e350000-0250-4000-8000-000000000285
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 2
@@ -3142,7 +3142,7 @@ questions:
       - { id: c, text: "Prices" }
       - { id: d, text: "Votes" }
     correct: a
-    explanation: "Sensors transmit gauge data."
+    explanation: "IoT sensors in rivers measure the water level and send the gauge data on."
   - id: 5e350000-0250-4000-8000-000000000286
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 2
@@ -3153,7 +3153,7 @@ questions:
       - { id: c, text: "Stopping rain" }
       - { id: d, text: "Analysing large datasets for prediction" }
     correct: d
-    explanation: "AI supports forecasting."
+    explanation: "Artificial intelligence can analyse large datasets to support prediction and forecasting. It supports responders and does not replace them."
   - id: 5e350000-0250-4000-8000-000000000287
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 3
@@ -3164,7 +3164,7 @@ questions:
       - { id: c, text: "Pattern analysis" }
       - { id: d, text: "Tickets" }
     correct: c
-    explanation: "Large data inform decisions."
+    explanation: "Big data in disasters is used for pattern analysis, since large datasets can inform decisions."
   - id: 5e350000-0250-4000-8000-000000000288
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 3
@@ -3175,7 +3175,7 @@ questions:
       - { id: c, text: "A law" }
       - { id: d, text: "A drill" }
     correct: b
-    explanation: "CAP standardises alert messages."
+    explanation: "The Common Alerting Protocol is a standard format for warning messages, so alerts can be shared across systems."
   - id: 5e350000-0250-4000-8000-000000000289
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 4
@@ -3186,7 +3186,7 @@ questions:
       - { id: c, text: "Sports" }
       - { id: d, text: "Elections" }
     correct: a
-    explanation: "Volunteers map affected areas."
+    explanation: "Crowdsourced mapping such as OpenStreetMap helps with rapid damage mapping, as volunteers map the affected areas."
   - id: 5e350000-0250-4000-8000-000000000290
     topic_id: 8cb4ff7e-f16a-78b7-8d67-cce1aed64d1f
     difficulty: 4
@@ -3197,7 +3197,7 @@ questions:
       - { id: c, text: "Cheaper food" }
       - { id: d, text: "Power and network outages" }
     correct: d
-    explanation: "Infrastructure may fail."
+    explanation: "A risk of depending on ICT in disasters is power and network outages, because infrastructure may fail."
   - id: 5e350000-0250-4000-8000-000000000291
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 1
@@ -3208,7 +3208,7 @@ questions:
       - { id: c, text: "A law" }
       - { id: d, text: "A map" }
     correct: b
-    explanation: "ICS organises response."
+    explanation: "The Incident Command System provides a standard command structure that organises the response."
   - id: 5e350000-0250-4000-8000-000000000292
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 1
@@ -3219,7 +3219,7 @@ questions:
       - { id: c, text: "108 only" }
       - { id: d, text: "101 only" }
     correct: a
-    explanation: "112 is the single emergency number."
+    explanation: "112 is the single emergency number in India for all services."
   - id: 5e350000-0250-4000-8000-000000000293
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 1
@@ -3230,7 +3230,7 @@ questions:
       - { id: c, text: "Collect tax" }
       - { id: d, text: "Locate and save survivors" }
     correct: d
-    explanation: "SAR rescues people."
+    explanation: "Search and rescue aims to locate and save survivors."
   - id: 5e350000-0250-4000-8000-000000000294
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 2
@@ -3241,7 +3241,7 @@ questions:
       - { id: c, text: "Critical first period for treatment" }
       - { id: d, text: "A sale" }
     correct: c
-    explanation: "Early care increases survival."
+    explanation: "The golden hour is the critical first period after an injury, when early care greatly improves the chance of survival."
   - id: 5e350000-0250-4000-8000-000000000295
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 2
@@ -3252,7 +3252,7 @@ questions:
       - { id: c, text: "A school" }
       - { id: d, text: "A clinic only" }
     correct: b
-    explanation: "EOC coordinates actions."
+    explanation: "An Emergency Operations Centre is the hub that coordinates response actions."
   - id: 5e350000-0250-4000-8000-000000000296
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 2
@@ -3263,7 +3263,7 @@ questions:
       - { id: c, text: "Weapons" }
       - { id: d, text: "Lectures" }
     correct: a
-    explanation: "Basic needs are priority."
+    explanation: "Relief camps should first provide basic needs, namely water, food, shelter and sanitation."
   - id: 5e350000-0250-4000-8000-000000000297
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 3
@@ -3274,7 +3274,7 @@ questions:
       - { id: c, text: "Maps" }
       - { id: d, text: "Minimum humanitarian standards" }
     correct: d
-    explanation: "Sphere sets minimum standards."
+    explanation: "The Sphere standards set minimum humanitarian standards for disaster response."
   - id: 5e350000-0250-4000-8000-000000000298
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 3
@@ -3285,7 +3285,7 @@ questions:
       - { id: c, text: "Soon after the event" }
       - { id: d, text: "Before the event only" }
     correct: c
-    explanation: "Assessment guides relief."
+    explanation: "A damage and needs assessment is done soon after the event, because it guides relief."
   - id: 5e350000-0250-4000-8000-000000000299
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 4
@@ -3296,7 +3296,7 @@ questions:
       - { id: c, text: "Warns people" }
       - { id: d, text: "Stops hazards" }
     correct: b
-    explanation: "Rehabilitation is medium-term."
+    explanation: "Rehabilitation restores livelihoods and services over the medium to long term. Relief gives immediate help such as first aid."
   - id: 5e350000-0250-4000-8000-000000000300
     topic_id: 8e23805f-a343-76c7-8480-a18e2b0aae7d
     difficulty: 4
@@ -3307,4 +3307,4 @@ questions:
       - { id: c, text: "Rain" }
       - { id: d, text: "Warnings" }
     correct: a
-    explanation: "Coordination reduces overlap."
+    explanation: "Coordination among agencies prevents duplication of effort and gaps in coverage."

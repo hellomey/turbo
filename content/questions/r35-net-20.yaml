@@ -128,7 +128,7 @@ questions:
       - { id: c, text: "The seventh" }
       - { id: d, text: "The tenth" }
     correct: d
-    explanation: "Purusha Sukta is Rigveda 10.90."
+    explanation: "The Purusha Sukta is Rigveda 10.90, so it is found in the tenth mandala."
   - id: 5e350000-0200-4000-8000-000000000012
     topic_id: 5323ee5a-e927-7528-859c-e70b0e6e90b2
     difficulty: 1
@@ -227,7 +227,7 @@ questions:
       - { id: c, text: "Arjuna and Krishna" }
       - { id: d, text: "Savitri and Satyavan" }
     correct: a
-    explanation: "The Pururavas-Urvashi hymn is RV 10.95."
+    explanation: "The dialogue hymn between Pururavas and Urvashi is Rigveda 10.95, one of the best-known dialogue hymns."
   - id: 5e350000-0200-4000-8000-000000000021
     topic_id: c0190f12-485f-77c6-8312-291a3ab68990
     difficulty: 1
@@ -414,7 +414,7 @@ questions:
       - { id: c, text: "Madhusudana Sarasvati" }
       - { id: d, text: "Vidyaranya" }
     correct: b
-    explanation: "Sadananda wrote the Vedantasara."
+    explanation: "Sadananda wrote the Vedantasara, a short introductory manual of Advaita Vedanta."
   - id: 5e350000-0200-4000-8000-000000000038
     topic_id: 41f1d1dd-8aeb-7670-8259-4806f738bbbd
     difficulty: 3
@@ -744,7 +744,7 @@ questions:
       - { id: c, text: "Jagannatha" }
       - { id: d, text: "Mammata" }
     correct: d
-    explanation: "Mammata composed the Kavyaprakasha."
+    explanation: "Mammata composed the Kavyaprakasha, a major Sanskrit poetics text."
   - id: 5e350000-0200-4000-8000-000000000068
     topic_id: 76b30b24-2606-79ce-8e3b-06e026db0983
     difficulty: 3
@@ -755,7 +755,7 @@ questions:
       - { id: c, text: "Kuntaka" }
       - { id: d, text: "Mahimabhatta" }
     correct: a
-    explanation: "Vamana declared 'ritir atma kavyasya'."
+    explanation: "Vamana belongs to the riti school and declared that riti is the soul of poetry, ritir atma kavyasya."
   - id: 5e350000-0200-4000-8000-000000000069
     topic_id: 76b30b24-2606-79ce-8e3b-06e026db0983
     difficulty: 3
@@ -788,7 +788,7 @@ questions:
       - { id: c, text: "Vishakhadatta" }
       - { id: d, text: "Kalidasa" }
     correct: d
-    explanation: "Kalidasa composed Abhijnanashakuntalam."
+    explanation: "Kalidasa composed the play Abhijnanashakuntalam."
   - id: 5e350000-0200-4000-8000-000000000072
     topic_id: bad5ffc0-9d8a-7199-83f2-1d345f445e42
     difficulty: 1
@@ -854,7 +854,7 @@ questions:
       - { id: c, text: "Bana" }
       - { id: d, text: "Somadeva" }
     correct: b
-    explanation: "Dandin is its traditional author."
+    explanation: "The Dashakumaracharita is traditionally attributed to Dandin, a Sanskrit prose writer."
   - id: 5e350000-0200-4000-8000-000000000078
     topic_id: bad5ffc0-9d8a-7199-83f2-1d345f445e42
     difficulty: 3
@@ -887,7 +887,7 @@ questions:
       - { id: c, text: "Buddhacharita" }
       - { id: d, text: "Kumarasambhava" }
     correct: a
-    explanation: "Magha composed the Shishupalavadha."
+    explanation: "The Shishupalavadha, on the slaying of Shishupala, is the mahakavya of Magha, whom the saying praises for simile, depth of meaning and word-beauty."
   - id: 5e350000-0200-4000-8000-000000000081
     topic_id: 9ff49278-3503-7506-870c-a6a096beb79a
     difficulty: 1
@@ -931,7 +931,7 @@ questions:
       - { id: c, text: "Shanti Parva" }
       - { id: d, text: "Udyoga Parva" }
     correct: a
-    explanation: "The Gita is part of the Bhishma Parva."
+    explanation: "The Bhagavad Gita forms part of the Bhishma Parva of the Mahabharata."
   - id: 5e350000-0200-4000-8000-000000000085
     topic_id: 9ff49278-3503-7506-870c-a6a096beb79a
     difficulty: 2
@@ -1019,7 +1019,7 @@ questions:
       - { id: c, text: "Eighteen" }
       - { id: d, text: "Seven" }
     correct: a
-    explanation: "The Bhagavata has twelve skandhas."
+    explanation: "The Bhagavata Purana is divided into twelve skandhas."
   - id: 5e350000-0200-4000-8000-000000000093
     topic_id: 4d95ffb3-1925-76a3-888b-838729a15a42
     difficulty: 2
@@ -1184,7 +1184,7 @@ questions:
       - { id: c, text: "Raymond Williams" }
       - { id: d, text: "George Gerbner" }
     correct: d
-    explanation: "Gerbner developed cultivation analysis."
+    explanation: "George Gerbner developed cultivation theory, which links heavy television viewing to a belief in a mean world."
   - id: 5e350000-0200-4000-8000-000000000108
     topic_id: 7df0f8ad-e9f4-7fbe-8f26-0e592d349629
     difficulty: 3
@@ -1470,7 +1470,7 @@ questions:
       - { id: c, text: "A media discount" }
       - { id: d, text: "A circulation number" }
     correct: b
-    explanation: "Taglines summarise a brand's promise."
+    explanation: "A tagline is a short, memorable phrase associated with a brand, and it sums up the brand's promise."
   - id: 5e350000-0200-4000-8000-000000000134
     topic_id: d7c4b912-f5ba-7f70-8478-f511bd53152c
     difficulty: 2
@@ -1536,7 +1536,7 @@ questions:
       - { id: c, text: "ROI" }
       - { id: d, text: "CPM" }
     correct: d
-    explanation: "CPM is cost per mille."
+    explanation: "Cost per thousand impressions is abbreviated CPM, from cost per mille."
   - id: 5e350000-0200-4000-8000-000000000140
     topic_id: d7c4b912-f5ba-7f70-8478-f511bd53152c
     difficulty: 4
@@ -1635,7 +1635,7 @@ questions:
       - { id: c, text: "1947" }
       - { id: d, text: "2005" }
     correct: a
-    explanation: "PRSI was formed in 1958."
+    explanation: "The Public Relations Society of India was founded in 1958."
   - id: 5e350000-0200-4000-8000-000000000149
     topic_id: c1e070d6-2cf3-7393-8f35-f96a593f9466
     difficulty: 3
@@ -1701,7 +1701,7 @@ questions:
       - { id: c, text: "2005" }
       - { id: d, text: "2019" }
     correct: c
-    explanation: "The RTI Act came into force in 2005."
+    explanation: "The Right to Information Act came into force in 2005."
   - id: 5e350000-0200-4000-8000-000000000155
     topic_id: 21650a96-beb7-7be5-83b1-93047eba84dd
     difficulty: 2
@@ -1932,7 +1932,7 @@ questions:
       - { id: c, text: "Print pages" }
       - { id: d, text: "Jump from one online document to another" }
     correct: d
-    explanation: "Hyperlinks connect web resources."
+    explanation: "A hyperlink lets a user jump from one online document to another, and so it connects web resources."
   - id: 5e350000-0200-4000-8000-000000000176
     topic_id: d7beec37-c2e3-779f-8a57-f77167105d09
     difficulty: 3
@@ -2031,7 +2031,7 @@ questions:
       - { id: c, text: "A bird's eye view" }
       - { id: d, text: "A moving background" }
     correct: a
-    explanation: "Close-ups emphasise emotion or detail."
+    explanation: "A close-up shows a subject's face or a detail in a tight frame, which emphasises emotion or detail."
   - id: 5e350000-0200-4000-8000-000000000185
     topic_id: b1ab9417-6b4d-730c-8caf-98c38c66e3fa
     difficulty: 2
@@ -2108,7 +2108,7 @@ questions:
       - { id: c, text: "A data set" }
       - { id: d, text: "A testable statement about a relationship between variables" }
     correct: d
-    explanation: "A hypothesis is tested through data."
+    explanation: "A hypothesis is a testable statement about a relationship between variables, and it is tested through data."
   - id: 5e350000-0200-4000-8000-000000000192
     topic_id: 78979d37-675f-70c9-8aac-43b57ac2101c
     difficulty: 1
@@ -2119,7 +2119,7 @@ questions:
       - { id: c, text: "Repair equipment" }
       - { id: d, text: "Edit video" }
     correct: a
-    explanation: "It quantifies and codes media content."
+    explanation: "Content analysis systematically studies media messages by coding and quantifying their content."
   - id: 5e350000-0200-4000-8000-000000000193
     topic_id: 78979d37-675f-70c9-8aac-43b57ac2101c
     difficulty: 2
@@ -2185,7 +2185,7 @@ questions:
       - { id: c, text: "Test the research instruments before the main study" }
       - { id: d, text: "Hide data" }
     correct: c
-    explanation: "Pilot tests reveal problems in design."
+    explanation: "A pilot study tests the research instruments before the main study, so that problems in the design show up early."
   - id: 5e350000-0200-4000-8000-000000000199
     topic_id: 78979d37-675f-70c9-8aac-43b57ac2101c
     difficulty: 3
@@ -2416,7 +2416,7 @@ questions:
       - { id: c, text: "Used only in poetry" }
       - { id: d, text: "Lost" }
     correct: d
-    explanation: "Prakrits dropped the dual number."
+    explanation: "Prakrits dropped the dual number that Sanskrit has, so it was lost."
   - id: 5e350000-0200-4000-8000-000000000220
     topic_id: 37401d18-c288-79b0-82d1-1f9dfc9e36a2
     difficulty: 4
@@ -2504,7 +2504,7 @@ questions:
       - { id: c, text: "Dussehra" }
       - { id: d, text: "Paryushana" }
     correct: d
-    explanation: "It is recited at Paryushana."
+    explanation: "The Kalpa Sutra is recited during Paryushana, a Jain observance."
   - id: 5e350000-0200-4000-8000-000000000228
     topic_id: be65ff5b-9ed2-7ac6-89eb-8a29eca8dbcd
     difficulty: 3
@@ -2526,7 +2526,7 @@ questions:
       - { id: c, text: "A play" }
       - { id: d, text: "A grammar" }
     correct: b
-    explanation: "It is among the Mulasutras."
+    explanation: "The Uttaradhyayana Sutra is one of the Jain Mulasutras. It has ethical teachings and parables."
   - id: 5e350000-0200-4000-8000-000000000230
     topic_id: be65ff5b-9ed2-7ac6-89eb-8a29eca8dbcd
     difficulty: 4
@@ -2537,7 +2537,7 @@ questions:
       - { id: c, text: "Umasvati" }
       - { id: d, text: "Bhadrabahu" }
     correct: c
-    explanation: "Umasvati (Umasvami) composed it."
+    explanation: "The Tattvartha Sutra is traditionally credited to Umasvati, also called Umasvami, and both major Jain sects accept it."
   - id: 5e350000-0200-4000-8000-000000000231
     topic_id: 1bd3bec2-1316-73f8-8670-1925a9ae7386
     difficulty: 1
@@ -2559,7 +2559,7 @@ questions:
       - { id: c, text: "Kalidasa" }
       - { id: d, text: "Bhasa" }
     correct: a
-    explanation: "It is attributed to Pravarasena II."
+    explanation: "The Prakrit mahakavya Setubandha, also called Ravanavaha, is attributed to Pravarasena."
   - id: 5e350000-0200-4000-8000-000000000233
     topic_id: 1bd3bec2-1316-73f8-8670-1925a9ae7386
     difficulty: 2
@@ -2603,7 +2603,7 @@ questions:
       - { id: c, text: "A grammar" }
       - { id: d, text: "An inscription" }
     correct: a
-    explanation: "Lilavai is a romantic narrative poem."
+    explanation: "Lilavai by Kutuhala is a romantic narrative poem in Maharashtri Prakrit."
   - id: 5e350000-0200-4000-8000-000000000237
     topic_id: 1bd3bec2-1316-73f8-8670-1925a9ae7386
     difficulty: 3
@@ -2625,7 +2625,7 @@ questions:
       - { id: c, text: "Haribhadra Suri" }
       - { id: d, text: "Siddhasena" }
     correct: c
-    explanation: "Haribhadra composed the Samaraiccakaha."
+    explanation: "Haribhadra Suri, a Jain author, composed the Prakrit novel Samaraiccakaha."
   - id: 5e350000-0200-4000-8000-000000000239
     topic_id: 1bd3bec2-1316-73f8-8670-1925a9ae7386
     difficulty: 3
@@ -2746,7 +2746,7 @@ questions:
       - { id: c, text: "Only prologue" }
       - { id: d, text: "None" }
     correct: b
-    explanation: "Women characters speak Shauraseni."
+    explanation: "In Kalidasa's Shakuntalam the women characters, including Shakuntala and her companions, speak Prakrit, mainly Shauraseni, in their songs and speeches."
   - id: 5e350000-0200-4000-8000-000000000250
     topic_id: 541562fe-9877-76a7-808b-54a7cf9caad4
     difficulty: 4
@@ -2801,7 +2801,7 @@ questions:
       - { id: c, text: "Prakrit" }
       - { id: d, text: "Telugu" }
     correct: c
-    explanation: "They record donations in Prakrit."
+    explanation: "The Satavahana inscriptions at Nashik record donations in Prakrit."
   - id: 5e350000-0200-4000-8000-000000000255
     topic_id: 21bc04cb-df14-7b72-8295-19e057230955
     difficulty: 2
@@ -2812,7 +2812,7 @@ questions:
       - { id: c, text: "In Tamil" }
       - { id: d, text: "Close to western Prakrit with some Sanskritic features" }
     correct: d
-    explanation: "It shows western dialect features."
+    explanation: "The Girnar version of the Ashokan Rock Edicts shows features of the western dialect, close to western Prakrit with some Sanskritic features."
   - id: 5e350000-0200-4000-8000-000000000256
     topic_id: 21bc04cb-df14-7b72-8295-19e057230955
     difficulty: 3
@@ -2845,7 +2845,7 @@ questions:
       - { id: c, text: "Kharoshthi" }
       - { id: d, text: "Nagari" }
     correct: c
-    explanation: "Gandhari was written in Kharoshthi."
+    explanation: "Gandhari Prakrit inscriptions are typically written in the Kharoshthi script."
   - id: 5e350000-0200-4000-8000-000000000259
     topic_id: 21bc04cb-df14-7b72-8295-19e057230955
     difficulty: 3
@@ -2933,7 +2933,7 @@ questions:
       - { id: c, text: "Classification of living beings and substances" }
       - { id: d, text: "Law of inheritance" }
     correct: c
-    explanation: "It treats life-forms, soul and matter."
+    explanation: "The Jain work Pannavana, or Prajnapana, deals chiefly with the classification of living beings and substances, treating life-forms, soul and matter."
   - id: 5e350000-0200-4000-8000-000000000267
     topic_id: 67e362be-9eaa-7be8-82d2-e8a1d8d75c4d
     difficulty: 3
@@ -3076,7 +3076,7 @@ questions:
       - { id: c, text: "Medinikosha" }
       - { id: d, text: "Deshinamamala" }
     correct: d
-    explanation: "Deshinamamala lists deshi words."
+    explanation: "Hemachandra's lexicon of deshi words is the Deshinamamala."
   - id: 5e350000-0200-4000-8000-000000000280
     topic_id: f0ae0f9b-2c16-76e2-8ad3-d586b175b38c
     difficulty: 4
@@ -3098,7 +3098,7 @@ questions:
       - { id: c, text: "Mandakranta" }
       - { id: d, text: "Indravajra" }
     correct: b
-    explanation: "The collection is in the Gatha metre."
+    explanation: "The Gaha Sattasai verses are written in the Gatha metre, also known as Arya."
   - id: 5e350000-0200-4000-8000-000000000282
     topic_id: 882044bf-cb13-7a01-82f7-a37ad9588d1d
     difficulty: 1
@@ -3142,7 +3142,7 @@ questions:
       - { id: c, text: "Sanskrit" }
       - { id: d, text: "Apabhramsha" }
     correct: b
-    explanation: "It is in Jain Shauraseni."
+    explanation: "Kundakunda's Pravachanasara is in Shauraseni Prakrit, the language of the Digambara Jain texts."
   - id: 5e350000-0200-4000-8000-000000000286
     topic_id: 882044bf-cb13-7a01-82f7-a37ad9588d1d
     difficulty: 3
@@ -3153,7 +3153,7 @@ questions:
       - { id: c, text: "Monastic conduct" }
       - { id: d, text: "Grammar" }
     correct: c
-    explanation: "It sets out rules for monks."
+    explanation: "The Dasaveyaliya, or Dasavaikalika, is a Jain Agama that sets out rules of monastic conduct for monks."
   - id: 5e350000-0200-4000-8000-000000000287
     topic_id: 882044bf-cb13-7a01-82f7-a37ad9588d1d
     difficulty: 3
@@ -3197,7 +3197,7 @@ questions:
       - { id: c, text: "Dialect and metre" }
       - { id: d, text: "Price" }
     correct: c
-    explanation: "Dialect and metre guide analysis."
+    explanation: "Close reading of a Prakrit text begins by identifying its dialect and metre, which guide the analysis."
   - id: 5e350000-0200-4000-8000-000000000291
     topic_id: 5ea36f65-6063-7bce-8cb8-c8a777b3472d
     difficulty: 1
@@ -3208,7 +3208,7 @@ questions:
       - { id: c, text: "Magadhi" }
       - { id: d, text: "Maharashtri Prakrit" }
     correct: d
-    explanation: "It is in Maharashtri Prakrit."
+    explanation: "Setubandha is a mahakavya in Maharashtri Prakrit."
   - id: 5e350000-0200-4000-8000-000000000292
     topic_id: 5ea36f65-6063-7bce-8cb8-c8a777b3472d
     difficulty: 1
@@ -3230,7 +3230,7 @@ questions:
       - { id: c, text: "Prose chapters" }
       - { id: d, text: "Legal rules" }
     correct: b
-    explanation: "Each gatha is a self-contained poem."
+    explanation: "Each verse of the Gaha Sattasai is an independent short lyrical stanza, a self-contained poem."
   - id: 5e350000-0200-4000-8000-000000000294
     topic_id: 5ea36f65-6063-7bce-8cb8-c8a777b3472d
     difficulty: 2
@@ -3241,7 +3241,7 @@ questions:
       - { id: c, text: "Historical mahakavya in Prakrit" }
       - { id: d, text: "Drama" }
     correct: c
-    explanation: "It praises Yashovarman of Kannauj."
+    explanation: "Vakpatiraja's Gaudavaho is a historical mahakavya in Prakrit that praises Yashovarman of Kannauj."
   - id: 5e350000-0200-4000-8000-000000000295
     topic_id: 5ea36f65-6063-7bce-8cb8-c8a777b3472d
     difficulty: 3
@@ -3252,7 +3252,7 @@ questions:
       - { id: c, text: "Ardhamagadhi" }
       - { id: d, text: "Maharashtri Prakrit, a romance by Kutuhala" }
     correct: d
-    explanation: "Kutuhala wrote this narrative romance."
+    explanation: "Lilavai is a narrative romance in Maharashtri Prakrit, written by Kutuhala."
   - id: 5e350000-0200-4000-8000-000000000296
     topic_id: 5ea36f65-6063-7bce-8cb8-c8a777b3472d
     difficulty: 3
@@ -3285,7 +3285,7 @@ questions:
       - { id: c, text: "Simile and upama" }
       - { id: d, text: "Only meter changes" }
     correct: c
-    explanation: "Upama is a widely used figure."
+    explanation: "Simile (upama) is among the poetic figures used most frequently in Prakrit kavya."
   - id: 5e350000-0200-4000-8000-000000000299
     topic_id: 5ea36f65-6063-7bce-8cb8-c8a777b3472d
     difficulty: 3
@@ -3296,7 +3296,7 @@ questions:
       - { id: c, text: "Adbhuta only" }
       - { id: d, text: "Shringara" }
     correct: d
-    explanation: "Love dominates Prakrit lyrics."
+    explanation: "Prakrit lyrical kavya most often depicts shringara, the erotic or love sentiment."
   - id: 5e350000-0200-4000-8000-000000000300
     topic_id: 5ea36f65-6063-7bce-8cb8-c8a777b3472d
     difficulty: 4
@@ -3307,4 +3307,4 @@ questions:
       - { id: c, text: "Pali only" }
       - { id: d, text: "Persian" }
     correct: a
-    explanation: "Rajashekhara used both Prakrits."
+    explanation: "In the Karpuramanjari, Rajashekhara used both Shauraseni and Maharashtri Prakrit."

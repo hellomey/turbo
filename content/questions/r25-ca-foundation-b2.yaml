@@ -104,7 +104,7 @@ questions:
       - { id: c, text: "4" }
       - { id: d, text: "0.25" }
     correct: d
-    explanation: "Relative frequency = 15/60 = 0.25."
+    explanation: "Relative frequency is the class frequency divided by the total frequency: 15 ÷ 60 = 1/4 = 0.25. The option 4 is the inverted ratio."
   - topic_id: a8b333c2-de8f-769c-8cd6-8ba4fbed8b91
     difficulty: 1
     stem: "The arithmetic mean of 4, 6, 8, 10, 12 is"
@@ -114,7 +114,7 @@ questions:
       - { id: c, text: "9" }
       - { id: d, text: "10" }
     correct: b
-    explanation: "Sum = 40 and n = 5, so mean = 8."
+    explanation: "The mean is the sum divided by the number of observations: (4 + 6 + 8 + 10 + 12) ÷ 5 = 40 ÷ 5 = 8. The values are evenly spaced, so the mean is the middle value."
   - topic_id: a8b333c2-de8f-769c-8cd6-8ba4fbed8b91
     difficulty: 1
     stem: "The median of 3, 9, 5, 7, 1 is"
@@ -184,7 +184,7 @@ questions:
       - { id: c, text: "6" }
       - { id: d, text: "16" }
     correct: a
-    explanation: "GM = √(2 × 8) = √16 = 4."
+    explanation: "The geometric mean of two numbers is the square root of their product: √(2 × 8) = √16 = 4. The option 6 is not the geometric mean, and 5 is the arithmetic mean."
   - topic_id: a8b333c2-de8f-769c-8cd6-8ba4fbed8b91
     difficulty: 3
     stem: "The harmonic mean of 2 and 6 is"
@@ -244,7 +244,7 @@ questions:
       - { id: c, text: "7" }
       - { id: d, text: "3" }
     correct: d
-    explanation: "Mean = np = 10 × 0.3 = 3."
+    explanation: "For a binomial distribution the mean is n times p, so 10 × 0.3 = 3. The option 2.1 is the variance, npq."
   - topic_id: e766e0fa-753f-7ac8-812b-a1cadfd9da42
     difficulty: 3
     stem: "The variance of a binomial distribution with n = 20 and p = 0.2 is"
@@ -254,7 +254,7 @@ questions:
       - { id: c, text: "16" }
       - { id: d, text: "0.64" }
     correct: a
-    explanation: "Variance = npq = 20 × 0.2 × 0.8 = 3.2."
+    explanation: "Binomial variance is npq, where q = 1 − p = 0.8. So 20 × 0.2 × 0.8 = 3.2. The option 4 is the mean, np, not the variance."
   - topic_id: e766e0fa-753f-7ac8-812b-a1cadfd9da42
     difficulty: 2
     stem: "A Poisson distribution has mean 4. Its variance is"
@@ -294,7 +294,7 @@ questions:
       - { id: c, text: "0.75" }
       - { id: d, text: "0.65" }
     correct: d
-    explanation: "P(not A) = 1 − P(A) = 1 − 0.35 = 0.65."
+    explanation: "An event either occurs or does not, so the two probabilities add to 1. P(not A) = 1 − 0.35 = 0.65. The option 0.35 is P(A) itself."
   - topic_id: e766e0fa-753f-7ac8-812b-a1cadfd9da42
     difficulty: 3
     stem: "If P(A ∩ B) = 0.2 and P(B) = 0.5, then P(A | B) is"
@@ -404,7 +404,7 @@ questions:
       - { id: c, text: "14" }
       - { id: d, text: "20" }
     correct: c
-    explanation: "Y = 2 + 3 × 4 = 14."
+    explanation: "Substitute X = 4 into the line: Y = 2 + 3 × 4 = 2 + 12 = 14. The option 12 leaves out the constant 2."
   - topic_id: a0f2d6fb-312e-712a-8372-98043376313e
     difficulty: 1
     stem: "In an index number series, the index of the base year is"
@@ -624,7 +624,7 @@ questions:
       - { id: c, text: "₹25" }
       - { id: d, text: "₹100" }
     correct: a
-    explanation: "AC = TC/Q = 500/50 = ₹10."
+    explanation: "Average cost is total cost divided by output: ₹500 ÷ 50 units = ₹10 per unit. The option ₹50 is the number of units, not the cost per unit."
   - topic_id: 7b6b9b4e-b0fb-737e-8fe7-544e1cd0a1a7
     difficulty: 2
     stem: "Total cost rises from ₹500 at 50 units to ₹540 at 52 units. The marginal cost per unit is"
@@ -634,7 +634,7 @@ questions:
       - { id: c, text: "₹20" }
       - { id: d, text: "₹27" }
     correct: c
-    explanation: "MC = ΔTC/ΔQ = 40/2 = ₹20."
+    explanation: "Marginal cost is the extra cost of the extra units: ₹540 − ₹500 = ₹40 for 2 more units, so ₹20 each. The option ₹40 forgets to divide by the 2 extra units."
   - topic_id: 7b6b9b4e-b0fb-737e-8fe7-544e1cd0a1a7
     difficulty: 1
     stem: "Total fixed cost"

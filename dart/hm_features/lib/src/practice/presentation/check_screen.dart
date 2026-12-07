@@ -10,6 +10,7 @@ import '../../engage/domain/engage_rules.dart';
 import '../../engage/presentation/next_step_panel.dart';
 import '../../engage/presentation/notify_explainer.dart';
 import '../../feed/presentation/share_with_mates.dart';
+import '../../limits/pro_upsell.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/check_controller.dart';
@@ -107,6 +108,14 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
       ref,
       checkDone(widget.request.kind, v, widget.request.topicId),
       firstLampLit: first,
+    );
+    // After a passed or failed Lit check, one calm Pro sheet may show. Never on the first lamp: that moment
+    // belongs to "Collect your sticker".
+    if (!mounted || first || widget.request.kind != CheckKind.lit) return;
+    await ref.read(proUpsellHookProvider)(
+      context,
+      ref,
+      ProUpsellMoment.litCheckDone,
     );
   }
 
@@ -296,6 +305,38 @@ class CheckBody extends StatelessWidget {
         );
       case CheckStage.loading:
         return const HmSkeletonList(count: 2, label: 'Loading the check');
+      case CheckStage.lessonNeeded:
+        return ListView(
+          padding: const EdgeInsets.all(HmSpace.lg),
+          children: [
+            HmEmptyView(
+              title: StudyCopy.lessonNeededTitle,
+              message: StudyCopy.lessonNeededBody,
+              actionLabel: StudyCopy.readLesson,
+              onAction: onReadLesson,
+            ),
+          ],
+        );
+      case CheckStage.alreadyLit:
+        return ListView(
+          padding: const EdgeInsets.all(HmSpace.lg),
+          children: [
+            HmEmptyView(
+              title: StudyCopy.alreadyLitTitle,
+              message: StudyCopy.alreadyLitBody,
+              actionLabel: onPracticeTopic == null
+                  ? null
+                  : StudyCopy.practiceThisTopic,
+              onAction: onPracticeTopic,
+            ),
+            const SizedBox(height: HmSpace.sm),
+            HmSecondaryButton(
+              key: const Key('check-try-another'),
+              label: StudyCopy.backToMap,
+              onPressed: onTryAnother,
+            ),
+          ],
+        );
       case CheckStage.preparing:
         final gold = kind == CheckKind.gold;
         return ListView(

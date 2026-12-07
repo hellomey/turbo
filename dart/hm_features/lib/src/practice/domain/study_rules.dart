@@ -64,6 +64,12 @@ bool shouldShowLimitSheet({
 abstract final class StudyCopy {
   static const checkNotOpenYet =
       'This check opens after the step before it. Read the lesson first, then try again.';
+  static const lessonNeededTitle = 'Read the lesson first';
+  static const lessonNeededBody =
+      'The Lit check opens once the lesson is marked as done. Open the lesson, then come back.';
+  static const alreadyLitTitle = 'This lamp is already lit';
+  static const alreadyLitBody =
+      'There is no Lit check to take again. Practice the topic to keep it bright; Gold opens from the map.';
   static const preparingTitle =
       'We are still preparing questions for this topic';
   static const preparingBody =

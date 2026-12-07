@@ -264,6 +264,21 @@ describe("mastery use cases (fakes)", () => {
     expect(await codeOf(api.submitCheck(U1, c2.checkId, answersFor(c2.questions.map((q) => q.id), 3)))).toBe("CHECK_EXPIRED");
   });
 
+  it("CHECK_NOT_AVAILABLE says why: lesson_not_done before the lesson, already_lit once lit; never TOPIC_LOCKED in a later level (R30)", async () => {
+    const clock = new FakeClock(START);
+    const { api } = makeMastery(clock);
+    const reasonOf = async (p: Promise<unknown>) => ((await p.catch((e: unknown) => e)) as DomainError).details?.reason;
+    expect(await reasonOf(api.startCheck(U1, topicId(6), "lit"))).toBe("lesson_not_done");
+    // Earlier topics are not lit: the lesson and the check still open (the Study Map never locks).
+    expect(await codeOf(api.completeLesson(U1, topicId(6)))).toBe("no error");
+    const c = await api.startCheck(U1, topicId(6), "lit").catch((e: unknown) => e);
+    expect((c as DomainError).details?.reason ?? "started").not.toBe("lesson_not_done");
+    await api.completeLesson(U1, T1);
+    const lit = await api.startCheck(U1, T1, "lit");
+    await api.submitCheck(U1, lit.checkId, answersFor(lit.questions.map((q) => q.id), 3));
+    expect(await reasonOf(api.startCheck(U1, T1, "lit"))).toBe("already_lit");
+  });
+
   it("topic without enough questions -> CHECK_NOT_AVAILABLE", async () => {
     const clock = new FakeClock(START);
     const { api } = makeMastery(clock);

@@ -1,7 +1,7 @@
 // Plan v2 Phase 7: every restriction on an approved under-18 account is enforced by the API platform, not the app.
 import { describe, expect, it } from "vitest";
 import type { ExecutionContext } from "@nestjs/common";
-import { MINOR_BLOCKED_OPERATIONS, isMinorBlocked, routes } from "@heymey/contracts";
+import { MINOR_ALLOWED_OPERATIONS, MINOR_BLOCKED_OPERATIONS, isMinorBlocked, routes } from "@heymey/contracts";
 import { PlatformGuard } from "../src/platform/platform.guard.js";
 import { toFastifyPath } from "../src/platform/route-policy.js";
 import type { AuthContext } from "../src/platform/request-context.js";
@@ -56,6 +56,27 @@ describe("minor restrictions are enforced by PlatformGuard", () => {
       expect(r.rateLimit?.some((l) => l.scope === "user"), r.operationId).toBe(true);
       expect(isMinorBlocked(r.operationId), r.operationId).toBe(true);
     }
+  });
+
+  it("a route nobody has classified is closed to a minor and to an unprofiled account (default deny)", async () => {
+    const op = "getMe";
+    (MINOR_ALLOWED_OPERATIONS as Set<string>).delete(op);
+    try {
+      await expect(call(op, asUser(true))).rejects.toMatchObject({ code: "MINOR_RESTRICTED", details: { reason: "not_reviewed_for_minors" } });
+      await expect(call(op, { ...asUser(false), profileRequired: true })).rejects.toMatchObject({ code: "PROFILE_REQUIRED" });
+      await expect(call(op, asUser(false))).resolves.toBe(true);
+    } finally {
+      (MINOR_ALLOWED_OPERATIONS as Set<string>).add(op);
+    }
+  });
+
+  it("Desk routes are refused for a minor", async () => {
+    const desk = routes.find((r) => r.auth === "desk");
+    if (!desk) throw new Error("no desk route");
+    const staffMinor = { ...asUser(true), isDesk: true, roles: ["ADMIN"] } as unknown as AuthContext;
+    const guard = new PlatformGuard({ verify: async () => staffMinor }, allowAll);
+    const req = { method: desk.method.toUpperCase(), routeOptions: { url: toFastifyPath(desk.path) }, headers: { authorization: "Bearer t" }, ip: "203.0.113.7" };
+    await expect(guard.canActivate({ switchToHttp: () => ({ getRequest: () => req }) } as unknown as ExecutionContext)).rejects.toMatchObject({ code: "MINOR_RESTRICTED", details: { reason: "staff_only" } });
   });
 
   it("every blocked operation exists in the contract (a rename cannot silently drop a restriction)", () => {

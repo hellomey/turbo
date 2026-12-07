@@ -63,6 +63,12 @@ export interface DeletionSweepDeps {
   institutions: { eraseLearner(userId: string): Promise<void> };
   /** Stops every UPI Autopay mandate, so a deleted account is never charged again. */
   billing: { cancelAllSubscriptions(userId: string): Promise<number> };
+  /**
+   * DPDP: the person's own uploads outside the post-photo bucket: photos sent to squad chats (chat-images) and Help
+   * request photos (help-images). One-to-one chat photos go with the chats (the engagement step). A storage failure
+   * throws, so the account stays due and tomorrow's run retries it.
+   */
+  uploads?: { forgetUser(userId: string): Promise<number> };
   /** r23: engagement profile, milestones and product analytics events of the person. */
   engagement?: { forgetUser(userId: string): Promise<number> };
   /** Password hash, passkeys and Desk authenticator of the erased account (auth module). */
@@ -80,7 +86,7 @@ const ERASE_BATCH = 500;
  * `users.deletion` processor.
  */
 export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boolean; counts: Record<string, number> }> {
-  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, engagementRows: 0, credentialsRemoved: 0 };
+  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, uploadsRemoved: 0, engagementRows: 0, credentialsRemoved: 0 };
   counts.inactiveGuestsScheduled = await d.users.scheduleInactiveGuestErasure();
   let done = false;
   while (!done) {
@@ -97,6 +103,7 @@ export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boole
         counts.sessionsRevoked += await d.sessions.revokeAllForUser(user.id, "deleted", SYSTEM);
         counts.pushTokensRemoved += await d.notifications.forgetUser(user.id);
         counts.imagesRemoved += (await d.feed.forgetUser(user.id)).imagesRemoved;
+        counts.uploadsRemoved += (await d.uploads?.forgetUser(user.id)) ?? 0;
         counts.engagementRows += (await d.engagement?.forgetUser(user.id)) ?? 0;
         counts.credentialsRemoved += (await d.credentials?.purgeCredentialsFor(user.id)) ?? 0;
       },

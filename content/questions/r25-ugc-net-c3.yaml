@@ -14,7 +14,7 @@ questions:
       - { id: c, text: "Mechanical channel" }
       - { id: d, text: "Grapevine" }
     correct: a
-    explanation: "The meaning of words gets in the way."
+    explanation: "A semantic barrier arises when the meaning of words gets in the way, as with unfamiliar jargon."
   - topic_id: 602db4ad-62d5-78ba-86d5-cccd2526cdd8
     difficulty: 3
     stem: "The informal channel of communication in an organisation is called"
@@ -44,7 +44,7 @@ questions:
       - { id: c, text: "Use of time" }
       - { id: d, text: "Tone of voice" }
     correct: c
-    explanation: "How time is used sends a message."
+    explanation: "Chronemics is the study of how the use of time sends a message, such as being punctual or making someone wait."
   - topic_id: 602db4ad-62d5-78ba-86d5-cccd2526cdd8
     difficulty: 3
     stem: "Communication among colleagues at the same level is"
@@ -54,7 +54,7 @@ questions:
       - { id: c, text: "Downward" }
       - { id: d, text: "Intrapersonal" }
     correct: a
-    explanation: "It moves sideways in the hierarchy."
+    explanation: "Communication among colleagues at the same level is horizontal, since it moves sideways in the hierarchy."
   - topic_id: 602db4ad-62d5-78ba-86d5-cccd2526cdd8
     difficulty: 3
     stem: "Which model describes communication as source, message, channel and receiver?"
@@ -94,7 +94,7 @@ questions:
       - { id: c, text: "32" }
       - { id: d, text: "30" }
     correct: c
-    explanation: "Each term is doubled."
+    explanation: "Each term is double the previous one (2, 4, 8, 16), so the next term is 32."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 1
     stem: "25% of 480 is"
@@ -104,7 +104,7 @@ questions:
       - { id: c, text: "140" }
       - { id: d, text: "125" }
     correct: b
-    explanation: "25% is one quarter, and 480 ÷ 4 = 120."
+    explanation: "25% is one quarter, so 25% of 480 is 480 ÷ 4 = 120."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 2
     stem: "Find the next term: 1, 4, 9, 16, 25, ?"
@@ -114,7 +114,7 @@ questions:
       - { id: c, text: "49" }
       - { id: d, text: "36" }
     correct: d
-    explanation: "These are squares of 1 to 6."
+    explanation: "These are the squares of 1, 2, 3, 4 and 5, so the next is 6² = 36."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 2
     stem: "The ratio of boys to girls is 3:2 in a class of 40. The number of girls is"
@@ -124,7 +124,7 @@ questions:
       - { id: c, text: "16" }
       - { id: d, text: "15" }
     correct: c
-    explanation: "Girls are 2/5 of 40 = 16."
+    explanation: "The 3:2 ratio makes 5 parts, so girls are 2/5 of 40, which is 16."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 3
     stem: "An item bought for ₹500 is sold for ₹600. The profit per cent is"
@@ -134,7 +134,7 @@ questions:
       - { id: c, text: "25%" }
       - { id: d, text: "10%" }
     correct: a
-    explanation: "Profit 100 on cost 500 is 20%."
+    explanation: "The profit is 600 - 500 = 100, and 100 on a cost of 500 is 20%."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 3
     stem: "The simple interest on ₹2000 at 5% per year for 3 years is"
@@ -144,7 +144,7 @@ questions:
       - { id: c, text: "₹250" }
       - { id: d, text: "₹300" }
     correct: d
-    explanation: "2000 × 5 × 3 ÷ 100 = 300."
+    explanation: "Simple interest is principal × rate × time ÷ 100, so 2000 × 5 × 3 ÷ 100 = ₹300."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 3
     stem: "If A can do a job in 6 days and B in 12 days, together they take"
@@ -154,7 +154,7 @@ questions:
       - { id: c, text: "3 days" }
       - { id: d, text: "18 days" }
     correct: b
-    explanation: "Rates add: 1/6 + 1/12 = 1/4."
+    explanation: "Rates add: A does 1/6 of the job a day and B does 1/12, so together 1/6 + 1/12 = 1/4 a day, which takes 4 days."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 3
     stem: "A car covers 150 km in 2.5 hours. Its speed is"
@@ -164,7 +164,7 @@ questions:
       - { id: c, text: "75 km/h" }
       - { id: d, text: "65 km/h" }
     correct: a
-    explanation: "150 ÷ 2.5 = 60."
+    explanation: "Speed is distance divided by time, so 150 ÷ 2.5 = 60 km/h."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 3
     stem: "Find the next term: 3, 7, 15, 31, ?"
@@ -174,7 +174,7 @@ questions:
       - { id: c, text: "63" }
       - { id: d, text: "55" }
     correct: c
-    explanation: "Each term is twice the previous plus 1."
+    explanation: "Each term is twice the previous term plus 1 (3, 7, 15, 31), so the next term is 2 × 31 + 1 = 63."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 3
     stem: "If CAT is coded as DBU, then DOG is coded as"
@@ -184,7 +184,7 @@ questions:
       - { id: c, text: "EOH" }
       - { id: d, text: "FQI" }
     correct: b
-    explanation: "Each letter moves one step forward."
+    explanation: "Each letter moves one step forward in the alphabet. D, O and G become E, P and H, so DOG is coded as EPH."
   - topic_id: 3ccf8aec-aa22-7002-8e4a-359ab7e55b21
     difficulty: 3
     stem: "The average of five numbers is 20. If one number, 40, is removed, the new average is"
@@ -204,7 +204,7 @@ questions:
       - { id: c, text: "4% decrease" }
       - { id: d, text: "2% decrease" }
     correct: c
-    explanation: "1.2 × 0.8 = 0.96."
+    explanation: "A 20% rise gives 1.2 times the price and a 20% fall gives 0.8 times, so 1.2 × 0.8 = 0.96, a 4% decrease."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 1
     stem: "In a valid deductive argument, if all premises are true then the conclusion"
@@ -244,7 +244,7 @@ questions:
       - { id: c, text: "Ad hominem" }
       - { id: d, text: "False cause" }
     correct: c
-    explanation: "The argument itself is left unanswered."
+    explanation: "Attacking the person instead of the argument is the ad hominem fallacy, and the argument itself is left unanswered."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 3
     stem: "Assuming the conclusion within a premise is"
@@ -254,7 +254,7 @@ questions:
       - { id: c, text: "Hasty generalisation" }
       - { id: d, text: "Appeal to pity" }
     correct: b
-    explanation: "The reasoning is circular."
+    explanation: "Assuming the conclusion within a premise is begging the question, because the reasoning is circular."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 3
     stem: "'No cats are dogs' converts validly to"
@@ -264,7 +264,7 @@ questions:
       - { id: c, text: "All cats are dogs" }
       - { id: d, text: "No dogs are cats" }
     correct: d
-    explanation: "A universal negative converts simply."
+    explanation: "A universal negative converts simply, so 'No cats are dogs' gives 'No dogs are cats'."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 3
     stem: "In a Venn diagram, the proposition 'No A are B' is shown by"
@@ -274,7 +274,7 @@ questions:
       - { id: c, text: "Shading the overlap of A and B" }
       - { id: d, text: "Drawing A inside B" }
     correct: c
-    explanation: "Shading marks the region as empty."
+    explanation: "In a Venn diagram, 'No A are B' is shown by shading the overlap of A and B, which marks the region as empty."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 3
     stem: "In classical Nyaya logic, which is NOT one of its four pramanas?"
@@ -314,7 +314,7 @@ questions:
       - { id: c, text: "Undetermined" }
       - { id: d, text: "Meaningless" }
     correct: a
-    explanation: "I and E are contradictories."
+    explanation: "'Some S are P' and 'No S are P' are contradictories, so if the first is false, the second must be true."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 3
     stem: "'Either the light is on or it is off. It is not on. So it is off.' The form is"
@@ -324,7 +324,7 @@ questions:
       - { id: c, text: "Disjunctive syllogism" }
       - { id: d, text: "Induction by enumeration" }
     correct: c
-    explanation: "One of two alternatives is eliminated."
+    explanation: "The argument eliminates one of two alternatives and concludes the other. This is a disjunctive syllogism."
   - topic_id: feb509a9-3108-7175-81d1-bd58f41baa48
     difficulty: 4
     stem: "'If it rains, the road is wet. The road is wet. So it rained.' The error is"
@@ -334,7 +334,7 @@ questions:
       - { id: c, text: "Modus ponens" }
       - { id: d, text: "Modus tollens" }
     correct: b
-    explanation: "The road may be wet for another reason."
+    explanation: "The argument affirms the consequent. The road may be wet for another reason, so the rain does not follow."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 1
     stem: "Sales were: Jan 40, Feb 50, Mar 60 units. The total is"
@@ -344,7 +344,7 @@ questions:
       - { id: c, text: "120 units" }
       - { id: d, text: "150 units" }
     correct: d
-    explanation: "40 + 50 + 60 = 150."
+    explanation: "The total is the sum of the three months: 40 + 50 + 60 = 150 units."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 2
     stem: "Sales rose from 40 units in January to 50 units in February. The percentage increase is"
@@ -354,7 +354,7 @@ questions:
       - { id: c, text: "25%" }
       - { id: d, text: "50%" }
     correct: c
-    explanation: "An increase of 10 on 40 is 25%."
+    explanation: "The increase is 50 - 40 = 10, and 10 ÷ 40 = 25%."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 2
     stem: "In a pie chart, a sector of 90° represents what share?"
@@ -364,7 +364,7 @@ questions:
       - { id: c, text: "45%" }
       - { id: d, text: "20%" }
     correct: a
-    explanation: "90 ÷ 360 = 1/4."
+    explanation: "The share is 90 ÷ 360 = 1/4, which is 25%."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 3
     stem: "A budget of ₹72,000 is shown in a pie chart. A 60° sector represents"
@@ -374,7 +374,7 @@ questions:
       - { id: c, text: "₹4,320" }
       - { id: d, text: "₹12,000" }
     correct: d
-    explanation: "60/360 of 72,000 is 12,000."
+    explanation: "The sector's share is 60/360 of ₹72,000, which is ₹12,000."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 3
     stem: "Pass counts: School A 180 of 200, School B 225 of 300. Which statement is correct?"
@@ -384,7 +384,7 @@ questions:
       - { id: c, text: "Both are equal" }
       - { id: d, text: "Percentages cannot be found" }
     correct: b
-    explanation: "A is 90% and B is 75%."
+    explanation: "School A's pass percentage is 180/200 = 90% and School B's is 225/300 = 75%, so A is higher."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 3
     stem: "Pass counts: School A 180 of 200, School B 225 of 300. The combined pass percentage is"
@@ -394,7 +394,7 @@ questions:
       - { id: c, text: "75%" }
       - { id: d, text: "90%" }
     correct: a
-    explanation: "405 of 500 is 81%."
+    explanation: "Combined passes are 180 + 225 = 405 out of 500, which is 81%."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 3
     stem: "Output rose from 80 to 100 and then fell to 90. The percentage fall in the second change is"
@@ -404,7 +404,7 @@ questions:
       - { id: c, text: "10%" }
       - { id: d, text: "11.1%" }
     correct: c
-    explanation: "A fall of 10 on 100 is 10%."
+    explanation: "The second change is from 100 to 90, a fall of 10 on 100, which is 10%."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 3
     stem: "Four years of profit are 12, 18, 15 and 23 lakh. The average is"
@@ -424,7 +424,7 @@ questions:
       - { id: c, text: "48" }
       - { id: d, text: "60" }
     correct: d
-    explanation: "3/8 of 160 = 60."
+    explanation: "The ratio 5:3 makes 8 parts, so women are 3/8 of 160, which is 60."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 3
     stem: "Which chart is most suitable for showing change in a value over many years?"
@@ -434,7 +434,7 @@ questions:
       - { id: c, text: "Line graph" }
       - { id: d, text: "Flow chart" }
     correct: c
-    explanation: "A line shows trend over time."
+    explanation: "A line graph is most suitable for showing change in a value over many years, as a line shows the trend over time."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 4
     stem: "Imports are ₹250 crore and exports ₹200 crore. Exports as a percentage of imports are"
@@ -454,7 +454,7 @@ questions:
       - { id: c, text: "1331" }
       - { id: d, text: "1210" }
     correct: d
-    explanation: "1000 × 1.1 × 1.1 = 1210."
+    explanation: "With 10% growth a year, 1000 × 1.1 × 1.1 = 1210."
   - topic_id: 511f2ccc-01ae-7f82-81fb-79cacfb4306a
     difficulty: 4
     stem: "A department's share of staff rose from 20% of 500 to 25% of 600. The increase in its staff is"
@@ -464,7 +464,7 @@ questions:
       - { id: c, text: "100" }
       - { id: d, text: "30" }
     correct: b
-    explanation: "150 - 100 = 50."
+    explanation: "The first figure is 20% of 500 = 100 and the second is 25% of 600 = 150, so the increase is 150 - 100 = 50."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 1
     stem: "Which is volatile memory?"
@@ -494,7 +494,7 @@ questions:
       - { id: c, text: "16 bits" }
       - { id: d, text: "1024 bits" }
     correct: b
-    explanation: "A byte is a group of eight bits."
+    explanation: "A byte is a group of eight bits, so one byte equals 8 bits."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 2
     stem: "The binary number 1010 equals decimal"
@@ -534,7 +534,7 @@ questions:
       - { id: c, text: "Printing documents" }
       - { id: d, text: "Sending email" }
     correct: d
-    explanation: "SMTP transfers outgoing mail."
+    explanation: "SMTP, the Simple Mail Transfer Protocol, is used for sending email, as it transfers outgoing mail."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 3
     stem: "A firewall chiefly"
@@ -544,7 +544,7 @@ questions:
       - { id: c, text: "Stores backups" }
       - { id: d, text: "Repairs hardware" }
     correct: b
-    explanation: "It blocks unwanted connections."
+    explanation: "A firewall filters network traffic according to rules, and blocks unwanted connections."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 3
     stem: "The system that translates domain names into IP addresses is"
@@ -564,7 +564,7 @@ questions:
       - { id: c, text: "32 bits" }
       - { id: d, text: "16 bits" }
     correct: c
-    explanation: "IPv6 uses 128 bits."
+    explanation: "An IPv4 address is 32 bits long. IPv6 addresses are 128 bits long."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 3
     stem: "'Cc' differs from 'Bcc' in email because Bcc recipients are"
@@ -574,7 +574,7 @@ questions:
       - { id: c, text: "Unable to receive attachments" }
       - { id: d, text: "Required to reply" }
     correct: b
-    explanation: "Blind carbon copy conceals addresses."
+    explanation: "Bcc stands for blind carbon copy, so Bcc recipients are hidden from the other recipients. Cc recipients are visible to all."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 4
     stem: "The binary form of decimal 25 is"
@@ -584,7 +584,7 @@ questions:
       - { id: c, text: "10101" }
       - { id: d, text: "11001" }
     correct: d
-    explanation: "16 + 8 + 1 = 25."
+    explanation: "25 = 16 + 8 + 1, so the binary form is 11001."
   - topic_id: b9786b59-e911-7546-8a04-581cfa803fbc
     difficulty: 4
     stem: "Which of these is open source software?"
@@ -614,7 +614,7 @@ questions:
       - { id: c, text: "Natural gas" }
       - { id: d, text: "Solar" }
     correct: d
-    explanation: "Sunlight is naturally replenished."
+    explanation: "Solar energy is renewable, because sunlight is naturally replenished. Coal, petroleum and natural gas are fossil fuels."
   - topic_id: cf25dc5d-1bd2-7cd8-8bb6-f02bc00ee412
     difficulty: 2
     stem: "The Montreal Protocol deals with"
@@ -734,7 +734,7 @@ questions:
       - { id: c, text: "1968" }
       - { id: d, text: "1986" }
     correct: b
-    explanation: "The UGC Act was passed in 1956."
+    explanation: "The UGC became a statutory body through the UGC Act, which was passed in 1956."
   - topic_id: 2581772e-6712-76aa-8a18-a72daf2736ff
     difficulty: 2
     stem: "The ancient centre of learning at Nalanda was located in present-day"
@@ -764,7 +764,7 @@ questions:
       - { id: c, text: "Hunter Commission" }
       - { id: d, text: "Sadler Commission" }
     correct: a
-    explanation: "D. S. Kothari chaired it."
+    explanation: "The Education Commission of 1964-66 is known as the Kothari Commission, after its chairman D. S. Kothari."
   - topic_id: 2581772e-6712-76aa-8a18-a72daf2736ff
     difficulty: 3
     stem: "Which body accredits higher education institutions in India?"

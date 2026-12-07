@@ -370,7 +370,7 @@ questions:
       - { id: c, text: "x = 15" }
       - { id: d, text: "x = 5" }
     correct: d
-    explanation: "3x = 20 - 5 = 15, so x = 5."
+    explanation: "Subtract 5 from both sides to get 3x = 15, then divide by 3 to get x = 5. The option x = 15 forgets the final division."
   - id: 5e330000-0004-4000-8000-000000000035
     topic_id: 30488aaa-246f-75d0-805b-401d2fa44230
     difficulty: 2
@@ -403,7 +403,7 @@ questions:
       - { id: c, text: "x < 16" }
       - { id: d, text: "x > 16" }
     correct: a
-    explanation: "Dividing both sides by 2 gives x < 4."
+    explanation: "Dividing both sides of 2x < 8 by the positive number 2 gives x < 4, and the sign does not flip. The option x < 16 multiplies instead of dividing."
   - id: 5e330000-0004-4000-8000-000000000038
     topic_id: be4152fd-39eb-75c3-8a04-4f2354b8de84
     difficulty: 2
@@ -458,7 +458,7 @@ questions:
       - { id: c, text: "60" }
       - { id: d, text: "720" }
     correct: a
-    explanation: "The number of arrangements is 5! = 120."
+    explanation: "Different books on a shelf can be ordered in 5! ways, since each place leaves one fewer book to choose from: 5 × 4 × 3 × 2 × 1 = 120."
   - id: 5e330000-0004-4000-8000-000000000044
     topic_id: 7f5d6f2b-b766-707c-8929-bf3ec9314693
     difficulty: 2
@@ -535,7 +535,7 @@ questions:
       - { id: c, text: "14" }
       - { id: d, text: "11" }
     correct: d
-    explanation: "f(4) = 2 x 4 + 3 = 11."
+    explanation: "Replace x by 4 in the rule: 2 × 4 = 8, and adding 3 gives 11. The option 8 forgets to add the 3."
   - id: 5e330000-0004-4000-8000-000000000051
     topic_id: 7e4a86a2-b7b9-79a1-84d5-0be91f89cdee
     difficulty: 3
@@ -623,7 +623,7 @@ questions:
       - { id: c, text: "South" }
       - { id: d, text: "East" }
     correct: d
-    explanation: "A right turn from North points to East."
+    explanation: "Turning right from North points the person East, as the right side of someone facing North is East. A left turn would have pointed West."
   - id: 5e330000-0004-4000-8000-000000000059
     topic_id: d55de0e8-230c-7e8e-8b47-1623e926b2cf
     difficulty: 2
@@ -909,7 +909,7 @@ questions:
       - { id: c, text: "125" }
       - { id: d, text: "150" }
     correct: c
-    explanation: "Price relative = (50/40) x 100 = 125."
+    explanation: "A price relative is the current price divided by the base price, times 100: 50 ÷ 40 = 1.25, so the relative is 125. The option 110 comes from adding the ₹10 rise to 100, which is not a ratio."
   - id: 5e330000-0004-4000-8000-000000000085
     topic_id: cccf8bb2-fffc-7fa8-847c-d74f044646f2
     difficulty: 1

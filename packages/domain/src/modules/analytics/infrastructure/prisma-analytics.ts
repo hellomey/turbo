@@ -36,6 +36,7 @@ export class PrismaAnalyticsRepository implements AnalyticsRepository {
       Prisma.sql`SELECT 'event:' || name, '', count(*)::int FROM "AnalyticsEvent" WHERE "istDay" = ${day} GROUP BY name`,
       Prisma.sql`SELECT 'users:' || name, '', count(DISTINCT "userId")::int FROM "AnalyticsEvent" WHERE "istDay" = ${day} GROUP BY name`,
       Prisma.sql`SELECT 'funnel:onboarding', coalesce(props->>'step', ''), count(DISTINCT "userId")::int FROM "AnalyticsEvent" WHERE "istDay" = ${day} AND name = 'onboarding_step' GROUP BY 2`,
+      Prisma.sql`SELECT 'screen', coalesce(props->>'screen', 'other'), count(DISTINCT "userId")::int FROM "AnalyticsEvent" WHERE "istDay" = ${day} AND name = 'screen_view' GROUP BY 2`,
       Prisma.sql`SELECT 'feature:' || coalesce(props->>'feature', 'other'), '', count(DISTINCT "userId")::int FROM "AnalyticsEvent" WHERE "istDay" = ${day} AND name = 'feature_open' GROUP BY 1`,
       Prisma.sql`SELECT 'cohort_size', ${day}, count(*)::int FROM "AnalyticsCohort" WHERE "firstDay" = ${day}`,
       ...RETENTION_DAYS.map(

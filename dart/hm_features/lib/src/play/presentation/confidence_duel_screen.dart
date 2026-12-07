@@ -6,6 +6,7 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
+import '../../limits/pro_upsell.dart' show GameActiveScope;
 import '../../progress/application/progress_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/play_controller.dart';
@@ -192,14 +193,16 @@ class _ConfidenceDuelScreenState extends ConsumerState<ConfidenceDuelScreen> {
             child: Center(child: _clock(context, d)),
           ),
       ],
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: r != null && d != null
-              ? _results(context, d, r)
-              : d != null
-              ? _playing(context, d)
-              : _intro(context),
+      body: GameActiveScope(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: r != null && d != null
+                ? _results(context, d, r)
+                : d != null
+                ? _playing(context, d)
+                : _intro(context),
+          ),
         ),
       ),
     );
