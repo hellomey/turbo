@@ -350,4 +350,36 @@ void main() {
     expect(r.topicStates.single.litAt, isNull);
     expect(r.topicStates.single.ring.steadyLevel, 1);
   });
+
+  group('poison action', () {
+    test('a 4xx batch is split; only the bad entry is rejected', () async {
+      final ids = [
+        for (var i = 0; i < 3; i++) await repo.record(lesson('t$i')),
+      ];
+      fakeApi.respond = (actions) {
+        if (actions.length > 1)
+          throw const HmApiException('BAD', 'bad', statusCode: 422);
+        if (actions.single['clientActionId'] == ids[1]) {
+          throw const HmApiException('BAD', 'bad', statusCode: 422);
+        }
+        return FakeSyncApi.acceptAll(actions);
+      };
+      final report = await engine.syncNow();
+      expect(report.failed, isFalse);
+      expect(report.rejected, 1);
+      expect(report.accepted, 2);
+      expect(await outbox.pendingCount(), 0);
+      expect((await outbox.rejected()).map((e) => e.clientActionId), [ids[1]]);
+    });
+
+    test('401 and 429 keep the whole batch and back off', () async {
+      await repo.record(lesson('a'));
+      await repo.record(lesson('b'));
+      fakeApi.failNext.add(const HmApiException('X', 'x', statusCode: 429));
+      final report = await engine.syncNow();
+      expect(report.failed, isTrue);
+      expect(fakeApi.calls, hasLength(1));
+      expect(await outbox.pendingCount(), 2);
+    });
+  });
 }

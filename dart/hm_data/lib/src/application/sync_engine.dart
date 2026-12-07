@@ -72,65 +72,83 @@ class SyncEngine {
     while (true) {
       final batch = await _outbox.pending(limit: OutboxRules.batchMax);
       if (batch.isEmpty) break;
-      final ids = [for (final e in batch) e.clientActionId];
-      final api.SyncBatchResult result;
-      try {
-        result = await _gateway.send(
-          idempotencyKey: batchKey(ids),
-          deviceId: await _deviceId(),
-          actions: [for (final e in batch) e.toWire()],
-        );
-      } on HmApiException catch (e) {
-        await _outbox.recordFailure(ids, e.code);
-        _failures++;
-        _retryAt = _clock().add(OutboxRules.backoff(_failures));
-        return SyncReport(
-          sent: sent,
-          accepted: accepted,
-          studyLogOnly: logOnly,
-          rejected: rejected,
-          remaining: await _outbox.pendingCount(),
-          failed: true,
-          retryAt: _retryAt,
-        );
-      }
-      _failures = 0;
-      _retryAt = null;
-      sent += batch.length;
-
-      final done = <String>[];
-      for (final r in result.results) {
-        if (!ids.contains(r.clientActionId)) continue;
-        final status = r.status;
-        if (status == api.SyncActionResultStatusEnum.rejected) {
-          rejected++;
-          await _outbox.markRejected(
-            r.clientActionId,
-            r.errorCode ?? HmApiException.unknownError,
+      // A permanent 4xx on a batch is split into single sends, so one poison action cannot block the rest.
+      final units = <List<OutboxEntry>>[batch];
+      var stalled = false;
+      for (var i = 0; i < units.length; i++) {
+        final unit = units[i];
+        final ids = [for (final e in unit) e.clientActionId];
+        final api.SyncBatchResult result;
+        try {
+          result = await _gateway.send(
+            idempotencyKey: batchKey(ids),
+            deviceId: await _deviceId(),
+            actions: [for (final e in unit) e.toWire()],
           );
-        } else {
-          if (status == api.SyncActionResultStatusEnum.studyLogOnly) {
-            logOnly++;
-          } else {
-            accepted++;
+        } on HmApiException catch (e) {
+          if (_isPermanent(e)) {
+            if (unit.length > 1) {
+              units.insertAll(i + 1, [
+                for (final entry in unit) [entry],
+              ]);
+              continue;
+            }
+            sent++;
+            rejected++;
+            await _outbox.markRejected(ids.single, e.code);
+            continue;
           }
-          done.add(r.clientActionId);
+          await _outbox.recordFailure(ids, e.code);
+          _failures++;
+          _retryAt = _clock().add(OutboxRules.backoff(_failures));
+          return SyncReport(
+            sent: sent,
+            accepted: accepted,
+            studyLogOnly: logOnly,
+            rejected: rejected,
+            remaining: await _outbox.pendingCount(),
+            failed: true,
+            retryAt: _retryAt,
+          );
+        }
+        _failures = 0;
+        _retryAt = null;
+        sent += unit.length;
+
+        final done = <String>[];
+        for (final r in result.results) {
+          if (!ids.contains(r.clientActionId)) continue;
+          if (_isRejected(r)) {
+            rejected++;
+            await _outbox.markRejected(
+              r.clientActionId,
+              r.errorCode ?? HmApiException.unknownError,
+            );
+          } else {
+            if (r.status == api.SyncActionResultStatusEnum.studyLogOnly) {
+              logOnly++;
+            } else {
+              accepted++;
+            }
+            done.add(r.clientActionId);
+          }
+        }
+        await _outbox.remove(done);
+        await _topics.putAll([
+          for (final s in result.topicStates)
+            TopicStateRecord(
+              topicId: s.topicId,
+              json: jsonEncode(s.toJson()),
+              updatedAt: s.updatedAt,
+            ),
+        ]);
+        // Actions the server did not answer stay pending; stop rather than resend them in a loop.
+        if (done.length + result.results.where(_isRejected).length <
+            unit.length) {
+          stalled = true;
         }
       }
-      await _outbox.remove(done);
-      await _topics.putAll([
-        for (final s in result.topicStates)
-          TopicStateRecord(
-            topicId: s.topicId,
-            json: jsonEncode(s.toJson()),
-            updatedAt: s.updatedAt,
-          ),
-      ]);
-      // Actions the server did not answer stay pending; stop rather than resend them in a loop.
-      if (done.length + result.results.where(_isRejected).length <
-          batch.length) {
-        break;
-      }
+      if (stalled) break;
     }
     return SyncReport(
       sent: sent,
@@ -139,6 +157,18 @@ class SyncEngine {
       rejected: rejected,
       remaining: await _outbox.pendingCount(),
     );
+  }
+
+  /// A client error that will never succeed on a retry. 401 (signed out), 408 and 429 are transient.
+  static bool _isPermanent(HmApiException e) {
+    final c = e.statusCode;
+    return !e.isNetwork &&
+        c != null &&
+        c >= 400 &&
+        c < 500 &&
+        c != 401 &&
+        c != 408 &&
+        c != 429;
   }
 
   static bool _isRejected(api.SyncActionResult r) =>
