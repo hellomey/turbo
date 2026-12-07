@@ -12,7 +12,7 @@ import { PrismaAnalyticsRepository } from "./infrastructure/prisma-analytics.js"
 export const AnalyticsModule = { name: "analytics" } as const;
 
 export { CORE_ACTIONS, EVENT_NAMES, MAX_EVENTS_PER_BATCH, sanitizeEvent, type EventName } from "./domain/events.js";
-export { engagementCards, type DailyRow, type EngagementCard } from "./domain/cards.js";
+export { engagementCards, MIN_GROUP_SIZE, type DailyRow, type EngagementCard } from "./domain/cards.js";
 export { RAW_EVENT_TTL_DAYS, ACTIVE_DAY_TTL_DAYS } from "./application/analytics-service.js";
 export type { AnalyticsConsentReader, AnalyticsRepository, EventRow } from "./application/analytics-service.js";
 

@@ -173,7 +173,7 @@ describe("engagement jobs and learner routes", () => {
     const cards = await call("GET", "/v1/desk/growth/engagement?days=7", { token: desk });
     expect(cards.statusCode).toBe(200);
     expect(cards.json().cards.map((c: { key: string }) => c.key)).toEqual([
-      "engagement_active", "engagement_retention", "engagement_onboarding", "engagement_core_actions", "engagement_features", "engagement_notifications",
+      "engagement_active", "engagement_retention", "engagement_onboarding", "engagement_core_actions", "engagement_features", "engagement_screens", "engagement_conversion", "engagement_notifications",
     ]);
     // A learner token is not a Desk session.
     expect([401, 403]).toContain((await call("GET", "/v1/desk/growth/engagement", { token })).statusCode);
