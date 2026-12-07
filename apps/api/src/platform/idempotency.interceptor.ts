@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { type CallHandler, type ExecutionContext, Inject, Injectable, type NestInterceptor } from "@nestjs/common";
+import { type CallHandler, type ExecutionContext, Inject, Injectable, Logger, type NestInterceptor } from "@nestjs/common";
 import type { FastifyReply } from "fastify";
 import { type Observable, from, of, switchMap, tap, catchError, throwError } from "rxjs";
 import { DomainError } from "@heymey/domain/shared";
@@ -21,6 +21,8 @@ const TTL_SECONDS = 24 * 60 * 60;
  */
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {
+  private readonly log = new Logger("idempotency");
+
   constructor(@Inject(IDEMPOTENCY_STORE) private readonly store: PgIdempotencyStore) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -32,7 +34,9 @@ export class IdempotencyInterceptor implements NestInterceptor {
     const key = req.headers["idempotency-key"];
     if (typeof key !== "string" || !UUID.test(key)) throw new DomainError("IDEMPOTENCY_KEY_REQUIRED");
 
-    const scope = `${req.auth ? `u:${req.auth.userId}` : `ip:${req.ip}`}:${route.method}:${route.path}`;
+    // The resolved path (no query string), so one key reused on another :id is a new request, never a replay.
+    const resolvedPath = (req.url ?? route.path).split("?")[0];
+    const scope = `${req.auth ? `u:${req.auth.userId}` : `ip:${req.ip}`}:${route.method}:${resolvedPath}`;
     const hash = createHash("sha256").update(JSON.stringify(req.body ?? null)).digest("hex");
 
     return from(this.store.begin(scope, key, hash)).pipe(
@@ -48,7 +52,10 @@ export class IdempotencyInterceptor implements NestInterceptor {
         return next.handle().pipe(
           tap(
             (body) =>
-              void this.store.complete(scope, key, hash, successStatus(route), route.sensitiveResponse ? null : (body ?? null), TTL_SECONDS),
+              void this.store
+                .complete(scope, key, hash, successStatus(route), route.sensitiveResponse ? null : (body ?? null), TTL_SECONDS)
+                // The response is already produced; a storage blip only costs the replay. Log the route, never the key or user.
+                .catch(() => this.log.warn(`idempotency store.complete failed route=${route.method} ${route.path}`)),
           ),
           catchError((err: unknown) => from(this.store.abandon(scope, key)).pipe(switchMap(() => throwError(() => err)))),
         );
