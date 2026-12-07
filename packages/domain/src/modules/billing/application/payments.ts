@@ -755,6 +755,8 @@ export async function reconcilePending(
           const p = d.subGateway ? await d.subGateway.fetchPayment(paymentId) : null;
           if (p?.status === "captured" && p.currency === "INR" && p.amountPaise === row.amountPaise) {
             if (await grant(d, row, paymentId, { via: "reconcile", paymentId })) result.paid++;
+          } else if (p && (p.status === "authorized" || p.status === "created")) {
+            // Not captured yet: the webhook or a later run settles it.
           } else if (p) {
             await d.store.markFailed(row.orderId, { via: "reconcile", paymentStatus: p.status });
             result.failed++;

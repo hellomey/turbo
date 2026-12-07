@@ -187,8 +187,10 @@ export async function verifySubscription(d: BillingDeps, userId: string, id: str
   } catch {
     // The webhook and the reconcile job settle the status.
   }
+  // Only a captured payment is money in hand. An authorized one, or one that cannot be read back, is recorded as pending
+  // and the webhook or the reconcile job grants it when Razorpay reports it captured.
   if (!payment || payment.status === "captured" || payment.status === "authorized") {
-    await charge(d, sub, paymentId, payment?.amountPaise ?? sub.amountPaise, payment?.currency ?? "INR", { via: "checkout", paymentId });
+    await charge(d, sub, paymentId, payment?.amountPaise ?? sub.amountPaise, payment?.currency ?? "INR", { via: "checkout", paymentId }, payment?.status === "captured");
   }
   // Paid once the charge row is paid, whether this call or an earlier webhook granted it.
   if ((await d.store.byOrderId(`${SUB_SOURCE}${paymentId}`))?.status === "paid") granted = true;
@@ -247,7 +249,7 @@ async function sync(d: BillingDeps, sub: SubscriptionRow, remote: GatewaySubscri
  * One charge of a subscription. Only the subscription's own amount in INR is granted; anything else is audited and left
  * for staff. The Purchase row is keyed by the payment, so a replay finds the same row and `grant` does nothing twice.
  */
-async function charge(d: BillingDeps, sub: SubscriptionRow, paymentId: string, amount: number | undefined, currency: string | undefined, raw: unknown): Promise<boolean> {
+async function charge(d: BillingDeps, sub: SubscriptionRow, paymentId: string, amount: number | undefined, currency: string | undefined, raw: unknown, grantNow = true): Promise<boolean> {
   if (amount !== sub.amountPaise || currency !== "INR") {
     await d.audit.record({ actor: SYSTEM, action: "billing.amount_mismatch", target: `subscription:${sub.id}`, after: { paymentId, amount: amount ?? null, currency: currency ?? null } });
     return false;
@@ -261,7 +263,7 @@ async function charge(d: BillingDeps, sub: SubscriptionRow, paymentId: string, a
       row = await d.store.byOrderId(key); // a concurrent delivery made it first
     }
   }
-  if (!row) return false;
+  if (!row || !grantNow) return false;
   return grant(d, row, paymentId, raw);
 }
 
