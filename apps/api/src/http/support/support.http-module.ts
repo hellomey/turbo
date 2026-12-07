@@ -1,18 +1,19 @@
 import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "@heymey/domain/modules/audit";
-import { createSupportModule } from "@heymey/domain/modules/support";
+import { createSupportModule, createUserDirectoryModule } from "@heymey/domain/modules/support";
 import type { UsersApi } from "@heymey/domain/modules/users";
 import type { ApiEnv } from "../../platform/env.js";
 import { helpImageStorageFrom } from "../../platform/supabase-storage.js";
-import { AUDIT_API, ENV, PRISMA, SUPPORT_API, USERS_API } from "../../platform/tokens.js";
+import { AUDIT_API, ENV, PRISMA, SUPPORT_API, USER_DIRECTORY_API, USERS_API } from "../../platform/tokens.js";
 import { SupportController } from "./support.controller.js";
+import { UserDirectoryController } from "./user-directory.controller.js";
 
 /** HTTP adapter for the `support` module (BOLT-0128). Names come from users; emails stay masked unless revealed. */
 // Global so the jobs module can delete a person's Help photos when their account is erased.
 @Global()
 @Module({
-  controllers: [SupportController],
+  controllers: [SupportController, UserDirectoryController],
   providers: [
     {
       provide: SUPPORT_API,
@@ -29,6 +30,11 @@ import { SupportController } from "./support.controller.js";
             },
           },
         }),
+    },
+    {
+      provide: USER_DIRECTORY_API,
+      inject: [PRISMA, AUDIT_API],
+      useFactory: (prisma: PrismaClient, audit: AuditApi) => createUserDirectoryModule({ prisma, audit }),
     },
   ],
   exports: [SUPPORT_API],

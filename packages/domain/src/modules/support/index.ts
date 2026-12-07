@@ -7,7 +7,9 @@ import type { PrismaClient } from "@heymey/db";
 import type { AuditApi } from "../audit/index.js";
 import type { Actor } from "../../shared/index.js";
 import * as svc from "./application/support-service.js";
+import * as dir from "./application/user-directory.js";
 import { PrismaSupportStore } from "./infrastructure/prisma-support-store.js";
+import { PrismaUserDirectoryStore } from "./infrastructure/prisma-user-directory-store.js";
 
 export const SupportModule = { name: "support" } as const;
 
@@ -66,5 +68,28 @@ export function createSupportModule(
     savedReplies: () => svc.savedReplies(d),
     saveReply: (a, id, i) => svc.saveReply(d, a, id, i),
     deleteReply: (a, id) => svc.deleteReply(d, a, id),
+  };
+}
+
+export type { UserDirectoryStore, UserFacts, UserListFilter, UserListQuery, UserListRecord, RawEvent, ReadinessFacts, UserPlan, UserSort, ActiveFilter } from "./application/user-directory.js";
+export { ageBand, currentStreak, decodeCursor, encodeCursor, studyByDay } from "./application/user-directory.js";
+
+/** Desk Users (staff only): a searchable learner list and a read-only detail view. Audited; email masked. */
+export interface UserDirectoryApi {
+  list(actor: Actor, q: dir.UserListQuery): ReturnType<typeof dir.listUsers>;
+  detail(actor: Actor, userId: string): ReturnType<typeof dir.userDetail>;
+  revealEmail(actor: Actor, userId: string, reason: string): Promise<{ email: string | null }>;
+}
+
+export function createUserDirectoryModule(deps: ({ prisma: PrismaClient } | { store: dir.UserDirectoryStore }) & { audit: AuditApi; now?: () => Date }): UserDirectoryApi {
+  const d: dir.UserDirectoryDeps = {
+    store: "store" in deps ? deps.store : new PrismaUserDirectoryStore(deps.prisma),
+    audit: deps.audit,
+    now: deps.now ?? (() => new Date()),
+  };
+  return {
+    list: (a, q) => dir.listUsers(d, a, q),
+    detail: (a, id) => dir.userDetail(d, a, id),
+    revealEmail: (a, id, reason) => dir.revealUserEmail(d, a, id, reason),
   };
 }

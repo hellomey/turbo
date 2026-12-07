@@ -83,6 +83,32 @@ back to review, or dismiss it with a reason. Two reports on an auto-published qu
 **Ops, Automation log** lists every bulk step with who did it. After any bulk action, open the entry and spot-check three items.
 **Undo** reverses a whole chunk. Do not leave bulk changes unchecked overnight.
 
+## Users (People, Users)
+
+Who can open it: **Support agent**, **Ops** and **Admin**. Everyone else does not see the entry, and the server refuses the
+request even if someone types the address.
+
+What it is for: finding a learner and seeing what they are doing, for example when a ticket says "my lamps are gone".
+It is read-only. You cannot change anything from this page.
+
+1. Open **People, Users**. The banner "Staff view. Access is logged." is always on top. Each learner you open is written to
+   the audit log with your name and the time.
+2. Search by the start of a display name or the start of an email address. Filter by track code (for example `TNPSC_G4`),
+   plan (Free or Pro) and when they were last active. Sort by last active or newest. The list loads more as you scroll, or
+   press **Load more**. A search is also logged (the words you typed are not).
+3. Open a learner. Check: plan and joined date, last active, age band (never a date of birth), daily goal, the five tiles
+   (study time, lamps lit, practice accuracy, mocks taken, active days), the 14-day study chart, track progress, the recent
+   activity list, squads (names only) and the number of support tickets.
+4. The email is masked (for example `a•••@gmail.com`). Press **Reveal email**, write why you need it (at least 5
+   characters), and confirm. The reason is saved in the audit log. Reveal only when you have a real need, such as a ticket.
+5. **Under 18:** these accounts show name, track and plan only. Activity, squads and progress are hidden on purpose.
+
+Never copy a learner's details into chat, a spreadsheet or a ticket outside Desk. If a number looks wrong, do not fix it by
+hand. Tell an Admin and note the learner's display name (not their email).
+
+Quick check after a release (Admin): open any learner, reveal the email with a reason, then open **Admin, Audit log** and
+confirm two rows: `users.view` and `users.reveal_email` with that reason and no email address in it.
+
 ## Quick acceptance checklist per exam (copy into your sheet)
 
 | Check | Pass |

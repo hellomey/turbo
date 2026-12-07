@@ -23195,6 +23195,522 @@
         },
         "additionalProperties": false
       },
+      "DeskUserPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskUserRow"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "DeskUserRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "avatarKey": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "pro"
+            ]
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastActiveAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "restricted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "avatarKey",
+          "tracks",
+          "plan",
+          "joinedAt",
+          "lastActiveAt",
+          "restricted"
+        ]
+      },
+      "DeskUserDetail": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "avatarKey": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "joinedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "lastActiveAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "free",
+                  "pro"
+                ]
+              },
+              "planEndsAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "ageBand": {
+                "type": "string"
+              },
+              "onboarding": {
+                "type": "string",
+                "enum": [
+                  "profile_pending",
+                  "track_pending",
+                  "complete"
+                ]
+              },
+              "dailyGoalMinutes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "maskedEmail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "isGuest": {
+                "type": "boolean"
+              },
+              "restricted": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "displayName",
+              "avatarKey",
+              "joinedAt",
+              "lastActiveAt",
+              "plan",
+              "planEndsAt",
+              "ageBand",
+              "onboarding",
+              "dailyGoalMinutes",
+              "maskedEmail",
+              "isGuest",
+              "restricted"
+            ]
+          },
+          "tracks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "examCode": {
+                  "type": "string"
+                },
+                "isMain": {
+                  "type": "boolean"
+                },
+                "readiness": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "day": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "coverage": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "memory": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "examPerformance": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "speed": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "litPct": {
+                      "type": "integer"
+                    },
+                    "steadyPct": {
+                      "type": "integer"
+                    },
+                    "goldPct": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "label",
+                    "coverage",
+                    "memory",
+                    "examPerformance",
+                    "speed",
+                    "litPct",
+                    "steadyPct",
+                    "goldPct"
+                  ]
+                }
+              },
+              "required": [
+                "examCode",
+                "isMain",
+                "readiness"
+              ]
+            }
+          },
+          "activity": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "studyDays": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "string"
+                    },
+                    "minutes": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "day",
+                    "minutes"
+                  ]
+                }
+              },
+              "totalStudyMinutes": {
+                "type": "integer"
+              },
+              "lamps": {
+                "type": "object",
+                "properties": {
+                  "lit": {
+                    "type": "integer"
+                  },
+                  "steady": {
+                    "type": "integer"
+                  },
+                  "gold": {
+                    "type": "integer"
+                  },
+                  "bright": {
+                    "type": "integer"
+                  },
+                  "dimming": {
+                    "type": "integer"
+                  },
+                  "dim": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "lit",
+                  "steady",
+                  "gold",
+                  "bright",
+                  "dimming",
+                  "dim"
+                ]
+              },
+              "practice": {
+                "type": "object",
+                "properties": {
+                  "answered": {
+                    "type": "integer"
+                  },
+                  "correct": {
+                    "type": "integer"
+                  },
+                  "accuracyPct": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "answered",
+                  "correct",
+                  "accuracyPct"
+                ]
+              },
+              "mocks": {
+                "type": "object",
+                "properties": {
+                  "taken": {
+                    "type": "integer"
+                  },
+                  "recent": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "submittedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "scorePct": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "correct": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "wrong": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "submittedAt",
+                        "scorePct",
+                        "correct",
+                        "wrong"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "taken",
+                  "recent"
+                ]
+              },
+              "activeDays30": {
+                "type": "integer"
+              },
+              "currentStreak": {
+                "type": "integer"
+              },
+              "timeline": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "lesson_done",
+                        "lit_pass",
+                        "lit_fail",
+                        "recall_pass",
+                        "recall_fail",
+                        "relight",
+                        "gold",
+                        "practice",
+                        "mock",
+                        "post",
+                        "squad_join",
+                        "purchase",
+                        "sign_in"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "kind",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "studyDays",
+              "totalStudyMinutes",
+              "lamps",
+              "practice",
+              "mocks",
+              "activeDays30",
+              "currentStreak",
+              "timeline"
+            ]
+          },
+          "squads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "joinedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "role",
+                "joinedAt"
+              ]
+            }
+          },
+          "tickets": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer"
+              },
+              "open": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total",
+              "open"
+            ]
+          }
+        },
+        "required": [
+          "profile",
+          "tracks",
+          "activity",
+          "squads",
+          "tickets"
+        ]
+      },
+      "DeskUserRevealedEmail": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "DeskUserRevealBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
       "NextActions": {
         "type": "object",
         "properties": {
@@ -65463,6 +65979,372 @@
           },
           "404": {
             "description": "CHALLENGE_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/users": {
+      "get": {
+        "tags": [
+          "desk"
+        ],
+        "operationId": "deskUsers",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Search and list learners: by display name or email prefix, with track, plan and activity filters. Email is never returned. Role SUPPORT_AGENT, OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "required": false,
+            "name": "track",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "free",
+                "pro"
+              ]
+            },
+            "required": false,
+            "name": "plan",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "24h",
+                "7d",
+                "30d",
+                "never"
+              ]
+            },
+            "required": false,
+            "name": "active",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "last_active",
+                "joined"
+              ],
+              "default": "last_active"
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of learners",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskUserPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/users/{userId}": {
+      "get": {
+        "tags": [
+          "desk"
+        ],
+        "operationId": "deskUser",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "One learner: profile, progress, activity and recent events. Email masked. Writes an audit row for every view. Role SUPPORT_AGENT, OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 300,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Learner",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskUserDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/users/{userId}/reveal-email": {
+      "post": {
+        "tags": [
+          "desk"
+        ],
+        "operationId": "deskUserRevealEmail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Show the learner's email to staff. A reason is required and the reveal is audited. Role SUPPORT_AGENT, OPS or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "x-heymey-sensitive-response": true,
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "userId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskUserRevealBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskUserRevealedEmail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "USER_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {

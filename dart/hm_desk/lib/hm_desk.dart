@@ -2,6 +2,7 @@
 library;
 
 export 'src/desk_support/desk_support.dart';
+export 'src/desk_users/desk_users.dart';
 export 'src/desk_moderation/desk_moderation.dart';
 export 'src/desk_review/desk_review.dart';
 export 'src/desk_ops/desk_ops.dart';
