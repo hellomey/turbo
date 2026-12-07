@@ -6,3 +6,33 @@ Owner: `ai-gateway`. Root rules apply.
 - `redact()` before every request; no personal data leaves the server. Cache shareable outputs by `cacheKey`.
 - Model routes come from the database (`ai` module), with fallbacks; writer and verifier tasks use different model families.
 - Enforce per-user limits and the monthly budget; degrade with `AiUnavailableError` → API returns `AI_BUSY`.
+
+## Guard layer (`createGuardedGateway`)
+
+`createGuardedGateway(provider, deps)` wraps any `AiProvider` (OpenRouter or Gemini adapter). Order: `redact()`, route,
+answer cache, abuse check, context cap, budget reservation, then per model: circuit breaker, retry, timeout. The older
+`createOpenRouterClient` keeps working unchanged. Everything is injectable (clock, random, sleep, stores, recorder), so
+persistence is supplied by the `ai` module through the ports `BudgetStore`, `AnswerStore`, `UsageRecorder` and
+`AbuseSignalPort`. In-memory defaults exist for tests and single-instance use only: serverless instances do not share
+memory, so production needs database-backed stores.
+
+Typed errors: `AiBudgetExceededError(scope user|global, period day|month, unit)`, `AiAbuseBlockedError(signal,
+retryAfterMs)`, `AiInputTooLargeError`, and `AiUnavailableError` (maps to `AI_BUSY`, reason `circuit_open` or
+`all_models_failed`). Caller cancellation surfaces as an `AbortError`.
+
+Environment (all optional; unset means no cap, or the default shown):
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `AI_DAILY_TOKEN_BUDGET` | none | global tokens per UTC day |
+| `AI_MONTHLY_TOKEN_BUDGET` | none | global tokens per UTC month |
+| `AI_USER_DAILY_TOKEN_LIMIT`, `AI_USER_MONTHLY_TOKEN_LIMIT` | none | per-user tokens |
+| `AI_USER_DAILY_COST_MICRO_USD`, `AI_USER_MONTHLY_COST_MICRO_USD` | none | per-user cost cap |
+| `AI_GLOBAL_DAILY_COST_MICRO_USD`, `AI_GLOBAL_MONTHLY_COST_MICRO_USD` | none | global cost cap |
+| `AI_TIMEOUT_LIVE_MS`, `AI_TIMEOUT_BATCH_MS` | 20000, 60000 | whole-request deadline (live = doubt_help, moderate_text) |
+| `AI_MAX_RETRIES` | 2 | retries after the first try, hard max 5 |
+| `AI_MAX_INPUT_TOKENS`, `AI_MAX_TURNS`, `AI_MAX_MESSAGE_CHARS` | 6000, 12, 4000 | context caps (chars/4 estimate) |
+| `AI_CACHE_TTL_MS`, `AI_CACHE_MAX_ENTRIES` | 7 days, 500 | answer cache for explain_question, verify_answer, weekly_report |
+
+Plan limits (Free 3 doubts per month, Pro 30 per day) are request counts and stay in the `ai` module; this layer
+enforces tokens, cost, rate and abuse. Prompts are never logged; abuse detection and usage records hold hashes and counts only.
