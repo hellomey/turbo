@@ -32,6 +32,16 @@ export default function Hero() {
 
     playVideo();
 
+    // Stop decoding the video while the hero is off screen.
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) playVideo();
+        else if (!video.paused) video.pause();
+      },
+      { threshold: 0 }
+    );
+    io.observe(video);
+
     // Fallback listeners to trigger play on first interaction if blocked
     const handleInteraction = () => {
       playVideo();
@@ -45,6 +55,7 @@ export default function Hero() {
     window.addEventListener("click", handleInteraction, { once: true });
 
     return () => {
+      io.disconnect();
       window.removeEventListener("scroll", handleInteraction);
       window.removeEventListener("touchstart", handleInteraction);
       window.removeEventListener("click", handleInteraction);
@@ -59,7 +70,7 @@ export default function Hero() {
         <img
           className="drift-a"
           src={CLOUD_A}
-          alt="Drifting pink sunset cloud"
+          alt=""
           loading="eager"
           decoding="async"
         />
@@ -70,7 +81,7 @@ export default function Hero() {
         <img
           className="drift-b"
           src={CLOUD_B}
-          alt="Drifting pink sunset cloud"
+          alt=""
           loading="eager"
           decoding="async"
         />

@@ -35,6 +35,27 @@ export const metadata: Metadata = {
   },
 };
 
+const FONT_CSS =
+  "https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Nunito:wght@600;800;900&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap";
+const FONT_LOADER = `(function(){var l=document.createElement("link");l.rel="stylesheet";l.href=${JSON.stringify(FONT_CSS)};document.head.appendChild(l)})();`;
+
+const siteLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "HeyMey Technologies",
+    url: "https://heymey.app",
+    logo: "https://heymey.app/logo.svg",
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "HeyMey",
+    url: "https://heymey.app",
+    inLanguage: "en-IN",
+  },
+];
+
 export default function RootLayout({
   children,
 }: {
@@ -44,15 +65,14 @@ export default function RootLayout({
     <html lang="en" className="lenis">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Nunito:wght@600;800;900&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
-          rel="stylesheet"
-        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://d8j0ntlcm91z4.cloudfront.net" crossOrigin="anonymous" />
+        {/* The font stylesheet loads without blocking first paint (display=swap shows text at once). */}
+        <script dangerouslySetInnerHTML={{ __html: FONT_LOADER }} />
+        <noscript>
+          <link href={FONT_CSS} rel="stylesheet" />
+        </noscript>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteLd) }} />
       </head>
       <body>
         {children}

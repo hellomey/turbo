@@ -4,15 +4,33 @@ import { StallShell } from "../../components/stall/Shell";
 import { CATEGORIES, EXAMS } from "../../lib/exams";
 
 export const metadata: Metadata = {
-  title: "Exams on HeyMey: TNPSC, UPSC, SSC, Banking, Railways, CA, CS and more",
-  description:
-    "Every exam you can prepare for on HeyMey, by category: government jobs and professional courses.",
+  title: "Exams you can prepare for on HeyMey",
+  description: `${EXAMS.length} exams, from TNPSC, UPSC and SSC to banking, railways, CA and CS. Pick one to see its official website, pattern where known, and what HeyMey gives you for it.`,
   alternates: { canonical: "/exams" },
+  openGraph: { title: "Exams you can prepare for on HeyMey", url: "https://heymey.app/exams", siteName: "HeyMey", locale: "en_IN", type: "website" },
 };
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Exams on HeyMey",
+    itemListElement: EXAMS.map((e, i) => ({ "@type": "ListItem", position: i + 1, name: e.name, url: `https://heymey.app/exams/${e.code}` })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "HeyMey", item: "https://heymey.app/" },
+      { "@type": "ListItem", position: 2, name: "Exams", item: "https://heymey.app/exams" },
+    ],
+  },
+];
 
 export default function ExamsPage() {
   return (
     <StallShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <h1>Pick your exam</h1>
       <p>
         HeyMey turns each exam&apos;s official syllabus into a study map that lights up as you learn. Choose your exam

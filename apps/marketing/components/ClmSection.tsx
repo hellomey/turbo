@@ -28,7 +28,7 @@ export default function ClmSection() {
               } as any
             }
           >
-            <img
+            <img loading="lazy" decoding="async"
               src="/icons/clm-learn-lamp.svg"
               alt="Lit Study Lamp"
               style={{ width: "100%", height: "100%", display: "block", filter: "drop-shadow(0 10px 20px rgba(2, 132, 199, 0.2))" }}
@@ -67,7 +67,7 @@ export default function ClmSection() {
               } as any
             }
           >
-            <img
+            <img loading="lazy" decoding="async"
               src="/icons/clm-relight-flame.svg"
               alt="Relight Sacred Flame"
               style={{ width: "100%", height: "100%", display: "block", filter: "drop-shadow(0 10px 20px rgba(245, 158, 11, 0.22))" }}
@@ -108,7 +108,7 @@ export default function ClmSection() {
               } as any
             }
           >
-            <img
+            <img loading="lazy" decoding="async"
               src="/icons/clm-gold-lamp.svg"
               alt="Gold Master Lamp"
               style={{ width: "100%", height: "100%", display: "block", filter: "drop-shadow(0 10px 20px rgba(217, 119, 6, 0.22))" }}
@@ -126,7 +126,7 @@ export default function ClmSection() {
               } as any
             }
           >
-            <img
+            <img loading="lazy" decoding="async"
               src="/icons/clm-conquer-crest.svg"
               alt="Conquer Career Crest"
               style={{ width: "100%", height: "100%", display: "block", filter: "drop-shadow(0 10px 20px rgba(124, 58, 237, 0.22))" }}

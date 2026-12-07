@@ -101,6 +101,20 @@ export function autoBind(instance: any) {
   });
 }
 
+
+/** True when the visitor asked the OS for less motion. */
+export const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Calls onChange(true/false) as `el` enters or leaves the viewport (with a margin), so loops can stop offscreen. */
+export function watchVisibility(el: Element, onChange: (visible: boolean) => void, margin = "200px") {
+  if (typeof IntersectionObserver === "undefined") {
+    onChange(true);
+    return;
+  }
+  new IntersectionObserver((entries) => entries.forEach((e) => onChange(e.isIntersecting)), { rootMargin: margin }).observe(el);
+}
+
 // Window resize watcher
 export class WindowWidthWatcher {
   windowWidth: number;
@@ -719,7 +733,7 @@ export class OneClickAnimation extends BaseComponent {
       },
     });
     if (!this.element) return;
-    this.initBgRive();
+    this.observeLoadRive();
     this.addScrollListeners();
   }
 
@@ -800,6 +814,21 @@ export class OneClickAnimation extends BaseComponent {
     } catch (err) {
       console.error("OneClick initBgRive notice:", err);
     }
+  }
+
+  /** The Rive runtime (about 2 MB) and its file load when the section is a couple of screens away, not on page load. */
+  observeLoadRive() {
+    if (!this.element) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((t) => t.isIntersecting)) {
+          obs.disconnect();
+          this.initBgRive();
+        }
+      },
+      { rootMargin: "1800px 0px" }
+    );
+    obs.observe(this.element);
   }
 
   setScrollPct(val: number) {
@@ -1009,6 +1038,8 @@ export class GalleryAnimation extends BaseComponent {
   progress = 0;
   hoverInTimeout: any = null;
   hoverOutTimeout: any = null;
+  visible = false;
+  rafId = 0;
 
   constructor() {
     super({
@@ -1026,7 +1057,11 @@ export class GalleryAnimation extends BaseComponent {
 
     this.createImages();
     this.addEventListeners();
-    this.animate();
+    // The parallax loop only runs while the gallery is near the screen.
+    watchVisibility((this.elements.styles as HTMLElement) || this.element, (v) => {
+      this.visible = v;
+      if (v && !this.rafId) this.animate();
+    });
     this.createScrollAnim();
   }
 
@@ -1231,7 +1266,7 @@ export class GalleryAnimation extends BaseComponent {
 
   addEventListeners() {
     document.addEventListener("mousemove", (e) => {
-      if (Ct.isMobile || this.isAnimating) return;
+      if (Ct.isMobile || this.isAnimating || !this.visible) return;
       const halfW = window.innerWidth / 2;
       const halfH = window.innerHeight / 2;
       const normX = (e.clientX - halfW) / halfW;
@@ -1321,7 +1356,7 @@ export class GalleryAnimation extends BaseComponent {
         });
       });
     }
-    requestAnimationFrame(this.animate.bind(this));
+    this.rafId = this.visible ? requestAnimationFrame(this.animate.bind(this)) : 0;
   }
 }
 
@@ -1481,6 +1516,8 @@ export class FaqAnimation extends BaseComponent {
   mouse = { x: 0, y: 0, lastX: 0, lastY: 0 };
   moveTimeout: any = null;
   scrollTimeout: any = null;
+  visible = false;
+  rafId = 0;
   checks = {
     isMouseMoving: false,
     isCursorInContainer: 0,
@@ -1503,7 +1540,10 @@ export class FaqAnimation extends BaseComponent {
     this.images = Array.from({ length: Gn.imageCount }, (_, t) => `/images/faq/${(t % e) + 1}.svg`);
     this.trail = [];
     this.addEventListeners();
-    this.animate();
+    watchVisibility(this.element, (v) => {
+      this.visible = v;
+      if (v && !this.rafId) this.animate();
+    });
   }
 
   isInContainer(x: number, y: number): boolean {
@@ -1593,6 +1633,7 @@ export class FaqAnimation extends BaseComponent {
     document.addEventListener("mousemove", (e: MouseEvent) => {
       this.mouse.x = e.clientX;
       this.mouse.y = e.clientY;
+      if (!this.visible) return;
       this.checks.isCursorInContainer = this.isInContainer(this.mouse.x, this.mouse.y) ? 1 : 0;
       if (this.checks.isCursorInContainer) {
         this.checks.isMouseMoving = true;
@@ -1606,6 +1647,7 @@ export class FaqAnimation extends BaseComponent {
     window.addEventListener(
       "scroll",
       () => {
+        if (!this.visible) return;
         this.checks.isCursorInContainer = this.isInContainer(this.mouse.x, this.mouse.y) ? 1 : 0;
         if (this.checks.isCursorInContainer) {
           this.checks.isMouseMoving = true;
@@ -1622,6 +1664,7 @@ export class FaqAnimation extends BaseComponent {
     window.addEventListener(
       "scroll",
       () => {
+        if (!this.visible) return;
         const e = Date.now();
         this.checks.isScrolling = true;
         if (!(e - this.checks.lastScrollTime < Gn.scrollThreshold)) {
@@ -1645,7 +1688,7 @@ export class FaqAnimation extends BaseComponent {
   animate() {
     this.createTrailImage();
     this.removeOldImages();
-    requestAnimationFrame(this.animate.bind(this));
+    this.rafId = this.visible ? requestAnimationFrame(this.animate.bind(this)) : 0;
   }
 }
 
@@ -1902,7 +1945,8 @@ export function initAllAnimations(): Lenis | undefined {
   try {
     lenis = new Lenis({
       lerp: 0.1,
-      smoothWheel: true,
+      // Visitors who asked the OS for less motion keep the browser's own scrolling.
+      smoothWheel: !prefersReducedMotion(),
       touchMultiplier: 2,
     });
 
