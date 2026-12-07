@@ -90,7 +90,7 @@ void main() {
     ) async {
       await pumpPicker(tester);
       expect(find.byKey(const Key('group-all')), findsOneWidget);
-      expect(find.byKey(const Key('group-Tamil Nadu')), findsOneWidget);
+      expect(find.byKey(const Key('group-State exams')), findsOneWidget);
       expect(find.byKey(const Key('group-Banking')), findsOneWidget);
       expect(
         find.byKey(const Key('group-School')),

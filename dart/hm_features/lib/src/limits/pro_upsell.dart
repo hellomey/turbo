@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../engage/application/engage_providers.dart' show routeOpenerProvider;
 import '../profile/application/profile_controller.dart';
+import '../store/application/store_controller.dart' show subscriptionProvider;
 import 'limits_models.dart';
 import 'pro_promo.dart';
 
@@ -205,6 +206,9 @@ Future<bool> maybeShowProUpsell(
     final b = await kv.read(_dismissedKey);
     shown = a == null ? null : DateTime.tryParse(a);
     dismissed = b == null ? null : DateTime.tryParse(b);
+    // The profile and plan may still be loading when a win lands. Wait for both so a free adult is not skipped.
+    await ref.read(meProvider.future);
+    await ref.read(subscriptionProvider.future);
   } on Object {
     return false;
   }
