@@ -109,36 +109,36 @@ class _FlameDashScreenState extends ConsumerState<FlameDashScreen> {
     final course = _course;
     return GameActiveScope(
       child: StoryCoach(
-      id: 'flame-dash',
-      steps: _story,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Flame Dash')),
-        body: SafeArea(
-          child: course != null
-              ? FlameDashPlayer(
-                  key: ValueKey(course.digest + course.startedAt.toString()),
-                  course: course,
-                  startOffsetMs: _offsetMs,
-                  onFinished: (choices) =>
-                      _submit(exam.value!, course, choices),
-                )
-              : exam.when(
-                  loading: () =>
-                      const HmLoadingView(label: 'Getting your course'),
-                  error: (e, _) => HmErrorView(
-                    message: messageOf(e),
-                    onRetry: () => ref.invalidate(mainExamCodeProvider),
+        id: 'flame-dash',
+        steps: _story,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('Flame Dash')),
+          body: SafeArea(
+            child: course != null
+                ? FlameDashPlayer(
+                    key: ValueKey(course.digest + course.startedAt.toString()),
+                    course: course,
+                    startOffsetMs: _offsetMs,
+                    onFinished: (choices) =>
+                        _submit(exam.value!, course, choices),
+                  )
+                : exam.when(
+                    loading: () =>
+                        const HmLoadingView(label: 'Getting your course'),
+                    error: (e, _) => HmErrorView(
+                      message: messageOf(e),
+                      onRetry: () => ref.invalidate(mainExamCodeProvider),
+                    ),
+                    data: (code) => code == null
+                        ? const HmEmptyView(
+                            title: 'Pick your exam first',
+                            message:
+                                'Flame Dash uses questions from your exam. Choose one in your profile.',
+                          )
+                        : _body(context, code),
                   ),
-                  data: (code) => code == null
-                      ? const HmEmptyView(
-                          title: 'Pick your exam first',
-                          message:
-                              'Flame Dash uses questions from your exam. Choose one in your profile.',
-                        )
-                      : _body(context, code),
-                ),
+          ),
         ),
-      ),
       ),
     );
   }

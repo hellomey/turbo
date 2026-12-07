@@ -256,4 +256,6 @@ typedef ProUpsellHook =
       ProUpsellMoment moment,
     );
 
-final proUpsellHookProvider = Provider<ProUpsellHook>((ref) => maybeShowProUpsell);
+final proUpsellHookProvider = Provider<ProUpsellHook>(
+  (ref) => maybeShowProUpsell,
+);

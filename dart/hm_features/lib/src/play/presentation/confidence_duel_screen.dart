@@ -195,14 +195,14 @@ class _ConfidenceDuelScreenState extends ConsumerState<ConfidenceDuelScreen> {
       ],
       body: GameActiveScope(
         child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: r != null && d != null
-              ? _results(context, d, r)
-              : d != null
-              ? _playing(context, d)
-              : _intro(context),
-        ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: r != null && d != null
+                ? _results(context, d, r)
+                : d != null
+                ? _playing(context, d)
+                : _intro(context),
+          ),
         ),
       ),
     );

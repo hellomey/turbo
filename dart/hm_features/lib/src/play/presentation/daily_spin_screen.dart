@@ -269,14 +269,14 @@ class _DailySpinScreenState extends ConsumerState<DailySpinScreen>
       ],
       body: GameActiveScope(
         child: spin.when(
-        loading: () => const Center(child: HmSpinner()),
-        error: (e, _) => Center(
-          child: TextButton(
-            onPressed: () => ref.invalidate(dailySpinProvider),
-            child: Text('${messageOf(e)} Try again'),
+          loading: () => const Center(child: HmSpinner()),
+          error: (e, _) => Center(
+            child: TextButton(
+              onPressed: () => ref.invalidate(dailySpinProvider),
+              child: Text('${messageOf(e)} Try again'),
+            ),
           ),
-        ),
-        data: (s) => _body(context, s),
+          data: (s) => _body(context, s),
         ),
       ),
     );
