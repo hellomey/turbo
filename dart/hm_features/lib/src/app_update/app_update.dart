@@ -137,7 +137,9 @@ final updatesSupportedProvider = Provider<bool>(
   (ref) => !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
 );
 
-/// The check. Any failure (offline, slow, old server) means "no prompt": an update check never blocks study.
+/// The check. A failure (offline, slow, old server) means "no prompt" for now: an update check never blocks study.
+/// It is an error state, not a cached "no update", so [UpdateGate] asks again on the next resume or after a short
+/// wait instead of staying silent for hours.
 final appUpdateProvider = FutureProvider<AppUpdate>((ref) async {
   if (!ref.watch(updatesSupportedProvider)) return AppUpdate.none;
   final config = ref.watch(apiConfigProvider);
@@ -152,9 +154,14 @@ final appUpdateProvider = FutureProvider<AppUpdate>((ref) async {
       server: server,
     );
   } on Object {
-    return AppUpdate.none;
+    throw const AppUpdateCheckFailed();
   }
 });
+
+/// The update check could not reach the server. Never shown to the learner.
+class AppUpdateCheckFailed implements Exception {
+  const AppUpdateCheckFailed();
+}
 
 /// "Later" hides a soft update for 3 days, per build, on this phone.
 class UpdateSnooze {
@@ -197,6 +204,10 @@ class UpdateGate extends ConsumerStatefulWidget {
 
   static const recheckAfter = Duration(hours: 6);
 
+  /// A failed check is retried after 1, 2, 4 and 8 minutes while the app stays open, then on the next resume.
+  static const firstRetry = Duration(minutes: 1);
+  static const maxRetries = 4;
+
   @override
   ConsumerState<UpdateGate> createState() => _UpdateGateState();
 }
@@ -205,6 +216,8 @@ class _UpdateGateState extends ConsumerState<UpdateGate>
     with WidgetsBindingObserver {
   int? _offeredBuild;
   DateTime? _checkedAt;
+  Timer? _retry;
+  int _failedChecks = 0;
 
   @override
   void initState() {
@@ -214,6 +227,7 @@ class _UpdateGateState extends ConsumerState<UpdateGate>
 
   @override
   void dispose() {
+    _retry?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -221,6 +235,12 @@ class _UpdateGateState extends ConsumerState<UpdateGate>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
+    if (ref.read(appUpdateProvider).hasError) {
+      // The last check failed: ask again now rather than wait for the 6 hour recheck.
+      _retry?.cancel();
+      ref.invalidate(appUpdateProvider);
+      return;
+    }
     final at = _checkedAt;
     final now = ref.read(clockProvider)();
     if (at != null && now.difference(at) >= UpdateGate.recheckAfter) {
@@ -249,6 +269,17 @@ class _UpdateGateState extends ConsumerState<UpdateGate>
     final async = ref.watch(appUpdateProvider);
     if (async.hasValue && _checkedAt == null) {
       _checkedAt = ref.read(clockProvider)();
+    }
+    if (async.hasValue) _failedChecks = 0;
+    if (async.hasError && !async.isLoading && _retry == null) {
+      if (_failedChecks < UpdateGate.maxRetries) {
+        final wait = UpdateGate.firstRetry * (1 << _failedChecks);
+        _failedChecks++;
+        _retry = Timer(wait, () {
+          _retry = null;
+          if (mounted) ref.invalidate(appUpdateProvider);
+        });
+      }
     }
     var u = async.value ?? AppUpdate.none;
     if (ref.watch(updateRequiredProvider) && u.level != UpdateLevel.hard) {
