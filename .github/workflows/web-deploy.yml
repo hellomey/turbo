@@ -54,11 +54,11 @@ jobs:
           DEPLOY_BRANCH: ${{ matrix.branch }}
           TARGET: ${{ matrix.target }}
         run: |
-          node -e '
+          cat > "$RUNNER_TEMP/write-vercel.js" <<'JS'
             const api = process.env.API_BASE_URL;
             // Razorpay Checkout (plan v2 Phase 1): its script, its payment frames and its API.
             const rzp = "https://checkout.razorpay.com https://api.razorpay.com";
-            const q = "'''";
+            const q = "'";
             const isDesk = process.env.TARGET === "desk";
             // Desk is staff-only: no Razorpay, no Google. Only its own files, the API and the font host.
             const deskCsp = [`default-src ${q}self${q}`, `script-src ${q}self${q} ${q}wasm-unsafe-eval${q}`,
@@ -66,12 +66,12 @@ jobs:
               `font-src ${q}self${q} data: https://fonts.gstatic.com`, `connect-src ${q}self${q} ${api} https://fonts.gstatic.com`,
               `worker-src ${q}self${q} blob:`, `object-src ${q}none${q}`, `base-uri ${q}self${q}`,
               `form-action ${q}self${q}`, `frame-ancestors ${q}none${q}`].join("; ");
-            const appCsp = ["default-src '''self'''", `script-src '''self''' '''wasm-unsafe-eval''' https://checkout.razorpay.com https://accounts.google.com/gsi/client`,
-              "style-src '''self''' '''unsafe-inline''' https://accounts.google.com/gsi/style", "img-src '''self''' data: blob: https://cdn.razorpay.com https://*.googleusercontent.com",
+            const appCsp = ["default-src 'self'", `script-src 'self' 'wasm-unsafe-eval' https://checkout.razorpay.com https://accounts.google.com/gsi/client`,
+              "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style", "img-src 'self' data: blob: https://cdn.razorpay.com https://*.googleusercontent.com",
               `frame-src ${rzp} https://accounts.google.com/gsi/`,
-              "font-src '''self''' data: https://fonts.gstatic.com", `connect-src '''self''' ${api} https://fonts.gstatic.com ${rzp} https://lumberjack.razorpay.com https://accounts.google.com/gsi/`,
-              "worker-src '''self''' blob:", "object-src '''none'''", "base-uri '''self'''",
-              "frame-ancestors '''none'''"].join("; ");
+              "font-src 'self' data: https://fonts.gstatic.com", `connect-src 'self' ${api} https://fonts.gstatic.com ${rzp} https://lumberjack.razorpay.com https://accounts.google.com/gsi/`,
+              "worker-src 'self' blob:", "object-src 'none'", "base-uri 'self'",
+              "frame-ancestors 'none'"].join("; ");
             const csp = isDesk ? deskCsp : appCsp;
             const permissions = isDesk ? "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
               : "camera=(self), microphone=(self), geolocation=(), payment=(self), usb=()";
@@ -98,8 +98,9 @@ jobs:
                   headers: [{ key: "Cache-Control", value: "no-cache" }] },
                 { source: "/assets/(AssetManifest.*|FontManifest.json|NOTICES)",
                   headers: [{ key: "Cache-Control", value: "no-cache" }] } ] };
-            require("fs").writeFileSync(process.argv[1], JSON.stringify(cfg, null, 2));
-          ' "${{ matrix.dir }}/build/web/vercel.json"
+            require("fs").writeFileSync(process.argv[2], JSON.stringify(cfg, null, 2));
+          JS
+          node "$RUNNER_TEMP/write-vercel.js" "${{ matrix.dir }}/build/web/vercel.json"
 
       - name: Publish to ${{ matrix.branch }}
         env:
