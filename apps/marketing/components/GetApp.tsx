@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "../lib/track";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./get-app.css";
@@ -38,9 +39,11 @@ export function GetAppLink({
   const onClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>) => {
       const d = detect();
+      track("get_app_click", { platform: d.platform });
       onNavigate?.();
       e.preventDefault();
       if (d.platform === "android") {
+        track("apk_download_click", { from: "get_app" });
         window.location.href = "/download/android";
       } else if (d.platform === "ios") {
         setSafari(d.safari);
