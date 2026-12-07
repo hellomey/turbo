@@ -13,8 +13,7 @@ CalendarEvent examCalendarEvent(Map<dynamic, dynamic> e) {
     title: '$name exam',
     start: DateTime(date.year, date.month, date.day),
     allDay: true,
-    description:
-        'Check the official notification on tnpsc.gov.in for the exam time and centre. Added from HeyMey.',
+    description: 'Check the official notification on tnpsc.gov.in for the exam time and centre. Added from HeyMey.',
   );
 }
 

@@ -66,9 +66,8 @@ String cosmeticPriceLine(CosmeticItemView i) {
 List<CosmeticItemView> sortedByRarity(Iterable<CosmeticItemView> items) {
   final list = items.toList();
   list.sort((a, b) {
-    final r = HmRarity.parse(
-      b.rarity,
-    ).index.compareTo(HmRarity.parse(a.rarity).index);
+    final r = HmRarity.parse(b.rarity).index
+        .compareTo(HmRarity.parse(a.rarity).index);
     return r != 0 ? r : a.name.toLowerCase().compareTo(b.name.toLowerCase());
   });
   return list;
@@ -111,9 +110,8 @@ class _CosmeticsScreenState extends ConsumerState<CosmeticsScreen> {
       ),
     );
     if (see != true || !mounted) return;
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const StoreScreen()));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const StoreScreen()));
   }
 
   Future<void> _buy(CosmeticItemView item, CosmeticCatalogueView cat) async {

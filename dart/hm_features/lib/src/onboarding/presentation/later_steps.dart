@@ -59,8 +59,7 @@ class PickExamsStep extends ConsumerWidget {
     return OnboardingPage(
       title: 'What are you preparing for?',
       scene: StoryScene.chooseExam,
-      subtitle:
-          'Tap up to 3 exams. The first one is your main exam. You can change them later.',
+      subtitle: 'Tap up to 3 exams. The first one is your main exam. You can change them later.',
       children: [
         TrackPicker(
           main: state.mainExam,

@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../../engage/application/analytics.dart';
 import '../../engage/application/engage_providers.dart';
 import '../../engage/domain/next_action.dart';
 import '../../study_map/application/study_providers.dart';
@@ -293,13 +296,13 @@ class LessonBody extends ConsumerWidget {
             key: const Key('lesson-done'),
             label: "I've finished",
             onPressed: () async {
-              // The lesson is a finished step: one calm Pro sheet may show, then the Lit check follows.
-              await ref.read(proUpsellHookProvider)(
-                context,
-                ref,
-                ProUpsellMoment.lessonDone,
+              // The Pro sheet never shows here: it waits until the Lit check is done.
+              unawaited(
+                trackOnce(ref, 'first_lesson_complete', Ev.milestone, {
+                  'kind': 'first_lesson_complete',
+                }),
               );
-              if (context.mounted) onFinished!();
+              onFinished!();
             },
           ),
         ],

@@ -246,8 +246,7 @@ class _SquadsHomeState extends ConsumerState<SquadsHome> {
                 title: mineList.isEmpty
                     ? 'Study better together'
                     : 'Your squads, ${mineList.length} of 3',
-                message:
-                    'See who is studying now, cheer each other on, and climb the weekly board.',
+                message: 'See who is studying now, cheer each other on, and climb the weekly board.',
                 pic: HmPic.meySquad,
                 picSize: 112,
                 actionLabel: mineList.length < 3 ? 'Start a squad' : null,

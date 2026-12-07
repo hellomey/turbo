@@ -297,3 +297,23 @@ void track(WidgetRef ref, String name, [Map<String, Object> props = const {}]) {
     // Analytics must never break a screen.
   }
 }
+
+/// Sends a one-time milestone (for example `first_open`). A marker is kept on the device so it never repeats,
+/// and nothing is sent or marked unless analytics is allowed (consent given, adult account).
+Future<void> trackOnce(
+  WidgetRef ref,
+  String marker,
+  String name, [
+  Map<String, Object> props = const {},
+]) async {
+  try {
+    if (!ref.read(analyticsAllowedProvider)) return;
+    final store = ref.read(secureKeyValueProvider);
+    final key = 'analytics.once.$marker';
+    if (await store.read(key) != null) return;
+    await store.write(key, '1');
+    await ref.read(analyticsProvider).track(name, props);
+  } on Object {
+    // Analytics must never break a screen.
+  }
+}

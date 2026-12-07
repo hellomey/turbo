@@ -625,9 +625,8 @@ class _RoomScreenState extends ConsumerState<RoomScreen> {
       () => ref.read(hmApiProvider).reportRoom(widget.roomId, reason),
     );
     if (mounted) {
-      HmToast.of(
-        context,
-      ).success('Thanks. A moderator will look at this room.');
+      HmToast.of(context)
+          .success('Thanks. A moderator will look at this room.');
       nav.pop();
     }
   }
