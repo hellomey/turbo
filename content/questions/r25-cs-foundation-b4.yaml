@@ -184,7 +184,7 @@ questions:
       - { id: c, text: "2013" }
       - { id: d, text: "2019" }
     correct: b
-    explanation: "The MSMED Act was enacted in 2006."
+    explanation: "The MSMED Act was passed in 2006 and defines micro, small and medium enterprises. The years 2013 and 2019 are not the year of this Act."
   - topic_id: cbcdb3f7-56d3-746e-8992-19a10d921849
     difficulty: 3
     stem: "In a general partnership, every partner is, in law, also an:"
@@ -574,7 +574,7 @@ questions:
       - { id: c, text: "Slow" }
       - { id: d, text: "Angry" }
     correct: b
-    explanation: "Diligent means careful and hardworking."
+    explanation: "Diligent describes someone who works with steady care and effort, which is closest to hardworking. Careless and slow describe the opposite or something unrelated."
   - topic_id: b9cfbd4d-9a57-78a5-8293-388c07de89ff
     difficulty: 2
     stem: "Choose the word opposite in meaning to 'expand'."
@@ -594,7 +594,7 @@ questions:
       - { id: c, text: "98" }
       - { id: d, text: "70" }
     correct: a
-    explanation: "Each term doubles. 56 × 2 = 112."
+    explanation: "Each term is double the one before it: 7, 14, 28, 56, so the next is 56 × 2 = 112. The option 84 would need a different pattern."
   - topic_id: b9cfbd4d-9a57-78a5-8293-388c07de89ff
     difficulty: 3
     stem: "Find the next number: 2, 5, 10, 17, 26, ?"
@@ -654,7 +654,7 @@ questions:
       - { id: c, text: "50" }
       - { id: d, text: "60" }
     correct: c
-    explanation: "20% of 250 = 250 × 20 ÷ 100 = 50."
+    explanation: "Ten percent of 250 is 25, so 20% is double that, which is 50. The option 25 is only 10%."
   - topic_id: b9cfbd4d-9a57-78a5-8293-388c07de89ff
     difficulty: 3
     stem: "Statements: No pencil is a pen. Some pencils are red. Conclusion: Some red things are not pens. The conclusion:"

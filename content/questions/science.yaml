@@ -441,7 +441,7 @@ questions:
       - { id: c, text: "16 A" }
       - { id: d, text: "3 A" }
     correct: d
-    explanation: "I = V / R = 12 / 4 = 3 A."
+    explanation: "Ohm's law says current is voltage divided by resistance: 12 V ÷ 4 Ω = 3 A. The option 48 A multiplies the two values instead."
   - id: 5e000000-0503-4000-8000-000000000004
     topic_id: 0199f5a0-0503-7000-8000-000000000503
     difficulty: 1
@@ -551,7 +551,7 @@ questions:
       - { id: c, text: "110 W" }
       - { id: d, text: "44 W" }
     correct: c
-    explanation: "P = V x I = 220 x 0.5 = 110 W."
+    explanation: "Electrical power is voltage times current: 220 V × 0.5 A = 110 W. The option 440 W divides instead of multiplying."
   - id: 5e000000-0503-4000-8000-000000000014
     topic_id: 0199f5a0-0503-7000-8000-000000000503
     difficulty: 2

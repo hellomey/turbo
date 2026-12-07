@@ -337,7 +337,7 @@ questions:
       - { id: c, text: "Rs 14" }
       - { id: d, text: "Rs 10" }
     correct: d
-    explanation: "NAV = (120 - 20) / 10 = Rs 10 per unit."
+    explanation: "Net asset value per unit is the net assets divided by the units outstanding. Net assets are 120 − 20 = Rs 100 crore, and 100 ÷ 10 = Rs 10. The option Rs 12 forgets to deduct the liabilities."
   - id: 5e330000-0002-4000-8000-000000000031
     topic_id: e3db1fea-08fa-77f7-8551-0397e9984b1b
     difficulty: 1
@@ -700,7 +700,7 @@ questions:
       - { id: c, text: "SA 500" }
       - { id: d, text: "SA 560" }
     correct: c
-    explanation: "SA 500 is titled Audit Evidence."
+    explanation: "SA 500 is the Standard on Auditing that deals with audit evidence. SA 700 covers the auditor's report and SA 230 covers audit documentation."
   - id: 5e330000-0002-4000-8000-000000000065
     topic_id: e64e1227-7ebf-7dc7-8975-6267a972c0df
     difficulty: 2

@@ -161,7 +161,7 @@ questions:
       - { id: c, text: "₹12,100" }
       - { id: d, text: "₹12,200" }
     correct: c
-    explanation: "10,000 x 1.10 x 1.10 = 12,100."
+    explanation: "Compound interest earns interest on interest: Rs 10,000 grows to Rs 11,000 after year one and Rs 12,100 after year two. The option Rs 12,000 is simple interest."
   - id: 5e330000-0008-4000-8000-000000000015
     topic_id: 7ad61d94-9a87-7fbd-860a-ac033c2bfd44
     difficulty: 3
@@ -315,7 +315,7 @@ questions:
       - { id: c, text: "65 days" }
       - { id: d, text: "75 days" }
     correct: d
-    explanation: "30 + 10 + 20 + 40 - 25 = 75 days."
+    explanation: "The cash cycle is the days stock and debtors tie up cash, less the credit taken from creditors. 30 + 10 + 20 + 40 = 100 days of operating cycle, and 100 − 25 = 75 days."
   - id: 5e330000-0008-4000-8000-000000000030
     topic_id: 101575a5-685f-7f0e-8c30-bc42cf15015d
     difficulty: 3

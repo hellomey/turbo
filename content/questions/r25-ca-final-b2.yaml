@@ -597,7 +597,7 @@ questions:
       - { id: c, text: "10%" }
       - { id: d, text: "13%" }
     correct: b
-    explanation: "Post-tax cost = 10% × (1 − 0.30) = 7%."
+    explanation: "Interest on debt is tax deductible, so the tax shield cuts the cost: 10% × (1 − 0.30) = 7%. Quoting 10% would ignore the tax saving, and 3% is only the tax saved."
   - topic_id: 0bf0ad9b-661b-73da-86c0-692e51367ae1
     difficulty: 3
     stem: "Market value added (MVA) is defined as:"
@@ -647,7 +647,7 @@ questions:
       - { id: c, text: "6 years" }
       - { id: d, text: "4 years" }
     correct: d
-    explanation: "Payback = 3,00,000 / 75,000 = 4 years."
+    explanation: "Payback is the time needed for cumulative cash inflows to recover the outlay. With equal yearly inflows, ₹3,00,000 ÷ ₹75,000 = 4 years."
   - topic_id: 0bf0ad9b-661b-73da-86c0-692e51367ae1
     difficulty: 3
     stem: "Present value of inflows is ₹1,20,000 and the initial outlay is ₹1,00,000. The profitability index is:"

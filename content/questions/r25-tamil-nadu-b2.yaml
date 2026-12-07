@@ -134,7 +134,7 @@ questions:
       - { id: c, text: "Salem" }
       - { id: d, text: "Erode" }
     correct: d
-    explanation: "Periyar was born in Erode in 1879."
+    explanation: "Periyar E. V. Ramasamy was born in Erode in 1879. Madurai, Salem and Kanchipuram are other Tamil Nadu towns, but they are not his birthplace."
   - topic_id: 874edc1b-8614-79ff-83d7-78c494b8b763
     difficulty: 2
     stem: "C. N. Annadurai was born in"
@@ -434,7 +434,7 @@ questions:
       - { id: c, text: "Four" }
       - { id: d, text: "Five" }
     correct: b
-    explanation: "It has Aram, Porul and Inbam."
+    explanation: "The Thirukkural is divided into three books: Aram (virtue), Porul (wealth) and Inbam (love). It is not arranged in two, four or five."
   - topic_id: 20170601-6edb-76ba-86bc-ded8e3cb3b32
     difficulty: 3
     stem: "Which river's delta is called the granary of Tamil Nadu?"
@@ -514,7 +514,7 @@ questions:
       - { id: c, text: "Moksha" }
       - { id: d, text: "Yoga" }
     correct: c
-    explanation: "Moksha, liberation, is the fourth aim."
+    explanation: "The four Purusharthas are Dharma, Artha, Kama and Moksha. Moksha means liberation from the cycle of birth and death. Bhakti and Yoga are paths, not one of the four aims."
   - topic_id: e83b35f5-d18b-7cb0-8e46-c77edc02f91f
     difficulty: 2
     stem: "How many chapters does the Bhagavad Gita have?"
@@ -584,7 +584,7 @@ questions:
       - { id: c, text: "Vishishtadvaita" }
       - { id: d, text: "Charvaka" }
     correct: b
-    explanation: "Shankara taught Advaita, non-dualism."
+    explanation: "Adi Shankara is the foremost teacher of Advaita, the school of non-dualism. Dvaita and Vishishtadvaita are associated with other teachers, and Charvaka is a materialist school."
   - topic_id: e83b35f5-d18b-7cb0-8e46-c77edc02f91f
     difficulty: 3
     stem: "Ramanuja is associated with"
@@ -624,7 +624,7 @@ questions:
       - { id: c, text: "Sixteen" }
       - { id: d, text: "Four" }
     correct: b
-    explanation: "The Panniru Tirumurai has twelve books."
+    explanation: "The Saiva canon, the Panniru Tirumurai, is a collection of twelve books. 'Panniru' itself means twelve in Tamil."
   - topic_id: 929e1a67-3958-70b0-8e6b-a3bb9483e558
     difficulty: 3
     stem: "Which of these is NOT one of the three Thevaram singers?"

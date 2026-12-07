@@ -1151,7 +1151,7 @@ questions:
       - { id: c, text: "Yellow" }
       - { id: d, text: "Colourless" }
     correct: a
-    explanation: "Acids change blue litmus to red."
+    explanation: "Acids turn blue litmus paper red, while bases turn red litmus blue. Green or yellow are not litmus colours for acids."
   - id: 5e330000-0015-4000-8000-000000000113
     topic_id: 620fb9fb-bdfc-7b09-8b9e-8a6c5f91bd61
     difficulty: 2
@@ -1162,7 +1162,7 @@ questions:
       - { id: c, text: "NaCl" }
       - { id: d, text: "NaOH" }
     correct: c
-    explanation: "Common salt is sodium chloride, NaCl."
+    explanation: "Common salt is sodium chloride, NaCl. KCl is potassium chloride, CaCO3 is calcium carbonate (chalk) and NaOH is caustic soda."
   - id: 5e330000-0015-4000-8000-000000000114
     topic_id: 620fb9fb-bdfc-7b09-8b9e-8a6c5f91bd61
     difficulty: 3

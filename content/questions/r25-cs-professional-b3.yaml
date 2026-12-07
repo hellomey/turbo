@@ -384,7 +384,7 @@ questions:
       - { id: c, text: "900" }
       - { id: d, text: "1,200" }
     correct: b
-    explanation: "600 × 2 ÷ 3 = 400 shares."
+    explanation: "The ratio gives 2 transferee shares for each 3 held, so 600 shares fall into 200 groups of 3. 200 × 2 = 400 shares. The option 900 applies the ratio upside down."
   - topic_id: 0dbd3a07-f832-7b9a-8f60-c109255af939
     difficulty: 3
     stem: "In an amalgamation, the transferee company takes over assets of ₹50 lakh and liabilities of ₹10 lakh. Under the net assets method, what is the purchase consideration?"
@@ -474,7 +474,7 @@ questions:
       - { id: c, text: "₹96" }
       - { id: d, text: "₹100" }
     correct: c
-    explanation: "Value = EPS × P/E = 12 × 8 = ₹96."
+    explanation: "Multiplying earnings per share by the industry price-earnings multiple gives the estimated value: 12 × 8 = ₹96. The option ₹1.5 divides instead of multiplying."
   - topic_id: da2ebae3-7f50-76e1-8d0b-21cd7e52e090
     difficulty: 2
     stem: "What is the present value of ₹1,100 received exactly one year from now, if the discount rate is 10 per cent a year?"
@@ -484,7 +484,7 @@ questions:
       - { id: c, text: "₹1,210" }
       - { id: d, text: "₹1,090" }
     correct: a
-    explanation: "PV = 1,100 ÷ 1.10 = ₹1,000."
+    explanation: "A sum received in a year is worth less today, so divide by 1.10: ₹1,100 ÷ 1.10 = ₹1,000. The option ₹1,210 compounds forward instead of discounting."
   - topic_id: da2ebae3-7f50-76e1-8d0b-21cd7e52e090
     difficulty: 3
     stem: "A company has a market capitalisation of ₹500 crore, debt of ₹200 crore and cash of ₹50 crore. What is its enterprise value?"
