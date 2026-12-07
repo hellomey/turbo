@@ -1,1 +1,4 @@
 21ababe42d605ed470d8b9d95d1dbe4a612d0db0:packages/domain/test/modules/billing-gateway-errors.spec.ts:generic-api-key:6
+
+# localStorage key NAME for the iPhone install card, not a secret (renamed afterwards).
+291834c52d3e73b76985c8c8aecc2247c19038f6:apps/mobile/web/desktop/install.js:generic-api-key:11

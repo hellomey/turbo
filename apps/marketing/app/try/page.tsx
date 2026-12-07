@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
-import { StallShell } from "../../components/stall/Shell";
-import TryFlow from "../../components/stall/TryFlow";
+import TryRouter from "../../components/try/TryRouter";
 
 export const metadata: Metadata = {
-  title: "Try HeyMey: light up your exam syllabus",
-  description:
-    "Try HeyMey in your browser, no install needed. A study app for UPSC, SSC, banking, TNPSC, JEE, NEET, CA and more.",
+  title: "Get HeyMey",
+  description: "Opens HeyMey for your phone: the Android app, or the web app on iPhone.",
+  robots: { index: false },
 };
 
 export default function TryPage() {
-  return (
-    <StallShell>
-      <TryFlow />
-    </StallShell>
-  );
+  return <TryRouter />;
 }
