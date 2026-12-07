@@ -28,9 +28,9 @@ Method | HTTP request | Description
 [**listFinancePayments**](BillingApi.md#listfinancepayments) | **GET** /v1/desk/finance/payments | Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
 [**listMyInvoices**](BillingApi.md#listmyinvoices) | **GET** /v1/me/invoices | My payment receipts, newest first. A refunded one carries its refund receipt.
 [**listProducts**](BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with final prices in paise (nothing is added at checkout).
-[**razorpayWebhook**](BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+[**razorpayWebhook**](BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
 [**refundFinancePayment**](BillingApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
-[**requestSelfRefund**](BillingApi.md#requestselfrefund) | **POST** /v1/me/purchases/{id}/refund | Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+[**requestSelfRefund**](BillingApi.md#requestselfrefund) | **POST** /v1/me/purchases/{id}/refund | Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since. Sparks packs are not refundable from the app. Pro ends at once and auto-renew stops.
 [**setDeskProductPromo**](BillingApi.md#setdeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo | Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
 [**updateDeskProduct**](BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 [**verifyPayment**](BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
@@ -935,7 +935,7 @@ No authorization required
 # **razorpayWebhook**
 > RazorpayWebhookAck razorpayWebhook(xRazorpaySignature, requestBody)
 
-Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
 
 ### Example
 ```dart
@@ -1029,7 +1029,7 @@ Name | Type | Description  | Notes
 # **requestSelfRefund**
 > SelfRefundResult requestSelfRefund(id, idempotencyKey)
 
-Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since. Sparks packs are not refundable from the app. Pro ends at once and auto-renew stops.
 
 ### Example
 ```dart

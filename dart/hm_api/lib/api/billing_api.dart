@@ -1075,7 +1075,7 @@ class BillingApi {
     return null;
   }
 
-  /// Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+  /// Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -1111,7 +1111,7 @@ class BillingApi {
     );
   }
 
-  /// Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+  /// Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
   ///
   /// Parameters:
   ///
@@ -1196,7 +1196,7 @@ class BillingApi {
     return null;
   }
 
-  /// Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+  /// Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since. Sparks packs are not refundable from the app. Pro ends at once and auto-renew stops.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -1233,7 +1233,7 @@ class BillingApi {
     );
   }
 
-  /// Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+  /// Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since. Sparks packs are not refundable from the app. Pro ends at once and auto-renew stops.
   ///
   /// Parameters:
   ///
