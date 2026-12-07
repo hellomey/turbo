@@ -28,9 +28,11 @@ jobs:
     env:
       PRIMARY_DIRECT_URL: ${{ secrets.PRIMARY_DIRECT_URL }}
       BACKUP_DIRECT_URL: ${{ secrets.BACKUP_DIRECT_URL }}
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}
     steps:
       - name: Check secrets
         run: |
+          [ -n "$AGE_RECIPIENT" ] || { echo "::error::Actions variable BACKUP_AGE_PUBLIC_KEY is not set. Dumps are never uploaded unencrypted. See docs/BACKUP.md."; exit 1; }
           echo "::add-mask::$PRIMARY_DIRECT_URL"
           echo "::add-mask::$BACKUP_DIRECT_URL"
           [ -n "$PRIMARY_DIRECT_URL" ] || { echo "::error::PRIMARY_DIRECT_URL is not set"; exit 1; }
@@ -69,11 +71,19 @@ jobs:
           pg_restore --no-owner --no-privileges --exit-on-error -L restore.list -d "$BACKUP_DIRECT_URL" "heymey-$STAMP.dump"
           psql "$BACKUP_DIRECT_URL" -Atc "select count(*) || ' tables restored' from information_schema.tables where table_schema = 'public'"
 
-      - name: Upload artifact (7 days)
+      - name: Encrypt dump with age (before any upload)
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq age
+          age -r "$AGE_RECIPIENT" -o "heymey-$STAMP.dump.age" "heymey-$STAMP.dump"
+          shred -u "heymey-$STAMP.dump" 2>/dev/null || rm -f "heymey-$STAMP.dump"
+          [ -s "heymey-$STAMP.dump.age" ] || { echo "::error::encryption produced an empty file"; exit 1; }
+
+      - name: Upload encrypted artifact (7 days)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: heymey-db-${{ env.STAMP }}
-          path: heymey-${{ env.STAMP }}.dump
+          path: heymey-${{ env.STAMP }}.dump.age
           retention-days: 7
           compression-level: 0
 
@@ -89,7 +99,7 @@ jobs:
             echo "R2 secrets not set; skipping the R2 copy."
             exit 0
           fi
-          aws s3 cp "heymey-$STAMP.dump" "s3://$R2_BUCKET/pg/production/$(date -u +%Y/%m/%d)/heymey-$STAMP.dump" \
+          aws s3 cp "heymey-$STAMP.dump.age" "s3://$R2_BUCKET/pg/production/$(date -u +%Y/%m/%d)/heymey-$STAMP.dump.age" \
             --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com" --only-show-errors
 
   drill:
