@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **byFeature** | [**List<AiUsageOverviewByFeatureInner>**](AiUsageOverviewByFeatureInner.md) |  | [default to const []]
 **topConsumers** | [**AiUsageOverviewTopConsumers**](AiUsageOverviewTopConsumers.md) |  | 
 **spend** | [**AiUsageOverviewSpend**](AiUsageOverviewSpend.md) |  | 
+**budgetAlerts** | [**AiUsageOverviewBudgetAlerts**](AiUsageOverviewBudgetAlerts.md) |  | 
 **providerConfigured** | **bool** |  | 
 **breakers** | [**List<AiUsageOverviewBreakersInner>**](AiUsageOverviewBreakersInner.md) |  | [default to const []]
 

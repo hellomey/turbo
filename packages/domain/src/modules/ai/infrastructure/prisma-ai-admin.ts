@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@heymey/db";
 import type { Clock } from "../../../shared/index.js";
+import { summariseBudgetAlerts, type BudgetAlertFlag } from "../domain/rules.js";
 
 const DAY_MS = 24 * 3600 * 1000;
 /** User-level rows are shown only when at least this many different people used AI in the window. */
@@ -31,6 +32,8 @@ export interface AiUsageOverview {
     day: { tokens: number; costMicroUsd: number; tokenCap: number; costCapMicroUsd: number };
     month: { tokens: number; costMicroUsd: number; tokenCap: number; costCapMicroUsd: number };
   };
+  /** Staff flag: which 50/80/100% thresholds of the global monthly cap were reached this month (each recorded once). */
+  budgetAlerts: { month: string; level: 0 | 50 | 80 | 100; reached: BudgetAlertFlag[] };
 }
 
 /** Reads and housekeeping for the AI tables: Desk overview, retention cleanup, account erasure. Counts only. */
@@ -46,7 +49,7 @@ export class PrismaAiAdmin {
     const from = new Date(now.getTime() - (days - 1) * DAY_MS).toISOString().slice(0, 10);
     const month = today.slice(0, 7);
 
-    const [byFeature, users, spend] = await Promise.all([
+    const [byFeature, users, spend, markers] = await Promise.all([
       this.prisma.$queryRaw<{ day: string; task: string; requests: bigint; failures: bigint; cached: bigint; input: bigint; output: bigint; cost: bigint }[]>`
         SELECT "day", "task", SUM("requests") AS requests, SUM("failures") AS failures, SUM("cached") AS cached,
                SUM("inputTokens") AS input, SUM("outputTokens") AS output, SUM("costMicroUsd") AS cost
@@ -59,7 +62,10 @@ export class PrismaAiAdmin {
       this.prisma.$queryRaw<{ day: string; tokens: bigint; cost: bigint }[]>`
         SELECT "day", SUM("inputTokens" + "outputTokens") AS tokens, SUM("costMicroUsd") AS cost
         FROM "AiUsageDaily" WHERE "day" >= ${`${month}-01`} AND "day" <= ${today} GROUP BY "day"`,
+      this.prisma.$queryRaw<{ key: string }[]>`
+        SELECT "key" FROM "AiBudgetCounter" WHERE "scope" = 'global' AND "unit" = 'once' AND "key" LIKE ${`ai:g:${month}:%:alert:%`}`,
     ]);
+    const alerts = summariseBudgetAlerts(markers.map((m) => m.key), month);
 
     const shown = users.length >= MIN_GROUP_SIZE;
     const sum = (rows: { tokens: bigint; cost: bigint }[]) => ({ tokens: rows.reduce((a, r) => a + Number(r.tokens), 0), costMicroUsd: rows.reduce((a, r) => a + Number(r.cost), 0) });
@@ -73,6 +79,7 @@ export class PrismaAiAdmin {
         distinctUsers: users.length,
         rows: shown ? users.slice(0, 10).map((u) => ({ pseudonym: u.subjectId.slice(0, 8), requests: Number(u.requests), tokens: Number(u.tokens), costMicroUsd: Number(u.cost) })) : [],
       },
+      budgetAlerts: { month, level: alerts.level, reached: alerts.alerts },
       spend: {
         day: { ...sum(spend.filter((r) => r.day === today)), tokenCap: limits.globalDailyTokens, costCapMicroUsd: limits.globalDailyCostMicroUsd },
         month: { ...sum(spend), tokenCap: limits.globalMonthlyTokens, costCapMicroUsd: limits.globalMonthlyCostMicroUsd },
@@ -81,7 +88,7 @@ export class PrismaAiAdmin {
   }
 
   /** The `cleanup` job step: removes expired rows, at most `limit` per table. Returns counts. */
-  async purgeExpired(limit: number): Promise<{ aiUsage: number; aiCounters: number; aiAnswers: number; aiBlocks: number; aiRuns: number }> {
+  async purgeExpired(limit: number): Promise<{ aiUsage: number; aiCounters: number; aiAnswers: number; aiBlocks: number; aiRuns: number; aiAbuseState: number }> {
     const now = this.clock.now();
     const keepAfter = (days: number) => new Date(now.getTime() - days * DAY_MS);
     const usageCutoff = keepAfter(USAGE_RETENTION_DAYS).toISOString().slice(0, 10);
@@ -92,17 +99,19 @@ export class PrismaAiAdmin {
       aiAnswers: await this.prisma.$executeRaw`DELETE FROM "AiAnswerCache" WHERE ctid IN (SELECT ctid FROM "AiAnswerCache" WHERE "expiresAt" < ${staleCutoff} LIMIT ${limit})`,
       aiBlocks: await this.prisma.$executeRaw`DELETE FROM "AiAbuseBlock" WHERE ctid IN (SELECT ctid FROM "AiAbuseBlock" WHERE "until" < ${staleCutoff} LIMIT ${limit})`,
       aiRuns: await this.prisma.$executeRaw`DELETE FROM "AiInFlightRun" WHERE ctid IN (SELECT ctid FROM "AiInFlightRun" WHERE "leaseUntil" < ${now} LIMIT ${limit})`,
+      aiAbuseState: await this.prisma.$executeRaw`DELETE FROM "AiAbuseState" WHERE ctid IN (SELECT ctid FROM "AiAbuseState" WHERE "expiresAt" < ${now} LIMIT ${limit})`,
     };
   }
 
   /** Account erasure: every row that carries this pseudonym. Safe to repeat. Returns the number of rows removed. */
   async forgetSubject(subjectId: string): Promise<number> {
-    const [a, b, c, d] = await Promise.all([
+    const [a, b, c, d, e] = await Promise.all([
       this.prisma.aiUsageDaily.deleteMany({ where: { subjectId } }),
       this.prisma.aiBudgetCounter.deleteMany({ where: { subjectId } }),
       this.prisma.aiAbuseBlock.deleteMany({ where: { subjectId } }),
       this.prisma.aiInFlightRun.deleteMany({ where: { subjectId } }),
+      this.prisma.$executeRaw`DELETE FROM "AiAbuseState" WHERE "subjectId" = ${subjectId}`,
     ]);
-    return a.count + b.count + c.count + d.count;
+    return a.count + b.count + c.count + d.count + e;
   }
 }

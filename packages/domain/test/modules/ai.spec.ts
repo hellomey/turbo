@@ -17,6 +17,8 @@ import {
   createDoubtService,
   describeCounterKey,
   doubtAllowance,
+  doubtCounterKey,
+  summariseBudgetAlerts,
   safeBudgetLimits,
 } from "../../src/modules/ai/index.js";
 
@@ -227,5 +229,75 @@ describe("doubt help", () => {
     await expect(service.ask("u1", { question: "q" })).rejects.toThrow("boom");
     await expect(service.ask("u1", { question: "q" })).rejects.toThrow("boom");
     await expect(service.ask("u1", { question: "q" })).rejects.toThrow("boom");
+  });
+});
+
+describe("founder budget numbers", () => {
+  it("defaults are $2/day and $30/month for the app, $0.10/day and $1/month per learner, in micro-USD", () => {
+    const l = safeBudgetLimits({});
+    expect(l.globalDailyCostMicroUsd).toBe(2_000_000);
+    expect(l.globalMonthlyCostMicroUsd).toBe(30_000_000);
+    expect(l.userDailyCostMicroUsd).toBe(100_000);
+    expect(l.userMonthlyCostMicroUsd).toBe(1_000_000);
+  });
+  it("an operator override still wins, and junk falls back to the default", () => {
+    expect(safeBudgetLimits({ AI_GLOBAL_DAILY_COST_MICRO_USD: "500000" }).globalDailyCostMicroUsd).toBe(500_000);
+    expect(safeBudgetLimits({ AI_GLOBAL_DAILY_COST_MICRO_USD: "abc" }).globalDailyCostMicroUsd).toBe(2_000_000);
+  });
+});
+
+describe("summariseBudgetAlerts", () => {
+  const keys = [
+    "ai:g:2026-12:cost:alert:50",
+    "ai:g:2026-12:cost:alert:80",
+    "ai:g:2026-12:tokens:alert:50",
+    "ai:g:2026-12:cost:alert:50", // duplicate marker is one flag
+    "ai:g:2026-11:cost:alert:100", // other month
+    "ai:g:2026-12-07:cost:alert:100", // daily marker is not the monthly cap
+    "ai:u:abc:2026-12:cost:alert:100", // user marker
+    "ai:g:2026-12:cost:alert:75", // not a threshold
+    "ai:g:2026-12:cost", // a counter, not a marker
+  ];
+  it("lists each monthly threshold once and reports the highest level", () => {
+    expect(summariseBudgetAlerts(keys, "2026-12")).toEqual({
+      alerts: [
+        { unit: "cost", threshold: 50 },
+        { unit: "tokens", threshold: 50 },
+        { unit: "cost", threshold: 80 },
+      ],
+      level: 80,
+    });
+  });
+  it("is empty at level 0 when nothing was reached", () => {
+    expect(summariseBudgetAlerts([], "2026-12")).toEqual({ alerts: [], level: 0 });
+    expect(summariseBudgetAlerts(["ai:g:2026-12:cost:alert:100"], "2026-12").level).toBe(100);
+  });
+});
+
+describe("doubt service reads limits from Desk settings on each ask", () => {
+  it("a Desk change applies at once", async () => {
+    const store = createMemoryBudgetStore(gwClock);
+    let free = 1;
+    const svc = createDoubtService({
+      gateway: { complete: async (): Promise<AiResponse> => ({ text: "a", model: "m", cached: false, costMicroUsd: 0 }) },
+      isPro: async () => false,
+      store,
+      blocks: { activeUntil: async () => null },
+      clock,
+      subjectOf: () => "s1",
+      loadLimits: async () => ({ freePerMonth: free, proPerDay: 30 }),
+    });
+    await svc.ask("u", { question: "q" });
+    await expect(svc.ask("u", { question: "q" })).rejects.toMatchObject({ code: "AI_LIMIT_REACHED" });
+    free = 2;
+    await expect(svc.ask("u", { question: "q" })).resolves.toMatchObject({ state: "answered", allowance: { limit: 2, used: 2 } });
+  });
+});
+
+describe("doubtCounterKey", () => {
+  it("matches the key the doubt service increments", () => {
+    const a = doubtAllowance(false, new Date("2026-12-07T10:00:00.000Z"));
+    expect(doubtCounterKey("abc", a)).toBe("ai:u:abc:2026-12:requests:doubt_help");
+    expect(doubtCounterKey("abc", doubtAllowance(true, new Date("2026-12-07T10:00:00.000Z")))).toBe("ai:u:abc:2026-12-07:requests:doubt_help");
   });
 });

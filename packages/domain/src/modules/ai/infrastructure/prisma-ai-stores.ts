@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@heymey/db";
-import type { AbuseSignal, AbuseSignalPort, AnswerStore, BudgetStore, CachedAnswer, InFlightCounter, UsageRecord, UsageRecorder } from "@heymey/ai-gateway";
+import type { AbuseSignal, AbuseSignalPort, AbuseState, AbuseStateStore, AnswerStore, BudgetStore, CachedAnswer, InFlightCounter, UsageRecord, UsageRecorder } from "@heymey/ai-gateway";
 import type { Clock } from "../../../shared/index.js";
 import { describeCounterKey } from "../domain/rules.js";
 
@@ -48,6 +48,13 @@ export class PrismaBudgetStore implements BudgetStore {
       WHERE "AiBudgetCounter"."expiresAt" <= ${now} OR "AiBudgetCounter"."used" + ${delta}::bigint <= ${limit}::bigint
       RETURNING "used"`;
     return rows.length === 0 ? null : Number(rows[0]?.used);
+  }
+
+  /** Current value of a counter, 0 when it is missing or expired. Read only. */
+  async peek(key: string): Promise<number> {
+    const now = this.clock.now();
+    const rows = await this.prisma.$queryRaw<{ used: bigint }[]>`SELECT "used" FROM "AiBudgetCounter" WHERE "key" = ${key} AND "expiresAt" > ${now}`;
+    return Number(rows[0]?.used ?? 0);
   }
 
   /** True only for the caller that created (or renewed an expired) marker. Used so each alert fires once per period. */
@@ -148,5 +155,35 @@ export class PrismaInFlightCounter implements InFlightCounter {
     await this.prisma.$executeRaw`
       DELETE FROM "AiInFlightRun" WHERE "runId" = (
         SELECT "runId" FROM "AiInFlightRun" WHERE "subjectId" = ${subject} ORDER BY "leaseUntil" ASC LIMIT 1)`;
+  }
+}
+
+const ABUSE_STATE_TTL_MS = 24 * 3600 * 1000;
+
+/**
+ * Abuse-detection counters shared by every instance (SQL 081). One row per pseudonym with the recent times, prompt
+ * hashes and outcomes. Read-modify-write, so two requests in the same few milliseconds can lose one count: the limits
+ * are soft thresholds, and the hard caps (budget, plan limit) are atomic elsewhere.
+ */
+export class PrismaAbuseStateStore implements AbuseStateStore {
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly clock: Clock,
+  ) {}
+
+  async load(subjectId: string): Promise<AbuseState | undefined> {
+    const now = this.clock.now();
+    const rows = await this.prisma.$queryRaw<{ state: AbuseState }[]>`
+      SELECT "state" FROM "AiAbuseState" WHERE "subjectId" = ${subjectId} AND "expiresAt" > ${now}`;
+    return rows[0]?.state;
+  }
+
+  async save(subjectId: string, state: AbuseState): Promise<void> {
+    const now = this.clock.now();
+    const expiresAt = ts(Math.max(state.blockedUntil, now.getTime()) + ABUSE_STATE_TTL_MS);
+    await this.prisma.$executeRaw`
+      INSERT INTO "AiAbuseState" ("subjectId", "state", "updatedAt", "expiresAt")
+      VALUES (${subjectId}, ${JSON.stringify(state)}::jsonb, ${now}, ${expiresAt})
+      ON CONFLICT ("subjectId") DO UPDATE SET "state" = EXCLUDED."state", "updatedAt" = EXCLUDED."updatedAt", "expiresAt" = EXCLUDED."expiresAt"`;
   }
 }

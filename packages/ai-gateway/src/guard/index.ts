@@ -7,3 +7,4 @@ export * from "./gateway.js";
 export * from "./retry.js";
 export * from "./types.js";
 export * from "./usage.js";
+export * from "./cost.js";

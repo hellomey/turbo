@@ -1,7 +1,7 @@
 import type { AiGateway, BudgetStore } from "@heymey/ai-gateway";
 import { ERROR_CODES } from "@heymey/contracts";
 import { DomainError, type Clock } from "../../../shared/index.js";
-import { DEFAULT_DOUBT_LIMITS, aiErrorToDomainError, doubtAllowance, secondsUntilAllowanceResets, type DoubtLimits } from "../domain/rules.js";
+import { DEFAULT_DOUBT_LIMITS, aiErrorToDomainError, doubtAllowance, doubtCounterKey, secondsUntilAllowanceResets, type DoubtLimits } from "../domain/rules.js";
 
 export interface DoubtAllowanceView {
   period: "day" | "month";
@@ -27,6 +27,8 @@ export interface DoubtDeps {
   /** User id to pseudonym. The pseudonym is all the gateway and the tables ever see. */
   subjectOf: (userId: string) => string;
   limits?: DoubtLimits;
+  /** Read on every ask when set (the Desk plan-limit settings), so a Desk change applies at once. Wins over `limits`. */
+  loadLimits?: () => Promise<DoubtLimits>;
 }
 
 const SYSTEM_PROMPT =
@@ -46,14 +48,14 @@ export function createDoubtService(d: DoubtDeps) {
       const now = d.clock.now();
       const subjectId = d.subjectOf(userId);
       const pro = await d.isPro(userId);
-      const a = doubtAllowance(pro, now, limits);
+      const a = doubtAllowance(pro, now, d.loadLimits ? await d.loadLimits() : limits);
 
       const blockedUntil = await d.blocks.activeUntil(subjectId);
       if (blockedUntil && blockedUntil.getTime() > now.getTime()) {
         throw new DomainError("AI_SLOW_DOWN", { retryAfterSeconds: Math.max(1, Math.ceil((blockedUntil.getTime() - now.getTime()) / 1000)) });
       }
 
-      const key = `ai:u:${subjectId}:${a.stamp}:requests:doubt_help`;
+      const key = doubtCounterKey(subjectId, a);
       const used = await d.store.tryAdd?.(key, 1, MONTH_MS, a.limit);
       if (used === undefined || used === null) {
         throw new DomainError("AI_LIMIT_REACHED", { period: a.period, limit: a.limit, retryAfterSeconds: secondsUntilAllowanceResets(a.period, now) });

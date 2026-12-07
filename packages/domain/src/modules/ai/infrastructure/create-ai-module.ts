@@ -1,7 +1,9 @@
 import {
   AiUnavailableError,
+  createCostEstimator,
   createGuardedGateway,
   createOpenRouterProvider,
+  parseModelPrices,
   parseModels,
   readGuardConfig,
   type AiGateway,
@@ -9,17 +11,19 @@ import {
   type ModelRoute,
 } from "@heymey/ai-gateway";
 import type { PrismaClient } from "@heymey/db";
-import type { Clock } from "../../../shared/index.js";
+import { type Clock, type SettingsPort } from "../../../shared/index.js";
 import { createDoubtService, type DoubtAnswer } from "../application/doubt-service.js";
-import { DEFAULT_DOUBT_LIMITS, aiSubjectId, safeBudgetLimits, type DoubtLimits } from "../domain/rules.js";
+import { DEFAULT_DOUBT_LIMITS, aiSubjectId, doubtAllowance, doubtCounterKey, safeBudgetLimits, type DoubtLimits } from "../domain/rules.js";
 import { PrismaAiAdmin, type AiUsageOverview } from "./prisma-ai-admin.js";
-import { PrismaAbuseState, PrismaAnswerStore, PrismaBudgetStore, PrismaUsageRecorder } from "./prisma-ai-stores.js";
+import { PrismaAbuseState, PrismaAbuseStateStore, PrismaAnswerStore, PrismaBudgetStore, PrismaUsageRecorder } from "./prisma-ai-stores.js";
 
 export interface AiApi {
   /** AI doubt help for a signed-in learner. Plan limit, guard layer and fallback are all inside. */
   askDoubt(userId: string, input: { question: string }): Promise<DoubtAnswer>;
   /** Desk: tokens and cost per feature per day, top consumers (5+ users only), spend against the monthly cap. */
   usageOverview(days: number): Promise<AiUsageOverview & { providerConfigured: boolean; breakers: { model: string; state: string; scope: "this_instance" }[] }>;
+  /** Doubts used in the learner's current allowance period (Free: this IST month, Pro: this IST day), from the real counter. */
+  doubtUsage(userId: string): Promise<number>;
   /** Part of the daily `cleanup` job. */
   purgeExpired(limit: number): Promise<Record<string, number>>;
   /** Account erasure (before the account is marked erased). */
@@ -34,6 +38,8 @@ export interface AiModuleDeps {
   /** Entitlement from billing, decided on the server. */
   isPro: (userId: string) => Promise<boolean>;
   fetch?: typeof fetch;
+  /** Desk settings. When given, `limits.ai_doubt_free` and `limits.ai_doubt_pro` set the doubt limits, read on every ask. */
+  settings?: SettingsPort;
 }
 
 const MAX_OUTPUT: Record<AiTask, number> = { doubt_help: 600, explain_question: 800, verify_answer: 400, moderate_text: 100, weekly_report: 800 };
@@ -68,6 +74,8 @@ export function createAiModule(d: AiModuleDeps): AiApi {
         answers: new PrismaAnswerStore(d.prisma, d.clock),
         usage: new PrismaUsageRecorder(d.prisma),
         abuseSignals: abuse,
+        abuseStore: new PrismaAbuseStateStore(d.prisma, d.clock),
+        estimateCostMicroUsd: createCostEstimator(parseModelPrices(d.env.AI_MODEL_PRICES)),
       })
     : null;
   const gateway: Pick<AiGateway, "complete"> = guarded ?? {
@@ -81,7 +89,16 @@ export function createAiModule(d: AiModuleDeps): AiApi {
     freePerMonth: n(d.env.AI_DOUBT_FREE_PER_MONTH, DEFAULT_DOUBT_LIMITS.freePerMonth),
     proPerDay: n(d.env.AI_DOUBT_PRO_PER_DAY, DEFAULT_DOUBT_LIMITS.proPerDay),
   };
+  // One source for the numbers: env overrides the shared plan default, and the Desk setting (when wired) overrides both.
+  const loadDoubtLimits = async (): Promise<DoubtLimits> =>
+    d.settings
+      ? {
+          freePerMonth: Math.max(0, await d.settings.int("limits.ai_doubt_free", doubtLimits.freePerMonth)),
+          proPerDay: Math.max(0, await d.settings.int("limits.ai_doubt_pro", doubtLimits.proPerDay)),
+        }
+      : doubtLimits;
   const doubts = createDoubtService({
+    loadLimits: loadDoubtLimits,
     gateway,
     isPro: d.isPro,
     store,
@@ -97,6 +114,11 @@ export function createAiModule(d: AiModuleDeps): AiApi {
       const overview = await admin.overview(days, limits);
       const breakers = guarded ? models.map((m) => ({ model: m, state: guarded.breakers.state(`openrouter:${m}`), scope: "this_instance" as const })) : [];
       return { ...overview, providerConfigured: configured, breakers };
+    },
+    async doubtUsage(userId) {
+      if (!salt) return 0;
+      const a = doubtAllowance(await d.isPro(userId), d.clock.now(), await loadDoubtLimits());
+      return store.peek(doubtCounterKey(aiSubjectId(userId, salt), a));
     },
     purgeExpired: (limit) => admin.purgeExpired(limit),
     async forgetUser(userId) {

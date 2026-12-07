@@ -1,4 +1,4 @@
-import { DomainError, type SettingsPort } from "../../../shared/index.js";
+import { AI_DOUBT_PLAN_LIMITS, DomainError, type SettingsPort } from "../../../shared/index.js";
 
 /**
  * Free vs Pro limits (R31). Pure: the caller passes server time, the learner's level and the counts.
@@ -34,8 +34,8 @@ export const DEFAULT_LIMIT_POLICY: LimitPolicy = {
   mocksPerMonthFree: 1,
   pyqFreeYears: 2,
   mistakesFree: 20,
-  aiDoubtFree: 3,
-  aiDoubtPro: 25,
+  aiDoubtFree: AI_DOUBT_PLAN_LIMITS.freePerMonth,
+  aiDoubtPro: AI_DOUBT_PLAN_LIMITS.proPerDay,
   squadSizeFree: 10,
   squadSizePro: 50,
   statsFreeWeeks: 2,
@@ -116,7 +116,8 @@ export interface LimitUsage {
   practiceToday: number;
   mocksThisMonth: number;
   mistakes: number;
-  aiDoubtToday: number;
+  /** Doubts counted in the current allowance period: this IST month for Free, this IST day for Pro. */
+  aiDoubtUsed: number;
   tracks: number;
 }
 
@@ -144,7 +145,7 @@ export function buildLimits(i: { policy: LimitPolicy; pro: boolean; level: numbe
       one("practice", practiceDailyLimit(p, i.level, pro), u.practiceToday, "day", day),
       one("mocks", pro ? null : p.mocksPerMonthFree, u.mocksThisMonth, "month", nextIstMonthStart(now)),
       one("mistakes", mistakesVisible(p, pro), u.mistakes, "total", null),
-      one("ai_doubt", pro ? p.aiDoubtPro : p.aiDoubtFree, u.aiDoubtToday, "day", day),
+      one("ai_doubt", pro ? p.aiDoubtPro : p.aiDoubtFree, u.aiDoubtUsed, pro ? "day" : "month", pro ? day : nextIstMonthStart(now)),
       one("tracks", trackLimit(p, pro), u.tracks, "total", null),
     ],
     proOnly: (["readiness_trend", "stats_full", "listen", "post_impressions"] as const).map((feature) => ({ feature, allowed: pro })),

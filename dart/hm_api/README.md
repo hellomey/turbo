@@ -689,6 +689,8 @@ Class | Method | HTTP request | Description
  - [AddTaskBody](doc//AddTaskBody.md)
  - [AiUsageOverview](doc//AiUsageOverview.md)
  - [AiUsageOverviewBreakersInner](doc//AiUsageOverviewBreakersInner.md)
+ - [AiUsageOverviewBudgetAlerts](doc//AiUsageOverviewBudgetAlerts.md)
+ - [AiUsageOverviewBudgetAlertsReachedInner](doc//AiUsageOverviewBudgetAlertsReachedInner.md)
  - [AiUsageOverviewByFeatureInner](doc//AiUsageOverviewByFeatureInner.md)
  - [AiUsageOverviewSpend](doc//AiUsageOverviewSpend.md)
  - [AiUsageOverviewSpendDay](doc//AiUsageOverviewSpendDay.md)

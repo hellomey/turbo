@@ -2,14 +2,15 @@ import { randomInt } from "node:crypto";
 import { Global, Module } from "@nestjs/common";
 import { ModuleRef } from "@nestjs/core";
 import type { PrismaClient } from "@heymey/db";
-import { createLimitsService, PrismaAiDoubtCounter, type BillingApi, type EntitlementReader, type LimitsService } from "@heymey/domain/modules/billing";
+import type { AiApi } from "@heymey/domain/modules/ai";
+import { createLimitsService, type BillingApi, type EntitlementReader, type LimitsService } from "@heymey/domain/modules/billing";
 import { levelFor } from "@heymey/domain/modules/economy";
 import { istMonthStart } from "@heymey/domain/modules/exam-hall";
 import { createPracticeContent, type PracticeContentApi } from "@heymey/domain/modules/content";
 import { createPracticeModule, type PracticeApi } from "@heymey/domain/modules/practice";
 import type { SyllabusApi } from "@heymey/domain/modules/syllabus";
 import { istDayKey, type Clock, type SettingsPort } from "@heymey/domain/shared";
-import { BILLING_API, CLOCK, ENTITLEMENTS, LIMITS_API, PRACTICE_API, PRACTICE_CONTENT_API, PRISMA, SETTINGS, SYLLABUS_API } from "../../platform/tokens.js";
+import { AI_API, BILLING_API, CLOCK, ENTITLEMENTS, LIMITS_API, PRACTICE_API, PRACTICE_CONTENT_API, PRISMA, SETTINGS, SYLLABUS_API } from "../../platform/tokens.js";
 import { QuestionsController } from "../content/questions.controller.js";
 import { LimitsController } from "./limits.controller.js";
 import { PracticeController } from "./practice.controller.js";
@@ -52,20 +53,18 @@ function maxPerExam(keys: string[]): number {
         createLimitsService({
           settings,
           clock,
-          aiDoubt: new PrismaAiDoubtCounter(prisma),
           isPro: async (userId) => (await billing.entitlementOf(userId)) === "pro",
           level: async (userId) => levelFor((await prisma.xpAward.aggregate({ where: { userId }, _sum: { amount: true } }))._sum.amount ?? 0).level,
           usage: async (userId, now) => {
-            const counter = new PrismaAiDoubtCounter(prisma);
             const [day, mocks, tracks, mistakes, aiDoubt] = await Promise.all([
               prisma.practiceDayCounter.findUnique({ where: { userId_istDay: { userId, istDay: istDayKey(now) } } }),
               prisma.mockAllowanceUse.findMany({ where: { userId, istMonth: { startsWith: `M${istMonthStart(now)}:` } }, select: { istMonth: true } }),
               prisma.userExamChoice.count({ where: { userId } }),
               // Free users see at most the cap, so one page of 50 is enough to show "N of 20".
               refs.get<PracticeApi>(PRACTICE_API, { strict: false }).mistakes(userId, { limit: 50 }),
-              counter.used(userId, istDayKey(now)),
+              refs.get<AiApi>(AI_API, { strict: false }).doubtUsage(userId),
             ]);
-            return { practiceToday: day?.counted ?? 0, mocksThisMonth: maxPerExam(mocks.map((m) => m.istMonth)), mistakes: mistakes.items.length, aiDoubtToday: aiDoubt, tracks };
+            return { practiceToday: day?.counted ?? 0, mocksThisMonth: maxPerExam(mocks.map((m) => m.istMonth)), mistakes: mistakes.items.length, aiDoubtUsed: aiDoubt, tracks };
           },
         }),
     },

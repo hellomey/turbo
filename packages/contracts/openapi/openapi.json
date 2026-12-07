@@ -18117,6 +18117,48 @@
               "month"
             ]
           },
+          "budgetAlerts": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string"
+              },
+              "level": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "reached": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "tokens",
+                        "cost"
+                      ]
+                    },
+                    "threshold": {
+                      "type": "integer",
+                      "minimum": 50,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "unit",
+                    "threshold"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "month",
+              "level",
+              "reached"
+            ]
+          },
           "providerConfigured": {
             "type": "boolean"
           },
@@ -18152,6 +18194,7 @@
           "byFeature",
           "topConsumers",
           "spend",
+          "budgetAlerts",
           "providerConfigured",
           "breakers"
         ]

@@ -370,15 +370,15 @@ describe("abuse detection", () => {
   it("blocks a very high failure ratio once enough samples exist", async () => {
     const { d } = det({ failureMinSamples: 5, failureRatio: 0.8, blockMs: 1000 });
     for (let i = 0; i < 4; i++) await d.recordOutcome("u", false);
-    expect(d.isBlocked("u")).toBe(false);
+    expect(await d.isBlocked("u")).toBe(false);
     await d.recordOutcome("u", false);
-    expect(d.isBlocked("u")).toBe(true);
+    expect(await d.isBlocked("u")).toBe(true);
     await expect(d.check("u", distinct(1))).rejects.toMatchObject({ signal: "failure_ratio" });
   });
   it("does not block a normal failure ratio", async () => {
     const { d } = det({ failureMinSamples: 5, failureRatio: 0.8 });
     for (const ok of [true, false, true, true, false, true]) await d.recordOutcome("u", ok);
-    expect(d.isBlocked("u")).toBe(false);
+    expect(await d.isBlocked("u")).toBe(false);
   });
   it("blocks near-constant request cadence but not human-like gaps", async () => {
     const bot = det({ maxBurst: 99, maxPerWindow: 99, cadenceMinSamples: 6 });
@@ -395,7 +395,7 @@ describe("abuse detection", () => {
       await human.d.check("human", distinct(i));
       human.clock.advance(gap);
     }
-    expect(human.d.isBlocked("human")).toBe(false);
+    expect(await human.d.isBlocked("human")).toBe(false);
   });
   it("tracks subjects independently and supports a manual block", async () => {
     const { d, signals } = det();

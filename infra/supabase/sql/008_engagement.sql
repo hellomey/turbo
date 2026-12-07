@@ -51,6 +51,15 @@ CREATE TABLE IF NOT EXISTS "AiAbuseBlock" (
     CONSTRAINT "AiAbuseBlock_pkey" PRIMARY KEY ("subjectId")
 );
 
+CREATE TABLE IF NOT EXISTS "AiAbuseState" (
+    "subjectId" TEXT NOT NULL,
+    "state" JSONB NOT NULL,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AiAbuseState_pkey" PRIMARY KEY ("subjectId")
+);
+
 CREATE TABLE IF NOT EXISTS "AiInFlightRun" (
     "runId" TEXT NOT NULL,
     "subjectId" TEXT NOT NULL,
@@ -391,6 +400,7 @@ CREATE INDEX IF NOT EXISTS "AiBudgetCounter_expiresAt_idx" ON "AiBudgetCounter"(
 CREATE INDEX IF NOT EXISTS "AiBudgetCounter_subjectId_idx" ON "AiBudgetCounter"("subjectId");
 CREATE INDEX IF NOT EXISTS "AiAnswerCache_expiresAt_idx" ON "AiAnswerCache"("expiresAt");
 CREATE INDEX IF NOT EXISTS "AiAbuseBlock_until_idx" ON "AiAbuseBlock"("until");
+CREATE INDEX IF NOT EXISTS "AiAbuseState_expiresAt_idx" ON "AiAbuseState"("expiresAt");
 CREATE INDEX IF NOT EXISTS "AiInFlightRun_subjectId_leaseUntil_idx" ON "AiInFlightRun"("subjectId", "leaseUntil");
 CREATE INDEX IF NOT EXISTS "AiInFlightRun_leaseUntil_idx" ON "AiInFlightRun"("leaseUntil");
 CREATE INDEX IF NOT EXISTS "AnalyticsEvent_createdAt_idx" ON "AnalyticsEvent"("createdAt");
@@ -432,6 +442,6 @@ CREATE INDEX IF NOT EXISTS "UserNotice_userId_readAt_idx" ON "UserNotice"("userI
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '008_engagement' AS file, 32 AS expected_tables,
-  32 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['AiUsageDaily', 'AiBudgetCounter', 'AiAnswerCache', 'AiAbuseBlock', 'AiInFlightRun', 'AnalyticsEvent', 'AnalyticsActiveDay', 'AnalyticsCohort', 'AnalyticsDaily', 'NotifyTemplate', 'EngagementProfile', 'Milestone', 'FocusSession', 'StudyTask', 'FocusSettings', 'Room', 'RoomPeer', 'RoomSignal', 'CalendarFeed', 'DistractingApp', 'FeatureFlag', 'EmergencySwitch', 'Setting', 'DeskNotification', 'DeskNotificationRead', 'DeskTourSeen', 'Challenge', 'PushToken', 'AlertPreference', 'SendLog', 'BadgeSeen', 'UserNotice']::text[]) AS t;
+SELECT '008_engagement' AS file, 33 AS expected_tables,
+  33 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['AiUsageDaily', 'AiBudgetCounter', 'AiAnswerCache', 'AiAbuseBlock', 'AiAbuseState', 'AiInFlightRun', 'AnalyticsEvent', 'AnalyticsActiveDay', 'AnalyticsCohort', 'AnalyticsDaily', 'NotifyTemplate', 'EngagementProfile', 'Milestone', 'FocusSession', 'StudyTask', 'FocusSettings', 'Room', 'RoomPeer', 'RoomSignal', 'CalendarFeed', 'DistractingApp', 'FeatureFlag', 'EmergencySwitch', 'Setting', 'DeskNotification', 'DeskNotificationRead', 'DeskTourSeen', 'Challenge', 'PushToken', 'AlertPreference', 'SendLog', 'BadgeSeen', 'UserNotice']::text[]) AS t;
