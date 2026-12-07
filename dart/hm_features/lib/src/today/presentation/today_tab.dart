@@ -501,7 +501,8 @@ class TodayBody extends StatelessWidget {
         key: const Key('today-choose-exam'),
         eyebrow: 'Start here',
         title: 'Choose your exam',
-        message: 'Your Study Map, lessons, plan and mocks are built around your main exam. Pick it to begin.',
+        message:
+            'Your Study Map, lessons, plan and mocks are built around your main exam. Pick it to begin.',
         pic: HmPic.meyThink,
         actionKey: const Key('today-choose-exam-action'),
         actionLabel: 'Choose your exam',
