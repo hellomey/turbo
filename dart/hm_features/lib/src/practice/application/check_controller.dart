@@ -149,7 +149,10 @@ class CheckController extends Notifier<CheckState> {
               .lessonComplete(request.topicId);
           if (!ref.mounted) return;
           if (saved is NotSaved<void>) {
-            state = CheckState(stage: CheckStage.failed, message: saved.message);
+            state = CheckState(
+              stage: CheckStage.failed,
+              message: saved.message,
+            );
             return;
           }
           if (saved is Graded<void>) return load(retried: true);
