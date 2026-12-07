@@ -76,7 +76,7 @@ export const engagementRoutes: HmRoute[] = [
   {
     method: "get", path: "/v1/desk/growth/engagement", tags: ["desk"], operationId: "getDeskGrowthEngagement",
     auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(300, 600),
-    summary: "Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.",
+    summary: "Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use, top screens, install to first lesson to Pro screen counts and notification open rate per template. Aggregates only, consenting adults only; any group under 5 learners is hidden (null or left out). Role OPS, FINANCE or ADMIN.",
     request: { query: GrowthRangeQuery },
     responses: { 200: { description: "Cards", ...json(DeskGrowthInsights) }, ...authErrors },
   },
