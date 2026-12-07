@@ -184,6 +184,36 @@ describe("budget", () => {
     await g.reserve({ subjectId: "u2", tokens: 1000 });
     await g.reserve({ subjectId: "u3", tokens: 1000 });
   });
+  it("uses the store's atomic tryAdd when it has one, and never counts a refused reservation", async () => {
+    const clock = fakeClock();
+    const inner = createMemoryBudgetStore(clock);
+    const calls: string[] = [];
+    const store = {
+      ...inner,
+      async tryAdd(key: string, delta: number, ttlMs: number, limit: number) {
+        calls.push(key);
+        const used = await inner.add(key, delta, ttlMs);
+        if (used > limit) {
+          await inner.add(key, -delta, ttlMs);
+          return null;
+        }
+        return used;
+      },
+      add: async () => {
+        throw new Error("add must not be used for a reservation when tryAdd exists");
+      },
+    };
+    const g = createBudgetGuard({ store, limits: { userDailyTokens: 1000 }, clock });
+    await g.reserve({ subjectId: "u1", tokens: 600 });
+    await expect(g.reserve({ subjectId: "u1", tokens: 600 })).rejects.toMatchObject({ scope: "user", period: "day" });
+    expect(calls).toHaveLength(2);
+  });
+  it("memory store tryAdd refuses a delta that would cross the limit and leaves the counter unchanged", async () => {
+    const store = createMemoryBudgetStore(fakeClock());
+    expect(await store.tryAdd?.("k", 60, 1000, 100)).toBe(60);
+    expect(await store.tryAdd?.("k", 60, 1000, 100)).toBeNull();
+    expect(await store.tryAdd?.("k", 40, 1000, 100)).toBe(100);
+  });
   it("enforces the global daily cap across users", async () => {
     const { g } = guard();
     await g.reserve({ subjectId: "a", tokens: 1000 });

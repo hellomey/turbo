@@ -52,7 +52,7 @@ describe("job exam-alert-fanout", () => {
 });
 
 describe("job deletion-sweep", () => {
-  function setup(batches: { id: string; email: string | null }[][], opts: { outOfTimeAfter?: number; feedFails?: string; uploadsFail?: string } = {}) {
+  function setup(batches: { id: string; email: string | null }[][], opts: { outOfTimeAfter?: number; feedFails?: string; uploadsFail?: string; aiFails?: string } = {}) {
     const log: string[] = [];
     let call = 0;
     let checks = 0;
@@ -91,6 +91,13 @@ describe("job deletion-sweep", () => {
           return (log.push(`uploads:${id}`), id === "u1" ? 3 : 0);
         },
       },
+      // AI usage rows keyed by the person's pseudonym (SQL 080).
+      ai: {
+        forgetUser: async (id: string) => {
+          if (id === opts.aiFails) throw new Error("database unavailable");
+          return (log.push("ai:" + id), id === "u1" ? 4 : 0);
+        },
+      },
       credentials: { purgeCredentialsFor: async (id: string) => (log.push(`credentials:${id}`), id === "u1" ? 2 : 0) },
       institutions: { eraseLearner: async (id: string) => void log.push(`seat:${id}`) },
       billing: { cancelAllSubscriptions: async (id: string) => (log.push(`mandates:${id}`), id === "u1" ? 1 : 0) },
@@ -103,12 +110,12 @@ describe("job deletion-sweep", () => {
   it("schedules idle guests, erases due accounts, and leaves no OTP rows, sessions or push tokens", async () => {
     const s = setup([[{ id: "u1", email: "a@example.test" }, { id: "g1", email: null }]]);
     const r = await deletionSweep(s.deps);
-    expect(r).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 2, otpRowsPurged: 3, sessionsRevoked: 2, pushTokensRemoved: 2, mandatesCancelled: 1, imagesRemoved: 2, uploadsRemoved: 3, engagementRows: 6, credentialsRemoved: 2 } });
+    expect(r).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 2, otpRowsPurged: 3, sessionsRevoked: 2, pushTokensRemoved: 2, mandatesCancelled: 1, imagesRemoved: 2, uploadsRemoved: 3, engagementRows: 6, aiRows: 4, credentialsRemoved: 2 } });
     // Everything goes BEFORE the account is marked erased, so a failure is retried: seat and shared progress end, every
     // UPI Autopay mandate is stopped, sessions, push tokens, photos, chats and sign-in credentials are removed.
     expect(s.log).toEqual([
-      "otp:a@example.test", "seat:u1", "mandates:u1", "revoke:u1:deleted:SYSTEM", "push:u1", "photos:u1", "uploads:u1", "engagement:u1", "credentials:u1",
-      "seat:g1", "mandates:g1", "revoke:g1:deleted:SYSTEM", "push:g1", "photos:g1", "uploads:g1", "engagement:g1", "credentials:g1",
+      "otp:a@example.test", "seat:u1", "mandates:u1", "revoke:u1:deleted:SYSTEM", "push:u1", "photos:u1", "uploads:u1", "engagement:u1", "ai:u1", "credentials:u1",
+      "seat:g1", "mandates:g1", "revoke:g1:deleted:SYSTEM", "push:g1", "photos:g1", "uploads:g1", "engagement:g1", "ai:g1", "credentials:g1",
     ]);
   });
 
@@ -119,6 +126,15 @@ describe("job deletion-sweep", () => {
     expect(s.log).toContain("kept:u1");
     expect(s.log).not.toContain("credentials:u1"); // credentials go last, after every step that can fail
     expect(s.log).toContain("credentials:g1");
+  });
+
+  it("AI usage rows are deleted before the account is erased, and a failure keeps the account due (DPDP)", async () => {
+    const s = setup([[{ id: "u1", email: "a@example.test" }, { id: "g1", email: null }]], { aiFails: "u1" });
+    const r = await deletionSweep(s.deps);
+    expect(r).toMatchObject({ done: true, counts: { erased: 1, aiRows: 0 } });
+    expect(s.log).toContain("kept:u1");
+    expect(s.log).not.toContain("credentials:u1");
+    expect(s.log).toContain("ai:g1");
   });
 
   it("an upload deletion that fails keeps the account due, like every other step (DPDP)", async () => {
@@ -138,6 +154,6 @@ describe("job deletion-sweep", () => {
   });
 
   it("an empty day is a clean no-op", async () => {
-    expect(await deletionSweep(setup([]).deps)).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, uploadsRemoved: 0, engagementRows: 0, credentialsRemoved: 0 } });
+    expect(await deletionSweep(setup([]).deps)).toEqual({ done: true, counts: { inactiveGuestsScheduled: 2, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, uploadsRemoved: 0, engagementRows: 0, aiRows: 0, credentialsRemoved: 0 } });
   });
 });

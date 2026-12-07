@@ -15,6 +15,7 @@ import type { ReadinessApi } from "@heymey/domain/modules/readiness";
 import type { ReferralsApi } from "@heymey/domain/modules/referrals";
 import type { GuardianApi } from "@heymey/domain/modules/guardian";
 import type { InstitutionsApi } from "@heymey/domain/modules/institutions";
+import type { AiApi } from "@heymey/domain/modules/ai";
 import type { AnalyticsApi } from "@heymey/domain/modules/analytics";
 import type { EngagementApi } from "@heymey/domain/modules/engagement";
 import type { PrismaClient } from "@heymey/db";
@@ -23,6 +24,7 @@ import type { ApiEnv } from "../../platform/env.js";
 import { purgeExpiredPlatformRows } from "../../platform/pg-stores.js";
 import { purgeExpiredWebhookEvents } from "../../platform/webhook-events.js";
 import {
+  AI_API,
   ANALYTICS_API,
   ENGAGEMENT_API,
   AUDIT_API,
@@ -105,6 +107,7 @@ export class JobsController {
     @Inject(DIRECT_MESSAGES_API) private readonly direct: DirectMessagesApi,
     @Inject(CHAT_API) private readonly chat: ChatApi,
     @Inject(SUPPORT_API) private readonly support: SupportApi,
+    @Inject(AI_API) private readonly ai: AiApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -140,9 +143,11 @@ export class JobsController {
         const unpostedImages = await this.feed.sweepUploads(UPLOADS_PER_CALL);
         // Raw product events live 30 days, active-day rows 120 (r23).
         const analytics = await this.analytics.purge(ANALYTICS_PURGE_ROWS);
-        const counts = { ...rows, otpCodes, guardianRequests, unpostedImages, analyticsEvents: analytics.events, analyticsActiveDays: analytics.activeDays };
+        // AI usage rows 90 days, expired counters, cached answers and blocks (SQL 080).
+        const aiRows = await this.ai.purgeExpired(CLEANUP_ROWS_PER_TABLE);
+        const counts = { ...rows, ...aiRows, otpCodes, guardianRequests, unpostedImages, analyticsEvents: analytics.events, analyticsActiveDays: analytics.activeDays };
         const analyticsDone = analytics.events < ANALYTICS_PURGE_ROWS && analytics.activeDays < ANALYTICS_PURGE_ROWS;
-        return { done: Object.values(rows).every((n) => n < CLEANUP_ROWS_PER_TABLE) && unpostedImages < UPLOADS_PER_CALL && analyticsDone, counts };
+        return { done: [...Object.values(rows), ...Object.values(aiRows)].every((n) => n < CLEANUP_ROWS_PER_TABLE) && unpostedImages < UPLOADS_PER_CALL && analyticsDone, counts };
       }
       case "readiness-snapshot": {
         const r = await this.readiness.snapshotAll({ maxWritten: SNAPSHOTS_PER_CALL });
@@ -202,6 +207,7 @@ export class JobsController {
           },
           institutions: this.institutions,
           billing: this.billing,
+          ai: this.ai,
           // Their one-to-one chats go with the rest of their personal data (the count is added to engagementRows).
           engagement: { forgetUser: async (id) => (await forgetEngagement(this.engagement, this.analytics, id)) + (await this.direct.forgetUser(id)) },
           outOfTime: () => this.clock.now().getTime() - started >= BUDGET_MS,

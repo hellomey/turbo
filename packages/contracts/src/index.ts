@@ -33,6 +33,7 @@ export * from "./http/billing.js";
 export * from "./http/feed.js";
 export * from "./http/direct-messages.js";
 export * from "./http/referrals.js";
+export * from "./http/ai.js";
 export * from "./http/app.js";
 export * from "./http/rooms.js";
 export * from "./http/focus-apps.js";
