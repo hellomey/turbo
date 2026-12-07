@@ -27,6 +27,7 @@ import '../../desk_moderation/presentation/feed_screen.dart';
 import '../../desk_moderation/presentation/moderation_screens.dart';
 import '../../desk_studio/presentation/studio_screens.dart';
 import '../../desk_support/presentation/support_screens.dart';
+import '../../desk_users/presentation/users_screens.dart';
 import '../../desk_ops/presentation/expo_bank_screen.dart';
 import '../../desk_ops/presentation/stall_screen.dart';
 import '../../desk_ops/presentation/sticker_codes_screen.dart';
@@ -75,6 +76,11 @@ enum DeskSection {
   }),
   support('People', 'Support', Icons.support_agent_rounded, {
     'SUPPORT_AGENT',
+    'ADMIN',
+  }),
+  users('People', 'Users', Icons.people_alt_outlined, {
+    'SUPPORT_AGENT',
+    'OPS',
     'ADMIN',
   }),
   moderation('People', 'Moderation', Icons.shield_outlined, {
@@ -181,6 +187,7 @@ enum DeskSection {
     DeskSection.challenges => const ChallengesScreen(),
     DeskSection.expoBank => const ExpoBankScreen(),
     DeskSection.support => const SupportScreen(),
+    DeskSection.users => const UsersScreen(),
     DeskSection.moderation => const ModerationScreen(),
     DeskSection.feed => const DeskFeedScreen(),
     DeskSection.review => const _ReviewHost(),

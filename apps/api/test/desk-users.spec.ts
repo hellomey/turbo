@@ -97,6 +97,9 @@ describe("Desk Users controller", () => {
     const mine = routes.filter((r) => r.path.startsWith("/v1/desk/users"));
     expect(mine.map((r) => r.operationId).sort()).toEqual(["deskUser", "deskUserRevealEmail", "deskUsers"]);
     expect(mine.every((r) => r.auth === "desk")).toBe(true);
-    expect(mine.find((r) => r.operationId === "deskUserRevealEmail")?.idempotent).toBe(true);
+    const reveal = mine.find((r) => r.operationId === "deskUserRevealEmail");
+    expect(reveal?.idempotent).toBe(true);
+    // The email must never be stored in the 24 hour idempotency copy.
+    expect(reveal?.sensitiveResponse).toBe(true);
   });
 });

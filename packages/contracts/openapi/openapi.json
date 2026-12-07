@@ -66272,6 +66272,7 @@
             "windowSeconds": 600
           }
         ],
+        "x-heymey-sensitive-response": true,
         "parameters": [
           {
             "schema": {

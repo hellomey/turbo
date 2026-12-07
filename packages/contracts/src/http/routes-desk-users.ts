@@ -29,7 +29,7 @@ export const deskUsersRoutes: HmRoute[] = [
   },
   {
     method: "post", path: "/v1/desk/users/{userId}/reveal-email", tags: ["desk"], operationId: "deskUserRevealEmail",
-    auth: "desk", idempotent: true, security: bearer, rateLimit: perUser(60, 600),
+    auth: "desk", idempotent: true, sensitiveResponse: true, security: bearer, rateLimit: perUser(60, 600),
     summary: "Show the learner's email to staff. A reason is required and the reveal is audited. Role SUPPORT_AGENT, OPS or ADMIN.",
     request: { params: userParam, headers: idempotency, body: json(DeskUserRevealBody) },
     responses: { 200: { description: "Email", ...json(DeskUserRevealedEmail) }, ...authErrors, 404: err("USER_NOT_FOUND") },
