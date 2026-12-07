@@ -56,6 +56,8 @@ class HmDatabase extends GeneratedDatabase {
           'PRIMARY KEY (attempt_id, question_id))',
       'CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)',
     ],
+    // v2 -> v3: each outbox row remembers which account recorded it, so another account never sends it.
+    ['ALTER TABLE outbox ADD COLUMN user_id TEXT'],
   ];
 
   @override
@@ -102,6 +104,7 @@ class DriftOutboxStore implements OutboxStore {
     attempts: r.read<int>('attempts'),
     lastError: r.readNullable<String>('last_error'),
     state: OutboxEntryState.values.byName(r.read<String>('state')),
+    userId: r.readNullable<String>('user_id'),
   );
 
   @override
@@ -114,24 +117,33 @@ class DriftOutboxStore implements OutboxStore {
         .getSingleOrNull();
     if (existing != null) return false;
     await _db.customStatement(
-      'INSERT INTO outbox (client_action_id, kind, payload, client_at) '
-      'VALUES (?, ?, ?, ?)',
+      'INSERT INTO outbox (client_action_id, kind, payload, client_at, user_id) '
+      'VALUES (?, ?, ?, ?, ?)',
       [
         entry.clientActionId,
         entry.kind,
         entry.payloadJson,
         entry.clientAt.toUtc().millisecondsSinceEpoch,
+        entry.userId,
       ],
     );
     return true;
   });
 
   @override
-  Future<List<OutboxEntry>> pending({required int limit}) async {
+  Future<List<OutboxEntry>> pending({
+    required int limit,
+    String? userId,
+  }) async {
     final rows = await _db
         .customSelect(
-          "SELECT * FROM outbox WHERE state = 'pending' ORDER BY seq LIMIT ?",
-          variables: [Variable.withInt(limit)],
+          "SELECT * FROM outbox WHERE state = 'pending' "
+          '${userId == null ? '' : 'AND (user_id IS NULL OR user_id = ?) '}'
+          'ORDER BY seq LIMIT ?',
+          variables: [
+            if (userId != null) Variable.withString(userId),
+            Variable.withInt(limit),
+          ],
         )
         .get();
     return rows.map(_row).toList();
@@ -148,14 +160,19 @@ class DriftOutboxStore implements OutboxStore {
   }
 
   @override
-  Future<int> pendingCount() async {
+  Future<int> pendingCount({String? userId}) async {
     final row = await _db
         .customSelect(
-          "SELECT COUNT(*) AS n FROM outbox WHERE state = 'pending'",
+          "SELECT COUNT(*) AS n FROM outbox WHERE state = 'pending' "
+          '${userId == null ? '' : 'AND (user_id IS NULL OR user_id = ?)'}',
+          variables: [if (userId != null) Variable.withString(userId)],
         )
         .getSingle();
     return row.read<int>('n');
   }
+
+  @override
+  Future<void> clear() => _db.customStatement('DELETE FROM outbox');
 
   @override
   Future<void> remove(Iterable<String> clientActionIds) =>
@@ -230,6 +247,9 @@ class DriftTopicStateStore implements TopicStateStore {
     final rows = await _db.customSelect('SELECT * FROM topic_states').get();
     return rows.map(_row).toList();
   }
+
+  @override
+  Future<void> clear() => _db.customStatement('DELETE FROM topic_states');
 }
 
 class DriftPackStore implements PackStore {

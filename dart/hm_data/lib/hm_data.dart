@@ -6,6 +6,7 @@ export 'src/application/pack_downloader.dart';
 export 'src/application/providers.dart';
 export 'src/application/sync_engine.dart';
 export 'src/application/sync_triggers.dart';
+export 'src/application/user_data_wiper.dart';
 export 'src/data/gateways.dart';
 export 'src/data/hm_database.dart';
 export 'src/data/local_stores.dart';

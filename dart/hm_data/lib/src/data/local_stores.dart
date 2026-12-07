@@ -14,12 +14,16 @@ class NewOutboxEntry {
     required this.kind,
     required this.payloadJson,
     required this.clientAt,
+    this.userId,
   });
 
   final String clientActionId;
   final String kind;
   final String payloadJson;
   final DateTime clientAt;
+
+  /// The signed-in account that did it. Rows of another account are never sent.
+  final String? userId;
 }
 
 abstract interface class OutboxStore {
@@ -27,13 +31,17 @@ abstract interface class OutboxStore {
   /// same `clientActionId` already exists.
   Future<bool> add(NewOutboxEntry entry);
 
-  /// Pending entries in creation order, at most [limit].
-  Future<List<OutboxEntry>> pending({required int limit});
+  /// Pending entries in creation order, at most [limit]. With [userId], entries stamped for a different
+  /// account are left out (unstamped legacy entries are kept).
+  Future<List<OutboxEntry>> pending({required int limit, String? userId});
 
   /// Rejected entries, oldest first (the "Couldn't save" list).
   Future<List<OutboxEntry>> rejected();
 
-  Future<int> pendingCount();
+  Future<int> pendingCount({String? userId});
+
+  /// Deletes every entry (sign-out).
+  Future<void> clear();
 
   /// Removes entries the server accepted (or the user dismissed).
   Future<void> remove(Iterable<String> clientActionIds);
@@ -63,6 +71,9 @@ abstract interface class TopicStateStore {
   Future<void> putAll(Iterable<TopicStateRecord> states);
   Future<TopicStateRecord?> get(String topicId);
   Future<List<TopicStateRecord>> all();
+
+  /// Deletes every row (sign-out).
+  Future<void> clear();
 }
 
 abstract interface class PackStore {
@@ -90,24 +101,35 @@ class MemoryOutboxStore implements OutboxStore {
         kind: entry.kind,
         payloadJson: entry.payloadJson,
         clientAt: entry.clientAt,
+        userId: entry.userId,
       ),
     );
     return true;
   }
 
   @override
-  Future<List<OutboxEntry>> pending({required int limit}) async => _rows
-      .where((r) => r.state == OutboxEntryState.pending)
+  Future<List<OutboxEntry>> pending({
+    required int limit,
+    String? userId,
+  }) async => _rows
+      .where((r) => r.state == OutboxEntryState.pending && _mine(r, userId))
       .take(limit)
       .toList();
+
+  static bool _mine(OutboxEntry r, String? userId) =>
+      userId == null || r.userId == null || r.userId == userId;
+
+  @override
+  Future<void> clear() async => _rows.clear();
 
   @override
   Future<List<OutboxEntry>> rejected() async =>
       _rows.where((r) => r.state == OutboxEntryState.rejected).toList();
 
   @override
-  Future<int> pendingCount() async =>
-      _rows.where((r) => r.state == OutboxEntryState.pending).length;
+  Future<int> pendingCount({String? userId}) async => _rows
+      .where((r) => r.state == OutboxEntryState.pending && _mine(r, userId))
+      .length;
 
   @override
   Future<void> remove(Iterable<String> clientActionIds) async {
@@ -157,6 +179,9 @@ class MemoryTopicStateStore implements TopicStateStore {
 
   @override
   Future<List<TopicStateRecord>> all() async => _rows.values.toList();
+
+  @override
+  Future<void> clear() async => _rows.clear();
 }
 
 class MemoryPackStore implements PackStore {

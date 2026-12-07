@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_api/api.dart' as api;
 import 'package:hm_core/hm_core.dart';
@@ -357,8 +359,9 @@ void main() {
         for (var i = 0; i < 3; i++) await repo.record(lesson('t$i')),
       ];
       fakeApi.respond = (actions) {
-        if (actions.length > 1)
+        if (actions.length > 1) {
           throw const HmApiException('BAD', 'bad', statusCode: 422);
+        }
         if (actions.single['clientActionId'] == ids[1]) {
           throw const HmApiException('BAD', 'bad', statusCode: 422);
         }
@@ -381,5 +384,79 @@ void main() {
       expect(fakeApi.calls, hasLength(1));
       expect(await outbox.pendingCount(), 2);
     });
+  });
+
+  group('two accounts on one phone', () {
+    test('rows of another account are never sent', () async {
+      var user = 'user-a';
+      final repoA = OutboxRepository(
+        outbox: outbox,
+        topicStates: topics,
+        clock: clock.call,
+        userId: () async => user,
+      );
+      final engineB = SyncEngine(
+        outbox: outbox,
+        topicStates: topics,
+        gateway: fakeApi,
+        deviceId: () async => 'device-0001',
+        clock: clock.call,
+        currentUserId: () async => user,
+      );
+      await repoA.record(lesson('a-topic'));
+      user = 'user-b';
+      await repoA.record(lesson('b-topic'));
+      final report = await engineB.syncNow();
+      expect(report.accepted, 1);
+      expect(
+        [
+          for (final c in fakeApi.calls)
+            for (final a in c.actions) a['topicId'],
+        ],
+        ['b-topic'],
+      );
+      expect(await outbox.pendingCount(userId: 'user-b'), 0);
+      expect(await outbox.pendingCount(userId: 'user-a'), 1);
+    });
+
+    test('sign-out wipes outbox, lamps and exam answers', () async {
+      await repo.record(lesson('t1'));
+      await topics.putAll([
+        TopicStateRecord(topicId: 't1', json: '{}', updatedAt: clock.now),
+      ]);
+      final mock = MemoryMockAnswerStore();
+      await mock.put(
+        LocalMockAnswer(
+          attemptId: 'a',
+          questionId: 'q',
+          chosenOptionIds: const ['o'],
+          markedForReview: false,
+          clientAt: clock.now,
+        ),
+      );
+      await mock.setActiveAttempt('a');
+      await UserDataWiper(
+        outbox: outbox,
+        topicStates: topics,
+        mockAnswers: mock,
+      ).wipe();
+      expect(await outbox.pendingCount(), 0);
+      expect(await topics.all(), isEmpty);
+      expect(await mock.all('a'), isEmpty);
+      expect(await mock.activeAttempt(), isNull);
+    });
+  });
+
+  test('StoredTokens reads the account id from the access token', () {
+    String jwt(String payload) =>
+        'h.${base64Url.encode(utf8.encode(payload)).replaceAll('=', '')}.s';
+    StoredTokens t(String access) => StoredTokens(
+      accessToken: access,
+      refreshToken: 'r',
+      accessTokenExpiresAt: DateTime.utc(2030),
+    );
+    expect(t(jwt('{"sub":"u-1"}')).userId, 'u-1');
+    expect(t('not-a-jwt').userId, isNull);
+    expect(t(jwt('{"x":1}')).userId, isNull);
   });
 }

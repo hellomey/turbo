@@ -23,17 +23,22 @@ class SyncEngine {
     required StudySyncGateway gateway,
     required Future<String> Function() deviceId,
     required DateTime Function() clock,
+    Future<String?> Function()? currentUserId,
   }) : _outbox = outbox,
        _topics = topicStates,
        _gateway = gateway,
        _deviceId = deviceId,
-       _clock = clock;
+       _clock = clock,
+       _userId = currentUserId;
 
   final OutboxStore _outbox;
   final TopicStateStore _topics;
   final StudySyncGateway _gateway;
   final Future<String> Function() _deviceId;
   final DateTime Function() _clock;
+
+  /// The signed-in account. Entries stamped for another account are never sent.
+  final Future<String?> Function()? _userId;
 
   /// Namespace for batch keys (UUID v5 over the joined action ids).
   static const _batchNamespace = '6f1d3c3e-6b0a-4c55-9a51-3f0c1e7a2b10';
@@ -60,17 +65,21 @@ class SyncEngine {
   }
 
   Future<SyncReport> _run({required bool force}) async {
+    final owner = await _userId?.call();
     final retryAt = _retryAt;
     if (!force && retryAt != null && _clock().isBefore(retryAt)) {
       return SyncReport(
-        remaining: await _outbox.pendingCount(),
+        remaining: await _outbox.pendingCount(userId: owner),
         failed: true,
         retryAt: retryAt,
       );
     }
     var sent = 0, accepted = 0, logOnly = 0, rejected = 0;
     while (true) {
-      final batch = await _outbox.pending(limit: OutboxRules.batchMax);
+      final batch = await _outbox.pending(
+        limit: OutboxRules.batchMax,
+        userId: owner,
+      );
       if (batch.isEmpty) break;
       // A permanent 4xx on a batch is split into single sends, so one poison action cannot block the rest.
       final units = <List<OutboxEntry>>[batch];
@@ -106,7 +115,7 @@ class SyncEngine {
             accepted: accepted,
             studyLogOnly: logOnly,
             rejected: rejected,
-            remaining: await _outbox.pendingCount(),
+            remaining: await _outbox.pendingCount(userId: owner),
             failed: true,
             retryAt: _retryAt,
           );
@@ -155,7 +164,7 @@ class SyncEngine {
       accepted: accepted,
       studyLogOnly: logOnly,
       rejected: rejected,
-      remaining: await _outbox.pendingCount(),
+      remaining: await _outbox.pendingCount(userId: owner),
     );
   }
 

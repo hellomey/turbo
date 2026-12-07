@@ -14,9 +14,7 @@ const appVersion = '0.1.0';
 /// HeyMey mobile app. Composition root only: screens come from hm_features. Never depends on hm_desk.
 void main() {
   runApp(
-    ProviderScope(
-      // Errors are shown with a "Try again" button instead of silent retries.
-      retry: (_, _) => null,
+    UserScope(
       overrides: [
         apiConfigProvider.overrideWithValue(
           ApiConfig.fromEnvironment(appVersion: appVersion),
