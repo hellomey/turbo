@@ -33,9 +33,8 @@ class _ExamAlertsScreenState extends ConsumerState<ExamAlertsScreen> {
   Future<void> _openOfficial(ExamAlertView a) async {
     final ok = await ref.read(linkOpenerProvider).open(a.officialUrl);
     if (!ok && mounted) {
-      HmToast.of(
-        context,
-      ).show('Could not open the page.', kind: HmToastKind.error);
+      HmToast.of(context)
+          .show('Could not open the page.', kind: HmToastKind.error);
     }
   }
 

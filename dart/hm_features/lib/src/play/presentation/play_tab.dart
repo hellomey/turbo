@@ -22,9 +22,8 @@ class PlayTab extends ConsumerWidget {
   final VoidCallback? onOpenExpo;
 
   Future<void> _open(BuildContext context, WidgetRef ref, Widget screen) async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => screen));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => screen));
     // Coming back from a game: refresh the spin state and the balance.
     ref
       ..invalidate(dailySpinProvider)
@@ -37,7 +36,8 @@ class PlayTab extends ConsumerWidget {
     final p = context.hm;
     final spin = ref.watch(dailySpinProvider).value;
     final rules = ref.watch(gameRulesProvider).value;
-    final points = ref.watch(myProgressProvider).value?.points;
+    final progress = ref.watch(myProgressProvider);
+    final points = progress.value?.points;
     final spinLine = spin == null
         ? 'One free spin a day'
         : spin.asleep
@@ -83,7 +83,9 @@ class PlayTab extends ConsumerWidget {
               children: [
                 Text('Your Points', style: text.titleMedium),
                 Text(
-                  points == null ? '…' : '$points Points',
+                  points == null
+                      ? (progress.hasError ? 'Not loaded' : '…')
+                      : '$points Points',
                   key: const Key('play-points-balance'),
                   style: text.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w900,
@@ -214,8 +216,7 @@ class PlayTab extends ConsumerWidget {
                             color: context.tint(HmTint.mint),
                             onTap: () =>
                                 _open(context, ref, const HowGamesWorkScreen()),
-                            semanticLabel:
-                                'How the games work and how scores are calculated',
+                            semanticLabel: 'How the games work and how scores are calculated',
                             child: Row(
                               children: [
                                 const Icon(Icons.menu_book_rounded),
@@ -418,8 +419,7 @@ class GameRulesScreen extends ConsumerWidget {
                     key: Key('rules-hero'),
                     eyebrow: 'Fair play',
                     title: 'Games here are free and fair',
-                    message:
-                        'You never pay or stake anything. Prizes are Points only, and Points cannot be cashed out.',
+                    message: 'You never pay or stake anything. Prizes are Points only, and Points cannot be cashed out.',
                     pic: HmPic.meyThumbs,
                     picSize: 112,
                   ),

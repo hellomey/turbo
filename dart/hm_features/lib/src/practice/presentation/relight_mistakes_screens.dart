@@ -325,9 +325,8 @@ class MistakesLimitNote extends ConsumerWidget {
       padding: const EdgeInsets.only(top: HmSpace.xs),
       child: Text(
         LimitsCopy.mistakesNote(l),
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: context.hm.textMuted),
       ),
     );
   }

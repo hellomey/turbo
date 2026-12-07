@@ -130,8 +130,7 @@ class UpdateDownloadController extends Notifier<UpdateDownload> {
       state = UpdateDownload(
         stage: UpdateStage.failed,
         path: path,
-        message:
-            'Android could not open the installer. Tap Try again, or download the update from heymey.app.',
+        message: 'Android could not open the installer. Tap Try again, or download the update from heymey.app.',
       );
     }
   }

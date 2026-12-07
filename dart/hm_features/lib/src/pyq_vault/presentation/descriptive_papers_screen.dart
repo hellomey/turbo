@@ -54,8 +54,7 @@ class _DescriptivePapersScreenState
         (_, true) => const HmSkeletonList(label: 'Loading papers'),
         (null, _) => const HmEmptyView(
           title: 'Pick your exam first',
-          message:
-              'Choose your main exam in Settings to see its written papers here.',
+          message: 'Choose your main exam in Settings to see its written papers here.',
         ),
         (final String code, _) => _list(context, code),
       },
@@ -77,8 +76,7 @@ class _DescriptivePapersScreenState
           return HmEmptyView(
             kind: HmIllustrationKind.book,
             title: 'No written papers for ${examName(exam)} yet',
-            message:
-                'Papers appear here after our team checks every question against the official paper.',
+            message: 'Papers appear here after our team checks every question against the official paper.',
           );
         }
         final years = {for (final x in all) x.year}.toList();

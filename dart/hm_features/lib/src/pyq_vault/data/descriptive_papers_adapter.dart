@@ -201,9 +201,8 @@ List<DescriptivePaper> groupDescriptivePapers(
 String _paperOrder(String title) {
   final t = title.toLowerCase();
   if (t.contains('essay')) return '0';
-  final gs = RegExp(
-    r'general studies(?:\s*[-–:]?\s*(?:paper)?\s*)([ivx]+|\d)',
-  ).firstMatch(t);
+  final gs = RegExp(r'general studies(?:\s*[-–:]?\s*(?:paper)?\s*)([ivx]+|\d)')
+      .firstMatch(t);
   if (gs != null) {
     const roman = {'i': 1, 'ii': 2, 'iii': 3, 'iv': 4};
     final n = roman[gs.group(1)] ?? int.tryParse(gs.group(1)!) ?? 9;

@@ -120,8 +120,7 @@ class _CreatePasswordStepState extends ConsumerState<CreatePasswordStep> {
     return OnboardingPage(
       title: 'Choose a password',
       pose: HmPic.meyWink,
-      subtitle:
-          'Your email is confirmed. Next time, sign in with your email and this password.',
+      subtitle: 'Your email is confirmed. Next time, sign in with your email and this password.',
       children: [
         AutofillGroup(
           child: Column(
@@ -243,9 +242,8 @@ class _ResetPasswordStepState extends ConsumerState<ResetPasswordStep> {
         ),
         Text(
           'Saving also signs you out of your other devices.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.hm.textMuted),
         ),
         const SizedBox(height: HmSpace.sm),
         HmSecondaryButton(label: 'Back', onPressed: c.back),
@@ -355,9 +353,8 @@ class _QuotaNote extends StatelessWidget {
                 alternatives
                     ? "We have reached today's email limit. You can still sign in right now:"
                     : "We have reached today's email limit. Try again tomorrow, or sign in with your password.",
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: p.onInfoTint),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: p.onInfoTint),
               ),
             ),
           ],

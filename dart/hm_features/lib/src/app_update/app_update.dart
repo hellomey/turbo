@@ -318,9 +318,8 @@ class _BuildLine extends StatelessWidget {
       line,
       key: const Key('update-builds'),
       textAlign: TextAlign.center,
-      style: Theme.of(
-        context,
-      ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: context.hm.textMuted),
     );
   }
 }

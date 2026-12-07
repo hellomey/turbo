@@ -134,9 +134,8 @@ class UsageLine extends ConsumerWidget {
       child: Text(
         '$prefix$line',
         key: Key('usage-$feature'),
-        style: Theme.of(
-          context,
-        ).textTheme.bodySmall?.copyWith(color: context.hm.textMuted),
+        style: Theme.of(context).textTheme.bodySmall
+            ?.copyWith(color: context.hm.textMuted),
       ),
     );
   }

@@ -128,10 +128,8 @@ class _Avatar extends StatelessWidget {
     ),
     child: Text(
       name.isEmpty ? '?' : name.characters.first.toUpperCase(),
-      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-        color: context.hm.primaryText,
-        fontSize: size * 0.4,
-      ),
+      style: Theme.of(context).textTheme.titleLarge
+          ?.copyWith(color: context.hm.primaryText, fontSize: size * 0.4),
     ),
   );
 }

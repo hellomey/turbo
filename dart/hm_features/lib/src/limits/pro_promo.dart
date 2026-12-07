@@ -209,9 +209,8 @@ class ProLockedHint extends StatelessWidget {
               Flexible(
                 child: Text(
                   label,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(color: p.textMuted),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: p.textMuted),
                 ),
               ),
             ],
