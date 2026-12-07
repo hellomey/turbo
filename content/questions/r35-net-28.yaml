@@ -1283,7 +1283,7 @@ questions:
       - { id: c, text: "Mosaic" }
       - { id: d, text: "Calligraphy" }
     correct: d
-    explanation: "Calligraphy is decorative lettering."
+    explanation: "Calligraphy is the art of beautiful handwriting, a form of decorative lettering."
   - id: 5e350000-0280-4000-8000-000000000118
     topic_id: 092623a6-b27c-7697-8004-83d7a4de4f07
     difficulty: 3
@@ -1767,7 +1767,7 @@ questions:
       - { id: c, text: "Mauryan" }
       - { id: d, text: "Vijayanagara" }
     correct: a
-    explanation: "The Great Bath is at Mohenjo-daro."
+    explanation: "The Great Bath is a famous structure of the Indus Valley civilisation, at Mohenjo-daro."
   - id: 5e350000-0280-4000-8000-000000000162
     topic_id: f8d5c40e-af4c-7e46-88a9-b1e482ae0ede
     difficulty: 1
@@ -1987,7 +1987,7 @@ questions:
       - { id: c, text: "Japan" }
       - { id: d, text: "Egypt" }
     correct: c
-    explanation: "Sumi-e is Japanese ink wash painting."
+    explanation: "Sumi-e is a traditional Japanese ink wash painting."
   - id: 5e350000-0280-4000-8000-000000000182
     topic_id: 30de77dc-2f59-7dd0-8e99-614f6f3113fc
     difficulty: 1
@@ -2108,7 +2108,7 @@ questions:
       - { id: c, text: "Gujarat" }
       - { id: d, text: "Punjab" }
     correct: a
-    explanation: "Madhubani is the folk art of Mithila."
+    explanation: "Madhubani folk painting traditionally comes from the Mithila region of Bihar."
   - id: 5e350000-0280-4000-8000-000000000193
     topic_id: 47ebfb07-9666-761e-85f4-0db723141c22
     difficulty: 1
@@ -2207,7 +2207,7 @@ questions:
       - { id: c, text: "n/p" }
       - { id: d, text: "p/n" }
     correct: a
-    explanation: "The binomial mean is n times p."
+    explanation: "For a Binomial(n, p) distribution the mean is np, which is n times p."
   - id: 5e350000-0280-4000-8000-000000000202
     topic_id: 14742ff7-a2e9-727b-82b2-1740b481a4eb
     difficulty: 1
@@ -2240,7 +2240,7 @@ questions:
       - { id: c, text: "n squared p" }
       - { id: d, text: "pq" }
     correct: b
-    explanation: "With q = 1 - p, variance is npq."
+    explanation: "The variance of a Binomial(n, p) distribution is npq, where q = 1 - p."
   - id: 5e350000-0280-4000-8000-000000000205
     topic_id: 14742ff7-a2e9-727b-82b2-1740b481a4eb
     difficulty: 2
@@ -2262,7 +2262,7 @@ questions:
       - { id: c, text: "Var(Y)" }
       - { id: d, text: "0" }
     correct: d
-    explanation: "Independence implies zero covariance."
+    explanation: "If X and Y are independent, their covariance is zero. The reverse is not always true."
   - id: 5e350000-0280-4000-8000-000000000207
     topic_id: 14742ff7-a2e9-727b-82b2-1740b481a4eb
     difficulty: 2
@@ -2394,7 +2394,7 @@ questions:
       - { id: c, text: "det(A) divided by det(B)" }
       - { id: d, text: "det(A) minus det(B)" }
     correct: a
-    explanation: "Determinants are multiplicative."
+    explanation: "Determinants are multiplicative, so det(AB) = det(A) times det(B)."
   - id: 5e350000-0280-4000-8000-000000000219
     topic_id: 207c2f00-2901-7e4f-80af-abb8e9c7118b
     difficulty: 3
@@ -2559,7 +2559,7 @@ questions:
       - { id: c, text: "Minimise bias only" }
       - { id: d, text: "Maximise the likelihood" }
     correct: d
-    explanation: "MLE maximises the likelihood function."
+    explanation: "Maximum likelihood estimation chooses the parameter values that maximise the likelihood function of the observed data."
   - id: 5e350000-0280-4000-8000-000000000234
     topic_id: e6c69103-9339-781c-88de-a3db2e48c95f
     difficulty: 2
@@ -2757,7 +2757,7 @@ questions:
       - { id: c, text: "Predictions" }
       - { id: d, text: "Squared residuals" }
     correct: d
-    explanation: "OLS minimises squared residuals."
+    explanation: "The least squares line in simple linear regression minimises the sum of the squared residuals."
   - id: 5e350000-0280-4000-8000-000000000252
     topic_id: a6aae6bf-9299-7097-8cf8-d20c17dbe0b7
     difficulty: 1
@@ -2834,7 +2834,7 @@ questions:
       - { id: c, text: "Data are balanced" }
       - { id: d, text: "Regressors are orthogonal" }
     correct: a
-    explanation: "Instruments address endogeneity."
+    explanation: "Instrumental variables are used when a regressor is correlated with the error term, a problem called endogeneity."
   - id: 5e350000-0280-4000-8000-000000000259
     topic_id: a6aae6bf-9299-7097-8cf8-d20c17dbe0b7
     difficulty: 3
@@ -2856,7 +2856,7 @@ questions:
       - { id: c, text: "All categories are included along with an intercept" }
       - { id: d, text: "Sample is small" }
     correct: c
-    explanation: "It produces perfect multicollinearity."
+    explanation: "The dummy variable trap occurs when all categories are included along with an intercept, which produces perfect multicollinearity."
   - id: 5e350000-0280-4000-8000-000000000261
     topic_id: b78bccf9-2801-7601-81bc-5099c5fad8e9
     difficulty: 1
@@ -3109,7 +3109,7 @@ questions:
       - { id: c, text: "One" }
       - { id: d, text: "Different values" }
     correct: c
-    explanation: "Each row is a probability distribution."
+    explanation: "Each row of a transition probability matrix is a probability distribution, so each row sums to one."
   - id: 5e350000-0280-4000-8000-000000000284
     topic_id: 53b93f70-de82-76b4-8440-451e004d7462
     difficulty: 2
@@ -3164,7 +3164,7 @@ questions:
       - { id: c, text: "t over lambda" }
       - { id: d, text: "lambda squared" }
     correct: b
-    explanation: "Counts are Poisson with mean lambda t."
+    explanation: "For a Poisson process of rate lambda, the number of events in time t is Poisson with mean lambda t."
   - id: 5e350000-0280-4000-8000-000000000289
     topic_id: 53b93f70-de82-76b4-8440-451e004d7462
     difficulty: 3
@@ -3208,7 +3208,7 @@ questions:
       - { id: c, text: "Ministry of Statistics and Programme Implementation" }
       - { id: d, text: "Election Commission" }
     correct: c
-    explanation: "NSSO functions under MoSPI."
+    explanation: "The National Sample Survey Office functions under the Ministry of Statistics and Programme Implementation."
   - id: 5e350000-0280-4000-8000-000000000293
     topic_id: 1937f9b9-980d-7768-8370-dfe0d52de4d4
     difficulty: 1
@@ -3252,7 +3252,7 @@ questions:
       - { id: c, text: "Primary data collection" }
       - { id: d, text: "Index numbers" }
     correct: c
-    explanation: "Questionnaires gather primary data."
+    explanation: "A questionnaire gathers information directly from respondents, so it is a tool of primary data collection."
   - id: 5e350000-0280-4000-8000-000000000297
     topic_id: 1937f9b9-980d-7768-8370-dfe0d52de4d4
     difficulty: 2

@@ -227,7 +227,7 @@ questions:
       - { id: c, text: "Old Church Slavonic vocabulary" }
       - { id: d, text: "dialect vocabulary" }
     correct: b
-    explanation: "Kompyuter is a loanword from English."
+    explanation: "Kompyuter is a loanword from English, so it belongs to the layer of borrowed vocabulary and not to native Slavic words."
   - id: 5e350000-0240-4000-8000-000000000021
     topic_id: 75c5a3d8-713d-7077-8d9c-8696a80a8236
     difficulty: 1
@@ -843,7 +843,7 @@ questions:
       - { id: c, text: "epistolary novel" }
       - { id: d, text: "memoir" }
     correct: b
-    explanation: "Pushkin called it a novel in verse."
+    explanation: "Pushkin called Eugene Onegin a novel in verse, so its genre is the novel in verse."
   - id: 5e350000-0240-4000-8000-000000000077
     topic_id: 06b2196a-dbc1-7eb3-861e-bfa7ffadbfaf
     difficulty: 2
@@ -909,7 +909,7 @@ questions:
       - { id: c, text: "funeral laments" }
       - { id: d, text: "short rhymed humorous folk songs" }
     correct: d
-    explanation: "Chastushki are lively four-line songs."
+    explanation: "Chastushki are short, lively rhymed humorous folk songs, usually of four lines."
   - id: 5e350000-0240-4000-8000-000000000083
     topic_id: e6d692ae-4029-7858-8502-77731d0297ba
     difficulty: 1
@@ -942,7 +942,7 @@ questions:
       - { id: c, text: "laments" }
       - { id: d, text: "riddles" }
     correct: d
-    explanation: "Zagadki are traditional riddles."
+    explanation: "Zagadki are traditional riddles in Russian folklore."
   - id: 5e350000-0240-4000-8000-000000000086
     topic_id: e6d692ae-4029-7858-8502-77731d0297ba
     difficulty: 2
@@ -1107,7 +1107,7 @@ questions:
       - { id: c, text: "Symbolism" }
       - { id: d, text: "Socialist Realism" }
     correct: b
-    explanation: "Mayakovsky was a leading Futurist poet."
+    explanation: "Mayakovsky was a leading poet of Russian Futurism, and A Cloud in Trousers is associated with that movement."
   - id: 5e350000-0240-4000-8000-000000000101
     topic_id: 8aed7c83-2b40-7e1d-8424-d67d1106050a
     difficulty: 1
@@ -1283,7 +1283,7 @@ questions:
       - { id: c, text: "a written style" }
       - { id: d, text: "the history of a language" }
     correct: b
-    explanation: "Competence contrasts with performance."
+    explanation: "In Chomsky's theory, competence is a speaker's tacit knowledge of their language. Performance is the actual use, with errors."
   - id: 5e350000-0240-4000-8000-000000000117
     topic_id: 3f2818b1-fb98-79de-8bc5-11746075a506
     difficulty: 2
@@ -1360,7 +1360,7 @@ questions:
       - { id: c, text: "Odia" }
       - { id: d, text: "Tamil" }
     correct: d
-    explanation: "Sangam poems are classical Tamil works."
+    explanation: "Sangam literature is classical Tamil literature, so it belongs to the Tamil tradition."
   - id: 5e350000-0240-4000-8000-000000000124
     topic_id: 1ec7f55d-e574-7705-86d6-a44706bf297f
     difficulty: 2
@@ -1371,7 +1371,7 @@ questions:
       - { id: c, text: "Marathi" }
       - { id: d, text: "Tamil" }
     correct: d
-    explanation: "Kamban composed it in medieval Tamil."
+    explanation: "Kamban composed the Ramavataram, a retelling of the Ramayana, in medieval Tamil."
   - id: 5e350000-0240-4000-8000-000000000126
     topic_id: 1ec7f55d-e574-7705-86d6-a44706bf297f
     difficulty: 2
@@ -1459,7 +1459,7 @@ questions:
       - { id: c, text: "repeats initial consonants" }
       - { id: d, text: "exaggerates for humour" }
     correct: b
-    explanation: "A metaphor says one thing is another."
+    explanation: "A metaphor compares two things directly without using like or as. It says that one thing is another."
   - id: 5e350000-0240-4000-8000-000000000134
     topic_id: c6bc62d4-8eab-79be-8abd-3aaf4fdf32ff
     difficulty: 2
@@ -1470,7 +1470,7 @@ questions:
       - { id: c, text: "repetition" }
       - { id: d, text: "contradiction" }
     correct: b
-    explanation: "Simile makes the comparison explicit."
+    explanation: "A simile makes the comparison explicit by using the words like or as."
   - id: 5e350000-0240-4000-8000-000000000135
     topic_id: c6bc62d4-8eab-79be-8abd-3aaf4fdf32ff
     difficulty: 2
@@ -1569,7 +1569,7 @@ questions:
       - { id: c, text: "begin a war" }
       - { id: d, text: "soothe a child to sleep" }
     correct: d
-    explanation: "Lullabies are cradle songs."
+    explanation: "A lullaby is a cradle song sung to soothe a child to sleep."
   - id: 5e350000-0240-4000-8000-000000000144
     topic_id: 023df4b2-4ec9-7d6c-88d6-97cb94486428
     difficulty: 2
@@ -1855,7 +1855,7 @@ questions:
       - { id: c, text: "terracotta toy" }
       - { id: d, text: "Tibetan Buddhist painting on cloth" }
     correct: d
-    explanation: "Thangkas depict deities and mandalas."
+    explanation: "A thangka is a Tibetan Buddhist painting on cloth, and it depicts deities and mandalas."
   - id: 5e350000-0240-4000-8000-000000000170
     topic_id: 769ad957-8041-7f32-89a3-75b241671ca8
     difficulty: 3
@@ -2042,7 +2042,7 @@ questions:
       - { id: c, text: "Jibanananda Das" }
       - { id: d, text: "Rabindranath Tagore" }
     correct: d
-    explanation: "Tagore wrote Ghare Baire in Bengali."
+    explanation: "Ghare Baire, known in English as The Home and the World, is a novel by Rabindranath Tagore, written in Bengali."
   - id: 5e350000-0240-4000-8000-000000000187
     topic_id: 8b33a0f4-d20e-79aa-8e6a-d13b83ccbd43
     difficulty: 2
@@ -2108,7 +2108,7 @@ questions:
       - { id: c, text: "Awadh" }
       - { id: d, text: "Sikkim" }
     correct: b
-    explanation: "She resisted a Mughal invasion in 1564."
+    explanation: "Rani Durgavati ruled the kingdom of Gondwana, also called Garha, and resisted a Mughal invasion in 1564."
   - id: 5e350000-0240-4000-8000-000000000193
     topic_id: e68573e8-ffca-7fea-81f3-0b5fbc15dcac
     difficulty: 1
@@ -2185,7 +2185,7 @@ questions:
       - { id: c, text: "Netaji" }
       - { id: d, text: "Deshbandhu" }
     correct: b
-    explanation: "Dharti Aba means father of the earth."
+    explanation: "Birsa Munda is reverently called Dharti Aba, which means father of the earth."
   - id: 5e350000-0240-4000-8000-000000000200
     topic_id: e68573e8-ffca-7fea-81f3-0b5fbc15dcac
     difficulty: 3
@@ -2273,7 +2273,7 @@ questions:
       - { id: c, text: "dhyana" }
       - { id: d, text: "yama" }
     correct: d
-    explanation: "Yama, the restraints, comes first."
+    explanation: "The first limb of Patanjali's eightfold yoga is yama, the restraints. Asana, pranayama and dhyana come later."
   - id: 5e350000-0240-4000-8000-000000000208
     topic_id: 202a48d2-b659-7522-8fc9-847dcb775f2a
     difficulty: 3
@@ -2328,7 +2328,7 @@ questions:
       - { id: c, text: "Madhvacharya" }
       - { id: d, text: "Vallabha" }
     correct: b
-    explanation: "Shankara taught non-dual Brahman."
+    explanation: "Adi Shankaracharya systematised Advaita Vedanta and taught non-dual Brahman."
   - id: 5e350000-0240-4000-8000-000000000213
     topic_id: 24432baa-cb79-7187-8ca1-710f62a48c86
     difficulty: 1
@@ -2361,7 +2361,7 @@ questions:
       - { id: c, text: "Madhva" }
       - { id: d, text: "Nimbarka" }
     correct: b
-    explanation: "Ramanuja taught qualified non-dualism."
+    explanation: "Ramanuja propounded Vishishtadvaita Vedanta, which is qualified non-dualism."
   - id: 5e350000-0240-4000-8000-000000000216
     topic_id: 24432baa-cb79-7187-8ca1-710f62a48c86
     difficulty: 2
@@ -2427,7 +2427,7 @@ questions:
       - { id: c, text: "Siddhanta Shiromani" }
       - { id: d, text: "Aryabhatiya" }
     correct: d
-    explanation: "Aryabhatiya was composed in 499 CE."
+    explanation: "Aryabhata wrote the Aryabhatiya, which dates to 499 CE."
   - id: 5e350000-0240-4000-8000-000000000222
     topic_id: b7acc079-186d-70e3-877e-e48cc331570d
     difficulty: 1
@@ -2438,7 +2438,7 @@ questions:
       - { id: c, text: "Vedanga Jyotisha" }
       - { id: d, text: "Brahmasphutasiddhanta" }
     correct: d
-    explanation: "Brahmagupta composed it in 628 CE."
+    explanation: "Brahmagupta wrote the Brahmasphutasiddhanta, which he composed in 628 CE."
   - id: 5e350000-0240-4000-8000-000000000223
     topic_id: b7acc079-186d-70e3-877e-e48cc331570d
     difficulty: 1
@@ -2449,7 +2449,7 @@ questions:
       - { id: c, text: "Charaka Samhita" }
       - { id: d, text: "Panchasiddhantika" }
     correct: d
-    explanation: "It summarises five earlier siddhantas."
+    explanation: "Varahamihira compiled astronomical doctrines in the Panchasiddhantika, which summarises five earlier siddhantas."
   - id: 5e350000-0240-4000-8000-000000000224
     topic_id: b7acc079-186d-70e3-877e-e48cc331570d
     difficulty: 2
@@ -2581,7 +2581,7 @@ questions:
       - { id: c, text: "sense withdrawal" }
       - { id: d, text: "moral restraints" }
     correct: b
-    explanation: "It is one of the limbs of yoga."
+    explanation: "Pranayama is the regulation of breath, and it is one of the limbs of yoga."
   - id: 5e350000-0240-4000-8000-000000000236
     topic_id: 9f2f7dbf-8a5a-7169-8e09-6e1eaef0f7d0
     difficulty: 2
@@ -2603,7 +2603,7 @@ questions:
       - { id: c, text: "five yoga poses" }
       - { id: d, text: "five dietary rules only" }
     correct: b
-    explanation: "It cleanses the body of excess doshas."
+    explanation: "Panchakarma consists of five therapies for purification, and it cleanses the body of excess doshas."
   - id: 5e350000-0240-4000-8000-000000000238
     topic_id: 9f2f7dbf-8a5a-7169-8e09-6e1eaef0f7d0
     difficulty: 3
@@ -2625,7 +2625,7 @@ questions:
       - { id: c, text: "turmeric, pepper and cumin" }
       - { id: d, text: "ashwagandha, brahmi and shatavari" }
     correct: b
-    explanation: "Triphala combines three fruits."
+    explanation: "Triphala combines three fruits: amalaki, bibhitaki and haritaki."
   - id: 5e350000-0240-4000-8000-000000000240
     topic_id: 9f2f7dbf-8a5a-7169-8e09-6e1eaef0f7d0
     difficulty: 3
@@ -2691,7 +2691,7 @@ questions:
       - { id: c, text: "purely Buddhist" }
       - { id: d, text: "a blend of Nagara and Dravida features" }
     correct: d
-    explanation: "Vesara temples are found in the Deccan."
+    explanation: "The Vesara style blends features of the Nagara and Dravida styles, and its temples are found in the Deccan."
   - id: 5e350000-0240-4000-8000-000000000246
     topic_id: 36b1af23-0a51-7e62-8d49-2a8aecfaf78f
     difficulty: 2
@@ -2713,7 +2713,7 @@ questions:
       - { id: c, text: "Ashoka" }
       - { id: d, text: "Rajaraja I" }
     correct: d
-    explanation: "It was completed around 1010 CE."
+    explanation: "The Dravida-style Brihadisvara Temple at Thanjavur was commissioned by the Chola king Rajaraja I, and it was completed around 1010 CE."
   - id: 5e350000-0240-4000-8000-000000000248
     topic_id: 36b1af23-0a51-7e62-8d49-2a8aecfaf78f
     difficulty: 3
@@ -2735,7 +2735,7 @@ questions:
       - { id: c, text: "Ashoka" }
       - { id: d, text: "Narasimhadeva I" }
     correct: d
-    explanation: "It is dated to the 13th century."
+    explanation: "The Konark Sun Temple was built under the Eastern Ganga king Narasimhadeva I, in the 13th century."
   - id: 5e350000-0240-4000-8000-000000000250
     topic_id: 36b1af23-0a51-7e62-8d49-2a8aecfaf78f
     difficulty: 3
@@ -2779,7 +2779,7 @@ questions:
       - { id: c, text: "3.5" }
       - { id: d, text: "2.7" }
     correct: b
-    explanation: "Aryabhata stated pi as 62832/20000."
+    explanation: "Aryabhata gave pi as 62832/20000, which is 3.1416."
   - id: 5e350000-0240-4000-8000-000000000254
     topic_id: 5490053f-afea-7553-8711-fe2ca3c28919
     difficulty: 2
@@ -2834,7 +2834,7 @@ questions:
       - { id: c, text: "Euler" }
       - { id: d, text: "Gauss" }
     correct: b
-    explanation: "Hardy invited him to Cambridge."
+    explanation: "Srinivasa Ramanujan worked in collaboration with G. H. Hardy, who invited him to Cambridge."
   - id: 5e350000-0240-4000-8000-000000000259
     topic_id: 5490053f-afea-7553-8711-fe2ca3c28919
     difficulty: 3
@@ -2900,7 +2900,7 @@ questions:
       - { id: c, text: "Brihat Samhita" }
       - { id: d, text: "Rasaratnakara" }
     correct: d
-    explanation: "Rasaratnakara is an alchemical text."
+    explanation: "The Rasaratnakara, an alchemical text, is attributed to Nagarjuna. The other options are works by different authors."
   - id: 5e350000-0240-4000-8000-000000000265
     topic_id: fe605c92-2850-7322-86ae-3badde20a0bc
     difficulty: 2
@@ -3010,7 +3010,7 @@ questions:
       - { id: c, text: "telegraph" }
       - { id: d, text: "steam engine" }
     correct: b
-    explanation: "The crescograph measured plant growth."
+    explanation: "Jagadish Chandra Bose invented the crescograph, an instrument that measured plant growth."
   - id: 5e350000-0240-4000-8000-000000000275
     topic_id: 190c2417-01a7-77d4-86e2-2d739eac5e0a
     difficulty: 2
@@ -3065,7 +3065,7 @@ questions:
       - { id: c, text: "Purohit" }
       - { id: d, text: "Dutaka" }
     correct: b
-    explanation: "Sitadhyaksha oversaw crown farmland."
+    explanation: "In Kautilya's Arthashastra the officer in charge of agriculture is the Sitadhyaksha, who oversaw crown farmland."
   - id: 5e350000-0240-4000-8000-000000000280
     topic_id: 190c2417-01a7-77d4-86e2-2d739eac5e0a
     difficulty: 3
@@ -3076,7 +3076,7 @@ questions:
       - { id: c, text: "Curcuma longa" }
       - { id: d, text: "Emblica officinalis" }
     correct: b
-    explanation: "Tulsi is the holy basil."
+    explanation: "The scientific name of tulsi, or holy basil, is Ocimum sanctum."
   - id: 5e350000-0240-4000-8000-000000000281
     topic_id: bbf934df-6594-706f-8356-c1c1fd4efaa2
     difficulty: 1
@@ -3109,7 +3109,7 @@ questions:
       - { id: c, text: "a drum" }
       - { id: d, text: "a melodic framework in Indian music" }
     correct: d
-    explanation: "Ragas guide melody and mood."
+    explanation: "A raga is a melodic framework in Indian music that guides melody and mood."
   - id: 5e350000-0240-4000-8000-000000000284
     topic_id: bbf934df-6594-706f-8356-c1c1fd4efaa2
     difficulty: 2
@@ -3142,7 +3142,7 @@ questions:
       - { id: c, text: "Manipur" }
       - { id: d, text: "Tamil Nadu" }
     correct: d
-    explanation: "It originated in temples of Tamil Nadu."
+    explanation: "Bharatanatyam is the classical dance of Tamil Nadu, and it originated in the temples there."
   - id: 5e350000-0240-4000-8000-000000000287
     topic_id: bbf934df-6594-706f-8356-c1c1fd4efaa2
     difficulty: 2
@@ -3153,7 +3153,7 @@ questions:
       - { id: c, text: "temple" }
       - { id: d, text: "rhythmic cycle" }
     correct: d
-    explanation: "Tala organises beats in cycles."
+    explanation: "Tala is the rhythmic cycle in Indian music, which organises the beats in cycles."
   - id: 5e350000-0240-4000-8000-000000000288
     topic_id: bbf934df-6594-706f-8356-c1c1fd4efaa2
     difficulty: 3
@@ -3285,7 +3285,7 @@ questions:
       - { id: c, text: "Jain cave" }
       - { id: d, text: "Mughal tomb" }
     correct: b
-    explanation: "It was built in the ninth century."
+    explanation: "Borobudur in Java is a Buddhist monument, built in the ninth century."
   - id: 5e350000-0240-4000-8000-000000000300
     topic_id: 5d68c645-f2e7-7dec-8d5c-a03a1eb8ea9c
     difficulty: 3

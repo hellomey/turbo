@@ -744,7 +744,7 @@ questions:
       - { id: c, text: "Nibble" }
       - { id: d, text: "Word" }
     correct: b
-    explanation: "A bit is a single binary digit, 0 or 1."
+    explanation: "A bit is a single binary digit, 0 or 1, and it is the smallest unit of data. A byte is eight bits."
   - id: 5e350000-0001-4000-8000-000000000073
     topic_id: 0d434af2-0103-7bbf-8ca5-e78348cb507c
     difficulty: 1
@@ -843,7 +843,7 @@ questions:
       - { id: c, text: "Assembly language" }
       - { id: d, text: "FORTRAN 77" }
     correct: b
-    explanation: "Java is built on classes and objects."
+    explanation: "Java is object-oriented, because programs are built from classes and objects. Machine code, assembly language and FORTRAN 77 are not object-oriented."
   - id: 5e350000-0001-4000-8000-000000000082
     topic_id: 1db5e6d0-3825-7ab1-89e3-19aeefe16453
     difficulty: 1
@@ -1162,7 +1162,7 @@ questions:
       - { id: c, text: "1" }
       - { id: d, text: "N + 1" }
     correct: a
-    explanation: "At the start all N slots are empty."
+    explanation: "At the start all N slots of the buffer are empty, so the counting semaphore empty is initialised to N."
   - id: 5e350000-0001-4000-8000-000000000111
     topic_id: a5cbdf1a-57f1-7680-80c4-8d8602bc6fab
     difficulty: 1
@@ -1206,7 +1206,7 @@ questions:
       - { id: c, text: "3" }
       - { id: d, text: "4" }
     correct: d
-    explanation: "V(G) = E - N + 2P = 9 - 7 + 2 = 4."
+    explanation: "Cyclomatic complexity is V(G) = E - N + 2P = 9 - 7 + 2 = 4."
   - id: 5e350000-0001-4000-8000-000000000115
     topic_id: a5cbdf1a-57f1-7680-80c4-8d8602bc6fab
     difficulty: 2

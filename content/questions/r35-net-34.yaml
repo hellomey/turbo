@@ -238,7 +238,7 @@ questions:
       - { id: c, text: "Karnataka" }
       - { id: d, text: "Odisha" }
     correct: a
-    explanation: "Nalanda lies near Rajgir in Bihar."
+    explanation: "Nalanda Mahavihara was located in Bihar, near Rajgir."
   - id: 5e350000-0340-4000-8000-000000000022
     topic_id: 5218c2ad-8bf9-7f0e-842a-85cb31bc9382
     difficulty: 1
@@ -502,7 +502,7 @@ questions:
       - { id: c, text: "Limiting travel" }
       - { id: d, text: "Fasting" }
     correct: a
-    explanation: "Asteya prohibits stealing in any form."
+    explanation: "Asteya is the Jain vow of not taking what is not given, which prohibits stealing in any form."
   - id: 5e350000-0340-4000-8000-000000000046
     topic_id: dfd6f41a-f0fa-7f40-8ad3-955680cc7e5a
     difficulty: 2
@@ -755,7 +755,7 @@ questions:
       - { id: c, text: "1919" }
       - { id: d, text: "1922" }
     correct: a
-    explanation: "He came back to India in January 1915."
+    explanation: "Gandhi returned to India from South Africa in January 1915."
   - id: 5e350000-0340-4000-8000-000000000069
     topic_id: 0e1d8acd-67dd-712a-88c8-389ebed420ce
     difficulty: 4
@@ -1129,7 +1129,7 @@ questions:
       - { id: c, text: "Charles Elton" }
       - { id: d, text: "Eugene Odum" }
     correct: a
-    explanation: "Tansley proposed ecosystem in 1935."
+    explanation: "A. G. Tansley proposed the term ecosystem in 1935. Haeckel coined ecology, and Elton and Odum are linked to other ideas."
   - id: 5e350000-0340-4000-8000-000000000104
     topic_id: cf5b880f-f6a4-7668-8653-21a9190b1970
     difficulty: 2
@@ -1338,7 +1338,7 @@ questions:
       - { id: c, text: "Parasitism" }
       - { id: d, text: "Amensalism" }
     correct: a
-    explanation: "In mutualism, both partners gain."
+    explanation: "A relationship in which both species benefit is mutualism. In commensalism one gains and the other is unaffected, and in parasitism one gains at the other's cost."
   - id: 5e350000-0340-4000-8000-000000000123
     topic_id: 0f780396-ff16-72ad-8bf7-7fdd47d2b686
     difficulty: 1
@@ -1360,7 +1360,7 @@ questions:
       - { id: c, text: "Cosmopolitan" }
       - { id: d, text: "Keystone" }
     correct: a
-    explanation: "Endemic species occur nowhere else."
+    explanation: "Endemic species are found only in a particular region and occur nowhere else."
   - id: 5e350000-0340-4000-8000-000000000125
     topic_id: 0f780396-ff16-72ad-8bf7-7fdd47d2b686
     difficulty: 2
@@ -1459,7 +1459,7 @@ questions:
       - { id: c, text: "Mohorovicic discontinuity" }
       - { id: d, text: "Conrad discontinuity" }
     correct: c
-    explanation: "The Moho separates crust and mantle."
+    explanation: "The Mohorovicic discontinuity, or Moho, is the boundary between the crust and the mantle."
   - id: 5e350000-0340-4000-8000-000000000134
     topic_id: f4c7b3a1-2163-7019-888a-8fb5888d3231
     difficulty: 2
@@ -1558,7 +1558,7 @@ questions:
       - { id: c, text: "Propane" }
       - { id: d, text: "Butane" }
     correct: a
-    explanation: "Natural gas is mostly methane."
+    explanation: "The main component of natural gas is methane."
   - id: 5e350000-0340-4000-8000-000000000143
     topic_id: 801d4689-0b30-7489-82c6-d61f1582ce35
     difficulty: 1
@@ -1580,7 +1580,7 @@ questions:
       - { id: c, text: "Boron" }
       - { id: d, text: "Lead" }
     correct: a
-    explanation: "Heavy water and graphite slow neutrons."
+    explanation: "Heavy water is used as a moderator in many nuclear reactors, since it slows neutrons. Graphite is also used."
   - id: 5e350000-0340-4000-8000-000000000145
     topic_id: 801d4689-0b30-7489-82c6-d61f1582ce35
     difficulty: 2
@@ -1591,7 +1591,7 @@ questions:
       - { id: c, text: "Wind to heat" }
       - { id: d, text: "Chemical energy to light" }
     correct: a
-    explanation: "PV cells use the photoelectric effect."
+    explanation: "A photovoltaic cell converts sunlight directly into electricity, using the photoelectric effect."
   - id: 5e350000-0340-4000-8000-000000000146
     topic_id: 801d4689-0b30-7489-82c6-d61f1582ce35
     difficulty: 2
@@ -1745,7 +1745,7 @@ questions:
       - { id: c, text: "Methyl isocyanate" }
       - { id: d, text: "Ammonia" }
     correct: c
-    explanation: "MIC leaked from a Union Carbide plant."
+    explanation: "The Bhopal gas tragedy of 1984 was caused by a leak of methyl isocyanate (MIC) from a Union Carbide plant."
   - id: 5e350000-0340-4000-8000-000000000160
     topic_id: 892562ce-4bd4-7d0b-8b42-f5b4d07d7dca
     difficulty: 4
@@ -1789,7 +1789,7 @@ questions:
       - { id: c, text: "Landfilling" }
       - { id: d, text: "Anaerobic gas burn" }
     correct: a
-    explanation: "Compost is stabilised organic matter."
+    explanation: "Composting is the aerobic decomposition of organic waste into humus, a stabilised organic matter."
   - id: 5e350000-0340-4000-8000-000000000164
     topic_id: 2fcaa06b-1d37-7bb7-8ee9-4f9db421e3c2
     difficulty: 2
@@ -1899,7 +1899,7 @@ questions:
       - { id: c, text: "Environmental management systems" }
       - { id: d, text: "Occupational health" }
     correct: c
-    explanation: "ISO 14001 sets requirements for an EMS."
+    explanation: "ISO 14001 sets the requirements for an environmental management system."
   - id: 5e350000-0340-4000-8000-000000000176
     topic_id: 97a25b18-8a6e-783e-8530-ca7729957238
     difficulty: 2
@@ -1976,7 +1976,7 @@ questions:
       - { id: c, text: "The most common value" }
       - { id: d, text: "Sample size" }
     correct: a
-    explanation: "It quantifies dispersion."
+    explanation: "The sample standard deviation measures the spread of the data around the mean, which quantifies dispersion."
   - id: 5e350000-0340-4000-8000-000000000184
     topic_id: 43330e27-cfeb-7e5f-8515-cac8b873fce6
     difficulty: 2
@@ -2020,7 +2020,7 @@ questions:
       - { id: c, text: "Proportions only" }
       - { id: d, text: "Medians only" }
     correct: a
-    explanation: "Student's t-test compares group means."
+    explanation: "Student's t-test compares the means of two groups, such as pollutant levels at two sites."
   - id: 5e350000-0340-4000-8000-000000000188
     topic_id: 43330e27-cfeb-7e5f-8515-cac8b873fce6
     difficulty: 3
@@ -2075,7 +2075,7 @@ questions:
       - { id: c, text: "Sulphur hexafluoride" }
       - { id: d, text: "Nitrous oxide" }
     correct: c
-    explanation: "SF6 has a GWP of over 20,000 times CO2."
+    explanation: "Sulphur hexafluoride has a far higher 100-year global warming potential than carbon dioxide, methane or nitrous oxide."
   - id: 5e350000-0340-4000-8000-000000000193
     topic_id: 8efcbdf6-9a71-7ee9-8de0-350da2a77c84
     difficulty: 1
@@ -2119,7 +2119,7 @@ questions:
       - { id: c, text: "Wetland conservation" }
       - { id: d, text: "Desertification" }
     correct: c
-    explanation: "The 1971 convention protects wetlands."
+    explanation: "The Ramsar Convention, adopted in 1971, is about the conservation of wetlands."
   - id: 5e350000-0340-4000-8000-000000000197
     topic_id: 8efcbdf6-9a71-7ee9-8de0-350da2a77c84
     difficulty: 3
@@ -2130,7 +2130,7 @@ questions:
       - { id: c, text: "Releasing stored carbon and reducing uptake" }
       - { id: d, text: "Adding methane only" }
     correct: c
-    explanation: "Cutting forests removes a carbon sink."
+    explanation: "Cutting forests removes a carbon sink and releases the carbon stored in the trees, which increases atmospheric CO2."
   - id: 5e350000-0340-4000-8000-000000000198
     topic_id: 8efcbdf6-9a71-7ee9-8de0-350da2a77c84
     difficulty: 3

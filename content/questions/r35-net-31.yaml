@@ -843,7 +843,7 @@ questions:
       - { id: c, text: "Compensate for overtime" }
       - { id: d, text: "Pay for travel" }
     correct: b
-    explanation: "DA protects real income from inflation."
+    explanation: "Dearness allowance is paid to offset the rise in the cost of living, which protects real income from inflation."
   - id: 5e350000-0310-4000-8000-000000000077
     topic_id: 4b53aaed-3e10-7fab-897e-8211a1b87180
     difficulty: 3
@@ -942,7 +942,7 @@ questions:
       - { id: c, text: "Ten workers" }
       - { id: d, text: "Two hundred and fifty workers are employed" }
     correct: d
-    explanation: "The statutory threshold is 250 workers."
+    explanation: "Under the Factories Act a canteen must be provided where more than 250 workers are employed."
   - id: 5e350000-0310-4000-8000-000000000086
     topic_id: f676048c-2530-757e-863e-5ea0775ec62c
     difficulty: 2
@@ -997,7 +997,7 @@ questions:
       - { id: c, text: "The Hilton Young Committee" }
       - { id: d, text: "The Rege Committee" }
     correct: d
-    explanation: "D. V. Rege chaired the Committee."
+    explanation: "The Labour Investigation Committee of 1944 is popularly called the Rege Committee, after its chairman D. V. Rege."
   - id: 5e350000-0310-4000-8000-000000000091
     topic_id: 790515ed-1554-7994-8c97-e0844302c0d1
     difficulty: 1
@@ -1030,7 +1030,7 @@ questions:
       - { id: c, text: "Cyclical unemployment" }
       - { id: d, text: "Seasonal unemployment" }
     correct: b
-    explanation: "Skills and vacancies do not align."
+    explanation: "Structural unemployment results from a mismatch between workers' skills and the job requirements, so vacancies and skills do not align."
   - id: 5e350000-0310-4000-8000-000000000094
     topic_id: 790515ed-1554-7994-8c97-e0844302c0d1
     difficulty: 2
@@ -1140,7 +1140,7 @@ questions:
       - { id: c, text: "Ballistics" }
       - { id: d, text: "Criminalistics" }
     correct: d
-    explanation: "Gross wrote Criminal Investigation."
+    explanation: "Hans Gross is regarded as the father of criminalistics. His book Criminal Investigation applied science to police work."
   - id: 5e350000-0310-4000-8000-000000000104
     topic_id: 4bfba50b-2afd-71c7-893f-83a304f9fe0b
     difficulty: 2
@@ -1151,7 +1151,7 @@ questions:
       - { id: c, text: "Edmond Locard" }
       - { id: d, text: "Alphonse Bertillon" }
     correct: d
-    explanation: "Bertillonage used body measurements."
+    explanation: "Alphonse Bertillon developed anthropometry, or Bertillonage, which identified criminals by body measurements."
   - id: 5e350000-0310-4000-8000-000000000105
     topic_id: 4bfba50b-2afd-71c7-893f-83a304f9fe0b
     difficulty: 2
@@ -1173,7 +1173,7 @@ questions:
       - { id: c, text: "A police diary" }
       - { id: d, text: "A documented record of every person who handled the evidence" }
     correct: d
-    explanation: "It preserves the integrity of evidence."
+    explanation: "A chain of custody is a documented record of every person who handled the evidence, and it preserves the integrity of the evidence."
   - id: 5e350000-0310-4000-8000-000000000107
     topic_id: 4bfba50b-2afd-71c7-893f-83a304f9fe0b
     difficulty: 3
@@ -1228,7 +1228,7 @@ questions:
       - { id: c, text: "Objective divided by eyepiece" }
       - { id: d, text: "Eyepiece squared" }
     correct: b
-    explanation: "The two lens powers multiply."
+    explanation: "Total magnification of a compound microscope is the objective magnification multiplied by the eyepiece magnification."
   - id: 5e350000-0310-4000-8000-000000000112
     topic_id: 9b7b7772-3afc-7d4e-8180-eb4a7573d89c
     difficulty: 1
@@ -1283,7 +1283,7 @@ questions:
       - { id: c, text: "Anton van Leeuwenhoek" }
       - { id: d, text: "Robert Hooke" }
     correct: b
-    explanation: "Zernike won the Nobel Prize for it."
+    explanation: "Frits Zernike devised phase contrast microscopy and won the Nobel Prize for it."
   - id: 5e350000-0310-4000-8000-000000000117
     topic_id: 9b7b7772-3afc-7d4e-8180-eb4a7573d89c
     difficulty: 3
@@ -1294,7 +1294,7 @@ questions:
       - { id: c, text: "Images using electrons" }
       - { id: d, text: "Images using X-rays" }
     correct: b
-    explanation: "Two separate optical paths give depth."
+    explanation: "A stereo microscope has two separate optical paths, so it gives a three-dimensional view at low magnification."
   - id: 5e350000-0310-4000-8000-000000000118
     topic_id: 9b7b7772-3afc-7d4e-8180-eb4a7573d89c
     difficulty: 3
@@ -1316,7 +1316,7 @@ questions:
       - { id: c, text: "Colour the specimen" }
       - { id: d, text: "Prevent dust" }
     correct: b
-    explanation: "Oil reduces light refraction losses."
+    explanation: "Immersion oil raises the refractive index of the medium between slide and lens, which reduces light loss and improves resolution."
   - id: 5e350000-0310-4000-8000-000000000120
     topic_id: 9b7b7772-3afc-7d4e-8180-eb4a7573d89c
     difficulty: 4
@@ -1327,7 +1327,7 @@ questions:
       - { id: c, text: "Electrons reflected from surface only" }
       - { id: d, text: "X-rays" }
     correct: b
-    explanation: "TEM requires very thin samples."
+    explanation: "In a transmission electron microscope the image is formed by electrons passing through an ultrathin specimen."
   - id: 5e350000-0310-4000-8000-000000000121
     topic_id: d2bea23d-00b5-7d6a-8221-e051e5d231cf
     difficulty: 1
@@ -1349,7 +1349,7 @@ questions:
       - { id: c, text: "Alcohol in breath" }
       - { id: d, text: "Latent blood through chemiluminescence" }
     correct: d
-    explanation: "Luminol glows with blood iron."
+    explanation: "Luminol detects latent blood through chemiluminescence, because it glows in the presence of the iron in blood."
   - id: 5e350000-0310-4000-8000-000000000123
     topic_id: d2bea23d-00b5-7d6a-8221-e051e5d231cf
     difficulty: 1
@@ -1360,7 +1360,7 @@ questions:
       - { id: c, text: "Purple colour" }
       - { id: d, text: "Haemin crystals" }
     correct: d
-    explanation: "It is a confirmatory crystal test."
+    explanation: "The Teichmann test produces haemin crystals, which makes it a confirmatory crystal test for blood."
   - id: 5e350000-0310-4000-8000-000000000124
     topic_id: d2bea23d-00b5-7d6a-8221-e051e5d231cf
     difficulty: 2
@@ -1371,7 +1371,7 @@ questions:
       - { id: c, text: "White precipitate" }
       - { id: d, text: "Pink feathery haemochromogen crystals" }
     correct: d
-    explanation: "It uses pyridine and glucose."
+    explanation: "The Takayama test, which uses pyridine and glucose, yields pink feathery haemochromogen crystals."
   - id: 5e350000-0310-4000-8000-000000000125
     topic_id: d2bea23d-00b5-7d6a-8221-e051e5d231cf
     difficulty: 2
@@ -1393,7 +1393,7 @@ questions:
       - { id: c, text: "Sir Edward Henry" }
       - { id: d, text: "Karl Landsteiner" }
     correct: d
-    explanation: "Landsteiner described them in 1901."
+    explanation: "Karl Landsteiner discovered the ABO blood groups, describing them in 1901."
   - id: 5e350000-0310-4000-8000-000000000127
     topic_id: d2bea23d-00b5-7d6a-8221-e051e5d231cf
     difficulty: 3
@@ -1404,7 +1404,7 @@ questions:
       - { id: c, text: "Unstable in light" }
       - { id: d, text: "Carcinogenic" }
     correct: d
-    explanation: "Safer reagents replaced it."
+    explanation: "The benzidine test fell out of use mainly because benzidine is carcinogenic. Safer reagents replaced it."
   - id: 5e350000-0310-4000-8000-000000000128
     topic_id: d2bea23d-00b5-7d6a-8221-e051e5d231cf
     difficulty: 3
@@ -1426,7 +1426,7 @@ questions:
       - { id: c, text: "The size of the largest drop" }
       - { id: d, text: "The inverse sine of width divided by length of the stain" }
     correct: d
-    explanation: "sin θ equals width over length."
+    explanation: "The angle of impact of a bloodstain is the inverse sine of its width divided by its length, because sin θ equals width over length."
   - id: 5e350000-0310-4000-8000-000000000130
     topic_id: d2bea23d-00b5-7d6a-8221-e051e5d231cf
     difficulty: 4
@@ -1459,7 +1459,7 @@ questions:
       - { id: c, text: "Mass spectrometry" }
       - { id: d, text: "Fuel cell" }
     correct: b
-    explanation: "The orange dichromate turns green."
+    explanation: "The classical Breathalyzer worked by the oxidation of alcohol with acid dichromate, which changes colour from orange to green."
   - id: 5e350000-0310-4000-8000-000000000133
     topic_id: 398b8533-0ec0-70b8-8e57-32987f06e67f
     difficulty: 1
@@ -1470,7 +1470,7 @@ questions:
       - { id: c, text: "Titration with NaOH" }
       - { id: d, text: "Flame photometry" }
     correct: b
-    explanation: "Headspace GC with FID is standard."
+    explanation: "Headspace gas chromatography, usually with a flame ionisation detector, is the standard laboratory method for blood alcohol."
   - id: 5e350000-0310-4000-8000-000000000134
     topic_id: 398b8533-0ec0-70b8-8e57-32987f06e67f
     difficulty: 2
@@ -1492,7 +1492,7 @@ questions:
       - { id: c, text: "Lipase" }
       - { id: d, text: "Amylase" }
     correct: b
-    explanation: "It produces acetaldehyde."
+    explanation: "Alcohol dehydrogenase is the liver enzyme that first converts ethanol, and it produces acetaldehyde."
   - id: 5e350000-0310-4000-8000-000000000136
     topic_id: 398b8533-0ec0-70b8-8e57-32987f06e67f
     difficulty: 2
@@ -1558,7 +1558,7 @@ questions:
       - { id: c, text: "Slots in the cartridge" }
       - { id: d, text: "Spiral grooves cut to impart spin to the bullet" }
     correct: d
-    explanation: "Spin stabilises the bullet."
+    explanation: "Rifling is a set of spiral grooves cut inside the barrel to spin the bullet, and the spin stabilises it in flight."
   - id: 5e350000-0310-4000-8000-000000000142
     topic_id: 37d5a445-2d87-7161-8071-4f6a1c7ad728
     difficulty: 1
@@ -1569,7 +1569,7 @@ questions:
       - { id: c, text: "The range" }
       - { id: d, text: "The bore diameter" }
     correct: d
-    explanation: "It is measured across lands."
+    explanation: "The caliber of a rifle usually denotes the bore diameter, measured across the lands."
   - id: 5e350000-0310-4000-8000-000000000143
     topic_id: 37d5a445-2d87-7161-8071-4f6a1c7ad728
     difficulty: 1
@@ -1591,7 +1591,7 @@ questions:
       - { id: c, text: "Carbon only" }
       - { id: d, text: "Lead, barium and antimony" }
     correct: d
-    explanation: "These come from the primer."
+    explanation: "Gunshot residue characteristically contains lead, barium and antimony, which come from the primer."
   - id: 5e350000-0310-4000-8000-000000000145
     topic_id: 37d5a445-2d87-7161-8071-4f6a1c7ad728
     difficulty: 2
@@ -1602,7 +1602,7 @@ questions:
       - { id: c, text: "A sight" }
       - { id: d, text: "A constriction at the muzzle controlling shot spread" }
     correct: d
-    explanation: "Choke affects pattern density."
+    explanation: "A choke is a constriction at the muzzle of a shotgun that controls the spread of the shot."
   - id: 5e350000-0310-4000-8000-000000000146
     topic_id: 37d5a445-2d87-7161-8071-4f6a1c7ad728
     difficulty: 2
@@ -1613,7 +1613,7 @@ questions:
       - { id: c, text: "Hammer" }
       - { id: d, text: "Primer of the fired cartridge case" }
     correct: d
-    explanation: "The pin strikes the primer."
+    explanation: "The firing pin strikes the primer, so its impression is found on the primer of the fired cartridge case."
   - id: 5e350000-0310-4000-8000-000000000147
     topic_id: 37d5a445-2d87-7161-8071-4f6a1c7ad728
     difficulty: 3
@@ -1624,7 +1624,7 @@ questions:
       - { id: c, text: "Blood" }
       - { id: d, text: "Nitrite residue from burnt powder" }
     correct: d
-    explanation: "It helps estimate range of fire."
+    explanation: "The Griess test detects nitrite residue from burnt powder around bullet holes, which helps estimate the range of fire."
   - id: 5e350000-0310-4000-8000-000000000148
     topic_id: 37d5a445-2d87-7161-8071-4f6a1c7ad728
     difficulty: 3
@@ -1657,7 +1657,7 @@ questions:
       - { id: c, text: "Alcohol" }
       - { id: d, text: "Lead" }
     correct: d
-    explanation: "A pink-red colour indicates lead."
+    explanation: "The sodium rhodizonate test is used to detect lead, and a pink-red colour indicates its presence."
   - id: 5e350000-0310-4000-8000-000000000151
     topic_id: 47b7fb2d-0918-7ec5-8d24-c78b76af52e6
     difficulty: 1
@@ -1668,7 +1668,7 @@ questions:
       - { id: c, text: "Smoke, heat and fuel" }
       - { id: d, text: "Oxygen, nitrogen and heat" }
     correct: b
-    explanation: "Removing any element extinguishes fire."
+    explanation: "The fire triangle consists of heat, fuel and oxygen. Removing any one of them extinguishes the fire."
   - id: 5e350000-0310-4000-8000-000000000152
     topic_id: 47b7fb2d-0918-7ec5-8d24-c78b76af52e6
     difficulty: 1
@@ -1679,7 +1679,7 @@ questions:
       - { id: c, text: "The temperature of sustained burning" }
       - { id: d, text: "The temperature at which it freezes" }
     correct: b
-    explanation: "Flash point is below fire point."
+    explanation: "The flash point is the lowest temperature at which a liquid gives off enough vapour to ignite momentarily. It is below the fire point."
   - id: 5e350000-0310-4000-8000-000000000153
     topic_id: 47b7fb2d-0918-7ec5-8d24-c78b76af52e6
     difficulty: 1
@@ -1690,7 +1690,7 @@ questions:
       - { id: c, text: "X-ray diffraction" }
       - { id: d, text: "Microscopy only" }
     correct: b
-    explanation: "GC-MS identifies hydrocarbon patterns."
+    explanation: "Accelerant residue in arson debris is analysed by headspace gas chromatography-mass spectrometry, which identifies hydrocarbon patterns."
   - id: 5e350000-0310-4000-8000-000000000154
     topic_id: 47b7fb2d-0918-7ec5-8d24-c78b76af52e6
     difficulty: 2
@@ -1734,7 +1734,7 @@ questions:
       - { id: c, text: "The melting point" }
       - { id: d, text: "The boiling point" }
     correct: b
-    explanation: "It depends on conditions."
+    explanation: "The autoignition temperature is the temperature at which a material ignites without an external flame, and it depends on the conditions."
   - id: 5e350000-0310-4000-8000-000000000158
     topic_id: 47b7fb2d-0918-7ec5-8d24-c78b76af52e6
     difficulty: 3
@@ -1745,7 +1745,7 @@ questions:
       - { id: c, text: "Open trays" }
       - { id: d, text: "Plastic buckets" }
     correct: b
-    explanation: "Containers prevent evaporation."
+    explanation: "Fire debris should be collected in airtight metal cans or nylon bags, as these containers prevent the evaporation of accelerants."
   - id: 5e350000-0310-4000-8000-000000000159
     topic_id: 47b7fb2d-0918-7ec5-8d24-c78b76af52e6
     difficulty: 4
@@ -1756,7 +1756,7 @@ questions:
       - { id: c, text: "Smouldering" }
       - { id: d, text: "Backdraft" }
     correct: b
-    explanation: "It occurs when radiant heat is intense."
+    explanation: "Flashover is the near-simultaneous ignition of all combustible surfaces in a room, which occurs when radiant heat becomes intense."
   - id: 5e350000-0310-4000-8000-000000000160
     topic_id: 47b7fb2d-0918-7ec5-8d24-c78b76af52e6
     difficulty: 4
@@ -1778,7 +1778,7 @@ questions:
       - { id: c, text: "Follicle, shaft and papilla" }
       - { id: d, text: "Cuticle, cortex and medulla" }
     correct: d
-    explanation: "Cuticle outermost, medulla innermost."
+    explanation: "A hair shaft has three layers: the cuticle outermost, the cortex, and the medulla innermost."
   - id: 5e350000-0310-4000-8000-000000000162
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 1
@@ -1789,7 +1789,7 @@ questions:
       - { id: c, text: "Exogen" }
       - { id: d, text: "Anagen" }
     correct: d
-    explanation: "Anagen is active growth."
+    explanation: "Anagen is the active growth phase of hair. Catagen and telogen are the transition and resting phases."
   - id: 5e350000-0310-4000-8000-000000000163
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 1
@@ -1800,7 +1800,7 @@ questions:
       - { id: c, text: "Always zero" }
       - { id: d, text: "Less than one-third" }
     correct: d
-    explanation: "Animal hairs have a larger index."
+    explanation: "The medullary index of human hair is generally less than one-third, while animal hairs have a larger index."
   - id: 5e350000-0310-4000-8000-000000000164
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 2
@@ -1811,7 +1811,7 @@ questions:
       - { id: c, text: "Smooth" }
       - { id: d, text: "Imbricate" }
     correct: d
-    explanation: "Imbricate scales are flattened."
+    explanation: "Human hair cuticle scales are generally imbricate, meaning flattened and overlapping."
   - id: 5e350000-0310-4000-8000-000000000165
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 2
@@ -1822,7 +1822,7 @@ questions:
       - { id: c, text: "Nuclear DNA only" }
       - { id: d, text: "Mitochondrial DNA analysis" }
     correct: d
-    explanation: "Mitochondrial DNA is present in shaft."
+    explanation: "Hair shafts without roots lack nuclear DNA, so they can be typed by mitochondrial DNA analysis, as mitochondrial DNA is present in the shaft."
   - id: 5e350000-0310-4000-8000-000000000166
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 2
@@ -1833,7 +1833,7 @@ questions:
       - { id: c, text: "Silk" }
       - { id: d, text: "Rayon" }
     correct: d
-    explanation: "Rayon is made from cellulose."
+    explanation: "Rayon is a regenerated fibre because it is made from cellulose. Cotton and silk are natural fibres and nylon is synthetic."
   - id: 5e350000-0310-4000-8000-000000000167
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 3
@@ -1844,7 +1844,7 @@ questions:
       - { id: c, text: "Plastic" }
       - { id: d, text: "Burning hair" }
     correct: d
-    explanation: "Wool is protein."
+    explanation: "Wool is a protein fibre, so in a burn test it smells like burning hair."
   - id: 5e350000-0310-4000-8000-000000000168
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 3
@@ -1855,7 +1855,7 @@ questions:
       - { id: c, text: "Hollow tubes" }
       - { id: d, text: "As twisted flat ribbons" }
     correct: d
-    explanation: "Convolutions are typical."
+    explanation: "Under the microscope cotton fibres appear as twisted flat ribbons, because of their typical convolutions."
   - id: 5e350000-0310-4000-8000-000000000169
     topic_id: 6ad35627-9e12-7f26-8729-cd2c69b3ae0f
     difficulty: 4
@@ -1877,7 +1877,7 @@ questions:
       - { id: c, text: "Nylon" }
       - { id: d, text: "Keratin protein" }
     correct: d
-    explanation: "Wool is an animal protein fibre."
+    explanation: "Wool is chiefly composed of keratin, an animal protein."
   - id: 5e350000-0310-4000-8000-000000000171
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 1
@@ -1888,7 +1888,7 @@ questions:
       - { id: c, text: "Juan Vucetich" }
       - { id: d, text: "Alphonse Bertillon" }
     correct: b
-    explanation: "Sir Edward Henry developed it in India."
+    explanation: "Sir Edward Henry developed the Henry system of fingerprint classification in India."
   - id: 5e350000-0310-4000-8000-000000000172
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 1
@@ -1899,7 +1899,7 @@ questions:
       - { id: c, text: "Deltas, cores and islands" }
       - { id: d, text: "Ridges, valleys and pores" }
     correct: b
-    explanation: "All prints fall into these classes."
+    explanation: "The three fundamental fingerprint patterns are loops, whorls and arches, and all prints fall into these classes."
   - id: 5e350000-0310-4000-8000-000000000173
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 1
@@ -1910,7 +1910,7 @@ questions:
       - { id: c, text: "Arch" }
       - { id: d, text: "Tented arch" }
     correct: b
-    explanation: "Loops form about 60 to 65 per cent."
+    explanation: "The loop is the most common fingerprint pattern, forming about 60 to 65 per cent of prints."
   - id: 5e350000-0310-4000-8000-000000000174
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 2
@@ -1932,7 +1932,7 @@ questions:
       - { id: c, text: "Types of loop" }
       - { id: d, text: "Ridge counts" }
     correct: b
-    explanation: "They are individual characteristics."
+    explanation: "Ridge endings and bifurcations are minutiae, the individual characteristics used to identify a fingerprint."
   - id: 5e350000-0310-4000-8000-000000000176
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 2
@@ -1943,7 +1943,7 @@ questions:
       - { id: c, text: "Salts" }
       - { id: d, text: "Chloride" }
     correct: b
-    explanation: "It develops latent prints on paper."
+    explanation: "Ninhydrin reacts with amino acids to give a purple product called Ruhemann's purple, so it develops latent prints on paper."
   - id: 5e350000-0310-4000-8000-000000000177
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 3
@@ -1954,7 +1954,7 @@ questions:
       - { id: c, text: "Cloth" }
       - { id: d, text: "Soil" }
     correct: b
-    explanation: "Vapour polymerises on print residue."
+    explanation: "Cyanoacrylate fuming suits non-porous surfaces, because the vapour polymerises on the print residue."
   - id: 5e350000-0310-4000-8000-000000000178
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 3
@@ -1976,7 +1976,7 @@ questions:
       - { id: c, text: "A core and delta" }
       - { id: d, text: "A circular ridge" }
     correct: b
-    explanation: "Arches lack a delta."
+    explanation: "A plain arch has no delta, since the ridges flow across the finger without forming a triangle."
   - id: 5e350000-0310-4000-8000-000000000180
     topic_id: 516f0462-3a25-7a33-8781-28841778adf3
     difficulty: 4
@@ -1987,7 +1987,7 @@ questions:
       - { id: c, text: "Francis Galton" }
       - { id: d, text: "Mathieu Orfila" }
     correct: b
-    explanation: "Locard formulated poroscopy."
+    explanation: "Edmond Locard formulated poroscopy, the study of sweat pores for identification."
   - id: 5e350000-0310-4000-8000-000000000181
     topic_id: f2a2f38e-aee9-7454-8bc2-64b5bd7b6fe8
     difficulty: 1
@@ -1998,7 +1998,7 @@ questions:
       - { id: c, text: "Older than ten years" }
       - { id: d, text: "Whose genuineness or origin is in dispute" }
     correct: d
-    explanation: "Authenticity is under question."
+    explanation: "A questioned document is one whose genuineness or origin is in dispute, so its authenticity is under question."
   - id: 5e350000-0310-4000-8000-000000000182
     topic_id: f2a2f38e-aee9-7454-8bc2-64b5bd7b6fe8
     difficulty: 1
@@ -2009,7 +2009,7 @@ questions:
       - { id: c, text: "Erasing the original" }
       - { id: d, text: "Imitating a genuine signature freehand" }
     correct: d
-    explanation: "Simulation copies the model signature."
+    explanation: "A simulated forgery is made by freehand imitation of a genuine signature, copying the model signature."
   - id: 5e350000-0310-4000-8000-000000000183
     topic_id: f2a2f38e-aee9-7454-8bc2-64b5bd7b6fe8
     difficulty: 1
@@ -2020,7 +2020,7 @@ questions:
       - { id: c, text: "UV only" }
       - { id: d, text: "Electrostatic detection apparatus" }
     correct: d
-    explanation: "ESDA lifts impressions."
+    explanation: "Indented writing can be revealed by the electrostatic detection apparatus (ESDA), which lifts the impressions on the paper."
   - id: 5e350000-0310-4000-8000-000000000184
     topic_id: f2a2f38e-aee9-7454-8bc2-64b5bd7b6fe8
     difficulty: 2
@@ -2042,7 +2042,7 @@ questions:
       - { id: c, text: "Melting point" }
       - { id: d, text: "Thin layer chromatography" }
     correct: d
-    explanation: "Dye components separate."
+    explanation: "Inks are commonly compared by thin layer chromatography, which separates their dye components."
   - id: 5e350000-0310-4000-8000-000000000186
     topic_id: f2a2f38e-aee9-7454-8bc2-64b5bd7b6fe8
     difficulty: 2
@@ -2097,7 +2097,7 @@ questions:
       - { id: c, text: "Heating" }
       - { id: d, text: "Transmitted light" }
     correct: d
-    explanation: "Thinner regions let more light through."
+    explanation: "A watermark is best seen in transmitted light, since the thinner regions of the paper let more light through."
   - id: 5e350000-0310-4000-8000-000000000191
     topic_id: 66a47364-4751-77c2-8a66-b02d58577c4b
     difficulty: 1
@@ -2119,7 +2119,7 @@ questions:
       - { id: c, text: "Fingers" }
       - { id: d, text: "Back" }
     correct: b
-    explanation: "It then spreads downward."
+    explanation: "Rigor mortis usually first appears in the muscles of the eyelids and face, and then spreads downward."
   - id: 5e350000-0310-4000-8000-000000000193
     topic_id: 66a47364-4751-77c2-8a66-b02d58577c4b
     difficulty: 1
@@ -2130,7 +2130,7 @@ questions:
       - { id: c, text: "Thirty minutes" }
       - { id: d, text: "Three days" }
     correct: b
-    explanation: "Blood haemolysis stains tissues."
+    explanation: "Postmortem lividity becomes fixed after about eight to twelve hours, as haemolysed blood stains the tissues."
   - id: 5e350000-0310-4000-8000-000000000194
     topic_id: 66a47364-4751-77c2-8a66-b02d58577c4b
     difficulty: 2
@@ -2141,7 +2141,7 @@ questions:
       - { id: c, text: "Discoloration" }
       - { id: d, text: "Putrefaction" }
     correct: b
-    explanation: "Body temperature falls toward ambient."
+    explanation: "Algor mortis is the cooling of the body after death, as the body temperature falls toward the ambient temperature."
   - id: 5e350000-0310-4000-8000-000000000195
     topic_id: 66a47364-4751-77c2-8a66-b02d58577c4b
     difficulty: 2
@@ -2152,7 +2152,7 @@ questions:
       - { id: c, text: "Post-mortem staining" }
       - { id: d, text: "Bloating" }
     correct: b
-    explanation: "It records the last act."
+    explanation: "Cadaveric spasm is instantaneous stiffening at the moment of death, and it records the last act of the person."
   - id: 5e350000-0310-4000-8000-000000000196
     topic_id: 66a47364-4751-77c2-8a66-b02d58577c4b
     difficulty: 2
@@ -2185,7 +2185,7 @@ questions:
       - { id: c, text: "Smothering" }
       - { id: d, text: "Drowning" }
     correct: b
-    explanation: "It is done with hands."
+    explanation: "Throttling is strangulation by manual compression of the neck, done with the hands."
   - id: 5e350000-0310-4000-8000-000000000199
     topic_id: 66a47364-4751-77c2-8a66-b02d58577c4b
     difficulty: 4
@@ -2207,4 +2207,4 @@ questions:
       - { id: c, text: "Freezers" }
       - { id: d, text: "Hot ovens" }
     correct: b
-    explanation: "Saponification of fat needs moisture."
+    explanation: "Adipocere forms by the saponification of body fat, which needs moisture, so it occurs in bodies lying in moist environments."

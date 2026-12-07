@@ -249,7 +249,7 @@ questions:
       - { id: c, text: "Warangal" }
       - { id: d, text: "Kanchipuram" }
     correct: d
-    explanation: "Kanchipuram was the Pallava capital."
+    explanation: "Kanchipuram was the capital of the Pallavas. Badami was the Chalukya capital and Madurai the Pandya capital."
   - id: 5e350000-0012-4000-8000-000000000024
     topic_id: fa0329e0-c60e-76fa-866e-316a8ac72c90
     difficulty: 2
@@ -1393,7 +1393,7 @@ questions:
       - { id: c, text: "Shorter limbs and extremities" }
       - { id: d, text: "Larger noses only" }
     correct: c
-    explanation: "Shorter extremities reduce heat loss."
+    explanation: "Allen's rule states that populations in colder climates tend to have shorter limbs and extremities, which reduces heat loss."
   - id: 5e350000-0012-4000-8000-000000000128
     topic_id: 7ae3264e-5a7e-713d-8ec7-74178501d683
     difficulty: 3
@@ -2086,7 +2086,7 @@ questions:
       - { id: c, text: "Senapur" }
       - { id: d, text: "Mahim" }
     correct: a
-    explanation: "Dube studied Shamirpet, near Hyderabad."
+    explanation: "S. C. Dube's Indian Village (1955) is a study of Shamirpet, a village near Hyderabad."
   - id: 5e350000-0012-4000-8000-000000000191
     topic_id: 435dd2fb-5aec-7721-8dd5-ca46019f7849
     difficulty: 1

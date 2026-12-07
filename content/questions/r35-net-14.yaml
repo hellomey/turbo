@@ -799,7 +799,7 @@ questions:
       - { id: c, text: "Endogamy" }
       - { id: d, text: "Monogamy" }
     correct: d
-    explanation: "Monogamy means one spouse at a time."
+    explanation: "Monogamy is marriage to only one spouse at a time. Polygyny and polyandry involve several spouses, and endogamy is marriage within a group."
   - id: 5e350000-0014-4000-8000-000000000074
     topic_id: 8c44d98d-a4cc-7e74-8b04-cfe7fbe1da1d
     difficulty: 2

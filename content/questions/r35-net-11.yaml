@@ -1888,7 +1888,7 @@ questions:
       - { id: c, text: "Group marriage" }
       - { id: d, text: "Monogamy" }
     correct: d
-    explanation: "Monogamy permits one spouse at a time."
+    explanation: "Monogamy is marriage to one spouse at a time. Polygyny means several wives and polyandry several husbands."
   - id: 5e350000-0011-4000-8000-000000000173
     topic_id: 206f73ff-fb8b-79c9-8fb1-14876b84e0b1
     difficulty: 1

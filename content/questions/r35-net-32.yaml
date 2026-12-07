@@ -1228,7 +1228,7 @@ questions:
       - { id: c, text: "Plural number" }
       - { id: d, text: "Neuter gender" }
     correct: b
-    explanation: "Pāli retains only singular and plural."
+    explanation: "Pāli has lost the dual number that Sanskrit has, and it keeps only singular and plural."
   - id: 5e350000-0320-4000-8000-000000000116
     topic_id: aa012248-a300-714b-829c-1093fb51ce01
     difficulty: 2
@@ -1261,7 +1261,7 @@ questions:
       - { id: c, text: "Ten" }
       - { id: d, text: "Sixteen" }
     correct: a
-    explanation: "They are a, ā, i, ī, u, ū, e and o."
+    explanation: "Pāli has eight vowels: short a, i, u, long ā, ī, ū, and e and o."
   - id: 5e350000-0320-4000-8000-000000000119
     topic_id: aa012248-a300-714b-829c-1093fb51ce01
     difficulty: 3
@@ -1657,7 +1657,7 @@ questions:
       - { id: c, text: "Non-envy" }
       - { id: d, text: "Non-delusion" }
     correct: d
-    explanation: "They are alobha, adosa and amoha."
+    explanation: "The three wholesome roots are non-greed (alobha), non-hatred (adosa) and non-delusion (amoha)."
   - id: 5e350000-0320-4000-8000-000000000155
     topic_id: cd7bc9e6-6c75-7377-83d1-0be996fedcfd
     difficulty: 2
@@ -1767,7 +1767,7 @@ questions:
       - { id: c, text: "The questions of Milinda" }
       - { id: d, text: "The birth stories of the king" }
     correct: c
-    explanation: "Pañha means question."
+    explanation: "Milindapañha means the questions of Milinda, since pañha means question. The text records the king's questions to Nāgasena."
   - id: 5e350000-0320-4000-8000-000000000165
     topic_id: 5d1452f3-bd60-7b11-8491-847adcbfab91
     difficulty: 2
@@ -1910,7 +1910,7 @@ questions:
       - { id: c, text: "Purity" }
       - { id: d, text: "Desire" }
     correct: a
-    explanation: "They are anicca, dukkha and anattā."
+    explanation: "The three characteristics of existence are impermanence (anicca), suffering (dukkha) and non-self (anattā)."
   - id: 5e350000-0320-4000-8000-000000000178
     topic_id: 7b253d32-7cb2-78a6-8fa8-213e529e4472
     difficulty: 3

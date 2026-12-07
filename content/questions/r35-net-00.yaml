@@ -227,7 +227,7 @@ questions:
       - { id: c, text: "On foot" }
       - { id: d, text: "By car" }
     correct: c
-    explanation: "The passage says she walks."
+    explanation: "The passage says Rani walks to school because it is close to her house, so she goes on foot."
   - id: 5e350000-0000-4000-8000-000000000022
     topic_id: 6fac17c1-24b8-7ede-8b36-95cea90dcc50
     difficulty: 1
@@ -359,7 +359,7 @@ questions:
       - { id: c, text: "A face-to-face talk" }
       - { id: d, text: "A hand gesture" }
     correct: a
-    explanation: "An email is a written message."
+    explanation: "Written communication is carried in written words. An email is a written message, while a phone call, a talk and a gesture are not written."
   - id: 5e350000-0000-4000-8000-000000000034
     topic_id: 636139d1-4ce9-7945-81e5-1c42b47dadfb
     difficulty: 2
@@ -447,7 +447,7 @@ questions:
       - { id: c, text: "25" }
       - { id: d, text: "40" }
     correct: a
-    explanation: "One fourth of 80 is 20."
+    explanation: "25% is one fourth, and one fourth of 80 is 20."
   - id: 5e350000-0000-4000-8000-000000000043
     topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
     difficulty: 1
@@ -469,7 +469,7 @@ questions:
       - { id: c, text: "Rs 1,500" }
       - { id: d, text: "Rs 2,400" }
     correct: b
-    explanation: "SI = 5000 x 8 x 3 / 100 = 1,200."
+    explanation: "Simple interest is principal x rate x time / 100, so SI = 5000 x 8 x 3 / 100 = Rs 1,200."
   - id: 5e350000-0000-4000-8000-000000000045
     topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
     difficulty: 2
@@ -480,7 +480,7 @@ questions:
       - { id: c, text: "3 hours" }
       - { id: d, text: "3.5 hours" }
     correct: a
-    explanation: "Time = 150 / 60 = 2.5 hours."
+    explanation: "Time is distance divided by speed, so 150 / 60 = 2.5 hours."
   - id: 5e350000-0000-4000-8000-000000000047
     topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
     difficulty: 2
@@ -491,7 +491,7 @@ questions:
       - { id: c, text: "42" }
       - { id: d, text: "30" }
     correct: a
-    explanation: "Each term is double the previous one."
+    explanation: "Each term is double the previous one (3, 6, 12, 24), so the next term is 24 x 2 = 48."
   - id: 5e350000-0000-4000-8000-000000000048
     topic_id: ddd467cd-f003-715e-89b4-f8778a531d74
     difficulty: 3
@@ -634,7 +634,7 @@ questions:
       - { id: c, text: "80 units" }
       - { id: d, text: "75 units" }
     correct: d
-    explanation: "20 + 30 + 25 = 75."
+    explanation: "Total sales are the sum of the three months: 20 + 30 + 25 = 75 units."
   - id: 5e350000-0000-4000-8000-000000000062
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 1
@@ -645,7 +645,7 @@ questions:
       - { id: c, text: "Rs 8,000" }
       - { id: d, text: "Rs 12,500" }
     correct: b
-    explanation: "25% of 40,000 is 10,000."
+    explanation: "Rent is 25% of Rs 40,000, which is one fourth of the budget: Rs 10,000."
   - id: 5e350000-0000-4000-8000-000000000063
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 1
@@ -656,7 +656,7 @@ questions:
       - { id: c, text: "30" }
       - { id: d, text: "40" }
     correct: a
-    explanation: "60 minus 40 is 20."
+    explanation: "The difference between the two bars is 60 minus 40, which is 20."
   - id: 5e350000-0000-4000-8000-000000000064
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 2
@@ -678,7 +678,7 @@ questions:
       - { id: c, text: "50%" }
       - { id: d, text: "30%" }
     correct: a
-    explanation: "The rise of 50 is 25% of 200."
+    explanation: "The increase is 250 - 200 = 50, and 50 / 200 x 100 = 25%."
   - id: 5e350000-0000-4000-8000-000000000066
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 2
@@ -689,7 +689,7 @@ questions:
       - { id: c, text: "36 degrees" }
       - { id: d, text: "90 degrees" }
     correct: b
-    explanation: "18% of 360 degrees is 64.8."
+    explanation: "A slice's central angle is its percentage of 360 degrees, so 18% of 360 = 64.8 degrees."
   - id: 5e350000-0000-4000-8000-000000000067
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 2
@@ -700,7 +700,7 @@ questions:
       - { id: c, text: "2021" }
       - { id: d, text: "Growth was equal in 2020 and 2021" }
     correct: c
-    explanation: "2020 grew 20% while 2021 grew 25%."
+    explanation: "Growth over the previous year was 20 / 100 = 20% in 2020 and 30 / 120 = 25% in 2021, so 2021 had the highest growth."
   - id: 5e350000-0000-4000-8000-000000000068
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 3
@@ -711,7 +711,7 @@ questions:
       - { id: c, text: "240" }
       - { id: d, text: "132" }
     correct: d
-    explanation: "Boys = 330, and 40% of 330 is 132."
+    explanation: "Boys are 55% of 600, which is 330. Then 40% of 330 is 132."
   - id: 5e350000-0000-4000-8000-000000000069
     topic_id: bc9e0231-4a1b-73ec-8c6c-2e5765abf001
     difficulty: 3
@@ -810,7 +810,7 @@ questions:
       - { id: c, text: "1010" }
       - { id: d, text: "1110" }
     correct: c
-    explanation: "10 = 8 + 2, which is 1010 in binary."
+    explanation: "10 = 8 + 2, so the binary digits are 1 (eights), 0 (fours), 1 (twos), 0 (ones), which gives 1010."
   - id: 5e350000-0000-4000-8000-000000000079
     topic_id: f5b9d16a-8f6e-7044-8ca8-eed2705c0463
     difficulty: 3
@@ -1173,7 +1173,7 @@ questions:
       - { id: c, text: "A supplier" }
       - { id: d, text: "An independent person" }
     correct: d
-    explanation: "Independence is essential for an audit."
+    explanation: "An audit is the examination of financial records and statements by an independent person, because independence is essential for the audit to be credible."
   - id: 5e350000-0000-4000-8000-000000000114
     topic_id: c349392a-9e28-796d-88fa-66eed83347c2
     difficulty: 2
@@ -1195,7 +1195,7 @@ questions:
       - { id: c, text: "Rs 22,000" }
       - { id: d, text: "Rs 16,000" }
     correct: a
-    explanation: "(1,00,000 - 10,000) / 5 = 18,000."
+    explanation: "Straight-line depreciation is (cost - scrap value) / life, so (1,00,000 - 10,000) / 5 = Rs 18,000 a year."
   - id: 5e350000-0000-4000-8000-000000000116
     topic_id: c349392a-9e28-796d-88fa-66eed83347c2
     difficulty: 2
@@ -1404,7 +1404,7 @@ questions:
       - { id: c, text: "Current assets divided by current liabilities" }
       - { id: d, text: "Net profit divided by sales" }
     correct: c
-    explanation: "It tests a firm's short-term solvency."
+    explanation: "The current ratio is current assets divided by current liabilities, and it tests a firm's short-term solvency."
   - id: 5e350000-0000-4000-8000-000000000138
     topic_id: 2577aa2c-32b6-7f91-820f-62b3505da216
     difficulty: 3
@@ -1437,4 +1437,4 @@ questions:
       - { id: c, text: "Rs 1,210" }
       - { id: d, text: "Rs 1,220" }
     correct: c
-    explanation: "1,000 x 1.1 x 1.1 = 1,210."
+    explanation: "With compound interest, the amount is 1,000 x 1.1 x 1.1 = Rs 1,210 after two years."

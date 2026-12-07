@@ -403,7 +403,7 @@ questions:
       - { id: c, text: "Henry David Thoreau" }
       - { id: d, text: "Nathaniel Hawthorne" }
     correct: c
-    explanation: "Thoreau published Walden in 1854."
+    explanation: "Henry David Thoreau wrote Walden, a reflective prose account of life near a pond, which was published in 1854."
   - id: 5e350000-0017-4000-8000-000000000037
     topic_id: f3963192-75f2-7472-84ae-e0baeb1df5a5
     difficulty: 2
@@ -612,7 +612,7 @@ questions:
       - { id: c, text: "Khushwant Singh" }
       - { id: d, text: "Raja Rao" }
     correct: d
-    explanation: "Raja Rao published Kanthapura in 1938."
+    explanation: "Raja Rao wrote Kanthapura, a novel set in a South Indian village during the freedom movement, published in 1938."
   - id: 5e350000-0017-4000-8000-000000000057
     topic_id: b6602c72-2c4a-70e9-88ec-c8f3603ecc85
     difficulty: 2
@@ -1338,7 +1338,7 @@ questions:
       - { id: c, text: "Infix" }
       - { id: d, text: "Root" }
     correct: b
-    explanation: "A prefix is attached before the root."
+    explanation: "A prefix is attached before the root, so the un- in unhappy is a prefix."
   - id: 5e350000-0017-4000-8000-000000000123
     topic_id: 22c46b8d-a960-7b8a-82f9-6bbe7eb95fc1
     difficulty: 1
@@ -1437,7 +1437,7 @@ questions:
       - { id: c, text: "Speech sounds" }
       - { id: d, text: "Word origins" }
     correct: b
-    explanation: "Syntax deals with sentence structure."
+    explanation: "Syntax is the study of how words combine to form phrases and sentences, that is, sentence structure."
   - id: 5e350000-0017-4000-8000-000000000132
     topic_id: 3d1d2ceb-48e0-7f5a-87b6-d0a1bccf49fd
     difficulty: 1
@@ -1558,7 +1558,7 @@ questions:
       - { id: c, text: "Homophones" }
       - { id: d, text: "Homographs" }
     correct: a
-    explanation: "Big and large are synonyms."
+    explanation: "Words with the same or nearly the same meaning are synonyms. Big and large are an example."
   - id: 5e350000-0017-4000-8000-000000000143
     topic_id: 8e81ca99-65e3-7b97-8a14-dbc4d088a853
     difficulty: 1
@@ -1778,7 +1778,7 @@ questions:
       - { id: c, text: "Bilingual" }
       - { id: d, text: "Multilingual only" }
     correct: c
-    explanation: "Bilingual means using two languages."
+    explanation: "A person who can use two languages is bilingual. Multilingual means more than two, and monolingual means one."
   - id: 5e350000-0017-4000-8000-000000000163
     topic_id: 1072b591-63a9-722d-88bc-eb925fabec66
     difficulty: 1
@@ -1987,7 +1987,7 @@ questions:
       - { id: c, text: "The history of scripts" }
       - { id: d, text: "Dictionary making" }
     correct: b
-    explanation: "It links linguistics with psychology."
+    explanation: "Psycholinguistics links linguistics with psychology. It studies how the mind acquires, understands and produces language."
   - id: 5e350000-0017-4000-8000-000000000182
     topic_id: fe05b947-c2ca-79a0-8f50-1dcf8dfd61c6
     difficulty: 1
@@ -2042,7 +2042,7 @@ questions:
       - { id: c, text: "Dell Hymes" }
       - { id: d, text: "Robert Lado" }
     correct: a
-    explanation: "Selinker introduced the term in 1972."
+    explanation: "Larry Selinker introduced the term interlanguage in 1972 for the learner's developing system between the first and target languages."
   - id: 5e350000-0017-4000-8000-000000000187
     topic_id: fe05b947-c2ca-79a0-8f50-1dcf8dfd61c6
     difficulty: 2
