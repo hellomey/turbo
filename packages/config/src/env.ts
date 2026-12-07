@@ -56,7 +56,7 @@ export function databaseTlsIssues(env: Record<string, unknown>): string[] {
 
 /**
  * Behind Vercel every request arrives through a proxy. With TRUST_PROXY_HOPS at 0 `req.ip` is the proxy, so every user
- * shares one rate-limit bucket. Production refuses to boot that way (only for schemas that include httpEnv).
+ * shares one rate-limit bucket. Production logs a warning on every start (only for schemas that include httpEnv); it does not refuse to boot, so a missing variable cannot cause an outage.
  */
 export function proxyHopsIssues(env: Record<string, unknown>): string[] {
   if (env.HEYMEY_ENV !== "production" || !("TRUST_PROXY_HOPS" in env)) return [];
@@ -268,8 +268,10 @@ export function loadEnv<T extends z.ZodType>(schema: T, source: Record<string, s
     throw new Error(`Invalid environment:\n${issues}\n(local development: run \`pnpm env:dev\` once)`);
   }
   const data = parsed.data as Record<string, unknown>;
-  const issues = [...databaseTlsIssues(data), ...proxyHopsIssues(data)];
+  const issues = databaseTlsIssues(data);
   if (issues.length > 0) throw new Error(`Invalid environment:\n${issues.map((m) => `  - ${m}`).join("\n")}`);
+  // A wrong proxy setting must not take the API down: warn loudly on every cold start instead of refusing to boot.
+  for (const m of proxyHopsIssues(data)) console.warn(`[config] WARNING: ${m}`);
   return parsed.data;
 }
 

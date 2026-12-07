@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { baseEnv, databaseEnv, databaseTlsIssues, httpEnv, loadEnv } from "../src/env.js";
 
 // SEC-P2-M3: staging/production refuse a remote DB URL without TLS; the error names the variable, never the value.
@@ -36,9 +36,14 @@ describe("database TLS validation", () => {
 
 describe("trusted proxy hops", () => {
   const http = baseEnv.extend(httpEnv.shape);
-  it("production with TRUST_PROXY_HOPS unset or 0 refuses to boot with a clear message", () => {
-    expect(() => loadEnv(http, { HEYMEY_ENV: "production" })).toThrow(/TRUST_PROXY_HOPS must be 1 or more in production/);
-    expect(() => loadEnv(http, { HEYMEY_ENV: "production", TRUST_PROXY_HOPS: "0" })).toThrow(/TRUST_PROXY_HOPS/);
+  it("production with TRUST_PROXY_HOPS unset or 0 still boots but warns loudly", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(() => loadEnv(http, { HEYMEY_ENV: "production" })).not.toThrow();
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/TRUST_PROXY_HOPS must be 1 or more in production/));
+    warn.mockClear();
+    expect(() => loadEnv(http, { HEYMEY_ENV: "production", TRUST_PROXY_HOPS: "0" })).not.toThrow();
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
   });
   it("production with 1, and local, staging and test with 0, boot", () => {
     expect(loadEnv(http, { HEYMEY_ENV: "production", TRUST_PROXY_HOPS: "1" }).TRUST_PROXY_HOPS).toBe(1);
