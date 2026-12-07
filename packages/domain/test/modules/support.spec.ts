@@ -7,12 +7,17 @@ const AGENT = { userId: "00000000-0000-7000-8000-000000000009", role: "SUPPORT_A
 
 function setup() {
   const imageRows = new Map<string, TicketImageRow>();
+  let failRemove = false;
   const objects = new Map<string, { bytes: number; contentType: string }>();
   let ids = 0;
   const images: HelpImageStorage = {
     signUpload: async (path) => ({ url: `https://storage.example/upload/${path}`, expiresAt: new Date("2026-11-29T11:00:00Z") }),
     stat: async (path) => objects.get(path) ?? null,
     signRead: async (paths) => new Map(paths.map((p) => [p, `https://storage.example/read/${p}`])),
+    remove: async (paths) => {
+      if (failRemove) throw new Error("storage down");
+      for (const p of paths) objects.delete(p);
+    },
   };
   const tickets = new Map<string, TicketRow>();
   const messages = new Map<string, MessageRow[]>();
@@ -24,6 +29,12 @@ function setup() {
     imagesByIds: async (u, idl) => idl.flatMap((i) => (imageRows.get(i)?.userId === u ? [imageRows.get(i) as TicketImageRow] : [])),
     claimImages: async (t, idl) => void idl.forEach((i) => imageRows.set(i, { ...(imageRows.get(i) as TicketImageRow), ticketId: t })),
     imagesOfTicket: async (t) => [...imageRows.values()].filter((r) => r.ticketId === t),
+    imagePathsOfUser: async (u) => [...imageRows.values()].filter((r) => r.userId === u).map((r) => r.path),
+    deleteImagesOfUser: async (u) => {
+      const mine = [...imageRows.values()].filter((r) => r.userId === u);
+      for (const r of mine) imageRows.delete(r.id);
+      return mine.length;
+    },
     create: async (i, at) => {
       const id = `t${++n}`;
       const t: TicketRow = {
@@ -73,7 +84,7 @@ function setup() {
     images,
     newId: () => `00000000-0000-7000-8000-0000000001${String(++ids).padStart(2, "0")}`,
   });
-  return { support, objects, tickets, audit, tick: (m: number) => (clock = new Date(clock.getTime() + m * 60000)) };
+  return { support, objects, imageRows, setFailRemove: (v: boolean) => void (failRemove = v), tickets, audit, tick: (m: number) => (clock = new Date(clock.getTime() + m * 60000)) };
 }
 
 describe("Support (BOLT-0128)", () => {
@@ -148,5 +159,33 @@ describe("Support (BOLT-0128)", () => {
     expect((await support.summary(AGENT.userId)).medianFirstReplyMinutes).toBe(20);
     expect(median([])).toBeNull();
     expect(maskEmail(null)).toBeNull();
+  });
+});
+
+describe("Help photos on account erasure (DPDP)", () => {
+  const ID1 = "00000000-0000-7000-8000-0000000000a1";
+  const ID2 = "00000000-0000-7000-8000-0000000000a2";
+  const row = (id: string, userId: string): TicketImageRow => ({ id, userId, ticketId: null, path: `${userId}/${id}.jpg`, contentType: "image/jpeg", bytes: 10, createdAt: new Date("2026-11-29T10:00:00Z") });
+
+  it("deletes the person's photos from storage and their rows, and leaves other people's alone", async () => {
+    const s = setup();
+    for (const r of [row(ID1, USER), row(ID2, OTHER)]) {
+      s.imageRows.set(r.id, r);
+      s.objects.set(r.path, { bytes: 10, contentType: "image/jpeg" });
+    }
+    expect(await s.support.forgetUserImages(USER)).toEqual({ imagesRemoved: 1 });
+    expect([...s.imageRows.values()].map((r) => r.userId)).toEqual([OTHER]);
+    expect([...s.objects.keys()]).toEqual([`${OTHER}/${ID2}.jpg`]);
+    expect(await s.support.forgetUserImages(USER)).toEqual({ imagesRemoved: 0 });
+  });
+
+  it("a storage failure throws and keeps the rows, so the account stays due and the next run retries", async () => {
+    const s = setup();
+    s.imageRows.set(ID1, row(ID1, USER));
+    s.setFailRemove(true);
+    await expect(s.support.forgetUserImages(USER)).rejects.toThrow("storage down");
+    expect(s.imageRows.size).toBe(1);
+    s.setFailRemove(false);
+    expect(await s.support.forgetUserImages(USER)).toEqual({ imagesRemoved: 1 });
   });
 });

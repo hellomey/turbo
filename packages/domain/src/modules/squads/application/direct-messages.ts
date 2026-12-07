@@ -111,6 +111,8 @@ export interface DirectStore {
   purgeExpired(now: Date, limit: number): Promise<number>;
   /** Account erasure: removes the person's chats, members and messages. Returns messages removed. */
   forgetUser(userId: string): Promise<number>;
+  /** Account erasure: object paths of every photo in the person's chats (both sides), still held in chat-images. */
+  imagePathsInChatsOf(userId: string): Promise<string[]>;
 }
 
 export interface DirectModerationPort {
@@ -621,4 +623,16 @@ export async function purgeExpired(d: DirectDeps, limit: number) {
   return { purged, done: purged < limit };
 }
 
-export const forgetUser = (d: DirectDeps, userId: string) => d.store.forgetUser(userId);
+/**
+ * Account erasure: the chats go, and so do their photos in the chat-images bucket (the rows that point at them are
+ * deleted with the chat, so nothing else could find the objects). The objects go first and a storage failure is not
+ * swallowed: the deletion sweep keeps the account due and retries. Returns the number of messages removed.
+ */
+export async function forgetUser(d: DirectDeps, userId: string) {
+  const paths = await d.store.imagePathsInChatsOf(userId);
+  if (paths.length) {
+    if (!d.images) throw new Error("chat image storage is not configured");
+    await d.images.remove(paths);
+  }
+  return d.store.forgetUser(userId);
+}

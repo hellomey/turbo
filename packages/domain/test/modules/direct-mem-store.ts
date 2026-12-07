@@ -70,6 +70,10 @@ export class MemStore implements DirectStore {
   async hiddenForMe(userId: string, ids: string[]) { return new Set(ids.filter((i) => this.hiddenFor.has(`${userId}:${i}`))); }
   async hideForMe(messageId: string, userId: string) { this.hiddenFor.add(`${userId}:${messageId}`); }
   async imageUsed(path: string) { return this.usedImages.has(path); }
+  async imagePathsInChatsOf(userId: string) {
+    const ids = this.chats.filter((c) => c.userLow === userId || c.userHigh === userId).map((c) => c.id);
+    return this.rows.flatMap((r) => (ids.includes(r.chatId) && r.imagePath ? [r.imagePath] : []));
+  }
   async privacy(ids: string[]) {
     const out = new Map<string, Privacy>();
     for (const i of ids) { const p = this.privacyRows.get(i); if (p) out.set(i, p); }

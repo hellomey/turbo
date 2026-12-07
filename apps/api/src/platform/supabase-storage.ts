@@ -32,7 +32,8 @@ export class SupabaseImageStorage implements ImageStorage {
   }
 
   private objectPath(path: string) {
-    if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path)) throw new Error("unexpected object path");
+    // <owner id>/<object id>.<ext>, and direct/<chat id>/<object id>.<ext> for one-to-one chat photos.
+    if (!/^(direct\/)?[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(path)) throw new Error("unexpected object path");
     return `${this.bucket}/${path}`;
   }
 

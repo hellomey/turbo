@@ -142,6 +142,16 @@ export class PrismaChatStore implements ChatStore {
     return (await this.prisma.chatMessage.count({ where: { imagePath: path } })) > 0;
   }
 
+  async imagePathsOfUser(userId: string): Promise<string[]> {
+    const rows = await this.prisma.chatMessage.findMany({ where: { userId, imagePath: { not: null } }, select: { imagePath: true } });
+    return rows.flatMap((r) => (r.imagePath ? [r.imagePath] : []));
+  }
+
+  async markUserImagesDeleted(userId: string, at: Date): Promise<number> {
+    const r = await this.prisma.chatMessage.updateMany({ where: { userId, imagePath: { not: null }, deletedAt: null }, data: { deletedAt: at, deletedBy: userId } });
+    return r.count;
+  }
+
   async privacy(userIds: string[]): Promise<Map<string, PrivacyRow>> {
     const rows = await this.prisma.chatPrivacy.findMany({ where: { userId: { in: userIds } } });
     return new Map(rows.map((r) => [r.userId, { userId: r.userId, lastSeenAt: r.lastSeenAt, lastSeenVisibility: r.lastSeenVisibility as LastSeenVisibility, readReceipts: r.readReceipts }]));

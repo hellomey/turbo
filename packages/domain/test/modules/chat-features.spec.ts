@@ -19,7 +19,7 @@ const SQ = "00000000-0000-7000-8000-0000000000f1";
 let clock = new Date("2026-12-04T10:00:00Z");
 const tick = (ms: number) => (clock = new Date(clock.getTime() + ms));
 
-function setup(opts: { minors?: string[]; contacts?: [string, string][] } = {}) {
+function setup(opts: { minors?: string[]; contacts?: [string, string][]; images?: { remove(paths: string[]): Promise<void> } } = {}) {
   const squad: SquadRow = {
     id: SQ, name: "Night owls", description: "", examCode: "TNPSC", district: null, language: "en", isOpen: true,
     inviteCode: "ABCDEFGH", capacity: 30, memberCount: 0, ownerId: A, createdAt: clock,
@@ -108,6 +108,15 @@ function setup(opts: { minors?: string[]; contacts?: [string, string][] } = {}) 
       }
     },
     imageUsed: async () => false,
+    imagePathsOfUser: async (u) => msgs.flatMap((m) => (m.userId === u && m.imagePath ? [m.imagePath] : [])),
+    markUserImagesDeleted: async (u, at) => {
+      const hit = msgs.filter((m) => m.userId === u && m.imagePath && !m.deletedAt);
+      for (const m of hit) {
+        m.deletedAt = at;
+        m.deletedBy = u;
+      }
+      return hit.length;
+    },
     privacy: async (ids) => new Map([...privacy].filter(([k]) => ids.includes(k))),
     touch: async (u, at) => {
       privacy.set(u, { userId: u, lastSeenAt: at, lastSeenVisibility: privacy.get(u)?.lastSeenVisibility ?? "contacts", readReceipts: privacy.get(u)?.readReceipts ?? true });
@@ -129,7 +138,7 @@ function setup(opts: { minors?: string[]; contacts?: [string, string][] } = {}) 
       exists: async () => true,
       mutualFollow: async (a, b) => contacts.some(([x, y]) => (x === a && y === b) || (x === b && y === a)),
     },
-    images: null,
+    images: opts.images ? { signUpload: async () => ({ url: "u", expiresAt: new Date() }), stat: async () => null, signRead: async () => new Map<string, string>(), remove: opts.images.remove } : null,
     direct: { openWith: async () => ({ chatId: "chat" }), sendText: async () => ({ id: "dm" }), sendShare: async () => ({ id: "dm" }) },
     now: () => clock,
   });
@@ -363,5 +372,43 @@ describe("share", () => {
     await expect(
       s.chat.share(C, { target: { targetType: "person", targetId: B }, objectType: "doubt", objectId: "d1", title: "A doubt", subtitle: null, note: null }),
     ).rejects.toMatchObject({ code: "MINOR_RESTRICTED" });
+  });
+});
+
+describe("squad chat photos on account erasure (DPDP)", () => {
+  const photo = (s: ReturnType<typeof setup>, userId: string, path: string) =>
+    void s.msgs.push({
+      id: path, squadId: SQ, userId, body: "", createdAt: clock, hiddenAt: null, kind: "image", replyToId: null, forwarded: false, imagePath: path,
+      shareType: null, shareId: null, shareTitle: null, shareSubtitle: null, deletedAt: null, deletedBy: null,
+    });
+
+  it("deletes only that person's photos from storage and marks those messages deleted", async () => {
+    const removed: string[][] = [];
+    const s = setup({ images: { remove: async (p) => void removed.push(p) } });
+    photo(s, A, `${SQ}/a1.jpg`);
+    photo(s, B, `${SQ}/b1.jpg`);
+    expect(await s.chat.forgetUserImages(A)).toEqual({ imagesRemoved: 1 });
+    expect(removed).toEqual([[`${SQ}/a1.jpg`]]);
+    expect(s.msgs.find((m) => m.id === `${SQ}/a1.jpg`)?.deletedAt).not.toBeNull();
+    expect(s.msgs.find((m) => m.id === `${SQ}/b1.jpg`)?.deletedAt).toBeNull();
+    // Repeating is safe: removing an object that is already gone is fine.
+    await expect(s.chat.forgetUserImages(A)).resolves.toEqual({ imagesRemoved: 1 });
+  });
+
+  it("a storage failure throws and leaves the messages alone, so the account stays due", async () => {
+    const s = setup({ images: { remove: async () => { throw new Error("storage down"); } } });
+    photo(s, A, `${SQ}/a1.jpg`);
+    await expect(s.chat.forgetUserImages(A)).rejects.toThrow("storage down");
+    expect(s.msgs[0]?.deletedAt).toBeNull();
+  });
+
+  it("with photos on record but no storage configured it fails instead of pretending", async () => {
+    const s = setup();
+    photo(s, A, `${SQ}/a1.jpg`);
+    await expect(s.chat.forgetUserImages(A)).rejects.toThrow("not configured");
+  });
+
+  it("with no photos it needs no storage", async () => {
+    expect(await setup().chat.forgetUserImages(A)).toEqual({ imagesRemoved: 0 });
   });
 });

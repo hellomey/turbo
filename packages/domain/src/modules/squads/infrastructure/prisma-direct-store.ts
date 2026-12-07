@@ -345,6 +345,19 @@ export class PrismaDirectStore implements DirectStore {
     return r.count;
   }
 
+  async imagePathsInChatsOf(userId: string): Promise<string[]> {
+    return tolerant(
+      async () => {
+        const chats = await this.prisma.directChat.findMany({ where: { OR: [{ userLow: userId }, { userHigh: userId }] }, select: { id: true } });
+        if (!chats.length) return [];
+        const rows = await this.prisma.directMessage.findMany({ where: { chatId: { in: chats.map((c) => c.id) }, imagePath: { not: null } }, select: { imagePath: true } });
+        return rows.flatMap((r) => (r.imagePath ? [r.imagePath] : []));
+      },
+      // Before 064 ran there is no imagePath column, so there are no photos.
+      async () => [],
+    );
+  }
+
   async forgetUser(userId: string): Promise<number> {
     const chats = await this.prisma.directChat.findMany({ where: { OR: [{ userLow: userId }, { userHigh: userId }] }, select: { id: true } });
     const ids = chats.map((c) => c.id);

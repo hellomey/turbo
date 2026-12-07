@@ -195,6 +195,8 @@ export interface ChatApi {
   privacy(userId: string): ReturnType<typeof chat.getPrivacy>;
   setPrivacy(userId: string, patch: { lastSeenVisibility?: chat.LastSeenVisibility | undefined; readReceipts?: boolean | undefined }): ReturnType<typeof chat.setPrivacy>;
   presence(viewerId: string, userIds: string[]): ReturnType<typeof chat.presence>;
+  /** Account erasure: deletes the person's squad chat photos from storage. Throws if storage fails, so the account stays due. */
+  forgetUserImages(userId: string): Promise<{ imagesRemoved: number }>;
 }
 
 export function createChatModule(
@@ -246,5 +248,6 @@ export function createChatModule(
     privacy: (u) => chat.getPrivacy(d, u),
     setPrivacy: (u, p) => chat.setPrivacy(d, u, p),
     presence: (v, ids) => chat.presence(d, v, ids),
+    forgetUserImages: (u) => chat.forgetUserImages(d, u),
   };
 }

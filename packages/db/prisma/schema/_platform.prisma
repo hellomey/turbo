@@ -15,13 +15,18 @@ model IdempotencyRecord {
   @@index([expiresAt])
 }
 
-/// Webhook events already handled, so a replayed delivery is skipped (Razorpay sends `x-razorpay-event-id`). Written
-/// only after the signature was verified and the event was processed. Kept 30 days, then removed by the `cleanup` job.
+/// Webhook events, so a replayed or simultaneous delivery is handled once (Razorpay sends `x-razorpay-event-id`). The
+/// id is claimed ("processing") after the signature was verified and before the handler runs, then marked "done".
+/// Kept 30 days, then removed by the `cleanup` job.
 model WebhookEvent {
   source     String // razorpay
   eventId    String
-  receivedAt DateTime @default(now())
+  receivedAt DateTime  @default(now())
   expiresAt  DateTime
+  /// "processing" while one delivery runs the handler, "done" once handled. Existing rows are done.
+  status     String    @default("done")
+  /// A processing claim older than this can be taken over by a retry (the process died).
+  leaseUntil DateTime?
 
   @@id([source, eventId])
   @@index([expiresAt])
