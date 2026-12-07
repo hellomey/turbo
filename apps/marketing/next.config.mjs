@@ -40,10 +40,27 @@ const nextConfig = {
     ];
   },
   async headers() {
+    // Report-only first (SA-04). Next injects inline bootstrap scripts, so script-src needs 'unsafe-inline' until a
+    // nonce middleware exists. To enforce: change the header key below to "Content-Security-Policy" after a week of clean
+    // browser reports (see docs/runbooks/csp.md).
+    const csp = [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline'",
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob: https://d8j0ntlcm91z4.cloudfront.net https://api.dicebear.com",
+      "font-src 'self' data:",
+      "connect-src 'self' https://vitals.vercel-insights.com",
+      "media-src 'self' blob:",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; ");
     const immutable = [
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
     ];
     return [
+      { source: "/:path*", headers: [{ key: "Content-Security-Policy-Report-Only", value: csp }] },
       // Android checks this file for passkeys and app links: JSON, no redirect, cached briefly so a fix lands fast.
       {
         source: "/.well-known/assetlinks.json",

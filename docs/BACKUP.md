@@ -36,6 +36,21 @@ direct host; GitHub runners cannot reach it.
 | `R2_SECRET_ACCESS_KEY` | R2 API token secret | Optional |
 | `R2_BACKUP_BUCKET` | Bucket name, e.g. `heymey-backups` | Optional |
 
+### Dump encryption (age)
+
+Every dump is encrypted with [age](https://age-encryption.org) before it is uploaded as an artifact or copied to R2.
+The job fails if the public key is missing, so a plaintext dump never leaves the runner.
+
+1. On a trusted machine: `age-keygen -o heymey-backup.key`. It prints the public key (`age1...`).
+2. Add the public key as an Actions **variable** (not secret) named `BACKUP_AGE_PUBLIC_KEY`.
+3. Keep `heymey-backup.key` offline (password manager and an offline copy). Do not commit it.
+4. Add the private key as the Actions **secret** `BACKUP_AGE_PRIVATE_KEY` only when you need `db-restore-production`
+   to decrypt a dump, and delete it afterwards.
+5. To decrypt by hand: `age -d -i heymey-backup.key -o heymey.dump heymey-<stamp>.dump.age`.
+
+Restore drill: download one encrypted artifact, decrypt it with the offline key, `pg_restore -l` it, and restore it
+into a scratch Supabase project. Write the result up in `docs/runbooks/restore.md`.
+
 Then create a GitHub **environment** named `production-restore` (Settings → Environments) and add yourself as a
 required reviewer. The restore workflow waits for that approval.
 
@@ -50,12 +65,14 @@ Actions → **db-backup** → Run workflow. The run should end green with "N tab
 
 Use this only when production data is lost or corrupted.
 
+0. To restore from an encrypted artifact, pass its `db-backup` run id as `encrypted_dump_run_id` (needs
+   `BACKUP_AGE_PRIVATE_KEY`, see section 2). Without it the job copies the backup project.
 1. Decide the restore point: the backup project holds the state of the last successful 02:00 IST run. If that run
    already copied the damage, use an older Actions artifact (7 days) or R2 dump instead, with
    `pg_restore --no-owner -d "<production session pooler URL>" <file>.dump` after dropping and recreating `public`.
 2. Actions → **db-restore-production** → Run workflow. Type `RESTORE PRODUCTION` exactly. Any other text skips the job.
 3. Approve the `production-restore` environment when asked.
-4. The job saves a safety dump of current production as an artifact (7 days), then replaces production's `public`
+4. The job saves an age-encrypted safety dump of current production as an artifact (1 day; download it quickly), then replaces production's `public`
    schema with the backup's.
 5. Verify:
    - [ ] `/v1/health` returns 200
