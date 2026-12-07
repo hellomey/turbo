@@ -104,7 +104,8 @@ class TodayHeader extends ConsumerWidget {
               ),
             ),
             if (progress != null)
-              Semantics(
+              Flexible(
+                child: Semantics(
                 label: 'Level ${progress.level}, ${progress.xp} XP',
                 excludeSemantics: true,
                 child: Container(
@@ -119,12 +120,15 @@ class TodayHeader extends ConsumerWidget {
                   ),
                   child: Text(
                     'Lv ${progress.level} • ${progress.xp} XP',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: text.labelLarge?.copyWith(
                       color: p.primaryText,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
+              ),
               ),
           ],
         ),
