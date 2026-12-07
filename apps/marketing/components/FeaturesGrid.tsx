@@ -20,9 +20,9 @@ export default function FeaturesGrid() {
           data-threshold="0.7"
         >
           <div className="c-features__card__titles">
-            <h1 className="c-features__card__title">
+            <h2 className="c-features__card__title">
               Master syllabus <br /> on the fly
-            </h1>
+            </h2>
             <div className="c-features__card__title alt">
               ...and share with <br /> your squad
             </div>
@@ -116,9 +116,9 @@ export default function FeaturesGrid() {
           data-threshold="0.6"
         >
           <div className="c-features__card__titles">
-            <h1 className="c-features__card__title">
+            <h2 className="c-features__card__title">
               Collaborate with <br /> squad members
-            </h1>
+            </h2>
             <div className="c-features__card__title alt">
               Challenge peers with <br /> real-time duels
             </div>
@@ -212,9 +212,9 @@ export default function FeaturesGrid() {
           data-threshold="0.6"
         >
           <div className="c-features__card__titles">
-            <h1 className="c-features__card__title">
+            <h2 className="c-features__card__title">
               Enhance recall for <br /> even better results
-            </h1>
+            </h2>
             <div className="c-features__card__title alt">
               Spaced revision for sharper, <br /> permanent memory
             </div>
