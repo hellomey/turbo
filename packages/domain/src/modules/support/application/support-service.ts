@@ -66,6 +66,8 @@ export interface HelpImageStorage {
   signUpload(path: string): Promise<{ url: string; expiresAt: Date }>;
   stat(path: string): Promise<{ bytes: number; contentType: string } | null>;
   signRead(paths: string[], ttlSeconds: number): Promise<Map<string, string>>;
+  /** Deletes objects; missing ones are fine. */
+  remove(paths: string[]): Promise<void>;
 }
 
 export interface TicketImageRow {
@@ -88,6 +90,10 @@ export interface SupportStore {
   imagesByIds(userId: string, ids: string[]): Promise<TicketImageRow[]>;
   claimImages(ticketId: string, ids: string[]): Promise<void>;
   imagesOfTicket(ticketId: string): Promise<TicketImageRow[]>;
+  /** Account erasure: the paths of every Help photo this person uploaded (claimed or not). */
+  imagePathsOfUser(userId: string): Promise<string[]>;
+  /** Account erasure: removes the rows of those photos. Returns how many. */
+  deleteImagesOfUser(userId: string): Promise<number>;
   create(input: { userId: string; subject: string; category: string; priority: string; body: string }, at: Date): Promise<TicketRow>;
   get(id: string): Promise<TicketRow | null>;
   messages(ticketId: string, includeNotes: boolean): Promise<MessageRow[]>;
@@ -141,6 +147,21 @@ function cleanBody(body: string) {
 }
 
 // ------------------------------------------------------------------ aspirant side
+
+/**
+ * Account erasure (DPDP): the photos a person attached to Help requests are their own uploads, often screenshots, so
+ * they are deleted from the help-images bucket and their rows removed. The ticket text stays as the support record
+ * (the ticket keeps pointing at an erased account). Objects go first; a failure is not swallowed, so the deletion sweep
+ * keeps the account due and retries. With no storage configured and photos on record the call fails rather than pretend.
+ */
+export async function forgetUserImages(d: SupportDeps, userId: string): Promise<{ imagesRemoved: number }> {
+  const paths = await d.store.imagePathsOfUser(userId);
+  if (!paths.length) return { imagesRemoved: 0 };
+  if (!d.images) throw new Error("help image storage is not configured");
+  await d.images.remove(paths);
+  await d.store.deleteImagesOfUser(userId);
+  return { imagesRemoved: paths.length };
+}
 
 /** A signed upload URL for one Help image. The server picks the path, so nobody can overwrite another person's file. */
 export async function requestImageUpload(d: SupportDeps, userId: string, input: { contentType: string; bytes: number }) {

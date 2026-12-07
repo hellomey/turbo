@@ -1,5 +1,5 @@
 import { type CanActivate, type ExecutionContext, Inject, Injectable, Optional } from "@nestjs/common";
-import { DEFAULT_RATE_LIMIT, DESK_ROLES, MINOR_BLOCKED_OPERATIONS, isMinorBlocked } from "@heymey/contracts";
+import { DEFAULT_RATE_LIMIT, DESK_ROLES, isMinorBlocked, minorBlockedReason } from "@heymey/contracts";
 import { DomainError, type RateLimiter } from "@heymey/domain/shared";
 import type { AccessTokenVerifier, HmRequest } from "./request-context.js";
 import { policyFor } from "./route-policy.js";
@@ -65,13 +65,17 @@ export class PlatformGuard implements CanActivate {
     }
 
     // Approved under-18 accounts: the server refuses these operations, whatever the app shows (plan v2 section 3).
-    if (req.auth?.isMinor && isMinorBlocked(route.operationId)) {
-      throw new DomainError("MINOR_RESTRICTED", { reason: MINOR_BLOCKED_OPERATIONS[route.operationId] });
+    // Allow-list: a route a minor may call must be listed in MINOR_ALLOWED_OPERATIONS; any new route is closed by default.
+    // Desk routes are staff only and never listed, so a minor is refused there without a list entry.
+    if (req.auth?.isMinor) {
+      if (route.auth === "desk") throw new DomainError("MINOR_RESTRICTED", { reason: "staff_only" });
+      if (isMinorBlocked(route.operationId)) throw new DomainError("MINOR_RESTRICTED", { reason: minorBlockedReason(route.operationId) });
     }
     // An email account with no saved date of birth has not passed the 18+ check yet. It can study, but the same
     // operations stay closed until the profile route saves an adult date of birth (or refuses with UNDER_18).
-    if (req.auth?.profileRequired && isMinorBlocked(route.operationId)) {
-      throw new DomainError("PROFILE_REQUIRED", { reason: MINOR_BLOCKED_OPERATIONS[route.operationId] });
+    // Desk routes are exempt: staff access there is decided by roles and TOTP above.
+    if (req.auth?.profileRequired && route.auth !== "desk" && isMinorBlocked(route.operationId)) {
+      throw new DomainError("PROFILE_REQUIRED", { reason: minorBlockedReason(route.operationId) });
     }
 
     for (const rule of [DEFAULT_RATE_LIMIT, ...(route.rateLimit ?? [])]) {

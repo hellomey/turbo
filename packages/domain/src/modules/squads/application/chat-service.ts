@@ -92,6 +92,10 @@ export interface ChatStore {
   hideForMe(messageId: string, userId: string, at: Date): Promise<void>;
   markDeleted(id: string, by: string, at: Date): Promise<void>;
   imageUsed(path: string): Promise<boolean>;
+  /** Account erasure: object paths of the photos this person sent to squads, still held in chat-images. */
+  imagePathsOfUser(userId: string): Promise<string[]>;
+  /** Account erasure: after the objects are gone, marks those messages deleted for everyone. Returns how many. */
+  markUserImagesDeleted(userId: string, at: Date): Promise<number>;
   privacy(userIds: string[]): Promise<Map<string, PrivacyRow>>;
   /** Writes lastSeenAt when the last write is older than `gapMs`. Returns whether it wrote. */
   touch(userId: string, at: Date, gapMs: number): Promise<boolean>;
@@ -672,6 +676,21 @@ export async function leaveSquad(d: ChatDeps, userId: string, squadId: string) {
 async function purge(d: ChatDeps, squadId: string) {
   const paths = await d.store.deleteSquad(squadId);
   if (paths.length && d.images) await d.images.remove(paths).catch(() => undefined);
+}
+
+/**
+ * Account erasure (DPDP): deletes the photos this person sent to squad chats from the chat-images bucket, then marks
+ * those messages deleted. The objects go first, and a failure is NOT swallowed here: the caller (the deletion sweep)
+ * keeps the account due and retries. Photos exist only when storage is configured, so with no storage and photos on
+ * record the call fails rather than pretend. Safe to repeat.
+ */
+export async function forgetUserImages(d: ChatDeps, userId: string): Promise<{ imagesRemoved: number }> {
+  const paths = await d.store.imagePathsOfUser(userId);
+  if (!paths.length) return { imagesRemoved: 0 };
+  if (!d.images) throw new Error("chat image storage is not configured");
+  await d.images.remove(paths);
+  await d.store.markUserImagesDeleted(userId, d.now());
+  return { imagesRemoved: paths.length };
 }
 
 export async function deleteSquad(d: ChatDeps, userId: string, squadId: string) {

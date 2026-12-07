@@ -8,7 +8,8 @@ import type { ExamHallApi } from "@heymey/domain/modules/exam-hall";
 import type { ExamAlertsApi } from "@heymey/domain/modules/exams";
 import type { FeedApi } from "@heymey/domain/modules/feed";
 import type { UsersApi } from "@heymey/domain/modules/users";
-import type { DirectMessagesApi } from "@heymey/domain/modules/squads";
+import type { ChatApi, DirectMessagesApi } from "@heymey/domain/modules/squads";
+import type { SupportApi } from "@heymey/domain/modules/support";
 import type { NotificationsApi } from "@heymey/domain/modules/notifications";
 import type { ReadinessApi } from "@heymey/domain/modules/readiness";
 import type { ReferralsApi } from "@heymey/domain/modules/referrals";
@@ -27,6 +28,7 @@ import {
   AUDIT_API,
   AUTH_API,
   BILLING_API,
+  CHAT_API,
   CLOCK,
   DIRECT_MESSAGES_API,
   ENV,
@@ -40,6 +42,7 @@ import {
   PRISMA,
   READINESS_API,
   REFERRALS_API,
+  SUPPORT_API,
   USERS_API,
 } from "../../platform/tokens.js";
 import { deletionSweep, fanOutExamAlerts } from "./job-work.js";
@@ -100,6 +103,8 @@ export class JobsController {
     @Inject(ANALYTICS_API) private readonly analytics: AnalyticsApi,
     @Inject(EXAM_HALL_API) private readonly hall: ExamHallApi,
     @Inject(DIRECT_MESSAGES_API) private readonly direct: DirectMessagesApi,
+    @Inject(CHAT_API) private readonly chat: ChatApi,
+    @Inject(SUPPORT_API) private readonly support: SupportApi,
   ) {}
 
   @Post("v1/internal/jobs/:name")
@@ -191,6 +196,10 @@ export class JobsController {
           credentials: this.otps,
           notifications: this.notifications,
           feed: this.feed,
+          // Squad chat photos and Help photos leave storage too; a failure keeps the account due.
+          uploads: {
+            forgetUser: async (id) => (await this.chat.forgetUserImages(id)).imagesRemoved + (await this.support.forgetUserImages(id)).imagesRemoved,
+          },
           institutions: this.institutions,
           billing: this.billing,
           // Their one-to-one chats go with the rest of their personal data (the count is added to engagementRows).

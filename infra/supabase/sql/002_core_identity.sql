@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS "WebhookEvent" (
     "eventId" TEXT NOT NULL,
     "receivedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "expiresAt" TIMESTAMP(3) NOT NULL,
+    "status" TEXT NOT NULL DEFAULT 'done',
+    "leaseUntil" TIMESTAMP(3),
 
     CONSTRAINT "WebhookEvent_pkey" PRIMARY KEY ("source","eventId")
 );
