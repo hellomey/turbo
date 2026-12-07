@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_data/hm_data.dart';
 
+import 'practice_providers.dart' show refreshAfterStudy;
+
 /// What the outbox holds right now, for the "Will sync when online" and "Couldn't save" notes (§39).
 @immutable
 class SyncStatus {
@@ -34,11 +36,19 @@ class SyncStatusController extends Notifier<SyncStatus> {
       _sub = ref
           .read(syncTriggersProvider)
           .reports
-          .listen((_) => unawaited(refresh()));
+          .listen((_) => unawaited(_afterSync()));
     } on Object {
       return;
     }
     unawaited(refresh());
+  }
+
+  /// Checks saved while offline reach the server in this run: reload the map, Today and the meter so a lamp lit
+  /// offline shows up (and Mey walks on) without the learner having to restart the app.
+  Future<void> _afterSync() async {
+    final had = state.pending > 0;
+    await refresh();
+    if (had && ref.mounted && state.pending < 1) refreshAfterStudy(ref);
   }
 
   Future<void> refresh() async {
