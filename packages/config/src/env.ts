@@ -54,6 +54,15 @@ export function databaseTlsIssues(env: Record<string, unknown>): string[] {
   return issues;
 }
 
+/**
+ * Behind Vercel every request arrives through a proxy. With TRUST_PROXY_HOPS at 0 `req.ip` is the proxy, so every user
+ * shares one rate-limit bucket. Production refuses to boot that way (only for schemas that include httpEnv).
+ */
+export function proxyHopsIssues(env: Record<string, unknown>): string[] {
+  if (env.HEYMEY_ENV !== "production" || !("TRUST_PROXY_HOPS" in env)) return [];
+  return Number(env.TRUST_PROXY_HOPS) >= 1 ? [] : ["TRUST_PROXY_HOPS must be 1 or more in production (Vercel needs 1); with 0 every user shares one rate-limit bucket"];
+}
+
 /** The migration URL: DIRECT_URL, else DATABASE_URL (local dev, where both are the same Postgres). */
 export const directUrl = (e: { DATABASE_URL: string; DIRECT_URL?: string | undefined }): string => e.DIRECT_URL ?? e.DATABASE_URL;
 
@@ -258,8 +267,9 @@ export function loadEnv<T extends z.ZodType>(schema: T, source: Record<string, s
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n");
     throw new Error(`Invalid environment:\n${issues}\n(local development: run \`pnpm env:dev\` once)`);
   }
-  const tls = databaseTlsIssues(parsed.data as Record<string, unknown>);
-  if (tls.length > 0) throw new Error(`Invalid environment:\n${tls.map((m) => `  - ${m}`).join("\n")}`);
+  const data = parsed.data as Record<string, unknown>;
+  const issues = [...databaseTlsIssues(data), ...proxyHopsIssues(data)];
+  if (issues.length > 0) throw new Error(`Invalid environment:\n${issues.map((m) => `  - ${m}`).join("\n")}`);
   return parsed.data;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { baseEnv, databaseEnv, databaseTlsIssues, loadEnv } from "../src/env.js";
+import { baseEnv, databaseEnv, databaseTlsIssues, httpEnv, loadEnv } from "../src/env.js";
 
 // SEC-P2-M3: staging/production refuse a remote DB URL without TLS; the error names the variable, never the value.
 const schema = baseEnv.extend(databaseEnv.shape);
@@ -31,5 +31,20 @@ describe("database TLS validation", () => {
     expect(databaseTlsIssues({ HEYMEY_ENV: "production", DATABASE_URL: "postgresql://u:p@127.0.0.1:4580/heymey" })).toEqual([]);
     expect(databaseTlsIssues({ HEYMEY_ENV: "local", DATABASE_URL: REMOTE })).toEqual([]);
     expect(databaseTlsIssues({ HEYMEY_ENV: "test", DATABASE_URL: REMOTE })).toEqual([]);
+  });
+});
+
+describe("trusted proxy hops", () => {
+  const http = baseEnv.extend(httpEnv.shape);
+  it("production with TRUST_PROXY_HOPS unset or 0 refuses to boot with a clear message", () => {
+    expect(() => loadEnv(http, { HEYMEY_ENV: "production" })).toThrow(/TRUST_PROXY_HOPS must be 1 or more in production/);
+    expect(() => loadEnv(http, { HEYMEY_ENV: "production", TRUST_PROXY_HOPS: "0" })).toThrow(/TRUST_PROXY_HOPS/);
+  });
+  it("production with 1, and local, staging and test with 0, boot", () => {
+    expect(loadEnv(http, { HEYMEY_ENV: "production", TRUST_PROXY_HOPS: "1" }).TRUST_PROXY_HOPS).toBe(1);
+    for (const e of ["local", "test", "staging"]) expect(loadEnv(http, { HEYMEY_ENV: e }).TRUST_PROXY_HOPS).toBe(0);
+  });
+  it("a schema without the proxy setting is unaffected", () => {
+    expect(loadEnv(baseEnv, { HEYMEY_ENV: "production" }).HEYMEY_ENV).toBe("production");
   });
 });

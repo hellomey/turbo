@@ -22,7 +22,7 @@ Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any
 | JOBS_SECRET | 32+ chars; **same value in Supabase Vault** as `jobs_secret` | Scheduled jobs |
 | INVOICE_LINK_SECRET | 32+ chars | Signed invoice links |
 | PAPERS_SERVICE_URL, PAPERS_SERVICE_SECRET | Existing (Render) | |
-| TRUST_PROXY_HOPS | `1` after checking `req.ip` on staging | Rate limits |
+| TRUST_PROXY_HOPS | `1` on Vercel (required: production refuses to boot with 0, since every user would share one rate-limit bucket); check `req.ip` on staging | Rate limits |
 | OPENROUTER_API_KEY | OpenRouter key, server only | Unset: AI doubt help answers with the written fallback and costs nothing |
 | AI_MODEL_PRIMARY, AI_MODEL_FALLBACKS | Model ids, cheap or free first; fallbacks comma separated (max 5) | Required with the key |
 | AI_SUBJECT_SALT | 32+ random characters (`openssl rand -hex 32`) | Pseudonymises users in the AI tables (HMAC). Required: AI stays off without it. **Do not rotate**: old usage rows and the per-person limits would stop matching their owner |
