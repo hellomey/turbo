@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
 import '../../home/presentation/home_shell_parts.dart';
+import '../../limits/pro_upsell.dart' show GameActiveScope;
 import '../../progress/application/progress_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/flame_dash_controller.dart';
@@ -106,35 +107,37 @@ class _FlameDashScreenState extends ConsumerState<FlameDashScreen> {
   Widget build(BuildContext context) {
     final exam = ref.watch(mainExamCodeProvider);
     final course = _course;
-    return StoryCoach(
-      id: 'flame-dash',
-      steps: _story,
-      child: Scaffold(
-        appBar: AppBar(title: const Text('Flame Dash')),
-        body: SafeArea(
-          child: course != null
-              ? FlameDashPlayer(
-                  key: ValueKey(course.digest + course.startedAt.toString()),
-                  course: course,
-                  startOffsetMs: _offsetMs,
-                  onFinished: (choices) =>
-                      _submit(exam.value!, course, choices),
-                )
-              : exam.when(
-                  loading: () =>
-                      const HmLoadingView(label: 'Getting your course'),
-                  error: (e, _) => HmErrorView(
-                    message: messageOf(e),
-                    onRetry: () => ref.invalidate(mainExamCodeProvider),
+    return GameActiveScope(
+      child: StoryCoach(
+        id: 'flame-dash',
+        steps: _story,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('Flame Dash')),
+          body: SafeArea(
+            child: course != null
+                ? FlameDashPlayer(
+                    key: ValueKey(course.digest + course.startedAt.toString()),
+                    course: course,
+                    startOffsetMs: _offsetMs,
+                    onFinished: (choices) =>
+                        _submit(exam.value!, course, choices),
+                  )
+                : exam.when(
+                    loading: () =>
+                        const HmLoadingView(label: 'Getting your course'),
+                    error: (e, _) => HmErrorView(
+                      message: messageOf(e),
+                      onRetry: () => ref.invalidate(mainExamCodeProvider),
+                    ),
+                    data: (code) => code == null
+                        ? const HmEmptyView(
+                            title: 'Pick your exam first',
+                            message:
+                                'Flame Dash uses questions from your exam. Choose one in your profile.',
+                          )
+                        : _body(context, code),
                   ),
-                  data: (code) => code == null
-                      ? const HmEmptyView(
-                          title: 'Pick your exam first',
-                          message:
-                              'Flame Dash uses questions from your exam. Choose one in your profile.',
-                        )
-                      : _body(context, code),
-                ),
+          ),
         ),
       ),
     );

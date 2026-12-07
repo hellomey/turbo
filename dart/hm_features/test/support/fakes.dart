@@ -678,6 +678,8 @@ class Harness {
     tokenStoreProvider.overrideWithValue(tokens),
     clockProvider.overrideWithValue(() => now),
     liteModeProvider.overrideWithValue(lite),
+    // No Pro sheet covers a screen under test; tests of the sheet override this.
+    proUpsellHookProvider.overrideWithValue((_, _, _) async => false),
     ...extra,
   ];
 

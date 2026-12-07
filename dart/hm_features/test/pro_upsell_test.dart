@@ -164,4 +164,19 @@ void main() {
       expect(results, [false]);
     });
   });
+
+  group('GameActiveScope', () {
+    testWidgets('marks a game open while it is on screen', (tester) async {
+      final h = Harness();
+      addTearDown(h.container.dispose);
+      await tester.pumpWidget(
+        h.app(const GameActiveScope(child: Text('game'))),
+      );
+      await tester.pump();
+      expect(h.container.read(gameActiveProvider), isTrue);
+      await tester.pumpWidget(h.app(const Text('gone')));
+      await tester.pump();
+      expect(h.container.read(gameActiveProvider), isFalse);
+    });
+  });
 }
