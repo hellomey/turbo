@@ -63,6 +63,8 @@ const STATUS: Partial<Record<ErrorCode, number>> = {
   PRACTICE_DAILY_LIMIT: 429,
   LIMIT_REACHED: 429,
   AI_LIMIT_REACHED: 429,
+  AI_SLOW_DOWN: 429,
+  AI_TOO_LARGE: 422,
   RANKED_DAILY_CAP: 429,
   // BOLT-0014: Exam Alerts webhook + Desk review (U-exams logical design, failure modes)
   WEBHOOK_UNAUTHORIZED: 401,
@@ -259,7 +261,7 @@ export class DomainErrorFilter implements ExceptionFilter {
       }
     }
 
-    if (code === "RATE_LIMITED" && typeof details?.retryAfterSeconds === "number") {
+    if ((code === "RATE_LIMITED" || code === "AI_SLOW_DOWN" || code === "AI_LIMIT_REACHED" || code === "AI_BUSY") && typeof details?.retryAfterSeconds === "number") {
       void reply.header("Retry-After", String(details.retryAfterSeconds));
     }
     const body: ErrorEnvelope = { error: { code, message: ERROR_CODES[code], ...(details ? { details } : {}) } };

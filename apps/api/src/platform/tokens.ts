@@ -74,3 +74,4 @@ export const WEBHOOK_EVENTS = Symbol("WEBHOOK_EVENTS"); // handled Razorpay even
 export const COSMETICS_API = Symbol("COSMETICS_API"); // Avatars, skins, frames, themes and the Sparks reports for Desk
 export const ENGAGEMENT_API = Symbol("ENGAGEMENT_API"); // r23: nudge planner, next action, milestones
 export const ANALYTICS_API = Symbol("ANALYTICS_API"); // r23: first-party analytics (consent-gated, adults only)
+export const AI_API = Symbol("AI_API"); // AI guard layer, doubt help and the Desk usage card

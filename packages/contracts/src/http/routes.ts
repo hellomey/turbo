@@ -59,6 +59,7 @@ import { deskContentRoutes } from "./routes-desk-content.js";
 import { deskOpsRoutes } from "./routes-desk-ops.js";
 import { AppVersion, AppVersionQuery } from "./app.js";
 import { referralRoutes } from "./routes-referrals.js";
+import { aiRoutes } from "./routes-ai.js";
 import { institutionRoutes } from "./routes-institutions.js";
 import { guardianRoutes } from "./routes-guardian.js";
 import { roomRoutes } from "./routes-rooms.js";
@@ -1535,6 +1536,8 @@ export const routes: HmRoute[] = [
   ...chatRoutes,
   // ---------------------------------------------------------------- referrals (plan v2 Phase 4)
   ...referralRoutes,
+  // ---------------------------------------------------------------- AI doubt help and Desk usage
+  ...aiRoutes,
   // ---------------------------------------------------------------- institutions (plan v2 Phase 8)
   ...institutionRoutes,
   // guardians (plan v2 Phase 7)
