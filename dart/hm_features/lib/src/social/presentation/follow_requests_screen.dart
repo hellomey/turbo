@@ -66,7 +66,8 @@ class FollowRequestsScreen extends ConsumerWidget {
             ? const HmEmptyView(
                 art: HmArtName.mascotWave,
                 title: 'No requests right now',
-                message: 'When someone asks to follow your private account, you can accept or reject them here.',
+                message:
+                    'When someone asks to follow your private account, you can accept or reject them here.',
               )
             : ListView.separated(
                 key: const Key('follow-requests-list'),

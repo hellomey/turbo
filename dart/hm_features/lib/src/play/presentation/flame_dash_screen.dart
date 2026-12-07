@@ -132,7 +132,8 @@ class _FlameDashScreenState extends ConsumerState<FlameDashScreen> {
                     data: (code) => code == null
                         ? const HmEmptyView(
                             title: 'Pick your exam first',
-                            message: 'Flame Dash uses questions from your exam. Choose one in your profile.',
+                            message:
+                                'Flame Dash uses questions from your exam. Choose one in your profile.',
                           )
                         : _body(context, code),
                   ),
@@ -359,7 +360,9 @@ class _ResultView extends StatelessWidget {
         ),
         if (board.isEmpty)
           Text(
-            state?.boardOptIn ?? false ? 'No mates have played today yet.' : 'Turn on the friends board on the start screen to compare with mates.',
+            state?.boardOptIn ?? false
+                ? 'No mates have played today yet.'
+                : 'Turn on the friends board on the start screen to compare with mates.',
             key: const Key('dash-board-empty'),
           )
         else

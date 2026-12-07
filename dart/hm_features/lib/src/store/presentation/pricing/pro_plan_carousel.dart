@@ -424,8 +424,10 @@ class _Pill extends StatelessWidget {
             child: Center(
               child: Text(
                 label,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: fg, fontWeight: FontWeight.w900),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w900,
+                ),
               ),
             ),
           ),

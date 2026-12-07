@@ -82,7 +82,8 @@ class NoticesBody extends StatelessWidget {
     if (items.isEmpty) {
       final empty = const HmEmptyView(
         title: 'Nothing new',
-        message: 'Follows, requests, reactions, comments and reposts show up here. Posts that help other learners are the best way to be found.',
+        message:
+            'Follows, requests, reactions, comments and reposts show up here. Posts that help other learners are the best way to be found.',
       );
       return header == null
           ? empty

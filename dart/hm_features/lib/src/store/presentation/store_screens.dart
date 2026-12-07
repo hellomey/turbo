@@ -604,8 +604,9 @@ Future<void> buyProduct(
       );
     case BuyCancelled(:final message):
       if (message != null && message.isNotEmpty) {
-        HmToast.of(context)
-            .show('Payment not completed. $message', kind: HmToastKind.warning);
+        HmToast.of(
+          context,
+        ).show('Payment not completed. $message', kind: HmToastKind.warning);
       }
     case BuyFailed(:final message):
       HmToast.of(context).show(message, kind: HmToastKind.error);
@@ -1092,10 +1093,9 @@ class _RefundLine extends ConsumerWidget {
 
 /// The first three lines of what Pro gives, from the catalogue when it has loaded (Desk edits them), else a short default.
 List<String> _paywallFeatures(BuildContext context) {
-  final loaded = ProviderScope.containerOf(context)
-      .read(catalogueProvider)
-      .value
-      ?.proFeatures;
+  final loaded = ProviderScope.containerOf(
+    context,
+  ).read(catalogueProvider).value?.proFeatures;
   return (loaded == null || loaded.isEmpty
           ? const [
               'Unlimited practice and full mock tests',

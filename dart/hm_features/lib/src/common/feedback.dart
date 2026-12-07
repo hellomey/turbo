@@ -56,7 +56,9 @@ HmFailure failureOf(Object error) {
   if (e.code == 'DM_NOT_ALLOWED') {
     return HmFailure(
       HmToastKind.warning,
-      _hasOwnWords(e) ? e.message : 'You can message them once you follow each other, or if they allow messages from anyone.',
+      _hasOwnWords(e)
+          ? e.message
+          : 'You can message them once you follow each other, or if they allow messages from anyone.',
     );
   }
   if (e.code == 'CHAT_PAUSED' ||

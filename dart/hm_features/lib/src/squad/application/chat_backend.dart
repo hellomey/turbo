@@ -126,8 +126,9 @@ class DirectChatBackend implements ChatBackend {
       ],
       pinned: p is Map ? _msg(p.cast<String, dynamic>()) : null,
       peerOnline: pr == null ? null : pr['online'] == true,
-      peerLastSeenAt: DateTime.tryParse('${pr?['lastSeenAt'] ?? ''}')
-          ?.toLocal(),
+      peerLastSeenAt: DateTime.tryParse(
+        '${pr?['lastSeenAt'] ?? ''}',
+      )?.toLocal(),
       muted: r['muted'] == true,
       disappearSeconds: (r['disappearSeconds'] as num?)?.toInt(),
     );

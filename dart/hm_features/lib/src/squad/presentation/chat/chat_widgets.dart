@@ -117,8 +117,9 @@ Future<String?> pickMoreEmoji(BuildContext context) => showHmSheet<String>(
           padding: const EdgeInsets.only(bottom: HmSpace.xs),
           child: Text(
             'Pick a reaction',
-            style: Theme.of(c).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w900),
+            style: Theme.of(
+              c,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900),
           ),
         ),
         Flexible(child: EmojiGrid(onPick: (e) => Navigator.pop(c, e))),
@@ -217,12 +218,13 @@ class ChatInputBar extends StatelessWidget {
                           maxLines: 5,
                           maxLength: 1000,
                           textCapitalization: TextCapitalization.sentences,
-                          buildCounter: (
-                            _, {
-                            required currentLength,
-                            required isFocused,
-                            maxLength,
-                          }) => null,
+                          buildCounter:
+                              (
+                                _, {
+                                required currentLength,
+                                required isFocused,
+                                maxLength,
+                              }) => null,
                           decoration: const InputDecoration(
                             hintText: 'Message',
                             border: InputBorder.none,
@@ -413,8 +415,9 @@ class ChatOfflineBanner extends StatelessWidget {
           Expanded(
             child: Text(
               'You are offline. The chat updates when you are back.',
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: p.onInfoTint),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: p.onInfoTint),
             ),
           ),
         ],

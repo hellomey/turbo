@@ -26,10 +26,12 @@ class FocusPermissionCopy {
   static FocusPermissionCopy of(FocusPermission p) => switch (p) {
     FocusPermission.usageAccess => const FocusPermissionCopy(
       title: 'Let HeyMey see which app is open',
-      why: 'To keep other apps closed during a focus session, HeyMey needs to know when one opens.',
+      why:
+          'To keep other apps closed during a focus session, HeyMey needs to know when one opens.',
       sees:
           'Only the name of the app on screen, and only while a session runs.',
-      neverDoes: 'HeyMey never reads what is inside other apps, and this list never leaves your phone.',
+      neverDoes:
+          'HeyMey never reads what is inside other apps, and this list never leaves your phone.',
       steps: [
         'Tap Open settings.',
         'Find HeyMey in the list and tap it.',
@@ -38,9 +40,11 @@ class FocusPermissionCopy {
     ),
     FocusPermission.overlay => const FocusPermissionCopy(
       title: 'Let HeyMey bring you back',
-      why: 'When a blocked app opens during a session, HeyMey shows itself on top so you can return to your study.',
+      why:
+          'When a blocked app opens during a session, HeyMey shows itself on top so you can return to your study.',
       sees: 'Nothing new. This only lets HeyMey appear over other apps.',
-      neverDoes: 'HeyMey never draws over other apps outside a focus session you started.',
+      neverDoes:
+          'HeyMey never draws over other apps outside a focus session you started.',
       steps: [
         'Tap Open settings.',
         'Turn on "Allow display over other apps" for HeyMey.',
@@ -261,7 +265,8 @@ class _FocusBlockingCardState extends ConsumerState<FocusBlockingCard>
         ? 'Other apps stay open during focus.'
         : ready
         ? switch (prefs.blocked?.length) {
-            null => 'Social, games, video and shopping apps stay closed during focus. Calls and messages stay open.',
+            null =>
+              'Social, games, video and shopping apps stay closed during focus. Calls and messages stay open.',
             0 => 'No apps chosen yet. Choose the apps to close during focus.',
             final n =>
               '$n ${n == 1 ? 'app stays' : 'apps stay'} closed during focus. Calls and messages stay open.',

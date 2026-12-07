@@ -207,7 +207,8 @@ class PyqVaultBody extends StatelessWidget {
           HmEmptyView(
             key: const Key('pyq-empty'),
             title: 'No questions here yet',
-            message: 'Questions appear after our team checks each one against the official paper. Try another year or subject, or read the full question papers now.',
+            message:
+                'Questions appear after our team checks each one against the official paper. Try another year or subject, or read the full question papers now.',
             actionLabel: onOpenPapers == null ? null : 'Open question papers',
             onAction: onOpenPapers,
           ),

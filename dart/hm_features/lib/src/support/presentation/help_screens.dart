@@ -82,7 +82,8 @@ class HelpScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(HmSpace.lg),
           children: [
             const HmMeySays(
-              text: 'Tell us what happened. A person from the HeyMey team reads every request and replies here.',
+              text:
+                  'Tell us what happened. A person from the HeyMey team reads every request and replies here.',
               pose: HmPic.meyWave,
             ),
             const SizedBox(height: HmSpace.lg),
@@ -585,7 +586,8 @@ class MyLimitsScreen extends ConsumerWidget {
         data: (items) => items.isEmpty
             ? const HmEmptyView(
                 title: 'All good',
-                message: 'You have no warnings or limits. Thanks for keeping squads kind.',
+                message:
+                    'You have no warnings or limits. Thanks for keeping squads kind.',
               )
             : ListView(
                 padding: const EdgeInsets.all(HmSpace.lg),

@@ -206,8 +206,10 @@ class _PricePill extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelLarge
-            ?.copyWith(color: p.onPrimary, fontWeight: FontWeight.w900),
+        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+          color: p.onPrimary,
+          fontWeight: FontWeight.w900,
+        ),
       ),
     );
   }

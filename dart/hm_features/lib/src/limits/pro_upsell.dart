@@ -27,7 +27,8 @@ abstract final class ProUpsellCopy {
   static String body(ProUpsellMoment m) => switch (m) {
     ProUpsellMoment.lessonDone =>
       'Pro adds Listen, so you can hear lessons when your eyes are tired.',
-    ProUpsellMoment.litCheckDone => 'Pro lifts the daily limits if you want to practise more on a day like this.',
+    ProUpsellMoment.litCheckDone =>
+      'Pro lifts the daily limits if you want to practise more on a day like this.',
     ProUpsellMoment.dailyLimit =>
       'It opens again tomorrow. Pro lifts the daily limits if you want more.',
   };
@@ -252,11 +253,12 @@ Future<bool> maybeShowProUpsell(
 }
 
 /// How screens open the Pro sheet. Tests override this with a no-op so no unexpected sheet covers a screen.
-typedef ProUpsellHook = Future<bool> Function(
-  BuildContext context,
-  WidgetRef ref,
-  ProUpsellMoment moment,
-);
+typedef ProUpsellHook =
+    Future<bool> Function(
+      BuildContext context,
+      WidgetRef ref,
+      ProUpsellMoment moment,
+    );
 
 final proUpsellHookProvider = Provider<ProUpsellHook>(
   (ref) => maybeShowProUpsell,

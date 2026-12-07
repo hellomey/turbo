@@ -34,7 +34,8 @@ class _GuardianEmailStepState extends ConsumerState<GuardianEmailStep> {
       title: 'Ask a parent or guardian',
       scene: StoryScene.darkHall,
       pose: HmPic.meyWave,
-      subtitle: 'At your age, a parent or legal guardian must say yes before you can use HeyMey. We will email them a code.',
+      subtitle:
+          'At your age, a parent or legal guardian must say yes before you can use HeyMey. We will email them a code.',
       children: [
         TextField(
           key: const Key('guardian-email'),

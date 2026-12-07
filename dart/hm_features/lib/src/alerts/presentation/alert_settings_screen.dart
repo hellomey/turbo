@@ -91,7 +91,8 @@ class AlertSettingsBody extends StatelessWidget {
                       tileKey: const Key('alerts-exam'),
                       icon: Icons.notifications_none_rounded,
                       title: 'Exam Alerts',
-                      subtitle: 'Official news about your exams. These never count toward your daily limit.',
+                      subtitle:
+                          'Official news about your exams. These never count toward your daily limit.',
                       value: s.examAlerts,
                       onChanged: enabled
                           ? (v) => onChanged(s.copyWith(examAlerts: v))
@@ -106,7 +107,8 @@ class AlertSettingsBody extends StatelessWidget {
                       tileKey: const Key('alerts-social'),
                       icon: Icons.person_add_alt_outlined,
                       title: 'New followers',
-                      subtitle: 'A message when someone follows you. These count toward your daily limit and stay quiet at night.',
+                      subtitle:
+                          'A message when someone follows you. These count toward your daily limit and stay quiet at night.',
                       value: s.socialAlerts,
                       onChanged: enabled
                           ? (v) => onChanged(s.copyWith(socialAlerts: v))
@@ -121,7 +123,8 @@ class AlertSettingsBody extends StatelessWidget {
                       tileKey: const Key('alerts-study'),
                       icon: Icons.menu_book_outlined,
                       title: 'Study reminders',
-                      subtitle: 'A nudge when lamps are dimming or your plan is waiting.',
+                      subtitle:
+                          'A nudge when lamps are dimming or your plan is waiting.',
                       value: s.studyReminders,
                       onChanged: enabled
                           ? (v) => onChanged(s.copyWith(studyReminders: v))
@@ -201,7 +204,8 @@ class AlertSettingsBody extends StatelessWidget {
                       icon: Icons.bedtime_outlined,
                       title:
                           'Quiet hours (${formatMinuteOfDay(s.quietStartMinute)} to ${formatMinuteOfDay(s.quietEndMinute)})',
-                      subtitle: 'No study reminders or offers in this time. Exam Alerts wait until it ends.',
+                      subtitle:
+                          'No study reminders or offers in this time. Exam Alerts wait until it ends.',
                       value: s.quietEnabled,
                       onChanged: enabled
                           ? (v) => onChanged(s.copyWith(quietEnabled: v))
@@ -243,7 +247,8 @@ class AlertSettingsBody extends StatelessWidget {
                       tileKey: const Key('alerts-offers'),
                       icon: Icons.local_offer_outlined,
                       title: 'Offers',
-                      subtitle: 'Off unless you turn it on. Needs your consent for offers in Privacy.',
+                      subtitle:
+                          'Off unless you turn it on. Needs your consent for offers in Privacy.',
                       value: s.offers,
                       onChanged: enabled
                           ? (v) => onChanged(s.copyWith(offers: v))

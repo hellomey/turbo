@@ -83,7 +83,8 @@ class _PapersScreenState extends ConsumerState<PapersScreen> {
           padding: const EdgeInsets.all(HmSpace.lg),
           children: [
             const HmMeySays(
-              text: 'Pick a course, then a level, group, subject and session. Each paper opens as a PDF or downloads from the official site.',
+              text:
+                  'Pick a course, then a level, group, subject and session. Each paper opens as a PDF or downloads from the official site.',
               pose: HmPic.meyReading,
             ),
             if (widget.onOpenMocks != null) ...[
@@ -200,7 +201,8 @@ class PaperQuestionsSection extends ConsumerWidget {
                   children: [
                     HmEmptyView(
                       title: 'No checked questions yet',
-                      message: 'Questions from official papers show here only after our team has checked each one. Until then, open the paper itself above.',
+                      message:
+                          'Questions from official papers show here only after our team has checked each one. Until then, open the paper itself above.',
                     ),
                     EndOfListNext(
                       line: 'Meanwhile, here is your next study step.',
