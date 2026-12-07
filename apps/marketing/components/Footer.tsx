@@ -12,7 +12,7 @@ export default function Footer() {
       <div className="sq-field" data-count="16" />
 
       <div className="cta-img">
-        <img
+        <img loading="lazy" decoding="async"
           id="ctaImg"
           alt="Moonlit cherry blossom valley"
           src={NIGHT}
@@ -44,7 +44,7 @@ export default function Footer() {
         {/* Authentic HeyMey Brand Mark */}
         <div className="f-logo-wrap">
           <a href="#" aria-label="HeyMey Home" style={{ display: "inline-block" }}>
-            <img
+            <img loading="lazy" decoding="async"
               src="/logo-mark-light.svg"
               alt="HeyMey Brand Mark"
               className="f-logo"

@@ -11,12 +11,13 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ code: string }> }): Promise<Metadata> {
   const exam = examByCode((await params).code);
   if (!exam) return {};
-  const title = `${exam.name} preparation app: syllabus map, practice and mock tests | HeyMey`;
-  const description = `Prepare for ${exam.name} with HeyMey: the official syllabus as a study map, daily practice, mock tests, a study planner, a focus timer and study mates. Free to start.`;
+  const title = `${exam.name} preparation | HeyMey`;
+  const description = `Prepare for ${exam.name} (${exam.conductingBody}): the official syllabus as a study map, daily practice, mock tests and a study planner on HeyMey. Free to start.`;
   return {
     title,
     description,
     alternates: { canonical: `/exams/${exam.code}` },
+    twitter: { card: "summary_large_image", title, description },
     openGraph: { title, description, url: `https://heymey.app/exams/${exam.code}`, siteName: "HeyMey", locale: "en_IN", type: "website" },
   };
 }
@@ -36,9 +37,24 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
     isAccessibleForFree: true,
     inLanguage: "en-IN",
   };
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "HeyMey", item: "https://heymey.app/" },
+      { "@type": "ListItem", position: 2, name: "Exams", item: "https://heymey.app/exams" },
+      { "@type": "ListItem", position: 3, name: exam.name, item: `https://heymey.app/exams/${exam.code}` },
+    ],
+  };
+  // Related exams: same conducting body first, then the same category. Links only, nothing invented.
+  const sameBody = EXAMS.filter((e) => e.code !== exam.code && e.conductingBody === exam.conductingBody);
+  const sameCategory = EXAMS.filter((e) => e.code !== exam.code && e.category === exam.category && e.conductingBody !== exam.conductingBody);
+  const related = [...sameBody, ...sameCategory].slice(0, 6);
+  const secondsPerQuestion = p && p.questions > 0 ? Math.round((p.minutes * 60) / p.questions) : null;
+  const site = exam.officialUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
   return (
     <StallShell>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([jsonLd, breadcrumb]) }} />
       <p>
         <Link href="/exams">All exams</Link>
         {category ? <> · {category.label}</> : null}
@@ -58,6 +74,30 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
           {p.mode === "cbt" ? "computer-based" : "OMR sheet"}, {p.negative ? "with" : "no"} negative marking.
         </p>
       ) : null}
+
+      <h2>How to prepare for {exam.name}</h2>
+      <ol>
+        <li>
+          Read the official notification on {site} first. It sets the dates, age limits, qualification and the syllabus
+          you will be tested on.
+        </li>
+        <li>
+          Turn the syllabus into a list of topics you can tick off. On HeyMey every topic is a lamp, so you can see what
+          you have covered and what is still dark.
+        </li>
+        {p ? (
+          <li>
+            Practise against the clock. The pattern on record is {p.questions} questions in {p.minutes} minutes, about{" "}
+            {secondsPerQuestion} seconds a question{p.negative ? ", and wrong answers lose marks, so skip a question you cannot narrow down" : ""}.
+          </li>
+        ) : (
+          <li>
+            Practise in short daily sets, then move to full timed mocks once you have covered most of the syllabus. Check
+            the official notification for the real marking scheme.
+          </li>
+        )}
+        <li>Revise on a schedule. A lamp that has not been revisited dims, which tells you what to look at today.</li>
+      </ol>
 
       <h2>What HeyMey gives you for {exam.name}</h2>
       <ul>
@@ -104,6 +144,21 @@ export default async function ExamPage({ params }: { params: Promise<{ code: str
         </Link>{" "}
         on Android or in your browser.
       </p>
+      {related.length ? (
+        <>
+          <h2>Other exams</h2>
+          <ul>
+            {related.map((e) => (
+              <li key={e.code}>
+                <Link href={`/exams/${e.code}`}>{e.name}</Link>
+              </li>
+            ))}
+          </ul>
+          <p>
+            <Link href="/exams">See all exams</Link>
+          </p>
+        </>
+      ) : null}
     </StallShell>
   );
 }
