@@ -211,6 +211,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       ref.read(chromeVisibleProvider.notifier).show();
+      ref.read(mapJourneyProvider.notifier).set(false);
       if (branch == AppShell._alertsBranch) {
         unawaited(ref.read(badgesProvider.notifier).alertsSeen());
       }
@@ -223,7 +224,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final onToday = shell.currentIndex == 0;
     _entered(shell.currentIndex);
     // Only Today hides the bars; everywhere else they stay put.
-    final chrome = ref.watch(chromeVisibleProvider) || !onToday;
+    // While Mey travels to the next lamp on the Map, both bars slide away.
+    final journey = ref.watch(mapJourneyProvider);
+    final chrome = (ref.watch(chromeVisibleProvider) || !onToday) && !journey;
     final alerts = ref.watch(badgesProvider.select((b) => b.alerts));
     return Scaffold(
       key: _scaffold,

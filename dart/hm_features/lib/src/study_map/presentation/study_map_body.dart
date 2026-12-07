@@ -5,6 +5,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
 import '../../practice/application/practice_providers.dart';
+import '../../shell/shell_chrome.dart' show mapJourneyProvider;
 import '../../store/application/cosmetics_controller.dart';
 import '../../practice/domain/practice_models.dart';
 import '../../practice/domain/study_rules.dart';
@@ -24,7 +25,15 @@ class StudyMapBody extends StatefulWidget {
     this.onOpenTopic,
     this.lite = false,
     this.header,
+    this.restedAt,
+    this.onRested,
+    this.onJourney,
   });
+
+  /// Where Mey last stood, and callbacks for Mey's walk to the next lamp (see [LampPath]).
+  final String? restedAt;
+  final ValueChanged<String>? onRested;
+  final ValueChanged<bool>? onJourney;
 
   final StudyMapView map;
   final ValueChanged<TopicView>? onOpenTopic;
@@ -41,6 +50,9 @@ class _StudyMapBodyState extends State<StudyMapBody> {
 
   /// null = every group. Only used when the syllabus has Groups or Papers.
   String? _group;
+
+  /// While Mey walks, the learner watches; the screen follows Mey instead of the finger.
+  bool _walking = false;
 
   void _tap(BuildContext context, TopicView topic) {
     if (!topic.hasLesson) {
@@ -135,6 +147,7 @@ class _StudyMapBodyState extends State<StudyMapBody> {
       children: [
         ListView(
           key: const Key('study-map'),
+          physics: _walking ? const NeverScrollableScrollPhysics() : null,
           padding: const EdgeInsets.fromLTRB(
             HmSpace.xl,
             HmSpace.lg,
@@ -177,6 +190,12 @@ class _StudyMapBodyState extends State<StudyMapBody> {
             else
               LampPath(
                 topics: shown,
+                restedAt: widget.restedAt,
+                onRested: widget.onRested,
+                onJourney: (on) {
+                  if (mounted) setState(() => _walking = on);
+                  widget.onJourney?.call(on);
+                },
                 onTap: widget.onOpenTopic == null
                     ? null
                     : (t) => _tap(context, t),
@@ -269,7 +288,9 @@ class StudyMapTab extends ConsumerWidget {
           ref.watch(nextChecksProvider(code));
           ref.watch(learningPathProvider(code));
         }
+        // Keep showing the map while it reloads after a check, so Mey can walk to the next lamp.
         return map.when(
+          skipLoadingOnReload: true,
           loading: () => const HmSkeletonList(label: 'Loading your Study Map'),
           error: (e, _) => HmErrorView(
             message: messageOf(e),
@@ -294,6 +315,17 @@ class StudyMapTab extends ConsumerWidget {
                   child: StudyMapBody(
                     map: m,
                     lite: ref.watch(liteModeProvider),
+                    restedAt: ref.watch(meyRestProvider),
+                    onRested: (id) {
+                      if (context.mounted) {
+                        ref.read(meyRestProvider.notifier).rest(id);
+                      }
+                    },
+                    onJourney: (on) {
+                      if (context.mounted) {
+                        ref.read(mapJourneyProvider.notifier).set(on);
+                      }
+                    },
                     onOpenTopic: onStartCheck == null
                         ? onOpenTopic
                         : (t) => _openTopic(context, ref, code, t),
