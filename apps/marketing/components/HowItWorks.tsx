@@ -60,7 +60,7 @@ export default function HowItWorks() {
           </span>
           <span className="line line-2">
             <span className="c-how__icon" style={{ "--color": "#FFCFB4" } as any}>
-              <img
+              <img decoding="async"
                 src="/icons/syllabus.svg"
                 alt="Syllabus curriculum"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -68,7 +68,7 @@ export default function HowItWorks() {
             </span>
             <span>syllabus,</span>
             <span className="c-how__icon top" style={{ "--color": "#99CFFF" } as any}>
-              <img
+              <img decoding="async"
                 src="/icons/spaced-recall.svg"
                 alt="Spaced recall flashcards"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -79,7 +79,7 @@ export default function HowItWorks() {
           <span className="line line-3">
             <span>recall,</span>
             <span className="c-how__icon" style={{ "--color": "#A8ECC7" } as any}>
-              <img
+              <img decoding="async"
                 src="/icons/squad-duels.svg"
                 alt="Squad duels swords"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -92,7 +92,7 @@ export default function HowItWorks() {
           </span>
           <span className="line line-5">
             <span className="c-how__icon" style={{ "--color": "#E4CCFF" } as any}>
-              <img
+              <img decoding="async"
                 src="/icons/rank.svg"
                 alt="Rank champion trophy"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -104,7 +104,7 @@ export default function HowItWorks() {
           <span className="line line-6">
             <span>you.</span>
             <span className="c-how__icon" style={{ "--color": "#FFF2BE" } as any}>
-              <img
+              <img decoding="async"
                 src="/icons/you.svg"
                 alt="HeyMey Sacred Lamp"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -122,7 +122,7 @@ export default function HowItWorks() {
               data-icon=""
               style={{ "--color": "#FFCFB4" } as any}
             >
-              <img
+              <img decoding="async"
                 src="/icons/syllabus.svg"
                 alt="Syllabus curriculum"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -136,7 +136,7 @@ export default function HowItWorks() {
               data-icon=""
               style={{ "--color": "#99CFFF", borderRadius: "50%" } as any}
             >
-              <img
+              <img decoding="async"
                 src="/icons/spaced-recall.svg"
                 alt="Spaced recall flashcards"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -148,7 +148,7 @@ export default function HowItWorks() {
               data-icon=""
               style={{ "--color": "#A8ECC7" } as any}
             >
-              <img
+              <img decoding="async"
                 src="/icons/squad-duels.svg"
                 alt="Squad duels swords"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -163,7 +163,7 @@ export default function HowItWorks() {
               data-icon=""
               style={{ "--color": "#E4CCFF" } as any}
             >
-              <img
+              <img decoding="async"
                 src="/icons/rank.svg"
                 alt="Rank champion trophy"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
@@ -178,7 +178,7 @@ export default function HowItWorks() {
               data-icon=""
               style={{ "--color": "#FFF2BE" } as any}
             >
-              <img
+              <img decoding="async"
                 src="/icons/you.svg"
                 alt="HeyMey Sacred Lamp"
                 style={{ width: "100%", height: "100%", borderRadius: "50%", display: "block" }}
