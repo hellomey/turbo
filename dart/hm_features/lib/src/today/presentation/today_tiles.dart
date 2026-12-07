@@ -106,29 +106,29 @@ class TodayHeader extends ConsumerWidget {
             if (progress != null)
               Flexible(
                 child: Semantics(
-                label: 'Level ${progress.level}, ${progress.xp} XP',
-                excludeSemantics: true,
-                child: Container(
-                  key: const Key('today-xp-pill'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: HmSpace.md,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.tint(HmTint.amber),
-                    borderRadius: BorderRadius.circular(HmRadius.pill),
-                  ),
-                  child: Text(
-                    'Lv ${progress.level} • ${progress.xp} XP',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: text.labelLarge?.copyWith(
-                      color: p.primaryText,
-                      fontWeight: FontWeight.w800,
+                  label: 'Level ${progress.level}, ${progress.xp} XP',
+                  excludeSemantics: true,
+                  child: Container(
+                    key: const Key('today-xp-pill'),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: HmSpace.md,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.tint(HmTint.amber),
+                      borderRadius: BorderRadius.circular(HmRadius.pill),
+                    ),
+                    child: Text(
+                      'Lv ${progress.level} • ${progress.xp} XP',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelLarge?.copyWith(
+                        color: p.primaryText,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
-              ),
               ),
           ],
         ),
