@@ -67,7 +67,7 @@ export default function Page() {
         </thead>
         <tbody>
           <tr><td>Supabase</td><td>Database, sign-in data and file storage</td></tr>
-          <tr><td>Vercel</td><td>Hosts the website, web app and servers</td></tr>
+          <tr><td>Vercel</td><td>Hosts the website, web app and servers, and counts page visits (Vercel Web Analytics, no cookies, no personal data)</td></tr>
           <tr><td>Razorpay</td><td>Takes payments and processes refunds</td></tr>
           <tr><td>Brevo, Resend</td><td>Send sign-in codes, receipts and emails (one is primary, the other is a backup)</td></tr>
           <tr><td>Firebase (Google)</td><td>Push notifications</td></tr>
