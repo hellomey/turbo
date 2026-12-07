@@ -494,4 +494,9 @@ abstract final class ExamHallCopy {
   static const unexpected =
       'This did not work, and nothing was lost. Check your connection and try again.';
   static const notNow = 'Not now';
+  static String unsavedBeforeSubmit(int n) =>
+      '${_answers(n)} not sent yet. You still have time, so check your connection and press Submit again.';
+  static String unsavedAtEnd(int n) =>
+      'Time is up. ${_answers(n)} could not be saved before the end time and will not count.';
+  static String _answers(int n) => n == 1 ? '1 answer was' : '$n answers were';
 }

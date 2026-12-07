@@ -109,7 +109,7 @@ class ExamHallController extends Notifier<ExamHallState> {
   MockAnswerStore get _store => ref.read(mockAnswerStoreProvider);
   DateTime _now() => ref.read(clockProvider)();
 
-  bool _flushing = false;
+  Future<void>? _flushRun;
   DateTime? _lastFlush;
 
   /// Seconds on each question while the attempt is open (sent with saves for the Pro report). In memory only.
@@ -299,11 +299,19 @@ class ExamHallController extends Notifier<ExamHallState> {
     await flush();
   }
 
-  /// Sends every unsent answer. A failure keeps them queued on the phone.
-  Future<void> flush() async {
+  /// Sends every unsent answer. A failure keeps them queued on the phone. A call made while a flush is
+  /// running joins it, so a caller that needs "everything sent" really waits for it.
+  Future<void> flush() {
+    final running = _flushRun;
+    if (running != null) return running;
+    final run = _flushOnce();
+    _flushRun = run;
+    return run.whenComplete(() => _flushRun = null);
+  }
+
+  Future<void> _flushOnce() async {
     final s = state.session;
-    if (s == null || _flushing) return;
-    _flushing = true;
+    if (s == null) return;
     _lastFlush = _now();
     try {
       final batch = await _store.unsynced(s.attemptId);
@@ -323,9 +331,19 @@ class ExamHallController extends Notifier<ExamHallState> {
       state = state.copyWith(
         pending: (await _store.unsynced(s.attemptId)).length,
       );
-    } finally {
-      _flushing = false;
     }
+  }
+
+  /// How many times submit tries to send the last answers before giving up.
+  static const submitFlushAttempts = 3;
+
+  /// Waits for any flush in flight, then retries (bounded) until nothing is unsent. Returns what is left.
+  Future<int> _drain(String attemptId) async {
+    for (var i = 0; i < submitFlushAttempts; i++) {
+      await flush();
+      if ((await _store.unsynced(attemptId)).isEmpty) return 0;
+    }
+    return (await _store.unsynced(attemptId)).length;
   }
 
   /// Called once a second by the screen. Retries queued answers and handles time up.
@@ -358,7 +376,21 @@ class ExamHallController extends Notifier<ExamHallState> {
     final s = state.session;
     if (s == null || state.phase == ExamPhase.submitting) return;
     state = state.copyWith(phase: ExamPhase.submitting);
-    await flush();
+    var unsaved = 0;
+    try {
+      unsaved = await _drain(s.attemptId);
+    } catch (_) {
+      unsaved = (await _store.unsynced(s.attemptId)).length;
+    }
+    if (unsaved > 0 && timeLeftNow > Duration.zero) {
+      // The learner still has time: do not lose answers by submitting early.
+      state = state.copyWith(
+        phase: ExamPhase.active,
+        pending: unsaved,
+        message: () => ExamHallCopy.unsavedBeforeSubmit(unsaved),
+      );
+      return;
+    }
     try {
       ReportView report;
       try {
@@ -380,7 +412,11 @@ class ExamHallController extends Notifier<ExamHallState> {
         phase: ExamPhase.finished,
         session: s,
         report: report,
-        message: state.timeUp ? ExamHallCopy.timeUp : null,
+        message: unsaved > 0
+            ? ExamHallCopy.unsavedAtEnd(unsaved)
+            : state.timeUp
+            ? ExamHallCopy.timeUp
+            : null,
       );
     } on HmApiException catch (e) {
       state = state.copyWith(
