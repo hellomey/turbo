@@ -9,19 +9,19 @@
 - `pnpm verify`:
 - Flutter (`flutter analyze`, tests, goldens):
 - Coverage of touched modules:
-- Screenshots / goldens / k6 (if relevant):
+- Screenshots / recording (UI work):
 
-## Definition of done (blueprint §45)
-- [ ] Matches the blueprint (or founder-approved change logged in `aidlc/decisions.md`)
-- [ ] API in `@heymey/contracts`; OpenAPI + Dart client regenerated
-- [ ] Server-side permission checks + rate limits; idempotent writes
-- [ ] Tests at coverage targets (+ goldens for UI); firewall suite untouched or extended
-- [ ] Offline behaviour per §39 where applicable
-- [ ] Dark / light / high-contrast, Calm, Lite, 200% text; screen-reader labels
-- [ ] Simple-English copy; Dark Patterns checklist for any offer text
-- [ ] Logs / metrics / errors visible; feature flag if risky
-- [ ] Performance budget (§24)
-- [ ] `aidlc/state.md` and the bolt "Result" updated
+## Definition of done (CLAUDE.md section 10)
+- [ ] Contract updated and Dart client regenerated
+- [ ] Failing tests written first, then passing
+- [ ] `pnpm verify` green
+- [ ] `pnpm firewall:check` green
+- [ ] Coverage at least 90% for money, economy and games code, at least 80% elsewhere
+- [ ] Golden tests for new screens
+- [ ] Security and compliance review notes in this PR
+- [ ] Deployed to staging and smoke-tested
+- [ ] Short screen recording attached (UI work)
+- [ ] `aidlc/status` updated
 
 ## Reviews
 - [ ] qa  ·  T2 only: [ ] security  [ ] compliance  [ ] founder

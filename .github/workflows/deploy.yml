@@ -33,7 +33,7 @@ jobs:
       - name: server (api, realtime, worker, scheduler)
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
-          file: infra/docker/server.Dockerfile
+          file: infra/legacy-docker/server.Dockerfile
           target: runtime
           platforms: linux/amd64,linux/arm64
           push: true
@@ -43,7 +43,7 @@ jobs:
       - name: migrator
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
-          file: infra/docker/server.Dockerfile
+          file: infra/legacy-docker/server.Dockerfile
           target: migrator
           platforms: linux/amd64,linux/arm64
           push: true
@@ -52,7 +52,7 @@ jobs:
       - name: backup (pg_dump -> age -> R2)
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
-          file: infra/docker/backup.Dockerfile
+          file: infra/legacy-docker/backup.Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: "ghcr.io/heymey/backup:${{ github.sha }}"

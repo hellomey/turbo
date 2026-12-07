@@ -25,3 +25,16 @@ final lessonProvider = FutureProvider.family<LessonView, String>(
 /// Lite Mode (§10.8): static list instead of the island map. Automatic RAM detection arrives later;
 /// apps override this from the user's setting.
 final liteModeProvider = Provider<bool>((ref) => false);
+
+/// The topic Mey last stood on in this session. When the map loads with Mey on a later lamp (a lesson and its Lit
+/// check finished since), Mey travels from here to there instead of jumping.
+class MeyRest extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void rest(String topicId) {
+    if (state != topicId) state = topicId;
+  }
+}
+
+final meyRestProvider = NotifierProvider<MeyRest, String?>(MeyRest.new);
