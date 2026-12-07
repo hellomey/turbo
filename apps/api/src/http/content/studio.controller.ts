@@ -57,22 +57,25 @@ export class StudioController {
   @Post("v1/desk/studio/questions")
   @HttpCode(200)
   saveQuestion(@Req() req: HmRequest, @Body() body: unknown) {
+    const actor = this.creator(req);
     const b = parse(SaveQuestionBody, body);
-    return this.studio.saveQuestion(this.creator(req), b.draft, b.id ?? undefined, b.submit);
+    return this.studio.saveQuestion(actor, b.draft, b.id ?? undefined, b.submit);
   }
 
   @Post("v1/desk/studio/lessons")
   @HttpCode(200)
   saveLesson(@Req() req: HmRequest, @Body() body: unknown) {
+    const actor = this.creator(req);
     const b = parse(SaveLessonBody, body);
-    return this.studio.saveLesson(this.creator(req), b.draft, b.id ?? undefined, b.submit);
+    return this.studio.saveLesson(actor, b.draft, b.id ?? undefined, b.submit);
   }
 
   @Post("v1/desk/studio/submit")
   @HttpCode(200)
   submit(@Req() req: HmRequest, @Body() body: unknown) {
+    const actor = this.creator(req);
     const b = parse(StudioSubmitBody, body);
-    return this.studio.submit(this.creator(req), b.kind, b.id);
+    return this.studio.submit(actor, b.kind, b.id);
   }
 
   @Post("v1/desk/studio/import")
