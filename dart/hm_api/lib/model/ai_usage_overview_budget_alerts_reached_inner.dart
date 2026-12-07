@@ -19,7 +19,9 @@ class AiUsageOverviewBudgetAlertsReachedInner {
 
   AiUsageOverviewBudgetAlertsReachedInnerUnitEnum unit;
 
-  AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum threshold;
+  /// Minimum value: 50
+  /// Maximum value: 100
+  int threshold;
 
   @override
   bool operator ==(Object other) => identical(this, other) || other is AiUsageOverviewBudgetAlertsReachedInner &&
@@ -64,7 +66,7 @@ class AiUsageOverviewBudgetAlertsReachedInner {
 
       return AiUsageOverviewBudgetAlertsReachedInner(
         unit: AiUsageOverviewBudgetAlertsReachedInnerUnitEnum.fromJson(json[r'unit'])!,
-        threshold: AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum.parse('${json[r'threshold']}'),
+        threshold: mapValueOfType<int>(json, r'threshold')!,
       );
     }
     return null;
@@ -188,83 +190,6 @@ class AiUsageOverviewBudgetAlertsReachedInnerUnitEnumTypeTransformer {
 
   /// Singleton [AiUsageOverviewBudgetAlertsReachedInnerUnitEnumTypeTransformer] instance.
   static AiUsageOverviewBudgetAlertsReachedInnerUnitEnumTypeTransformer? _instance;
-}
-
-
-
-class AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum {
-  /// Instantiate a new enum with the provided [value].
-  const AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final num value;
-
-  @override
-  String toString() => value.toString();
-
-  num toJson() => value;
-
-  static const n50 = AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum._('50');
-  static const n80 = AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum._('80');
-  static const n100 = AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum._('100');
-
-  /// List of all possible values in this [enum][AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum].
-  static const values = <AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum>[
-    n50,
-    n80,
-    n100,
-  ];
-
-  static AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum? fromJson(dynamic value) => AiUsageOverviewBudgetAlertsReachedInnerThresholdEnumTypeTransformer().decode(value);
-
-  static List<AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum] to num,
-/// and [decode] dynamic data back to [AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum].
-class AiUsageOverviewBudgetAlertsReachedInnerThresholdEnumTypeTransformer {
-  factory AiUsageOverviewBudgetAlertsReachedInnerThresholdEnumTypeTransformer() => _instance ??= const AiUsageOverviewBudgetAlertsReachedInnerThresholdEnumTypeTransformer._();
-
-  const AiUsageOverviewBudgetAlertsReachedInnerThresholdEnumTypeTransformer._();
-
-  num encode(AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case '50': return AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum.n50;
-        case '80': return AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum.n80;
-        case '100': return AiUsageOverviewBudgetAlertsReachedInnerThresholdEnum.n100;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [AiUsageOverviewBudgetAlertsReachedInnerThresholdEnumTypeTransformer] instance.
-  static AiUsageOverviewBudgetAlertsReachedInnerThresholdEnumTypeTransformer? _instance;
 }
 
 

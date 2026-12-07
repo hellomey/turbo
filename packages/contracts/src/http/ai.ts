@@ -43,8 +43,9 @@ export const AiUsageOverview = z
     /** Staff flag: thresholds of the global monthly cap reached this month, each recorded once. No email is sent. */
     budgetAlerts: z.object({
       month: z.string(),
-      level: z.union([z.literal(0), z.literal(50), z.literal(80), z.literal(100)]),
-      reached: z.array(z.object({ unit: z.enum(["tokens", "cost"]), threshold: z.union([z.literal(50), z.literal(80), z.literal(100)]) })),
+      /** 0, 50, 80 or 100: the highest threshold reached. */
+      level: z.number().int().min(0).max(100),
+      reached: z.array(z.object({ unit: z.enum(["tokens", "cost"]), threshold: z.number().int().min(50).max(100) })),
     }),
     providerConfigured: z.boolean(),
     /** Circuit breaker state as seen by the instance that answered. Serverless instances do not share it. */

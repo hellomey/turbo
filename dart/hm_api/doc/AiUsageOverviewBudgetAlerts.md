@@ -9,7 +9,7 @@ import 'package:hm_api/api.dart';
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **month** | **String** |  | 
-**level** | **num** |  | 
+**level** | **int** |  | 
 **reached** | [**List<AiUsageOverviewBudgetAlertsReachedInner>**](AiUsageOverviewBudgetAlertsReachedInner.md) |  | [default to const []]
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

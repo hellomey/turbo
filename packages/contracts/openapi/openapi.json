@@ -18124,32 +18124,9 @@
                 "type": "string"
               },
               "level": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "enum": [
-                      0
-                    ]
-                  },
-                  {
-                    "type": "number",
-                    "enum": [
-                      50
-                    ]
-                  },
-                  {
-                    "type": "number",
-                    "enum": [
-                      80
-                    ]
-                  },
-                  {
-                    "type": "number",
-                    "enum": [
-                      100
-                    ]
-                  }
-                ]
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
               },
               "reached": {
                 "type": "array",
@@ -18164,26 +18141,9 @@
                       ]
                     },
                     "threshold": {
-                      "anyOf": [
-                        {
-                          "type": "number",
-                          "enum": [
-                            50
-                          ]
-                        },
-                        {
-                          "type": "number",
-                          "enum": [
-                            80
-                          ]
-                        },
-                        {
-                          "type": "number",
-                          "enum": [
-                            100
-                          ]
-                        }
-                      ]
+                      "type": "integer",
+                      "minimum": 50,
+                      "maximum": 100
                     }
                   },
                   "required": [

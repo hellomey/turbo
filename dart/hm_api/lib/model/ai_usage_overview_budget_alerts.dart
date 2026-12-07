@@ -20,7 +20,9 @@ class AiUsageOverviewBudgetAlerts {
 
   String month;
 
-  AiUsageOverviewBudgetAlertsLevelEnum level;
+  /// Minimum value: 0
+  /// Maximum value: 100
+  int level;
 
   List<AiUsageOverviewBudgetAlertsReachedInner> reached;
 
@@ -71,7 +73,7 @@ class AiUsageOverviewBudgetAlerts {
 
       return AiUsageOverviewBudgetAlerts(
         month: mapValueOfType<String>(json, r'month')!,
-        level: AiUsageOverviewBudgetAlertsLevelEnum.parse('${json[r'level']}'),
+        level: mapValueOfType<int>(json, r'level')!,
         reached: AiUsageOverviewBudgetAlertsReachedInner.listFromJson(json[r'reached']),
       );
     }
@@ -125,84 +127,4 @@ class AiUsageOverviewBudgetAlerts {
     'reached',
   };
 }
-
-
-class AiUsageOverviewBudgetAlertsLevelEnum {
-  /// Instantiate a new enum with the provided [value].
-  const AiUsageOverviewBudgetAlertsLevelEnum._(this.value);
-
-  /// The underlying value of this enum member.
-  final num value;
-
-  @override
-  String toString() => value.toString();
-
-  num toJson() => value;
-
-  static const n0 = AiUsageOverviewBudgetAlertsLevelEnum._('0');
-  static const n50 = AiUsageOverviewBudgetAlertsLevelEnum._('50');
-  static const n80 = AiUsageOverviewBudgetAlertsLevelEnum._('80');
-  static const n100 = AiUsageOverviewBudgetAlertsLevelEnum._('100');
-
-  /// List of all possible values in this [enum][AiUsageOverviewBudgetAlertsLevelEnum].
-  static const values = <AiUsageOverviewBudgetAlertsLevelEnum>[
-    n0,
-    n50,
-    n80,
-    n100,
-  ];
-
-  static AiUsageOverviewBudgetAlertsLevelEnum? fromJson(dynamic value) => AiUsageOverviewBudgetAlertsLevelEnumTypeTransformer().decode(value);
-
-  static List<AiUsageOverviewBudgetAlertsLevelEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <AiUsageOverviewBudgetAlertsLevelEnum>[];
-    if (json is List && json.isNotEmpty) {
-      for (final row in json) {
-        final value = AiUsageOverviewBudgetAlertsLevelEnum.fromJson(row);
-        if (value != null) {
-          result.add(value);
-        }
-      }
-    }
-    return result.toList(growable: growable);
-  }
-}
-
-/// Transformation class that can [encode] an instance of [AiUsageOverviewBudgetAlertsLevelEnum] to num,
-/// and [decode] dynamic data back to [AiUsageOverviewBudgetAlertsLevelEnum].
-class AiUsageOverviewBudgetAlertsLevelEnumTypeTransformer {
-  factory AiUsageOverviewBudgetAlertsLevelEnumTypeTransformer() => _instance ??= const AiUsageOverviewBudgetAlertsLevelEnumTypeTransformer._();
-
-  const AiUsageOverviewBudgetAlertsLevelEnumTypeTransformer._();
-
-  num encode(AiUsageOverviewBudgetAlertsLevelEnum data) => data.value;
-
-  /// Decodes a [dynamic value][data] to a AiUsageOverviewBudgetAlertsLevelEnum.
-  ///
-  /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
-  /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
-  /// cannot be decoded successfully, then an [UnimplementedError] is thrown.
-  ///
-  /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
-  /// and users are still using an old app with the old code.
-  AiUsageOverviewBudgetAlertsLevelEnum? decode(dynamic data, {bool allowNull = true}) {
-    if (data != null) {
-      switch (data) {
-        case '0': return AiUsageOverviewBudgetAlertsLevelEnum.n0;
-        case '50': return AiUsageOverviewBudgetAlertsLevelEnum.n50;
-        case '80': return AiUsageOverviewBudgetAlertsLevelEnum.n80;
-        case '100': return AiUsageOverviewBudgetAlertsLevelEnum.n100;
-        default:
-          if (!allowNull) {
-            throw ArgumentError('Unknown enum value to decode: $data');
-          }
-      }
-    }
-    return null;
-  }
-
-  /// Singleton [AiUsageOverviewBudgetAlertsLevelEnumTypeTransformer] instance.
-  static AiUsageOverviewBudgetAlertsLevelEnumTypeTransformer? _instance;
-}
-
 
