@@ -94,7 +94,8 @@ const row = (id: string, key: string, over: Partial<UserListRecord> = {}): UserL
   sortKey: new Date(key),
   tracks: ["TNPSC_G4"],
   plan: "free",
-  minor: false,
+  minorUntil: null,
+  dateOfBirth: null,
   ...over,
 });
 
