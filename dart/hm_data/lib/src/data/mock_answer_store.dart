@@ -50,6 +50,9 @@ abstract interface class MockAnswerStore {
 
   /// Forgets everything about an attempt (after submit).
   Future<void> clear(String attemptId);
+
+  /// Forgets every attempt and the active-attempt pointer (sign-out).
+  Future<void> clearAll();
 }
 
 class MemoryMockAnswerStore implements MockAnswerStore {
@@ -93,6 +96,12 @@ class MemoryMockAnswerStore implements MockAnswerStore {
   Future<void> clear(String attemptId) async {
     _rows.removeWhere((_, r) => r.attemptId == attemptId);
     if (_active == attemptId) _active = null;
+  }
+
+  @override
+  Future<void> clearAll() async {
+    _rows.clear();
+    _active = null;
   }
 }
 
@@ -185,5 +194,11 @@ class DriftMockAnswerStore implements MockAnswerStore {
       "DELETE FROM kv WHERE key = 'mock_active' AND value = ?",
       [attemptId],
     );
+  });
+
+  @override
+  Future<void> clearAll() => _db.transaction(() async {
+    await _db.customStatement('DELETE FROM mock_answers');
+    await _db.customStatement('DELETE FROM kv');
   });
 }

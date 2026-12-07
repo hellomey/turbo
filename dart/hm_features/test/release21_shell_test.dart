@@ -349,6 +349,73 @@ void main() {
       server: server(),
     );
 
+    testWidgets('a failed check is not cached: it is asked again on resume', (
+      tester,
+    ) async {
+      var calls = 0;
+      final u = soft();
+      final c = ProviderContainer(
+        overrides: [
+          ...Harness().overrides,
+          distributionProvider.overrideWithValue(Distribution.sideload),
+          appUpdateProvider.overrideWith((ref) async {
+            calls++;
+            if (calls == 1) throw const AppUpdateCheckFailed();
+            return u;
+          }),
+        ],
+      );
+      addTearDown(c.dispose);
+      tester.view.physicalSize = const Size(412, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp(
+            theme: HmTheme.light(),
+            home: const UpdateGate(child: Scaffold(body: Text('home'))),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(calls, 1);
+      expect(find.byKey(const Key('update-sheet')), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(calls, 2);
+      expect(find.byKey(const Key('update-sheet')), findsOneWidget);
+    });
+
+    testWidgets('a failed check retries after a short wait', (tester) async {
+      var calls = 0;
+      final c = ProviderContainer(
+        overrides: [
+          ...Harness().overrides,
+          distributionProvider.overrideWithValue(Distribution.sideload),
+          appUpdateProvider.overrideWith((ref) async {
+            calls++;
+            if (calls == 1) throw const AppUpdateCheckFailed();
+            return AppUpdate.none;
+          }),
+        ],
+      );
+      addTearDown(c.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: MaterialApp(
+            theme: HmTheme.light(),
+            home: const UpdateGate(child: Scaffold(body: Text('home'))),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(UpdateGate.firstRetry + const Duration(seconds: 1));
+      await tester.pump();
+      expect(calls, 2);
+    });
+
     testWidgets('a soft update shows the builds, then the install steps', (
       tester,
     ) async {

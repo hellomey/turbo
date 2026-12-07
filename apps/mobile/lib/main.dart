@@ -13,35 +13,40 @@ const appVersion = '0.1.0';
 
 /// HeyMey mobile app. Composition root only: screens come from hm_features. Never depends on hm_desk.
 void main() {
-  runApp(
-    ProviderScope(
-      // Errors are shown with a "Try again" button instead of silent retries.
-      retry: (_, _) => null,
-      overrides: [
-        apiConfigProvider.overrideWithValue(
-          ApiConfig.fromEnvironment(appVersion: appVersion),
-        ),
-        // Features open routes through the app router (release 2.3), so a step picked in a sheet still
-        // opens after the screen under it has closed.
-        routeOpenerProvider.overrideWith(
-          (ref) =>
-              (_, route) => ref.read(routerProvider).push(route),
-        ),
-        goTodayProvider.overrideWith(
-          (ref) =>
-              (_) => ref.read(routerProvider).go('/today'),
-        ),
-        // The in-app PDF reader draws pages with pdfrx (MIT, pdfium).
-        readerSurfaceProvider.overrideWithValue(pdfrxSurface),
-        liteModeProvider.overrideWith(
-          (ref) => ref.watch(sessionProvider) == SessionStatus.signedIn
-              ? ref.watch(meProvider.select((m) => m.value?.liteMode ?? false))
-              : false,
-        ),
-      ],
-      child: const HeyMeyApp(),
-    ),
-  );
+  ErrorReporting.runGuarded(() {
+    WidgetsFlutterBinding.ensureInitialized();
+    // Errors nobody caught go to ErrorReporting.reporter (a log by default; plug a crash service in there).
+    ErrorReporting.install();
+    runApp(
+      UserScope(
+        overrides: [
+          apiConfigProvider.overrideWithValue(
+            ApiConfig.fromEnvironment(appVersion: appVersion),
+          ),
+          // Features open routes through the app router (release 2.3), so a step picked in a sheet still
+          // opens after the screen under it has closed.
+          routeOpenerProvider.overrideWith(
+            (ref) =>
+                (_, route) => ref.read(routerProvider).push(route),
+          ),
+          goTodayProvider.overrideWith(
+            (ref) =>
+                (_) => ref.read(routerProvider).go('/today'),
+          ),
+          // The in-app PDF reader draws pages with pdfrx (MIT, pdfium).
+          readerSurfaceProvider.overrideWithValue(pdfrxSurface),
+          liteModeProvider.overrideWith(
+            (ref) => ref.watch(sessionProvider) == SessionStatus.signedIn
+                ? ref.watch(
+                    meProvider.select((m) => m.value?.liteMode ?? false),
+                  )
+                : false,
+          ),
+        ],
+        child: const HeyMeyApp(),
+      ),
+    );
+  });
 }
 
 class HeyMeyApp extends ConsumerWidget {

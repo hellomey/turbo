@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_data/hm_data.dart';
@@ -7,6 +10,13 @@ import 'package:hm_features/hm_features.dart';
 
 import 'support/exam_hall_fakes.dart';
 import 'support/fakes.dart';
+
+class _MovingHarness extends Harness {
+  _MovingHarness(List<Override> extra) : super(extra: extra);
+  DateTime t = fixedNow;
+  @override
+  DateTime get now => t;
+}
 
 /// Exam Hall app screens (BOLT-0019, INT-002-S10/S11, §10.6).
 void main() {
@@ -231,6 +241,86 @@ void main() {
         expect(f.repo.calls, contains('submit:a-1'));
         expect(f.repo.saved.last.single.questionId, 'q1');
         expect(await f.store.activeAttempt(), isNull);
+      },
+    );
+
+    test('submit waits for an in-flight flush before it submits', () async {
+      final f = ExamHallFakes();
+      final h = f.harness();
+      final c = h.container.read(examHallControllerProvider.notifier);
+      await c.start(mockFull);
+      f.repo.saveGate = Completer<void>();
+      final choosing = c.choose('q1', 'o2');
+      await Future<void>.delayed(Duration.zero);
+      final submitting = c.submit();
+      await Future<void>.delayed(Duration.zero);
+      expect(f.repo.calls.where((x) => x.startsWith('submit')), isEmpty);
+      f.repo.saveGate!.complete();
+      await choosing;
+      await submitting;
+      expect(
+        f.repo.calls.indexWhere((x) => x.startsWith('submit')),
+        greaterThan(f.repo.calls.indexOf('save:1')),
+      );
+      expect(await f.store.activeAttempt(), isNull);
+    });
+
+    test(
+      'unsent answers with time left: submit is held, nothing cleared',
+      () async {
+        final f = ExamHallFakes();
+        final h = f.harness();
+        final c = h.container.read(examHallControllerProvider.notifier);
+        await c.start(mockFull);
+        f.repo.saveError = HmApiException.network();
+        await c.choose('q1', 'o2');
+        f.repo.calls.clear();
+        await c.submit();
+        final state = h.container.read(examHallControllerProvider);
+        expect(state.phase, ExamPhase.active);
+        expect(state.message, ExamHallCopy.unsavedBeforeSubmit(1));
+        expect(f.repo.calls.where((x) => x.startsWith('submit')), isEmpty);
+        expect(
+          f.repo.calls.where((x) => x.startsWith('save')),
+          hasLength(ExamHallController.submitFlushAttempts),
+        );
+        expect(await f.store.activeAttempt(), 'a-1');
+      },
+    );
+
+    test(
+      'after the deadline, submit goes ahead and says how many were lost',
+      () async {
+        final f = ExamHallFakes();
+        final h = _MovingHarness(f.overrides);
+        final c = h.container.read(examHallControllerProvider.notifier);
+        await c.start(mockFull);
+        f.repo.saveError = HmApiException.network();
+        await c.choose('q1', 'o2');
+        h.t = fixedNow.add(const Duration(hours: 3));
+        await c.submit();
+        final state = h.container.read(examHallControllerProvider);
+        expect(state.phase, ExamPhase.finished);
+        expect(state.message, ExamHallCopy.unsavedAtEnd(1));
+        expect(f.repo.calls, contains('submit:a-1'));
+      },
+    );
+
+    test(
+      'a non-network save error says it could not save on this phone',
+      () async {
+        final f = ExamHallFakes();
+        final h = f.harness();
+        final c = h.container.read(examHallControllerProvider.notifier);
+        await c.start(mockFull);
+        f.repo.saveCrash = StateError('disk full');
+        await c.choose('q1', 'o2');
+        expect(
+          h.container.read(examHallControllerProvider).message,
+          ExamHallCopy.saveFailedLocal,
+        );
+        f.repo.saveCrash = null;
+        await c.tick();
       },
     );
 

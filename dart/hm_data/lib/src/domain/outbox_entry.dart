@@ -41,6 +41,7 @@ class OutboxEntry {
     this.attempts = 0,
     this.lastError,
     this.state = OutboxEntryState.pending,
+    this.userId,
   });
 
   /// Creation order (assigned by the store). Batches go out in this order.
@@ -58,6 +59,9 @@ class OutboxEntry {
   /// Error code of the last failed send, or the server's code when rejected.
   final String? lastError;
   final OutboxEntryState state;
+
+  /// The account that recorded it. Null for rows saved before accounts were stamped.
+  final String? userId;
 
   StudyAction get action => StudyAction.fromStored(
     kind,
@@ -89,5 +93,6 @@ class OutboxEntry {
     attempts: attempts ?? this.attempts,
     lastError: lastError ?? this.lastError,
     state: state ?? this.state,
+    userId: userId,
   );
 }

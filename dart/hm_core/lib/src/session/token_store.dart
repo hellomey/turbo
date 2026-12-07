@@ -18,6 +18,22 @@ class StoredTokens {
   final String refreshToken;
   final DateTime accessTokenExpiresAt;
 
+  /// The account id from the access token's `sub` claim, or null when the token cannot be read.
+  /// Used only to label local data by account; the server still checks every request.
+  String? get userId {
+    try {
+      final parts = accessToken.split('.');
+      if (parts.length != 3) return null;
+      final payload = jsonDecode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
+      );
+      final sub = payload is Map ? payload['sub'] : null;
+      return sub is String && sub.isNotEmpty ? sub : null;
+    } on Object {
+      return null;
+    }
+  }
+
   Map<String, Object> toJson() => {
     'accessToken': accessToken,
     'refreshToken': refreshToken,

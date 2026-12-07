@@ -250,6 +250,48 @@ void main() {
       expect(await f.outbox.pendingCount(), 0);
     });
 
+    for (final status in [401, 408, 425, 429, 500]) {
+      test('status $status stays in the outbox as SavedOffline', () async {
+        final f = StudyFakes()
+          ..repo.answerError = HmApiException(
+            'TRANSIENT',
+            'Try later.',
+            statusCode: status,
+          );
+        final r = f.harness().container.read(studyRecorderProvider);
+        final out = await r.practiceAnswer(
+          sessionId: 's-1',
+          mode: StudyMode.practice,
+          question: sampleQuestion('q1'),
+          chosen: const ['a'],
+          timeMs: 1,
+        );
+        expect(out, isA<SavedOffline<PracticeAnswerView>>());
+        expect(await f.outbox.pendingCount(), 1);
+      });
+    }
+
+    for (final status in [400, 403, 404, 409, 410, 422]) {
+      test('status $status is refused and removed from the outbox', () async {
+        final f = StudyFakes()
+          ..repo.answerError = HmApiException(
+            'REFUSED',
+            'No.',
+            statusCode: status,
+          );
+        final r = f.harness().container.read(studyRecorderProvider);
+        final out = await r.practiceAnswer(
+          sessionId: 's-1',
+          mode: StudyMode.practice,
+          question: sampleQuestion('q1'),
+          chosen: const ['a'],
+          timeMs: 1,
+        );
+        expect(out, isA<NotSaved<PracticeAnswerView>>());
+        expect(await f.outbox.pendingCount(), 0);
+      });
+    }
+
     CheckView check(CheckKind k) => CheckView(
       checkId: 'c-1',
       topicId: 't-1',
