@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "../../lib/track";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -67,10 +68,13 @@ export default function TryFlow() {
         <p>Try HeyMey free. Open it in your browser, or install the Android app.</p>
         <h2 id="age-q">Are you 18 or older?</h2>
         <div className="st-row" role="group" aria-labelledby="age-q">
-          <button type="button" className="st-btn blue" onClick={() => setStep("go")}>
+          <button type="button" className="st-btn blue" onClick={() => {
+              track("try_age_adult", { src });
+              setStep("go");
+            }}>
             Yes
           </button>
-          <Link className="st-btn" href={waitlistHref}>
+          <Link className="st-btn" href={waitlistHref} onClick={() => track("try_age_minor_waitlist", { src })}>
             No
           </Link>
         </div>
@@ -88,7 +92,7 @@ export default function TryFlow() {
       <div className="st-beta" role="note">
         Beta: HeyMey is still being built. Some features are on the way.
       </div>
-      <a className="st-btn red" href={withSrc(WEB_APP_URL, src)}>
+      <a className="st-btn red" href={withSrc(WEB_APP_URL, src)} onClick={() => track("try_open_web_app", { src })}>
         Open HeyMey
       </a>
       <p className="st-small">
@@ -99,7 +103,7 @@ export default function TryFlow() {
       {device === "android" && (
         <>
           <h2>Want the Android app?</h2>
-          <a className="st-btn" href={withSrc(APK_URL, src)}>
+          <a className="st-btn" href={withSrc(APK_URL, src)} onClick={() => track("apk_download_click", { from: "try", src })}>
             Download the Android app
           </a>
           <ol className="st-steps">
