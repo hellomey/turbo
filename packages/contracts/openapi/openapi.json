@@ -104,6 +104,8 @@
                   "PRACTICE_DAILY_LIMIT",
                   "AI_LIMIT_REACHED",
                   "AI_BUSY",
+                  "AI_TOO_LARGE",
+                  "AI_SLOW_DOWN",
                   "GAMES_SLEEPING",
                   "RANKED_DAILY_CAP",
                   "DUEL_NOT_FOUND",
@@ -17898,6 +17900,261 @@
           "code"
         ],
         "additionalProperties": false
+      },
+      "AskDoubtResult": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "answered",
+              "fallback"
+            ]
+          },
+          "answer": {
+            "type": "string"
+          },
+          "allowance": {
+            "$ref": "#/components/schemas/DoubtAllowance"
+          }
+        },
+        "required": [
+          "state",
+          "answer",
+          "allowance"
+        ]
+      },
+      "DoubtAllowance": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "enum": [
+              "day",
+              "month"
+            ]
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "used": {
+            "type": "integer"
+          },
+          "remaining": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "limit",
+          "used",
+          "remaining"
+        ]
+      },
+      "AskDoubtBody": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "AiUsageOverview": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "byFeature": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string"
+                },
+                "task": {
+                  "type": "string"
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "failures": {
+                  "type": "integer"
+                },
+                "cached": {
+                  "type": "integer"
+                },
+                "inputTokens": {
+                  "type": "number"
+                },
+                "outputTokens": {
+                  "type": "number"
+                },
+                "costMicroUsd": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "day",
+                "task",
+                "requests",
+                "failures",
+                "cached",
+                "inputTokens",
+                "outputTokens",
+                "costMicroUsd"
+              ]
+            }
+          },
+          "topConsumers": {
+            "type": "object",
+            "properties": {
+              "shown": {
+                "type": "boolean"
+              },
+              "minGroupSize": {
+                "type": "integer"
+              },
+              "distinctUsers": {
+                "type": "integer"
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "pseudonym": {
+                      "type": "string"
+                    },
+                    "requests": {
+                      "type": "integer"
+                    },
+                    "tokens": {
+                      "type": "number"
+                    },
+                    "costMicroUsd": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "pseudonym",
+                    "requests",
+                    "tokens",
+                    "costMicroUsd"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "shown",
+              "minGroupSize",
+              "distinctUsers",
+              "rows"
+            ]
+          },
+          "spend": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "number"
+                  },
+                  "costMicroUsd": {
+                    "type": "number"
+                  },
+                  "tokenCap": {
+                    "type": "number"
+                  },
+                  "costCapMicroUsd": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "tokens",
+                  "costMicroUsd",
+                  "tokenCap",
+                  "costCapMicroUsd"
+                ]
+              },
+              "month": {
+                "type": "object",
+                "properties": {
+                  "tokens": {
+                    "type": "number"
+                  },
+                  "costMicroUsd": {
+                    "type": "number"
+                  },
+                  "tokenCap": {
+                    "type": "number"
+                  },
+                  "costCapMicroUsd": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "tokens",
+                  "costMicroUsd",
+                  "tokenCap",
+                  "costCapMicroUsd"
+                ]
+              }
+            },
+            "required": [
+              "day",
+              "month"
+            ]
+          },
+          "providerConfigured": {
+            "type": "boolean"
+          },
+          "breakers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "this_instance"
+                  ]
+                }
+              },
+              "required": [
+                "model",
+                "state",
+                "scope"
+              ]
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "byFeature",
+          "topConsumers",
+          "spend",
+          "providerConfigured",
+          "breakers"
+        ]
       },
       "InstitutePreview": {
         "type": "object",
@@ -54303,6 +54560,200 @@
           },
           "409": {
             "description": "REFERRAL_ALREADY_CLAIMED, REFERRAL_CLAIM_CLOSED or REFERRAL_MUTUAL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ai/doubt": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "operationId": "askAiDoubt",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ask AI for help with one doubt. Free 3 a month, Pro 30 a day, decided on the server. When AI is busy the answer is a written fallback (state fallback) and the doubt is not counted.",
+        "x-heymey-auth": "user",
+        "x-heymey-idempotent": true,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 12,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "idempotency-key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskDoubtBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer or fallback",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskDoubtResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "AI_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "AI_LIMIT_REACHED, AI_SLOW_DOWN or RATE_LIMITED (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/ai/usage": {
+      "get": {
+        "tags": [
+          "ai",
+          "desk"
+        ],
+        "operationId": "getAiUsage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "AI tokens and cost per feature per day, top consumers by pseudonym (only with 5 or more users), spend against the monthly cap, and circuit breaker state. Role FINANCE or ADMIN.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 7
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiUsageOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {

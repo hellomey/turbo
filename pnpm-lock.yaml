@@ -543,6 +543,9 @@ importers:
 
   packages/domain:
     dependencies:
+      '@heymey/ai-gateway':
+        specifier: workspace:*
+        version: link:../ai-gateway
       '@heymey/contracts':
         specifier: workspace:*
         version: link:../contracts
