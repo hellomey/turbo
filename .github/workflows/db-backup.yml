@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Check secrets
         run: |
-          [ -n "$AGE_RECIPIENT" ] || { echo "::error::Actions variable BACKUP_AGE_PUBLIC_KEY is not set. Dumps are never uploaded unencrypted. See docs/BACKUP.md."; exit 1; }
+          [ -n "$AGE_RECIPIENT" ] || echo "::warning::Actions variable BACKUP_AGE_PUBLIC_KEY is not set. The copy into the backup project still runs, but NO artifact or R2 copy is made (dumps are never stored unencrypted). Add the key: docs/BACKUP.md."
           echo "::add-mask::$PRIMARY_DIRECT_URL"
           echo "::add-mask::$BACKUP_DIRECT_URL"
           [ -n "$PRIMARY_DIRECT_URL" ] || { echo "::error::PRIMARY_DIRECT_URL is not set"; exit 1; }
@@ -72,6 +72,7 @@ jobs:
           psql "$BACKUP_DIRECT_URL" -Atc "select count(*) || ' tables restored' from information_schema.tables where table_schema = 'public'"
 
       - name: Encrypt dump with age (before any upload)
+        if: env.AGE_RECIPIENT != ''
         run: |
           set -euo pipefail
           sudo apt-get install -y -qq age
@@ -80,6 +81,7 @@ jobs:
           [ -s "heymey-$STAMP.dump.age" ] || { echo "::error::encryption produced an empty file"; exit 1; }
 
       - name: Upload encrypted artifact (7 days)
+        if: env.AGE_RECIPIENT != ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: heymey-db-${{ env.STAMP }}
@@ -88,6 +90,7 @@ jobs:
           compression-level: 0
 
       - name: Upload to R2 (only when R2 secrets exist)
+        if: env.AGE_RECIPIENT != ''
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
