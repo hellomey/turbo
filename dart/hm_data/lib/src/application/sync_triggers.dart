@@ -32,6 +32,9 @@ class SyncTriggers {
 
   bool get online => _online;
 
+  /// Wait before trying again after a local (non-network) failure.
+  static const localRetry = Duration(seconds: 30);
+
   void _onNetwork(NetworkState state) {
     final cameOnline = state.online && !_online;
     _online = state.online;
@@ -45,7 +48,17 @@ class SyncTriggers {
 
   Future<SyncReport> _sync({required bool force}) async {
     _cancelRetry();
-    final report = await _engine.syncNow(force: force);
+    SyncReport report;
+    try {
+      report = await _engine.syncNow(force: force);
+    } on Object {
+      // Storage or an unreadable reply: say so and try again later, never an unhandled error.
+      report = SyncReport(
+        failed: true,
+        localError: true,
+        retryAt: _clock().add(localRetry),
+      );
+    }
     final retryAt = report.retryAt;
     if (report.failed && retryAt != null && _online) {
       final wait = retryAt.difference(_clock());

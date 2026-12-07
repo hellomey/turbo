@@ -306,6 +306,24 @@ void main() {
       },
     );
 
+    test(
+      'a non-network save error says it could not save on this phone',
+      () async {
+        final f = ExamHallFakes();
+        final h = f.harness();
+        final c = h.container.read(examHallControllerProvider.notifier);
+        await c.start(mockFull);
+        f.repo.saveCrash = StateError('disk full');
+        await c.choose('q1', 'o2');
+        expect(
+          h.container.read(examHallControllerProvider).message,
+          ExamHallCopy.saveFailedLocal,
+        );
+        f.repo.saveCrash = null;
+        await c.tick();
+      },
+    );
+
     test('submit offline keeps the attempt open', () async {
       final f = ExamHallFakes();
       final h = f.harness();

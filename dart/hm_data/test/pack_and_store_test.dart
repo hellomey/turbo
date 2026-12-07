@@ -355,4 +355,43 @@ void main() {
       expect(await packs.all(), isEmpty);
     });
   });
+
+  test('a non-network error in sync becomes a local-error report', () async {
+    final network = StreamController<NetworkState>();
+    final now = DateTime.utc(2026, 10, 22);
+    final outbox = MemoryOutboxStore();
+    await OutboxRepository(
+      outbox: outbox,
+      topicStates: MemoryTopicStateStore(),
+      clock: () => now,
+    ).record(const LessonCompleteAction(topicId: 't1', via: LessonVia.lesson));
+    final triggers = SyncTriggers(
+      engine: SyncEngine(
+        outbox: outbox,
+        topicStates: MemoryTopicStateStore(),
+        gateway: _ThrowingGateway(),
+        deviceId: () async => 'device-0001',
+        clock: () => now,
+      ),
+      network: network.stream,
+      clock: () => now,
+      timer: (_, _) => Timer(const Duration(days: 1), () {}),
+    );
+    final reports = <SyncReport>[];
+    triggers.reports.listen(reports.add);
+    network.add(const NetworkState(online: true, wifi: true));
+    await pumpEventQueue();
+    expect(reports.single.failed, isTrue);
+    expect(reports.single.localError, isTrue);
+    await triggers.dispose();
+  });
+}
+
+class _ThrowingGateway implements StudySyncGateway {
+  @override
+  Future<api.SyncBatchResult> send({
+    required String idempotencyKey,
+    required String deviceId,
+    required List<Map<String, Object>> actions,
+  }) async => throw StateError('disk full');
 }

@@ -201,6 +201,7 @@ class FakeExamHallRepository implements ExamHallRepository {
   }
 
   Completer<void>? saveGate;
+  Object? saveCrash;
   Map<String, int> lastTimeSpent = const {};
 
   @override
@@ -212,6 +213,8 @@ class FakeExamHallRepository implements ExamHallRepository {
   }) async {
     calls.add('save:${answers.length}');
     await saveGate?.future;
+    final crash = saveCrash;
+    if (crash != null) throw crash;
     lastTimeSpent = timeSpent;
     final e = saveError;
     if (e != null) throw e;

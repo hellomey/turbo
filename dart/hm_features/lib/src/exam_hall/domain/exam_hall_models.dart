@@ -494,6 +494,8 @@ abstract final class ExamHallCopy {
   static const unexpected =
       'This did not work, and nothing was lost. Check your connection and try again.';
   static const notNow = 'Not now';
+  static const saveFailedLocal =
+      'Could not save on this phone. Your answer is still on screen. Try again in a moment.';
   static String unsavedBeforeSubmit(int n) =>
       '${_answers(n)} not sent yet. You still have time, so check your connection and press Submit again.';
   static String unsavedAtEnd(int n) =>

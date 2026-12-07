@@ -331,6 +331,9 @@ class ExamHallController extends Notifier<ExamHallState> {
       state = state.copyWith(
         pending: (await _store.unsynced(s.attemptId)).length,
       );
+    } on Object {
+      // Storage on this phone or an unreadable reply: say so, keep the answers, never an unhandled error.
+      state = state.copyWith(message: () => ExamHallCopy.saveFailedLocal);
     }
   }
 
@@ -367,7 +370,11 @@ class ExamHallController extends Notifier<ExamHallState> {
     final last = _lastFlush;
     if (state.pending > 0 &&
         (last == null || _now().difference(last) >= flushEvery)) {
-      await flush();
+      try {
+        await flush();
+      } on Object {
+        state = state.copyWith(message: () => ExamHallCopy.saveFailedLocal);
+      }
     }
   }
 
