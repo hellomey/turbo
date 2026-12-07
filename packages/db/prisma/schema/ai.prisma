@@ -56,6 +56,16 @@ model AiAbuseBlock {
   @@index([until])
 }
 
+/// Recent request times, prompt hashes (never text), outcomes and any block end for one pseudonym, shared by every instance.
+model AiAbuseState {
+  subjectId String   @id
+  state     Json
+  updatedAt DateTime
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
 /// One running agent loop per row; the lease makes a crashed run free its slot by itself.
 model AiInFlightRun {
   runId      String   @id

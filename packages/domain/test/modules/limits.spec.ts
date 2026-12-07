@@ -1,5 +1,6 @@
 // R31 Free vs Pro limits: pure policy. Expected numbers are the founder's defaults, written out as literals.
 import { describe, expect, it } from "vitest";
+import { DEFAULT_DOUBT_LIMITS } from "../../src/modules/ai/index.js";
 import {
   DEFAULT_LIMIT_POLICY,
   LIMIT_SETTING_KEYS,
@@ -18,7 +19,7 @@ import { DomainError } from "../../src/shared/index.js";
 
 const P = DEFAULT_LIMIT_POLICY;
 const NOW = new Date("2026-12-04T06:30:00.000Z");
-const none = { practiceToday: 0, mocksThisMonth: 0, mistakes: 0, aiDoubtToday: 0, tracks: 1 };
+const none = { practiceToday: 0, mocksThisMonth: 0, mistakes: 0, aiDoubtUsed: 0, tracks: 1 };
 const find = (r: ReturnType<typeof buildLimits>, f: string) => r.limits.find((l) => l.feature === f)!;
 
 describe("practice daily limit", () => {
@@ -75,12 +76,12 @@ describe("buildLimits", () => {
     expect(find(r, "practice")).toMatchObject({ limit: null, remaining: null, reached: false });
     expect(find(r, "mocks")).toMatchObject({ limit: null, reached: false });
     expect(find(r, "mistakes").limit).toBeNull();
-    expect(find(r, "ai_doubt").limit).toBe(25);
+    expect(find(r, "ai_doubt").limit).toBe(30);
     expect(find(r, "tracks").limit).toBe(3);
     expect(r.proOnly.every((f) => f.allowed)).toBe(true);
   });
-  it("free: one mock a month, AI 3 a day, Pro-only features locked", () => {
-    const r = buildLimits({ policy: P, pro: false, level: 1, now: NOW, usage: { ...none, mocksThisMonth: 1, aiDoubtToday: 3 } });
+  it("free: one mock a month, AI 3 a month, Pro-only features locked", () => {
+    const r = buildLimits({ policy: P, pro: false, level: 1, now: NOW, usage: { ...none, mocksThisMonth: 1, aiDoubtUsed: 3 } });
     expect(find(r, "mocks")).toMatchObject({ limit: 1, reached: true, period: "month", resetsAt: "2026-12-31T18:30:00.000Z" });
     expect(find(r, "ai_doubt")).toMatchObject({ limit: 3, reached: true });
     expect(find(r, "mistakes")).toMatchObject({ limit: 20, period: "total" });
@@ -88,18 +89,18 @@ describe("buildLimits", () => {
     expect(r.proOnly.every((f) => !f.allowed)).toBe(true);
   });
   it("a limit of 0 means closed, never a negative remainder", () => {
-    const p = find(buildLimits({ policy: { ...P, aiDoubtFree: 0 }, pro: false, level: 1, now: NOW, usage: { ...none, aiDoubtToday: 2 } }), "ai_doubt");
+    const p = find(buildLimits({ policy: { ...P, aiDoubtFree: 0 }, pro: false, level: 1, now: NOW, usage: { ...none, aiDoubtUsed: 2 } }), "ai_doubt");
     expect(p).toMatchObject({ limit: 0, remaining: 0, reached: true });
   });
 });
 
 describe("limitReachedError", () => {
   it("carries the structured details", () => {
-    const l = find(buildLimits({ policy: P, pro: false, level: 1, now: NOW, usage: { ...none, aiDoubtToday: 3 } }), "ai_doubt");
+    const l = find(buildLimits({ policy: P, pro: false, level: 1, now: NOW, usage: { ...none, aiDoubtUsed: 3 } }), "ai_doubt");
     const e = limitReachedError(l);
     expect(e).toBeInstanceOf(DomainError);
     expect(e.code).toBe("LIMIT_REACHED");
-    expect(e.details).toEqual({ feature: "ai_doubt", limit: 3, used: 3, resetsAt: "2026-12-04T18:30:00.000Z", proFeature: true });
+    expect(e.details).toEqual({ feature: "ai_doubt", limit: 3, used: 3, resetsAt: "2026-12-31T18:30:00.000Z", proFeature: true });
   });
 });
 
@@ -139,9 +140,9 @@ describe("limits service", () => {
     expect(v.limits.find((l) => l.feature === "practice")).toMatchObject({ limit: 20, used: 4 });
   });
   it("assertWithin throws LIMIT_REACHED at the cap and passes below it or for Pro", async () => {
-    await expect(make({ usage: { aiDoubtToday: 3 } }).assertWithin("u", "ai_doubt")).rejects.toMatchObject({ code: "LIMIT_REACHED", details: { feature: "ai_doubt", limit: 3, used: 3 } });
-    await expect(make({ usage: { aiDoubtToday: 2 } }).assertWithin("u", "ai_doubt")).resolves.toBeUndefined();
-    await expect(make({ pro: true, usage: { aiDoubtToday: 3 } }).assertWithin("u", "ai_doubt")).resolves.toBeUndefined();
+    await expect(make({ usage: { aiDoubtUsed: 3 } }).assertWithin("u", "ai_doubt")).rejects.toMatchObject({ code: "LIMIT_REACHED", details: { feature: "ai_doubt", limit: 3, used: 3 } });
+    await expect(make({ usage: { aiDoubtUsed: 2 } }).assertWithin("u", "ai_doubt")).resolves.toBeUndefined();
+    await expect(make({ pro: true, usage: { aiDoubtUsed: 3 } }).assertWithin("u", "ai_doubt")).resolves.toBeUndefined();
   });
   it("trackCap, policy and isPro", async () => {
     expect(await make().trackCap("u")).toBe(1);
@@ -170,61 +171,22 @@ describe("free study statistics window", () => {
   });
 });
 
-describe("AI doubt help allowance (ready for the route)", () => {
-  const counter = () => {
-    const used = new Map<string, number>();
-    return {
-      used,
-      port: {
-        used: async (u: string, day: string) => used.get(`${u}|${day}`) ?? 0,
-        tryTake: async (u: string, day: string, limit: number) => {
-          const k = `${u}|${day}`;
-          const n = used.get(k) ?? 0;
-          if (n >= limit) return null;
-          used.set(k, n + 1);
-          return n + 1;
-        },
-      },
-    };
-  };
-  const make = (pro: boolean, c: ReturnType<typeof counter>["port"], now = NOW) =>
-    createLimitsService({
-      settings: { int: async (_k, f) => f, text: async (_k, f) => f },
-      clock: { now: () => now },
-      isPro: async () => pro,
-      level: async () => 1,
-      usage: async (u, _n) => ({ ...none, aiDoubtToday: await c.used(u, "2026-12-04") }),
-      aiDoubt: c,
-    });
-
-  it("free gets 3 a day, then LIMIT_REACHED; the fourth is refused and not counted", async () => {
-    const c = counter();
-    const svc = make(false, c.port);
-    expect(await svc.consumeAiDoubt("u")).toEqual({ used: 1, limit: 3, remaining: 2 });
-    await svc.consumeAiDoubt("u");
-    await svc.consumeAiDoubt("u");
-    await expect(svc.consumeAiDoubt("u")).rejects.toMatchObject({ code: "LIMIT_REACHED", details: { feature: "ai_doubt", limit: 3, used: 3 } });
-    expect(c.used.get("u|2026-12-04")).toBe(3);
+describe("AI doubt help limit: one source of truth", () => {
+  it("the learner view shows Free 3 a month and Pro 30 a day, as literals", () => {
+    const free = find(buildLimits({ policy: P, pro: false, level: 1, now: NOW, usage: { ...none, aiDoubtUsed: 1 } }), "ai_doubt");
+    expect(free).toMatchObject({ limit: 3, used: 1, remaining: 2, period: "month", resetsAt: "2026-12-31T18:30:00.000Z", reached: false });
+    const pro = find(buildLimits({ policy: P, pro: true, level: 1, now: NOW, usage: { ...none, aiDoubtUsed: 30 } }), "ai_doubt");
+    expect(pro).toMatchObject({ limit: 30, period: "day", resetsAt: "2026-12-04T18:30:00.000Z", reached: true });
   });
-
-  it("Pro gets 25 a day", async () => {
-    const c = counter();
-    const svc = make(true, c.port);
-    for (let i = 0; i < 25; i++) await svc.consumeAiDoubt("u");
-    await expect(svc.consumeAiDoubt("u")).rejects.toMatchObject({ code: "LIMIT_REACHED", details: { limit: 25 } });
-  });
-
-  it("the count is per IST day and per person", async () => {
-    const c = counter();
-    for (let i = 0; i < 3; i++) await make(false, c.port).consumeAiDoubt("u");
-    await expect(make(false, c.port).consumeAiDoubt("u")).rejects.toMatchObject({ code: "LIMIT_REACHED" });
-    await expect(make(false, c.port).consumeAiDoubt("other")).resolves.toMatchObject({ used: 1 });
-    // 05 Dec 00:00 IST is a new day.
-    await expect(make(false, c.port, new Date("2026-12-04T18:30:00.000Z")).consumeAiDoubt("u")).resolves.toMatchObject({ used: 1 });
-  });
-
-  it("without a counter it refuses to guess", async () => {
-    const svc = createLimitsService({ settings: { int: async (_k, f) => f, text: async (_k, f) => f }, clock: { now: () => NOW }, isPro: async () => false, level: async () => 1, usage: async () => none });
-    await expect(svc.consumeAiDoubt("u")).rejects.toMatchObject({ code: "FEATURE_PAUSED" });
+  it("the Desk settings default to what the ai module enforces and say month and day", () => {
+    expect(DEFAULT_DOUBT_LIMITS).toEqual({ freePerMonth: 3, proPerDay: 30 });
+    expect(DEFAULT_LIMIT_POLICY.aiDoubtFree).toBe(DEFAULT_DOUBT_LIMITS.freePerMonth);
+    expect(DEFAULT_LIMIT_POLICY.aiDoubtPro).toBe(DEFAULT_DOUBT_LIMITS.proPerDay);
+    const free = KNOWN_SETTINGS["limits.ai_doubt_free"];
+    const pro = KNOWN_SETTINGS["limits.ai_doubt_pro"];
+    expect(free).toMatchObject({ default: 3 });
+    expect(pro).toMatchObject({ default: 30 });
+    expect(free?.description).toMatch(/per month/);
+    expect(pro?.description).toMatch(/per day/);
   });
 });

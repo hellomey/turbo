@@ -1,6 +1,6 @@
 import type { AiRequest, AiResponse, AiTask, ModelRoute } from "../contract.js";
 import { AiAbuseBlockedError, AiBudgetExceededError, AiInputTooLargeError, AiUnavailableError, redact } from "../errors.js";
-import { createAbuseDetector, hashPrompt, type AbuseConfig, type AbuseDetector, type AbuseSignalPort } from "./abuse.js";
+import { createAbuseDetector, hashPrompt, type AbuseConfig, type AbuseDetector, type AbuseSignalPort, type AbuseStateStore } from "./abuse.js";
 import { createBreakers, type BreakerOptions, type Breakers } from "./breaker.js";
 import { createBudgetGuard, createMemoryBudgetStore, readBudgetLimits, type BudgetAlert, type BudgetLimits, type BudgetStore } from "./budget.js";
 import { cacheKeyFor, createMemoryAnswerStore, createSingleFlight, type AnswerStore } from "./cache.js";
@@ -58,6 +58,8 @@ export interface GuardedGatewayDeps {
   breaker?: Omit<BreakerOptions, "clock">;
   abuse?: Partial<AbuseConfig>;
   abuseSignals?: AbuseSignalPort;
+  /** Shared abuse counters (Postgres in production). Defaults to per-process memory. */
+  abuseStore?: AbuseStateStore;
   /** Set false to turn abuse detection off (tests, internal batch jobs). */
   abuseEnabled?: boolean;
 }
@@ -120,7 +122,7 @@ export function createGuardedGateway(provider: AiProvider, deps: GuardedGatewayD
   };
   const providerName = deps.providerName ?? "provider";
   const breakers = createBreakers({ clock, ...deps.breaker });
-  const abuse = createAbuseDetector({ clock, config: deps.abuse, signals: deps.abuseSignals });
+  const abuse = createAbuseDetector({ clock, config: deps.abuse, signals: deps.abuseSignals, store: deps.abuseStore });
   const answers = deps.answers ?? createMemoryAnswerStore({ maxEntries: cfg.cacheMaxEntries, clock });
   const budget = createBudgetGuard({ store: deps.budgetStore ?? createMemoryBudgetStore(clock), limits: cfg.limits, clock, onAlert: deps.onBudgetAlert });
   const flights = createSingleFlight<AiResponse>();
@@ -152,7 +154,8 @@ export function createGuardedGateway(provider: AiProvider, deps: GuardedGatewayD
     const reservation = await budget.reserve({
       subjectId: req.subjectId,
       tokens: fitted.estimatedInputTokens + maxOut,
-      costMicroUsd: estCost(route.models[0], fitted.estimatedInputTokens, maxOut),
+      // Worst case: the dearest model on the route, because a fallback may be the one that answers.
+      costMicroUsd: Math.max(...route.models.map((m) => estCost(m, fitted.estimatedInputTokens, maxOut))),
     });
     return { fitted, reservation };
   }
@@ -343,7 +346,7 @@ export function createGuardedGateway(provider: AiProvider, deps: GuardedGatewayD
         await budget.release(reservation);
       }
       if (deps.abuseEnabled !== false && outcome !== "cancelled") await abuse.recordOutcome(req.subjectId, ok);
-      await record({ ...base, model: usedModel, inputTokens: ok || started_out ? fitted.estimatedInputTokens : 0, outputTokens: outTokens, costMicroUsd: 0, cached: false, outcome, latencyMs: clock.now() - started });
+      await record({ ...base, model: usedModel, inputTokens: ok || started_out ? fitted.estimatedInputTokens : 0, outputTokens: outTokens, costMicroUsd: ok || started_out ? estCost(usedModel, fitted.estimatedInputTokens, outTokens) : 0, cached: false, outcome, latencyMs: clock.now() - started });
     }
   }
 

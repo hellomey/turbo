@@ -7,7 +7,7 @@ import {
   readBudgetLimits,
   type BudgetLimits,
 } from "@heymey/ai-gateway";
-import { DomainError, istDayKey } from "../../../shared/index.js";
+import { AI_DOUBT_PLAN_LIMITS, DomainError, istDayKey } from "../../../shared/index.js";
 
 /**
  * A stable pseudonym for a user in every AI table: an HMAC of the user id, 24 hex characters. The salt is a server
@@ -43,8 +43,9 @@ export function describeCounterKey(key: string): CounterKeyInfo {
 type Caps = Required<{ [K in keyof BudgetLimits]: number }>;
 
 /**
- * Proposed defaults (the founder confirms them), used whenever the variable is unset or not a whole number. Production
- * is never uncapped: every cap has a finite value. Tokens are input plus output; cost is micro-USD (1_000_000 = $1).
+ * The founder's numbers, used whenever the variable is unset or not a whole number: the whole app $2 a day and $30 a
+ * month, each learner $0.10 a day and $1 a month. Production is never uncapped: every cap has a finite value. Tokens
+ * are input plus output; cost is micro-USD (1_000_000 = $1).
  */
 export const SAFE_BUDGET_DEFAULTS: Caps = {
   globalDailyTokens: 500_000,
@@ -71,7 +72,7 @@ export interface DoubtLimits {
   freePerMonth: number;
   proPerDay: number;
 }
-export const DEFAULT_DOUBT_LIMITS: DoubtLimits = { freePerMonth: 3, proPerDay: 30 };
+export const DEFAULT_DOUBT_LIMITS: DoubtLimits = { ...AI_DOUBT_PLAN_LIMITS };
 
 export interface Allowance {
   period: "day" | "month";
@@ -84,6 +85,36 @@ export interface Allowance {
 export function doubtAllowance(pro: boolean, now: Date, limits: DoubtLimits = DEFAULT_DOUBT_LIMITS): Allowance {
   const day = istDayKey(now);
   return pro ? { period: "day", limit: limits.proPerDay, stamp: day } : { period: "month", limit: limits.freePerMonth, stamp: day.slice(0, 7) };
+}
+
+/** Where a learner's doubt count for the allowance period lives (the same key the doubt service increments). */
+export function doubtCounterKey(subjectId: string, allowance: Allowance): string {
+  return `ai:u:${subjectId}:${allowance.stamp}:requests:doubt_help`;
+}
+
+export const ALERT_LEVELS = [50, 80, 100] as const;
+export interface BudgetAlertFlag {
+  unit: "tokens" | "cost";
+  threshold: 50 | 80 | 100;
+}
+
+/**
+ * Staff-visible budget alert flags for the global monthly cap, read back from the once-only markers the guard writes
+ * (`ai:g:<YYYY-MM>:<tokens|cost>:alert:<50|80|100>`). Other keys, other months and unknown thresholds are ignored.
+ * `level` is the highest threshold reached in either unit (0 when none).
+ */
+export function summariseBudgetAlerts(keys: readonly string[], month: string): { alerts: BudgetAlertFlag[]; level: 0 | 50 | 80 | 100 } {
+  const seen = new Map<string, BudgetAlertFlag>();
+  for (const key of keys) {
+    const m = /^ai:g:(\d{4}-\d{2}):(tokens|cost):alert:(\d+)$/.exec(key);
+    if (!m || m[1] !== month) continue;
+    const threshold = Number(m[3]) as BudgetAlertFlag["threshold"];
+    if (!ALERT_LEVELS.includes(threshold)) continue;
+    const unit = m[2] as BudgetAlertFlag["unit"];
+    seen.set(`${unit}:${threshold}`, { unit, threshold });
+  }
+  const alerts = [...seen.values()].sort((a, b) => a.threshold - b.threshold || a.unit.localeCompare(b.unit));
+  return { alerts, level: alerts.reduce<0 | 50 | 80 | 100>((hi, a) => (a.threshold > hi ? a.threshold : hi), 0) };
 }
 
 const IST_MS = 330 * 60_000;

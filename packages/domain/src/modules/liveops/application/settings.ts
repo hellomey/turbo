@@ -4,7 +4,7 @@
  * Defaults match the fallbacks the owning modules use in code.
  */
 import type { AuditApi } from "../../audit/index.js";
-import { DomainError, type Actor, type Clock, type SettingsPort } from "../../../shared/index.js";
+import { AI_DOUBT_PLAN_LIMITS, DomainError, type Actor, type Clock, type SettingsPort } from "../../../shared/index.js";
 
 export type SettingDef =
   | { kind: "int"; description: string; default: number; min: number; max: number }
@@ -28,8 +28,8 @@ export const KNOWN_SETTINGS: Record<string, SettingDef> = {
   "limits.tracks_pro": { kind: "int", description: "Pro: exams (tracks) a learner can follow.", default: 3, min: 1, max: 3 },
   "limits.free_pyq_years": { kind: "int", description: "Free plan: how many of the latest paper years per exam are open. Pro: all years.", default: 2, min: 0, max: 10 },
   "limits.mistakes_free": { kind: "int", description: "Free plan: how many of the latest mistakes can be opened. Older ones are kept, not deleted. Pro: all.", default: 20, min: 0, max: 1000 },
-  "limits.ai_doubt_free": { kind: "int", description: "Free plan: AI doubt help questions per day.", default: 3, min: 0, max: 100 },
-  "limits.ai_doubt_pro": { kind: "int", description: "Pro: AI doubt help questions per day.", default: 25, min: 0, max: 500 },
+  "limits.ai_doubt_free": { kind: "int", description: "Free plan: AI doubt help questions per month.", default: AI_DOUBT_PLAN_LIMITS.freePerMonth, min: 0, max: 100 },
+  "limits.ai_doubt_pro": { kind: "int", description: "Pro: AI doubt help questions per day.", default: AI_DOUBT_PLAN_LIMITS.proPerDay, min: 0, max: 500 },
   "limits.squad_size_free": { kind: "int", description: "Free plan: members in a squad you start.", default: 10, min: 2, max: 200 },
   "limits.stats_free_weeks": { kind: "int", description: "Free plan: weeks of practice history in study statistics. Pro: the full history.", default: 2, min: 1, max: 8 },
   "limits.squad_size_pro": { kind: "int", description: "Pro: members in a squad you start.", default: 50, min: 2, max: 200 },

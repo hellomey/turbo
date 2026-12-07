@@ -11,10 +11,12 @@ export {
   aiSubjectId,
   describeCounterKey,
   doubtAllowance,
+  doubtCounterKey,
+  summariseBudgetAlerts,
   safeBudgetLimits,
   secondsUntilAllowanceResets,
 } from "./domain/rules.js";
-export type { Allowance, CounterKeyInfo, DoubtLimits } from "./domain/rules.js";
+export type { Allowance, BudgetAlertFlag, CounterKeyInfo, DoubtLimits } from "./domain/rules.js";
 export { createDoubtService } from "./application/doubt-service.js";
 export type { DoubtAllowanceView, DoubtAnswer, DoubtDeps, DoubtService } from "./application/doubt-service.js";
 export { createAiModule } from "./infrastructure/create-ai-module.js";

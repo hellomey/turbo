@@ -40,6 +40,12 @@ export const AiUsageOverview = z
       day: z.object({ tokens: z.number(), costMicroUsd: z.number(), tokenCap: z.number(), costCapMicroUsd: z.number() }),
       month: z.object({ tokens: z.number(), costMicroUsd: z.number(), tokenCap: z.number(), costCapMicroUsd: z.number() }),
     }),
+    /** Staff flag: thresholds of the global monthly cap reached this month, each recorded once. No email is sent. */
+    budgetAlerts: z.object({
+      month: z.string(),
+      level: z.union([z.literal(0), z.literal(50), z.literal(80), z.literal(100)]),
+      reached: z.array(z.object({ unit: z.enum(["tokens", "cost"]), threshold: z.union([z.literal(50), z.literal(80), z.literal(100)]) })),
+    }),
     providerConfigured: z.boolean(),
     /** Circuit breaker state as seen by the instance that answered. Serverless instances do not share it. */
     breakers: z.array(z.object({ model: z.string(), state: z.string(), scope: z.literal("this_instance") })),

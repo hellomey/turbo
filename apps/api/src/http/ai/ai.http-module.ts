@@ -2,8 +2,8 @@ import { Global, Module } from "@nestjs/common";
 import type { PrismaClient } from "@heymey/db";
 import { createAiModule } from "@heymey/domain/modules/ai";
 import type { BillingApi } from "@heymey/domain/modules/billing";
-import type { Clock } from "@heymey/domain/shared";
-import { AI_API, BILLING_API, CLOCK, PRISMA } from "../../platform/tokens.js";
+import type { Clock, SettingsPort } from "@heymey/domain/shared";
+import { AI_API, BILLING_API, CLOCK, PRISMA, SETTINGS } from "../../platform/tokens.js";
 import { AiController } from "./ai.controller.js";
 
 /**
@@ -16,8 +16,9 @@ import { AiController } from "./ai.controller.js";
   providers: [
     {
       provide: AI_API,
-      inject: [PRISMA, CLOCK, BILLING_API],
-      useFactory: (prisma: PrismaClient, clock: Clock, billing: BillingApi) => createAiModule({ prisma, clock, env: process.env, isPro: (id) => billing.isPro(id) }),
+      inject: [PRISMA, CLOCK, BILLING_API, SETTINGS],
+      useFactory: (prisma: PrismaClient, clock: Clock, billing: BillingApi, settings: SettingsPort) =>
+        createAiModule({ prisma, clock, env: process.env, isPro: (id) => billing.isPro(id), settings }),
     },
   ],
   exports: [AI_API],

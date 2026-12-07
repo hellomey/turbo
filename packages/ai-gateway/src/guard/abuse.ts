@@ -53,7 +53,8 @@ export function hashPrompt(text: string): string {
   return createHash("sha256").update(text.trim().toLowerCase().replace(/\s+/g, " ")).digest("hex").slice(0, 16);
 }
 
-interface State {
+/** What is remembered about one subject. Hashes and times only, never prompt text. */
+export interface AbuseState {
   times: number[];
   hashes: { t: number; h: string }[];
   outcomes: boolean[];
@@ -61,26 +62,58 @@ interface State {
   blockKind: AbuseSignalKind;
 }
 
+/** Where abuse counters live. Production uses Postgres so every serverless instance sees the same counts. */
+export interface AbuseStateStore {
+  load(subjectId: string): Promise<AbuseState | undefined>;
+  save(subjectId: string, state: AbuseState): Promise<void>;
+}
+
+/** In-process store for tests and local runs. Evicts the oldest subject past `maxSubjects`. */
+export function createMemoryAbuseStore(maxSubjects = 10_000): AbuseStateStore {
+  const map = new Map<string, AbuseState>();
+  return {
+    async load(id) {
+      const s = map.get(id);
+      return s ? structuredClone(s) : undefined;
+    },
+    async save(id, state) {
+      map.delete(id);
+      map.set(id, structuredClone(state));
+      if (map.size > maxSubjects) map.delete(map.keys().next().value as string);
+    },
+  };
+}
+
+type State = AbuseState;
+
 const KEEP = 30;
 
-export function createAbuseDetector(deps: { clock: Clock; config?: Partial<AbuseConfig>; signals?: AbuseSignalPort }) {
+export function createAbuseDetector(deps: { clock: Clock; config?: Partial<AbuseConfig>; signals?: AbuseSignalPort; store?: AbuseStateStore }) {
   const clock = deps.clock;
   const cfg = { ...DEFAULT_ABUSE_CONFIG, ...deps.config };
-  const subjects = new Map<string, State>();
+  const store = deps.store ?? createMemoryAbuseStore(cfg.maxSubjects);
+  const fresh = (): State => ({ times: [], hashes: [], outcomes: [], blockedUntil: 0, blockKind: "manual" });
 
-  function stateOf(id: string): State {
-    let s = subjects.get(id);
-    if (!s) {
-      s = { times: [], hashes: [], outcomes: [], blockedUntil: 0, blockKind: "manual" };
-      subjects.set(id, s);
-      if (subjects.size > cfg.maxSubjects) subjects.delete(subjects.keys().next().value as string);
+  // A broken store must never take AI down or lock people out: it fails open (empty state, save ignored).
+  async function stateOf(id: string): Promise<State> {
+    try {
+      return (await store.load(id)) ?? fresh();
+    } catch {
+      return fresh();
     }
-    return s;
+  }
+  async function persist(id: string, s: State): Promise<void> {
+    try {
+      await store.save(id, s);
+    } catch {
+      /* fail open */
+    }
   }
 
   async function fire(subjectId: string, s: State, kind: AbuseSignalKind, action: "throttle" | "block", until: number): Promise<never> {
     s.blockedUntil = until;
     s.blockKind = kind;
+    await persist(subjectId, s);
     try {
       await deps.signals?.emit({ subjectId, kind, action, until });
     } catch {
@@ -103,7 +136,7 @@ export function createAbuseDetector(deps: { clock: Clock; config?: Partial<Abuse
     /** Call before a request. Throws AiAbuseBlockedError when the caller is throttled or blocked. */
     async check(subjectId: string | undefined, promptHash: string): Promise<void> {
       const id = subjectId ?? "anon";
-      const s = stateOf(id);
+      const s = await stateOf(id);
       const now = clock.now();
       if (s.blockedUntil > now) throw new AiAbuseBlockedError(s.blockKind, s.blockedUntil - now);
 
@@ -111,6 +144,7 @@ export function createAbuseDetector(deps: { clock: Clock; config?: Partial<Abuse
       s.hashes = s.hashes.filter((x) => now - x.t < cfg.windowMs).slice(-KEEP);
       s.times.push(now);
       s.hashes.push({ t: now, h: promptHash });
+      await persist(id, s);
 
       const burst = s.times.filter((t) => now - t < cfg.burstWindowMs).length;
       if (burst > cfg.maxBurst) await fire(id, s, "burst", "throttle", now + cfg.burstWindowMs);
@@ -124,10 +158,10 @@ export function createAbuseDetector(deps: { clock: Clock; config?: Partial<Abuse
     /** Call after a request settles. A very high failure ratio blocks the subject. */
     async recordOutcome(subjectId: string | undefined, ok: boolean): Promise<void> {
       const id = subjectId ?? "anon";
-      const s = stateOf(id);
+      const s = await stateOf(id);
       s.outcomes.push(ok);
       if (s.outcomes.length > cfg.failureMinSamples * 2) s.outcomes.shift();
-      if (s.outcomes.length < cfg.failureMinSamples) return;
+      if (s.outcomes.length < cfg.failureMinSamples) return persist(id, s);
       const failed = s.outcomes.filter((o) => !o).length;
       if (failed / s.outcomes.length >= cfg.failureRatio) {
         s.outcomes = [];
@@ -141,15 +175,16 @@ export function createAbuseDetector(deps: { clock: Clock; config?: Partial<Abuse
 
     /** Operator or Desk can block a subject directly. */
     async block(subjectId: string, ms: number): Promise<void> {
-      const s = stateOf(subjectId);
+      const s = await stateOf(subjectId);
       const until = clock.now() + ms;
       s.blockedUntil = until;
       s.blockKind = "manual";
+      await persist(subjectId, s);
       await deps.signals?.emit({ subjectId, kind: "manual", action: "block", until });
     },
 
-    isBlocked(subjectId: string): boolean {
-      return (subjects.get(subjectId)?.blockedUntil ?? 0) > clock.now();
+    async isBlocked(subjectId: string): Promise<boolean> {
+      return (await stateOf(subjectId)).blockedUntil > clock.now();
     },
   };
 }

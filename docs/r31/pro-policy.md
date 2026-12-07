@@ -27,8 +27,8 @@ leads a bigger squad, than the free plan allows keeps them.
 | `limits.free_pyq_years` | 2 | Latest paper years open for free. Older years show as locked cards. Pro: all years. |
 | `limits.mistakes_free` | 20 | Latest mistakes a free learner can open. Older ones are kept. Pro: all. |
 | `limits.stats_free_weeks` | 2 | Weeks of practice history in free study statistics. Pro: the full 8 weeks. |
-| `limits.ai_doubt_free` | 3 | AI doubt help questions per day, free. |
-| `limits.ai_doubt_pro` | 25 | AI doubt help questions per day, Pro. |
+| `limits.ai_doubt_free` | 3 | AI doubt help questions per month, free (IST calendar). |
+| `limits.ai_doubt_pro` | 30 | AI doubt help questions per day, Pro (IST calendar). |
 | `limits.squad_size_free` | 10 | Members in a squad a free learner starts. |
 | `limits.squad_size_pro` | 50 | Members in a squad a Pro learner starts. Existing squads keep their size. |
 
@@ -49,7 +49,7 @@ and the mock analysis (section-wise report, time per question, accuracy trend).
 | Squad size | `squads.create` sets capacity from the owner's plan | none yet |
 | Post impressions | `feed` returns `impressions: null` unless the author is Pro | none yet |
 | Lesson Listen | on-device audio, gated in the lesson screen once the plan is known | Pro sheet |
-| AI doubt help | `LimitsService.consumeAiDoubt` (counter table `AiDoubtDay`, SQL 054). The route does not exist yet and was not invented. | none |
+| AI doubt help | `POST` doubt route in the `ai` module; the count lives in `AiBudgetCounter` (SQL 080). The limit view reads that counter. `AiDoubtDay` (SQL 054) is no longer written. | none |
 
 The structured error for new gates is `LIMIT_REACHED` (HTTP 429) with details
 `{ feature, limit, used, resetsAt, proFeature }`. Practice keeps its own `PRACTICE_DAILY_LIMIT`, which the app already handles.

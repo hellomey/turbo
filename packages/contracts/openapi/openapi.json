@@ -18117,6 +18117,88 @@
               "month"
             ]
           },
+          "budgetAlerts": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string"
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      0
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      50
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      80
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      100
+                    ]
+                  }
+                ]
+              },
+              "reached": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "unit": {
+                      "type": "string",
+                      "enum": [
+                        "tokens",
+                        "cost"
+                      ]
+                    },
+                    "threshold": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "enum": [
+                            50
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            80
+                          ]
+                        },
+                        {
+                          "type": "number",
+                          "enum": [
+                            100
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "unit",
+                    "threshold"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "month",
+              "level",
+              "reached"
+            ]
+          },
           "providerConfigured": {
             "type": "boolean"
           },
@@ -18152,6 +18234,7 @@
           "byFeature",
           "topConsumers",
           "spend",
+          "budgetAlerts",
           "providerConfigured",
           "breakers"
         ]
