@@ -100,7 +100,7 @@ Thick border = founder approval on every change (money, personal data, game fair
 | [`plan`](../../packages/domain/src/modules/plan/MODULE.md) | 2 | 70% | — | Plan, PlanExam, PlanItem, StudyLog | syllabus, mastery, exams |
 | [`practice`](../../packages/domain/src/modules/practice/MODULE.md) | 2 | 70% | — | PracticeSession, PracticeAnswer, PracticeDayCounter, MistakeTally, ConceptDrill, ExpoChallenge, StickerCode | content, mastery, billing, feed |
 | [`readiness`](../../packages/domain/src/modules/readiness/MODULE.md) | 2 | 70% | — | ReadinessSnapshot, SundayReport | mastery, practice, exam-hall |
-| [`ai`](../../packages/domain/src/modules/ai/MODULE.md) | 3 | 80% | — | AiUsageDaily, AiBudgetCounter, AiAnswerCache, AiAbuseBlock, AiInFlightRun | — |
+| [`ai`](../../packages/domain/src/modules/ai/MODULE.md) | 3 | 80% | — | AiUsageDaily, AiBudgetCounter, AiAnswerCache, AiAbuseBlock, AiAbuseState, AiInFlightRun | — |
 | [`billing`](../../packages/domain/src/modules/billing/MODULE.md) | 3 | 90% | yes | Product, Purchase, Entitlement, Refund, Gift, RazorpayOrder | economy, audit |
 | [`economy`](../../packages/domain/src/modules/economy/MODULE.md) | 3 | 90% | yes | SparksLedger, PointsLedger, TrophyLedger, CosmeticItem, UserCosmetic, UserEquipped, CheckInTrack, Season, SeasonPassProgress, XpAward, UserTrophy, LeaderboardOptIn | audit, liveops |
 | [`games`](../../packages/domain/src/modules/games/MODULE.md) | 3 | 90% | yes | GameRoom, GameResult, OddsConfig (versioned), League, Trophy, DailySpin, ConfidenceDuel | content, economy, liveops |

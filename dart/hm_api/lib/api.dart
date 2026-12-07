@@ -75,6 +75,8 @@ part 'model/add_squad_members_result_skipped_inner.dart';
 part 'model/add_task_body.dart';
 part 'model/ai_usage_overview.dart';
 part 'model/ai_usage_overview_breakers_inner.dart';
+part 'model/ai_usage_overview_budget_alerts.dart';
+part 'model/ai_usage_overview_budget_alerts_reached_inner.dart';
 part 'model/ai_usage_overview_by_feature_inner.dart';
 part 'model/ai_usage_overview_spend.dart';
 part 'model/ai_usage_overview_spend_day.dart';

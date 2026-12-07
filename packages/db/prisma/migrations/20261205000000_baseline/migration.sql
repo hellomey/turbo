@@ -188,6 +188,16 @@ CREATE TABLE "AiAbuseBlock" (
 );
 
 -- CreateTable
+CREATE TABLE "AiAbuseState" (
+    "subjectId" TEXT NOT NULL,
+    "state" JSONB NOT NULL,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AiAbuseState_pkey" PRIMARY KEY ("subjectId")
+);
+
+-- CreateTable
 CREATE TABLE "AiInFlightRun" (
     "runId" TEXT NOT NULL,
     "subjectId" TEXT NOT NULL,
@@ -2556,6 +2566,9 @@ CREATE INDEX "AiAnswerCache_expiresAt_idx" ON "AiAnswerCache"("expiresAt");
 CREATE INDEX "AiAbuseBlock_until_idx" ON "AiAbuseBlock"("until");
 
 -- CreateIndex
+CREATE INDEX "AiAbuseState_expiresAt_idx" ON "AiAbuseState"("expiresAt");
+
+-- CreateIndex
 CREATE INDEX "AiInFlightRun_subjectId_leaseUntil_idx" ON "AiInFlightRun"("subjectId", "leaseUntil");
 
 -- CreateIndex
@@ -3395,7 +3408,7 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('limits.free_pyq_years',            '2'),
   ('limits.mistakes_free',             '20'),
   ('limits.ai_doubt_free',             '3'),
-  ('limits.ai_doubt_pro',              '25'),
+  ('limits.ai_doubt_pro',              '30'),
   ('limits.squad_size_free',           '10'),
   ('limits.squad_size_pro',            '50'),
   ('boost.enabled',               '0'),

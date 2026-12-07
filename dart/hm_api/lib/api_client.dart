@@ -198,6 +198,10 @@ class ApiClient {
           return AiUsageOverview.fromJson(value);
         case 'AiUsageOverviewBreakersInner':
           return AiUsageOverviewBreakersInner.fromJson(value);
+        case 'AiUsageOverviewBudgetAlerts':
+          return AiUsageOverviewBudgetAlerts.fromJson(value);
+        case 'AiUsageOverviewBudgetAlertsReachedInner':
+          return AiUsageOverviewBudgetAlertsReachedInner.fromJson(value);
         case 'AiUsageOverviewByFeatureInner':
           return AiUsageOverviewByFeatureInner.fromJson(value);
         case 'AiUsageOverviewSpend':

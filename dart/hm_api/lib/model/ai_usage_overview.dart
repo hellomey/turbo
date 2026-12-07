@@ -18,6 +18,7 @@ class AiUsageOverview {
     this.byFeature = const [],
     required this.topConsumers,
     required this.spend,
+    required this.budgetAlerts,
     required this.providerConfigured,
     this.breakers = const [],
   });
@@ -32,6 +33,8 @@ class AiUsageOverview {
 
   AiUsageOverviewSpend spend;
 
+  AiUsageOverviewBudgetAlerts budgetAlerts;
+
   bool providerConfigured;
 
   List<AiUsageOverviewBreakersInner> breakers;
@@ -43,6 +46,7 @@ class AiUsageOverview {
     _deepEquality.equals(other.byFeature, byFeature) &&
     other.topConsumers == topConsumers &&
     other.spend == spend &&
+    other.budgetAlerts == budgetAlerts &&
     other.providerConfigured == providerConfigured &&
     _deepEquality.equals(other.breakers, breakers);
 
@@ -54,11 +58,12 @@ class AiUsageOverview {
     (byFeature.hashCode) +
     (topConsumers.hashCode) +
     (spend.hashCode) +
+    (budgetAlerts.hashCode) +
     (providerConfigured.hashCode) +
     (breakers.hashCode);
 
   @override
-  String toString() => 'AiUsageOverview[from=$from, to=$to, byFeature=$byFeature, topConsumers=$topConsumers, spend=$spend, providerConfigured=$providerConfigured, breakers=$breakers]';
+  String toString() => 'AiUsageOverview[from=$from, to=$to, byFeature=$byFeature, topConsumers=$topConsumers, spend=$spend, budgetAlerts=$budgetAlerts, providerConfigured=$providerConfigured, breakers=$breakers]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -67,6 +72,7 @@ class AiUsageOverview {
       json[r'byFeature'] = this.byFeature;
       json[r'topConsumers'] = this.topConsumers;
       json[r'spend'] = this.spend;
+      json[r'budgetAlerts'] = this.budgetAlerts;
       json[r'providerConfigured'] = this.providerConfigured;
       json[r'breakers'] = this.breakers;
     return json;
@@ -92,6 +98,7 @@ class AiUsageOverview {
         assert(json[r'byFeature'] != null, 'Required key "AiUsageOverview[byFeature]" has a null value in JSON.');
         assert(json[r'topConsumers'] != null, 'Required key "AiUsageOverview[topConsumers]" has a null value in JSON.');
         assert(json[r'spend'] != null, 'Required key "AiUsageOverview[spend]" has a null value in JSON.');
+        assert(json[r'budgetAlerts'] != null, 'Required key "AiUsageOverview[budgetAlerts]" has a null value in JSON.');
         assert(json[r'providerConfigured'] != null, 'Required key "AiUsageOverview[providerConfigured]" has a null value in JSON.');
         assert(json[r'breakers'] != null, 'Required key "AiUsageOverview[breakers]" has a null value in JSON.');
         return true;
@@ -103,6 +110,7 @@ class AiUsageOverview {
         byFeature: AiUsageOverviewByFeatureInner.listFromJson(json[r'byFeature']),
         topConsumers: AiUsageOverviewTopConsumers.fromJson(json[r'topConsumers'])!,
         spend: AiUsageOverviewSpend.fromJson(json[r'spend'])!,
+        budgetAlerts: AiUsageOverviewBudgetAlerts.fromJson(json[r'budgetAlerts'])!,
         providerConfigured: mapValueOfType<bool>(json, r'providerConfigured')!,
         breakers: AiUsageOverviewBreakersInner.listFromJson(json[r'breakers']),
       );
@@ -157,6 +165,7 @@ class AiUsageOverview {
     'byFeature',
     'topConsumers',
     'spend',
+    'budgetAlerts',
     'providerConfigured',
     'breakers',
   };

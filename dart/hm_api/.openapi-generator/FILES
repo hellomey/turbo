@@ -12,6 +12,8 @@ doc/AddTaskBody.md
 doc/AiApi.md
 doc/AiUsageOverview.md
 doc/AiUsageOverviewBreakersInner.md
+doc/AiUsageOverviewBudgetAlerts.md
+doc/AiUsageOverviewBudgetAlertsReachedInner.md
 doc/AiUsageOverviewByFeatureInner.md
 doc/AiUsageOverviewSpend.md
 doc/AiUsageOverviewSpendDay.md
@@ -936,6 +938,8 @@ lib/model/add_squad_members_result_skipped_inner.dart
 lib/model/add_task_body.dart
 lib/model/ai_usage_overview.dart
 lib/model/ai_usage_overview_breakers_inner.dart
+lib/model/ai_usage_overview_budget_alerts.dart
+lib/model/ai_usage_overview_budget_alerts_reached_inner.dart
 lib/model/ai_usage_overview_by_feature_inner.dart
 lib/model/ai_usage_overview_spend.dart
 lib/model/ai_usage_overview_spend_day.dart
@@ -1776,6 +1780,8 @@ test/add_squad_members_result_test.dart
 test/add_task_body_test.dart
 test/ai_api_test.dart
 test/ai_usage_overview_breakers_inner_test.dart
+test/ai_usage_overview_budget_alerts_reached_inner_test.dart
+test/ai_usage_overview_budget_alerts_test.dart
 test/ai_usage_overview_by_feature_inner_test.dart
 test/ai_usage_overview_spend_day_test.dart
 test/ai_usage_overview_spend_test.dart
