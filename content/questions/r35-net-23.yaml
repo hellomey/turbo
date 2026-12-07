@@ -689,7 +689,7 @@ questions:
       - { id: c, text: "Cusco" }
       - { id: d, text: "Quito" }
     correct: c
-    explanation: "Cusco was the heart of Tawantinsuyu."
+    explanation: "Cusco was the capital of the Inca empire, called Tawantinsuyu. Tenochtitlan was the Aztec capital."
   - id: 5e350000-0230-4000-8000-000000000063
     topic_id: d45a0a80-c98d-7183-8811-0767f9414fa1
     difficulty: 1
@@ -931,7 +931,7 @@ questions:
       - { id: c, text: "1982" }
       - { id: d, text: "1990" }
     correct: b
-    explanation: "Neruda won the Nobel Prize in 1971."
+    explanation: "Pablo Neruda, the Chilean poet, received the Nobel Prize in Literature in 1971."
   - id: 5e350000-0230-4000-8000-000000000085
     topic_id: a74c4bfc-092d-7100-80c8-7d81f4eafdb3
     difficulty: 2
@@ -953,7 +953,7 @@ questions:
       - { id: c, text: "Ernesto Sabato" }
       - { id: d, text: "Manuel Puig" }
     correct: a
-    explanation: "Borges published Ficciones in 1944."
+    explanation: "Jorge Luis Borges, the Argentine author, published the story collection Ficciones in 1944."
   - id: 5e350000-0230-4000-8000-000000000087
     topic_id: a74c4bfc-092d-7100-80c8-7d81f4eafdb3
     difficulty: 3
@@ -986,7 +986,7 @@ questions:
       - { id: c, text: "the first Latin American to win the Nobel Prize in Literature" }
       - { id: d, text: "the author of Facundo" }
     correct: c
-    explanation: "Mistral won the Nobel Prize in 1945."
+    explanation: "Gabriela Mistral, a Chilean poet, won the Nobel Prize in Literature in 1945 and was the first Latin American to do so."
   - id: 5e350000-0230-4000-8000-000000000090
     topic_id: a74c4bfc-092d-7100-80c8-7d81f4eafdb3
     difficulty: 4
@@ -1019,7 +1019,7 @@ questions:
       - { id: c, text: "1990" }
       - { id: d, text: "2010" }
     correct: d
-    explanation: "He received the Nobel Prize in 2010."
+    explanation: "Mario Vargas Llosa, the Peruvian novelist, received the Nobel Prize in Literature in 2010."
   - id: 5e350000-0230-4000-8000-000000000093
     topic_id: b42f4ff9-0a2f-756d-87e2-9dc8f4bf3f30
     difficulty: 1
@@ -1041,7 +1041,7 @@ questions:
       - { id: c, text: "Bolivia" }
       - { id: d, text: "Guatemala" }
     correct: c
-    explanation: "Morales took office in 2006."
+    explanation: "Evo Morales was elected in 2005 and took office in 2006 as the first indigenous president of Bolivia."
   - id: 5e350000-0230-4000-8000-000000000095
     topic_id: b42f4ff9-0a2f-756d-87e2-9dc8f4bf3f30
     difficulty: 2
@@ -1272,7 +1272,7 @@ questions:
       - { id: c, text: "the causes of crime" }
       - { id: d, text: "the recording of arrests" }
     correct: c
-    explanation: "Etiology asks why crime occurs."
+    explanation: "Criminal etiology is the study of the causes of crime, and it asks why crime occurs."
   - id: 5e350000-0230-4000-8000-000000000116
     topic_id: cdcd726a-99eb-7bef-8e57-e8be9932a7ed
     difficulty: 2
@@ -1701,7 +1701,7 @@ questions:
       - { id: c, text: "court judgments" }
       - { id: d, text: "prison conditions" }
     correct: b
-    explanation: "They reveal undetected offending."
+    explanation: "Self-report studies ask respondents about offences they have committed themselves, so they reveal offending that police never detected."
   - id: 5e350000-0230-4000-8000-000000000155
     topic_id: 82be29ae-f31d-748d-83a2-2294df29b976
     difficulty: 2
@@ -1756,7 +1756,7 @@ questions:
       - { id: c, text: "content analysis" }
       - { id: d, text: "statistical mapping" }
     correct: b
-    explanation: "Shaw recorded a delinquent's own story."
+    explanation: "Clifford Shaw's The Jack-Roller is a well-known life-history, or case study, in which a delinquent tells his own story."
   - id: 5e350000-0230-4000-8000-000000000160
     topic_id: 82be29ae-f31d-748d-83a2-2294df29b976
     difficulty: 4
@@ -1778,7 +1778,7 @@ questions:
       - { id: c, text: "a way to deter others" }
       - { id: d, text: "a method of rehabilitation" }
     correct: a
-    explanation: "Retribution rests on just deserts."
+    explanation: "The retributive theory justifies punishment as deserved suffering for wrongdoing. It rests on the idea of just deserts."
   - id: 5e350000-0230-4000-8000-000000000162
     topic_id: 5c0ca5b8-8af9-7ccd-8182-15aca3720738
     difficulty: 1
@@ -1844,7 +1844,7 @@ questions:
       - { id: c, text: "restorative theory" }
       - { id: d, text: "retributive theory" }
     correct: d
-    explanation: "It demands equal return for harm."
+    explanation: "Lex talionis, an eye for an eye, demands an equal return for the harm done. This is the retributive theory."
   - id: 5e350000-0230-4000-8000-000000000168
     topic_id: 5c0ca5b8-8af9-7ccd-8182-15aca3720738
     difficulty: 3
@@ -1932,7 +1932,7 @@ questions:
       - { id: c, text: "solitary cells" }
       - { id: d, text: "no work for inmates" }
     correct: b
-    explanation: "Open prisons rely on self-discipline."
+    explanation: "An open prison has minimal physical security and relies on trust and the self-discipline of inmates."
   - id: 5e350000-0230-4000-8000-000000000176
     topic_id: 3ba0b0bc-40d4-719b-83ad-07b7f5da7944
     difficulty: 3
@@ -2218,7 +2218,7 @@ questions:
       - { id: c, text: "to join or unite" }
       - { id: d, text: "to destroy" }
     correct: c
-    explanation: "Yoga is commonly explained as union."
+    explanation: "The Sanskrit root yuj means to join or unite, and yoga is commonly explained as union."
   - id: 5e350000-0230-4000-8000-000000000202
     topic_id: 40dc5756-2582-7906-86e0-0b75c7dbcd49
     difficulty: 1
@@ -2240,7 +2240,7 @@ questions:
       - { id: c, text: "Svatmarama" }
       - { id: d, text: "Vivekananda" }
     correct: a
-    explanation: "The Yoga Sutras present eight limbs."
+    explanation: "Patanjali presented the eight-limbed (ashtanga) system in the Yoga Sutras."
   - id: 5e350000-0230-4000-8000-000000000204
     topic_id: 40dc5756-2582-7906-86e0-0b75c7dbcd49
     difficulty: 2
@@ -2273,7 +2273,7 @@ questions:
       - { id: c, text: "Autobiography of a Yogi" }
       - { id: d, text: "Hatha Yoga Pradipika" }
     correct: c
-    explanation: "His 1946 book became widely read."
+    explanation: "Paramahansa Yogananda brought kriya yoga to the West through his book Autobiography of a Yogi, which was published in 1946."
   - id: 5e350000-0230-4000-8000-000000000207
     topic_id: 40dc5756-2582-7906-86e0-0b75c7dbcd49
     difficulty: 2
@@ -2328,7 +2328,7 @@ questions:
       - { id: c, text: "18" }
       - { id: d, text: "10" }
     correct: c
-    explanation: "The Gita comprises eighteen chapters."
+    explanation: "The Bhagavad Gita is set within the Mahabharata and has eighteen chapters."
   - id: 5e350000-0230-4000-8000-000000000212
     topic_id: 9fbeb5f2-5f10-7c8e-8757-2a7ae79d7323
     difficulty: 2
@@ -2471,7 +2471,7 @@ questions:
       - { id: c, text: "Rishabhanatha" }
       - { id: d, text: "Neminatha" }
     correct: a
-    explanation: "Mahavira is the final Tirthankara."
+    explanation: "Mahavira was the 24th and last Tirthankara of Jainism. Parshvanatha, Rishabhanatha and Neminatha came earlier."
   - id: 5e350000-0230-4000-8000-000000000225
     topic_id: bb1757e4-426e-7d00-8e82-e0130a0f1b33
     difficulty: 2
@@ -2482,7 +2482,7 @@ questions:
       - { id: c, text: "right speech" }
       - { id: d, text: "right effort" }
     correct: a
-    explanation: "The three jewels lead to liberation."
+    explanation: "The Jain Triratna, or three jewels, are right faith, right knowledge and right conduct, which together lead to liberation."
   - id: 5e350000-0230-4000-8000-000000000226
     topic_id: bb1757e4-426e-7d00-8e82-e0130a0f1b33
     difficulty: 1
@@ -2493,7 +2493,7 @@ questions:
       - { id: c, text: "rebirth" }
       - { id: d, text: "dukkha (suffering)" }
     correct: d
-    explanation: "The first truth recognises suffering."
+    explanation: "The first of the Buddha's Four Noble Truths is dukkha, the truth that life involves suffering."
   - id: 5e350000-0230-4000-8000-000000000227
     topic_id: bb1757e4-426e-7d00-8e82-e0130a0f1b33
     difficulty: 2
@@ -2504,7 +2504,7 @@ questions:
       - { id: c, text: "muladhara chakra" }
       - { id: d, text: "anahata chakra" }
     correct: c
-    explanation: "It rests at the base of the spine."
+    explanation: "In Tantric yoga kundalini is described as lying coiled at the muladhara chakra, at the base of the spine."
   - id: 5e350000-0230-4000-8000-000000000228
     topic_id: bb1757e4-426e-7d00-8e82-e0130a0f1b33
     difficulty: 2
@@ -2526,7 +2526,7 @@ questions:
       - { id: c, text: "a pilgrimage" }
       - { id: d, text: "a fast of one month" }
     correct: b
-    explanation: "Samayika means abiding in equanimity."
+    explanation: "Samayika is a Jain practice of abiding in equanimity, a period of meditation."
   - id: 5e350000-0230-4000-8000-000000000230
     topic_id: bb1757e4-426e-7d00-8e82-e0130a0f1b33
     difficulty: 3
@@ -2537,7 +2537,7 @@ questions:
       - { id: c, text: "drishti" }
       - { id: d, text: "dana" }
     correct: a
-    explanation: "Chan and Zen are renderings of dhyana."
+    explanation: "Zen comes from the Chinese Chan, which renders the Sanskrit dhyana, meaning meditation."
   - id: 5e350000-0230-4000-8000-000000000231
     topic_id: 96f2e7ff-b856-7858-8e4d-1d8b91de7790
     difficulty: 1
@@ -2603,7 +2603,7 @@ questions:
       - { id: c, text: "pranayama" }
       - { id: d, text: "Ishvara pranidhana" }
     correct: d
-    explanation: "The three together form kriya yoga."
+    explanation: "In the Sadhana pada, kriya yoga comprises tapas, svadhyaya and Ishvara pranidhana, which together form kriya yoga."
   - id: 5e350000-0230-4000-8000-000000000237
     topic_id: 96f2e7ff-b856-7858-8e4d-1d8b91de7790
     difficulty: 2
@@ -2614,7 +2614,7 @@ questions:
       - { id: c, text: "a fast" }
       - { id: d, text: "a posture that is steady and comfortable" }
     correct: d
-    explanation: "The sutra is sthira-sukham asanam."
+    explanation: "Patanjali defines asana as a posture that is steady and comfortable, as in the sutra sthira-sukham asanam."
   - id: 5e350000-0230-4000-8000-000000000238
     topic_id: 96f2e7ff-b856-7858-8e4d-1d8b91de7790
     difficulty: 3
@@ -2636,7 +2636,7 @@ questions:
       - { id: c, text: "the ego" }
       - { id: d, text: "the mind" }
     correct: b
-    explanation: "Ishvara is the teacher of the ancients."
+    explanation: "In the Yoga Sutras, Ishvara is a special purusha untouched by afflictions and karma. He is called the teacher even of the ancients."
   - id: 5e350000-0230-4000-8000-000000000240
     topic_id: 96f2e7ff-b856-7858-8e4d-1d8b91de7790
     difficulty: 3
@@ -2669,7 +2669,7 @@ questions:
       - { id: c, text: "four" }
       - { id: d, text: "seven" }
     correct: d
-    explanation: "It teaches saptanga yoga."
+    explanation: "The Gheranda Samhita teaches saptanga yoga, a yoga of seven limbs."
   - id: 5e350000-0230-4000-8000-000000000243
     topic_id: 67c60faf-03d4-71fb-8b84-9bb7fa5093a0
     difficulty: 1
@@ -2702,7 +2702,7 @@ questions:
       - { id: c, text: "five" }
       - { id: d, text: "seven" }
     correct: b
-    explanation: "It has four upadeshas."
+    explanation: "The Hatha Yoga Pradipika is divided into four chapters, called upadeshas."
   - id: 5e350000-0230-4000-8000-000000000246
     topic_id: 67c60faf-03d4-71fb-8b84-9bb7fa5093a0
     difficulty: 2
@@ -2713,7 +2713,7 @@ questions:
       - { id: c, text: "an abdominal lift" }
       - { id: d, text: "tongue folding" }
     correct: a
-    explanation: "The chin is pressed to the chest."
+    explanation: "Jalandhara bandha is the chin lock, in which the chin is pressed to the chest."
   - id: 5e350000-0230-4000-8000-000000000247
     topic_id: 67c60faf-03d4-71fb-8b84-9bb7fa5093a0
     difficulty: 2
@@ -2757,7 +2757,7 @@ questions:
       - { id: c, text: "the central channel" }
       - { id: d, text: "the ears" }
     correct: b
-    explanation: "Ida is the cooling lunar channel."
+    explanation: "Ida nadi is traditionally linked with the left nostril and with cooling lunar energy."
   - id: 5e350000-0230-4000-8000-000000000252
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 1
@@ -2768,7 +2768,7 @@ questions:
       - { id: c, text: "lung" }
       - { id: d, text: "skin" }
     correct: d
-    explanation: "Skin covers the whole body surface."
+    explanation: "The skin is the largest organ of the human body, as it covers the whole body surface."
   - id: 5e350000-0230-4000-8000-000000000253
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 1
@@ -2779,7 +2779,7 @@ questions:
       - { id: c, text: "osteocyte" }
       - { id: d, text: "neuron" }
     correct: d
-    explanation: "Neurons conduct impulses."
+    explanation: "The neuron is the basic functional unit of the nervous system, because neurons conduct impulses."
   - id: 5e350000-0230-4000-8000-000000000254
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 2
@@ -2790,7 +2790,7 @@ questions:
       - { id: c, text: "60 to 100 beats per minute" }
       - { id: d, text: "200 to 220" }
     correct: c
-    explanation: "This is the usual clinical range."
+    explanation: "A normal resting heart rate for an adult is roughly 60 to 100 beats per minute, the usual clinical range."
   - id: 5e350000-0230-4000-8000-000000000255
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 2
@@ -2801,7 +2801,7 @@ questions:
       - { id: c, text: "prana, apana and vyana" }
       - { id: d, text: "ida, pingala and sushumna" }
     correct: b
-    explanation: "The doshas govern bodily functions."
+    explanation: "Ayurveda describes three doshas, vata, pitta and kapha, which govern bodily functions. The other options are the three gunas, three of the vayus and the three main nadis."
   - id: 5e350000-0230-4000-8000-000000000256
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 2
@@ -2823,7 +2823,7 @@ questions:
       - { id: c, text: "dilates the pupils" }
       - { id: d, text: "triggers sweating" }
     correct: a
-    explanation: "It supports rest and digestion."
+    explanation: "The parasympathetic division supports rest and digestion, so stimulating it generally slows the heart rate."
   - id: 5e350000-0230-4000-8000-000000000258
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 3
@@ -2834,7 +2834,7 @@ questions:
       - { id: c, text: "thyroid" }
       - { id: d, text: "beta cells of the pancreatic islets" }
     correct: d
-    explanation: "It lowers blood glucose."
+    explanation: "Insulin is produced by the beta cells of the pancreatic islets, and it lowers blood glucose."
   - id: 5e350000-0230-4000-8000-000000000259
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 2
@@ -2845,7 +2845,7 @@ questions:
       - { id: c, text: "cerebellum" }
       - { id: d, text: "thalamus" }
     correct: c
-    explanation: "The cerebellum coordinates movement."
+    explanation: "The cerebellum coordinates movement, so balance and coordination are chiefly controlled by it."
   - id: 5e350000-0230-4000-8000-000000000260
     topic_id: f7475cef-1b47-7ec3-82d3-3f38a8c53f22
     difficulty: 3
@@ -2856,7 +2856,7 @@ questions:
       - { id: c, text: "thymus" }
       - { id: d, text: "adrenal medulla" }
     correct: b
-    explanation: "The pineal gland responds to darkness."
+    explanation: "The pineal gland secretes melatonin, which regulates the sleep-wake cycle, and it responds to darkness."
   - id: 5e350000-0230-4000-8000-000000000261
     topic_id: 7f7f8e06-5d45-7d10-810a-c287a6cb52af
     difficulty: 1
@@ -2900,7 +2900,7 @@ questions:
       - { id: c, text: "Pawanmuktasana" }
       - { id: d, text: "Tadasana" }
     correct: c
-    explanation: "Its name means wind-relieving pose."
+    explanation: "Pawanmuktasana, whose name means wind-relieving pose, is traditionally used to relieve flatulence."
   - id: 5e350000-0230-4000-8000-000000000265
     topic_id: 7f7f8e06-5d45-7d10-810a-c287a6cb52af
     difficulty: 2
@@ -2922,7 +2922,7 @@ questions:
       - { id: c, text: "fat loss" }
       - { id: d, text: "inversion" }
     correct: b
-    explanation: "It is the corpse pose of rest."
+    explanation: "Shavasana, the corpse pose, is used mainly for deep relaxation and rest."
   - id: 5e350000-0230-4000-8000-000000000267
     topic_id: 7f7f8e06-5d45-7d10-810a-c287a6cb52af
     difficulty: 3
@@ -2933,7 +2933,7 @@ questions:
       - { id: c, text: "rapid bhastrika" }
       - { id: d, text: "breath holding for minutes" }
     correct: a
-    explanation: "Forceful retention can raise pressure."
+    explanation: "For a person with hypertension, slow breathing without forceful retention is advised, because forceful breath retention can raise blood pressure."
   - id: 5e350000-0230-4000-8000-000000000268
     topic_id: 7f7f8e06-5d45-7d10-810a-c287a6cb52af
     difficulty: 2
@@ -2944,7 +2944,7 @@ questions:
       - { id: c, text: "bliss" }
       - { id: d, text: "the physical body" }
     correct: d
-    explanation: "It is the food sheath."
+    explanation: "In the panchakosha model the annamaya kosha is the food sheath, which corresponds to the physical body."
   - id: 5e350000-0230-4000-8000-000000000269
     topic_id: 7f7f8e06-5d45-7d10-810a-c287a6cb52af
     difficulty: 3
@@ -2977,7 +2977,7 @@ questions:
       - { id: c, text: "Matsyasana" }
       - { id: d, text: "Halasana" }
     correct: b
-    explanation: "Bhujanga means serpent."
+    explanation: "Bhujangasana is the cobra pose, since bhujanga means serpent."
   - id: 5e350000-0230-4000-8000-000000000272
     topic_id: 7bd4a4ef-a153-7ae4-8bf5-811b30c0f077
     difficulty: 1
@@ -2999,7 +2999,7 @@ questions:
       - { id: c, text: "mudra" }
       - { id: d, text: "asana" }
     correct: a
-    explanation: "It cleanses the frontal air passages."
+    explanation: "In hatha yoga, kapalabhati is classified as a shatkarma, a cleansing kriya, which clears the frontal air passages."
   - id: 5e350000-0230-4000-8000-000000000274
     topic_id: 7bd4a4ef-a153-7ae4-8bf5-811b30c0f077
     difficulty: 2
@@ -3010,7 +3010,7 @@ questions:
       - { id: c, text: "relaxes the eyes" }
       - { id: d, text: "massages the abdominal organs including the pancreas" }
     correct: d
-    explanation: "The twist compresses the abdomen."
+    explanation: "The seated twist of ardha matsyendrasana compresses and massages the abdominal organs, including the pancreas, which is why it is recommended in diabetes."
   - id: 5e350000-0230-4000-8000-000000000275
     topic_id: 7bd4a4ef-a153-7ae4-8bf5-811b30c0f077
     difficulty: 2
@@ -3032,7 +3032,7 @@ questions:
       - { id: c, text: "stomach" }
       - { id: d, text: "ears only" }
     correct: b
-    explanation: "The hum has a soothing effect."
+    explanation: "Bhramari pranayama uses a humming sound that has a soothing effect, so it calms the mind."
   - id: 5e350000-0230-4000-8000-000000000277
     topic_id: 7bd4a4ef-a153-7ae4-8bf5-811b30c0f077
     difficulty: 3
@@ -3043,7 +3043,7 @@ questions:
       - { id: c, text: "childhood" }
       - { id: d, text: "strong neck muscles" }
     correct: b
-    explanation: "Inversions raise pressure in the head."
+    explanation: "Inverted postures such as sirshasana raise pressure in the head, so they are generally avoided in uncontrolled hypertension."
   - id: 5e350000-0230-4000-8000-000000000278
     topic_id: 7bd4a4ef-a153-7ae4-8bf5-811b30c0f077
     difficulty: 2
@@ -3054,7 +3054,7 @@ questions:
       - { id: c, text: "standing balance" }
       - { id: d, text: "cleansing" }
     correct: a
-    explanation: "It leads to conscious sleep."
+    explanation: "Yoga nidra is guided deep relaxation that leads to a state of conscious sleep."
   - id: 5e350000-0230-4000-8000-000000000279
     topic_id: 7bd4a4ef-a153-7ae4-8bf5-811b30c0f077
     difficulty: 3
@@ -3065,7 +3065,7 @@ questions:
       - { id: c, text: "chanting" }
       - { id: d, text: "subtle loosening exercises" }
     correct: d
-    explanation: "They prepare joints and muscles."
+    explanation: "Sukshma vyayama means subtle loosening exercises, which prepare the joints and muscles for the main practice."
   - id: 5e350000-0230-4000-8000-000000000280
     topic_id: 7bd4a4ef-a153-7ae4-8bf5-811b30c0f077
     difficulty: 3
@@ -3076,7 +3076,7 @@ questions:
       - { id: c, text: "future suffering is to be avoided" }
       - { id: d, text: "pleasure is sin" }
     correct: c
-    explanation: "It is Yoga Sutra 2.16."
+    explanation: "The sutra heyam duhkham anagatam, Yoga Sutra 2.16, means that future suffering is to be avoided."
   - id: 5e350000-0230-4000-8000-000000000281
     topic_id: d67b0041-e3d6-7a0b-8c03-e735bdf8b231
     difficulty: 1
@@ -3098,7 +3098,7 @@ questions:
       - { id: c, text: "ritual only" }
       - { id: d, text: "pursuit of wealth" }
     correct: b
-    explanation: "It is the basis of karma yoga at work."
+    explanation: "Nishkama karma, as the Gita teaches it, is action without attachment to its results, and it is the basis of karma yoga."
   - id: 5e350000-0230-4000-8000-000000000283
     topic_id: d67b0041-e3d6-7a0b-8c03-e735bdf8b231
     difficulty: 2
@@ -3131,7 +3131,7 @@ questions:
       - { id: c, text: "the RBI" }
       - { id: d, text: "the Ministry of AYUSH" }
     correct: d
-    explanation: "It standardises the practices."
+    explanation: "The Ministry of AYUSH releases the Common Yoga Protocol for the International Day of Yoga, which standardises the practices."
   - id: 5e350000-0230-4000-8000-000000000286
     topic_id: d67b0041-e3d6-7a0b-8c03-e735bdf8b231
     difficulty: 2
@@ -3142,7 +3142,7 @@ questions:
       - { id: c, text: "gentle, supported practice" }
       - { id: d, text: "long holding of inversions" }
     correct: c
-    explanation: "Safety and mobility are priorities."
+    explanation: "Yoga for older adults emphasises gentle, supported practice, because safety and mobility are the priorities."
   - id: 5e350000-0230-4000-8000-000000000287
     topic_id: d67b0041-e3d6-7a0b-8c03-e735bdf8b231
     difficulty: 3
@@ -3153,7 +3153,7 @@ questions:
       - { id: c, text: "isolation" }
       - { id: d, text: "competition" }
     correct: b
-    explanation: "Yuktahara-vihara advises moderation."
+    explanation: "The Gita's advice on balanced work and rest, yuktahara-vihara, advises moderation and corresponds to work-life balance at the workplace."
   - id: 5e350000-0230-4000-8000-000000000288
     topic_id: d67b0041-e3d6-7a0b-8c03-e735bdf8b231
     difficulty: 2
@@ -3164,7 +3164,7 @@ questions:
       - { id: c, text: "a diet plan" }
       - { id: d, text: "a pranayama" }
     correct: a
-    explanation: "They guide conduct."
+    explanation: "The yamas and niyamas guide conduct, so in value education they serve as an ethical code."
   - id: 5e350000-0230-4000-8000-000000000289
     topic_id: d67b0041-e3d6-7a0b-8c03-e735bdf8b231
     difficulty: 3
@@ -3175,7 +3175,7 @@ questions:
       - { id: c, text: "legal knowledge" }
       - { id: d, text: "job skills only" }
     correct: a
-    explanation: "They help manage anger and stress."
+    explanation: "Meditation programmes in prisons mainly aim to improve emotional regulation, helping inmates manage anger and stress."
   - id: 5e350000-0230-4000-8000-000000000290
     topic_id: d67b0041-e3d6-7a0b-8c03-e735bdf8b231
     difficulty: 3
@@ -3186,7 +3186,7 @@ questions:
       - { id: c, text: "fear" }
       - { id: d, text: "positive, beneficial stress" }
     correct: d
-    explanation: "Eustress motivates and energises."
+    explanation: "Eustress is positive, beneficial stress that motivates and energises a person."
   - id: 5e350000-0230-4000-8000-000000000291
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 1
@@ -3197,7 +3197,7 @@ questions:
       - { id: c, text: "12" }
       - { id: d, text: "20" }
     correct: c
-    explanation: "It consists of twelve steps."
+    explanation: "The traditional Surya Namaskar sequence has twelve positions."
   - id: 5e350000-0230-4000-8000-000000000292
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 1
@@ -3208,7 +3208,7 @@ questions:
       - { id: c, text: "cobra pose" }
       - { id: d, text: "plough pose" }
     correct: b
-    explanation: "It is the basic standing posture."
+    explanation: "Tadasana is the mountain pose, the basic standing posture."
   - id: 5e350000-0230-4000-8000-000000000293
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 1
@@ -3219,7 +3219,7 @@ questions:
       - { id: c, text: "locust pose" }
       - { id: d, text: "child pose" }
     correct: b
-    explanation: "A seated meditative posture."
+    explanation: "Padmasana is the lotus pose, a seated meditative posture."
   - id: 5e350000-0230-4000-8000-000000000294
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 2
@@ -3230,7 +3230,7 @@ questions:
       - { id: c, text: "humming breath" }
       - { id: d, text: "cooling breath" }
     correct: a
-    explanation: "It purifies the energy channels."
+    explanation: "Nadi shodhana pranayama is alternate nostril breathing, which is said to purify the energy channels."
   - id: 5e350000-0230-4000-8000-000000000295
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 2
@@ -3241,7 +3241,7 @@ questions:
       - { id: c, text: "tongue curling" }
       - { id: d, text: "a partially closed glottis producing a soft sound" }
     correct: d
-    explanation: "The throat is gently constricted."
+    explanation: "Ujjayi pranayama is done with the glottis partially closed so that the throat is gently constricted and a soft sound is produced."
   - id: 5e350000-0230-4000-8000-000000000296
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 2
@@ -3252,7 +3252,7 @@ questions:
       - { id: c, text: "abdominal lock lifting the diaphragm" }
       - { id: d, text: "tongue lock" }
     correct: c
-    explanation: "The abdomen is drawn in and up."
+    explanation: "Uddiyana bandha is the abdominal lock, in which the abdomen is drawn in and up and the diaphragm is lifted."
   - id: 5e350000-0230-4000-8000-000000000297
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 2
@@ -3274,7 +3274,7 @@ questions:
       - { id: c, text: "neck rotation" }
       - { id: d, text: "eye movement" }
     correct: b
-    explanation: "It is the root lock."
+    explanation: "Mula bandha is the root lock, which involves contraction of the perineal muscles."
   - id: 5e350000-0230-4000-8000-000000000299
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 2
@@ -3285,7 +3285,7 @@ questions:
       - { id: c, text: "palms face down" }
       - { id: d, text: "fingers interlock" }
     correct: a
-    explanation: "It is a common meditation gesture."
+    explanation: "In Jnana mudra the thumb and index finger touch, and the gesture is commonly used in meditation."
   - id: 5e350000-0230-4000-8000-000000000300
     topic_id: a586955b-85f1-7955-88b7-5ddf47081804
     difficulty: 3
@@ -3296,4 +3296,4 @@ questions:
       - { id: c, text: "neck rolls" }
       - { id: d, text: "rapid abdominal pumping while the breath is held out" }
     correct: d
-    explanation: "It stimulates digestive fire."
+    explanation: "Agnisara kriya involves rapid pumping of the abdomen while the breath is held out, and it stimulates the digestive fire."

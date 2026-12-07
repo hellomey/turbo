@@ -44,7 +44,7 @@ questions:
       - { id: c, text: "Moved to the acknowledgements" }
       - { id: d, text: "Reported honestly and discussed" }
     correct: d
-    explanation: "Negative results are valid findings."
+    explanation: "Findings that do not support the hypothesis are still valid results. They should be reported honestly and discussed."
   - topic_id: 8580c116-a6fc-7d85-8133-730349669dfd
     difficulty: 3
     stem: "'et al.' in a citation means"
@@ -144,7 +144,7 @@ questions:
       - { id: c, text: "A missing page in a thesis" }
       - { id: d, text: "A shortfall in attendance" }
     correct: a
-    explanation: "The gap justifies the new study."
+    explanation: "A research gap is a question that earlier work has not answered adequately, and it justifies the new study."
   - topic_id: 789be746-927f-76fe-8673-42a64b756544
     difficulty: 2
     stem: "Which objective is best stated?"
@@ -154,7 +154,7 @@ questions:
       - { id: c, text: "To read many books" }
       - { id: d, text: "To compare recall scores of two revision methods among first-year students" }
     correct: d
-    explanation: "It is specific, measurable and bounded."
+    explanation: "The best-stated objective is specific, measurable and bounded. Comparing recall scores of two revision methods among first-year students meets all three."
   - topic_id: 789be746-927f-76fe-8673-42a64b756544
     difficulty: 3
     stem: "A feasible proposal is one that"
@@ -174,7 +174,7 @@ questions:
       - { id: c, text: "Must take part once enrolled" }
       - { id: d, text: "Sign blank forms" }
     correct: a
-    explanation: "Consent must be knowing and voluntary."
+    explanation: "Informed consent means participants agree after understanding the study and their right to withdraw. Consent must be knowing and voluntary."
   - topic_id: 789be746-927f-76fe-8673-42a64b756544
     difficulty: 3
     stem: "Which is the best justification for choosing a method?"
@@ -184,7 +184,7 @@ questions:
       - { id: c, text: "It suits the research question" }
       - { id: d, text: "It has the longest name" }
     correct: c
-    explanation: "Method follows from the question."
+    explanation: "A method should be chosen because it suits the research question, since the method follows from the question."
   - topic_id: 789be746-927f-76fe-8673-42a64b756544
     difficulty: 3
     stem: "The expected 'significance of the study' describes"
@@ -194,7 +194,7 @@ questions:
       - { id: c, text: "The viva date" }
       - { id: d, text: "The page margins" }
     correct: b
-    explanation: "It explains why the work matters."
+    explanation: "The significance of the study explains why the work matters, that is, who may benefit and what knowledge it adds."
   - topic_id: 789be746-927f-76fe-8673-42a64b756544
     difficulty: 3
     stem: "A timeline chart that shows tasks as bars across months is a"
@@ -204,7 +204,7 @@ questions:
       - { id: c, text: "Ogive" }
       - { id: d, text: "Gantt chart" }
     correct: d
-    explanation: "Gantt charts display schedules."
+    explanation: "A Gantt chart shows tasks as bars across a timeline, so it displays schedules."
   - topic_id: 789be746-927f-76fe-8673-42a64b756544
     difficulty: 3
     stem: "Which of these is an ethical concern when interviewing vulnerable people?"
@@ -214,7 +214,7 @@ questions:
       - { id: c, text: "Protecting confidentiality and avoiding harm" }
       - { id: d, text: "Numbering the pages" }
     correct: c
-    explanation: "Participant welfare comes first."
+    explanation: "When interviewing vulnerable people, protecting confidentiality and avoiding harm is the ethical concern, since participant welfare comes first."
   - topic_id: 789be746-927f-76fe-8673-42a64b756544
     difficulty: 3
     stem: "A pilot study is mainly done to"
@@ -244,7 +244,7 @@ questions:
       - { id: c, text: "Revision will be studied" }
       - { id: d, text: "Do students revise?" }
     correct: b
-    explanation: "It predicts which group will do better."
+    explanation: "A directional hypothesis predicts which way the effect goes. The spaced revision statement says which group will score higher."
   - topic_id: 3e65f989-cf2d-7dff-8f11-9ca2129227bc
     difficulty: 2
     stem: "Triangulation in research means"
@@ -264,7 +264,7 @@ questions:
       - { id: c, text: "Develop theory from systematically collected data" }
       - { id: d, text: "Rank journals" }
     correct: c
-    explanation: "Theory emerges from the data."
+    explanation: "Grounded theory develops theory from systematically collected data. The theory emerges from the data rather than being tested in advance."
   - topic_id: 3e65f989-cf2d-7dff-8f11-9ca2129227bc
     difficulty: 3
     stem: "Which sequence correctly orders scales from least to most informative?"
@@ -404,7 +404,7 @@ questions:
       - { id: c, text: "Dictation" }
       - { id: d, text: "Demonstration without questions" }
     correct: b
-    explanation: "Learners plan and carry out the work."
+    explanation: "The project method is the most learner-centred, because learners plan and carry out the work themselves."
   - topic_id: a5e405eb-29ad-71b3-868c-cb56dc866b6b
     difficulty: 2
     stem: "Formative assessment is mainly carried out"
@@ -464,7 +464,7 @@ questions:
       - { id: c, text: "Teachers only lecture longer" }
       - { id: d, text: "Students study without any material" }
     correct: a
-    explanation: "First exposure moves outside the class."
+    explanation: "In a flipped classroom learners meet the content before class, such as through reading or video, and class time is used for application."
   - topic_id: a5e405eb-29ad-71b3-868c-cb56dc866b6b
     difficulty: 3
     stem: "SWAYAM is best described as"
@@ -484,7 +484,7 @@ questions:
       - { id: c, text: "Speak faster" }
       - { id: d, text: "Skip the topic" }
     correct: b
-    explanation: "Relevance builds motivation."
+    explanation: "When learners show little interest, linking the topic to their experience helps, since relevance builds motivation."
   - topic_id: a5e405eb-29ad-71b3-868c-cb56dc866b6b
     difficulty: 4
     stem: "Vygotsky's zone of proximal development refers to tasks a learner can do"
@@ -554,7 +554,7 @@ questions:
       - { id: c, text: "Generalisation" }
       - { id: d, text: "A problem or observation" }
     correct: d
-    explanation: "Inquiry starts from a felt problem."
+    explanation: "The scientific method usually begins with a problem or observation, since inquiry starts from a felt problem."
   - topic_id: 1f676d06-9c3a-7f8a-8428-99af1fcf620f
     difficulty: 3
     stem: "A seminar is mainly meant for"
@@ -564,7 +564,7 @@ questions:
       - { id: c, text: "Manual training only" }
       - { id: d, text: "Administering entrance tests" }
     correct: b
-    explanation: "Participants present and examine ideas."
+    explanation: "A seminar is mainly for discussion around presented papers. Participants present and examine ideas."
   - topic_id: 1f676d06-9c3a-7f8a-8428-99af1fcf620f
     difficulty: 3
     stem: "A workshop differs from a lecture in stressing"
@@ -574,7 +574,7 @@ questions:
       - { id: c, text: "A single speaker's address" }
       - { id: d, text: "Written examination only" }
     correct: a
-    explanation: "Participants learn by doing."
+    explanation: "A workshop stresses hands-on practice, so participants learn by doing. A lecture is a single speaker's address."
   - topic_id: 1f676d06-9c3a-7f8a-8428-99af1fcf620f
     difficulty: 3
     stem: "Which of these is a research ethic?"
@@ -584,7 +584,7 @@ questions:
       - { id: c, text: "Reporting results truthfully" }
       - { id: d, text: "Copying a rival's proposal" }
     correct: c
-    explanation: "Honest reporting is basic to integrity."
+    explanation: "Reporting results truthfully is a research ethic. Dropping data, naming participants without consent and copying are breaches of it."
   - topic_id: 1f676d06-9c3a-7f8a-8428-99af1fcf620f
     difficulty: 3
     stem: "A hypothesis should be"
@@ -594,7 +594,7 @@ questions:
       - { id: c, text: "Incapable of rejection" }
       - { id: d, text: "A restatement of the title" }
     correct: b
-    explanation: "It must be open to empirical check."
+    explanation: "A hypothesis should be testable, that is, open to empirical check. A vague or unrejectable statement cannot be tested."
   - topic_id: 1f676d06-9c3a-7f8a-8428-99af1fcf620f
     difficulty: 3
     stem: "Which research design studies different age groups at one time?"
@@ -614,7 +614,7 @@ questions:
       - { id: c, text: "Follows the same individuals over time" }
       - { id: d, text: "Is done only once" }
     correct: c
-    explanation: "Panels track identical respondents."
+    explanation: "A panel study follows the same individuals over time, while a trend study takes a new sample each time."
   - topic_id: 1f676d06-9c3a-7f8a-8428-99af1fcf620f
     difficulty: 4
     stem: "Which of these positions is closest to post-positivism?"
@@ -654,7 +654,7 @@ questions:
       - { id: c, text: "Paint and glass" }
       - { id: d, text: "Soil colour and traffic" }
     correct: a
-    explanation: "The passage names exactly these two."
+    explanation: "The passage names exactly two causes of cooling: the shade lowering surface temperature and the leaves releasing water vapour."
   - topic_id: b009476c-df09-744f-8467-f19c95eca3c6
     difficulty: 3
     stem: "Read: 'The committee praised the plan, but it did not release funds.' What can be inferred?"
@@ -664,7 +664,7 @@ questions:
       - { id: c, text: "Approval in words did not lead to financial support" }
       - { id: d, text: "The committee never saw the plan" }
     correct: c
-    explanation: "Praise came without money."
+    explanation: "The committee praised the plan but released no funds, so approval in words did not lead to financial support."
   - topic_id: b009476c-df09-744f-8467-f19c95eca3c6
     difficulty: 3
     stem: "Read: 'Not every old method is useless, nor is every new one better.' The author's attitude is"
@@ -674,7 +674,7 @@ questions:
       - { id: c, text: "Blindly in favour of novelty" }
       - { id: d, text: "Indifferent to methods" }
     correct: b
-    explanation: "The sentence refuses both extremes."
+    explanation: "The sentence refuses both extremes, since old methods are not all useless and new ones are not all better. So the author is balanced."
   - topic_id: b009476c-df09-744f-8467-f19c95eca3c6
     difficulty: 2
     stem: "In 'The scarcity of water forced farmers to change crops', 'scarcity' means"
@@ -684,7 +684,7 @@ questions:
       - { id: c, text: "Distribution" }
       - { id: d, text: "Shortage" }
     correct: d
-    explanation: "Scarcity is insufficient supply."
+    explanation: "Scarcity means a shortage, an insufficient supply. Abundance is the opposite."
   - topic_id: b009476c-df09-744f-8467-f19c95eca3c6
     difficulty: 3
     stem: "Read: 'Reading widely does not by itself make a good writer; one must also write and revise.' Which statement follows?"
@@ -704,7 +704,7 @@ questions:
       - { id: c, text: "Increased the pain" }
       - { id: d, text: "Had no effect at all" }
     correct: a
-    explanation: "Pain relief and cure are separated."
+    explanation: "The medicine eased the pain but did not treat the infection, so it relieved a symptom without curing the cause."
   - topic_id: b009476c-df09-744f-8467-f19c95eca3c6
     difficulty: 3
     stem: "Read: 'The island's birds, having never faced predators, did not flee from the sailors.' The birds stayed because they"
@@ -724,7 +724,7 @@ questions:
       - { id: c, text: "The harvest was poor" }
       - { id: d, text: "Prices were fixed by law" }
     correct: b
-    explanation: "Arrival of the harvest raised supply."
+    explanation: "The harvest reaching the market raised supply, and prices fell, so greater supply was linked with lower prices."
   - topic_id: b009476c-df09-744f-8467-f19c95eca3c6
     difficulty: 4
     stem: "Read: 'A map that showed every stone would be as large as the land and of no use to a traveller.' The point is that"
@@ -734,7 +734,7 @@ questions:
       - { id: c, text: "Travellers do not need maps" }
       - { id: d, text: "Stones are the most important features" }
     correct: a
-    explanation: "Selection is what makes a map usable."
+    explanation: "A map showing every stone would be as large as the land and useless, so a useful representation must leave out detail."
   - topic_id: b009476c-df09-744f-8467-f19c95eca3c6
     difficulty: 4
     stem: "Read: 'He called the report thorough, which, coming from him, was high praise indeed.' It implies that he"
@@ -794,7 +794,7 @@ questions:
       - { id: c, text: "Mass media" }
       - { id: d, text: "Non-verbal" }
     correct: d
-    explanation: "No words are used."
+    explanation: "Facial expressions and gestures carry meaning without words, so they are non-verbal communication."
   - topic_id: 602db4ad-62d5-78ba-86d5-cccd2526cdd8
     difficulty: 2
     stem: "Loud traffic that disturbs a lecture is an example of"

@@ -392,7 +392,7 @@ questions:
       - { id: c, text: "Vallabha" }
       - { id: d, text: "Patanjali" }
     correct: a
-    explanation: "Madhva held five eternal differences."
+    explanation: "Madhvacharya founded Dvaita Vedanta, which holds that God and the soul are different. He taught five eternal differences."
   - id: 5e350000-0350-4000-8000-000000000037
     topic_id: 0237de08-c734-756d-8987-62b004a13d4a
     difficulty: 3
@@ -579,7 +579,7 @@ questions:
       - { id: c, text: "Veda, Smriti and Agama" }
       - { id: d, text: "Jataka, Avadana and Dhamma" }
     correct: a
-    explanation: "It is called the Three Baskets."
+    explanation: "The Pali canon, the Tipitaka or Three Baskets, has the Vinaya, Sutta and Abhidhamma divisions."
   - id: 5e350000-0350-4000-8000-000000000055
     topic_id: 60476bc7-ebd5-7136-8f3f-fe0a28a348df
     difficulty: 2
@@ -634,7 +634,7 @@ questions:
       - { id: c, text: "Vihara" }
       - { id: d, text: "Stupa" }
     correct: b
-    explanation: "Refuge is taken in these three."
+    explanation: "The Triratna, or Three Jewels, of Buddhism are the Buddha, the Dhamma and the Sangha. Refuge is taken in these three."
   - id: 5e350000-0350-4000-8000-000000000060
     topic_id: 60476bc7-ebd5-7136-8f3f-fe0a28a348df
     difficulty: 4
@@ -678,7 +678,7 @@ questions:
       - { id: c, text: "Feast of Tabernacles" }
       - { id: d, text: "New Year of Trees" }
     correct: a
-    explanation: "It is a day of fasting and repentance."
+    explanation: "Yom Kippur is the Jewish Day of Atonement, a day of fasting and repentance."
   - id: 5e350000-0350-4000-8000-000000000064
     topic_id: d8de52f7-42c2-7ddd-84cf-55735291e277
     difficulty: 2
@@ -711,7 +711,7 @@ questions:
       - { id: c, text: "The need for sacrifice" }
       - { id: d, text: "The oneness of God" }
     correct: d
-    explanation: "It begins 'Hear, O Israel'."
+    explanation: "The Shema affirms the oneness of God. It begins with the words Hear, O Israel."
   - id: 5e350000-0350-4000-8000-000000000067
     topic_id: d8de52f7-42c2-7ddd-84cf-55735291e277
     difficulty: 3
@@ -810,7 +810,7 @@ questions:
       - { id: c, text: "Catholics and Copts" }
       - { id: d, text: "Roman Catholic and Eastern Orthodox churches" }
     correct: d
-    explanation: "It separated Latin West and Greek East."
+    explanation: "The Great Schism of 1054 divided the Roman Catholic and Eastern Orthodox churches, separating the Latin West from the Greek East."
   - id: 5e350000-0350-4000-8000-000000000076
     topic_id: 8eac8b33-aa4b-7ea4-8e73-be3cfb6bc37a
     difficulty: 3
@@ -854,7 +854,7 @@ questions:
       - { id: c, text: "The Ascension" }
       - { id: d, text: "The descent of the Holy Spirit" }
     correct: d
-    explanation: "It is dated fifty days after Easter."
+    explanation: "Pentecost commemorates the descent of the Holy Spirit and falls fifty days after Easter."
   - id: 5e350000-0350-4000-8000-000000000080
     topic_id: 8eac8b33-aa4b-7ea4-8e73-be3cfb6bc37a
     difficulty: 4
@@ -898,7 +898,7 @@ questions:
       - { id: c, text: "The oneness of God" }
       - { id: d, text: "Legal reasoning" }
     correct: c
-    explanation: "It is the central creed of Islam."
+    explanation: "Tawhid is the doctrine of the oneness of God, the central creed of Islam."
   - id: 5e350000-0350-4000-8000-000000000084
     topic_id: d17821ed-ed9c-7488-82cb-5cfeb63a6209
     difficulty: 2
@@ -942,7 +942,7 @@ questions:
       - { id: c, text: "Ja'fari" }
       - { id: d, text: "Hanbali" }
     correct: c
-    explanation: "Ja'fari is the main Shia school."
+    explanation: "Ja'fari is the main Shia school of law. The four Sunni schools are Hanafi, Maliki, Shafi'i and Hanbali."
   - id: 5e350000-0350-4000-8000-000000000088
     topic_id: d17821ed-ed9c-7488-82cb-5cfeb63a6209
     difficulty: 4
@@ -964,7 +964,7 @@ questions:
       - { id: c, text: "Uthman" }
       - { id: d, text: "Ali" }
     correct: a
-    explanation: "He succeeded the Prophet in 632 CE."
+    explanation: "Abu Bakr was the first of the Rashidun caliphs. He succeeded the Prophet in 632 CE."
   - id: 5e350000-0350-4000-8000-000000000090
     topic_id: d17821ed-ed9c-7488-82cb-5cfeb63a6209
     difficulty: 4
@@ -975,7 +975,7 @@ questions:
       - { id: c, text: "Uhud" }
       - { id: d, text: "Safa" }
     correct: b
-    explanation: "Hira lies near Mecca on Jabal al-Nur."
+    explanation: "The Prophet received the first revelation in the cave of Hira, near Mecca on Jabal al-Nur."
   - id: 5e350000-0350-4000-8000-000000000091
     topic_id: 31853374-25e3-78ab-8352-749ad1dad748
     difficulty: 1
@@ -1019,7 +1019,7 @@ questions:
       - { id: c, text: "Kirtan" }
       - { id: d, text: "Karma" }
     correct: b
-    explanation: "Kesh, kangha, kara, kirpan and kachera."
+    explanation: "The kara, the steel bracelet, is one of the five Ks, which are kesh, kangha, kara, kirpan and kachera."
   - id: 5e350000-0350-4000-8000-000000000096
     topic_id: 31853374-25e3-78ab-8352-749ad1dad748
     difficulty: 3
@@ -1030,7 +1030,7 @@ questions:
       - { id: c, text: "Ik Onkar" }
       - { id: d, text: "Sat Sri Akal" }
     correct: c
-    explanation: "It affirms one supreme reality."
+    explanation: "The Mool Mantar begins with Ik Onkar, which affirms one supreme reality."
   - id: 5e350000-0350-4000-8000-000000000097
     topic_id: 31853374-25e3-78ab-8352-749ad1dad748
     difficulty: 3
@@ -1228,7 +1228,7 @@ questions:
       - { id: c, text: "Countries resisting communist pressure" }
       - { id: d, text: "Non-aligned states" }
     correct: c
-    explanation: "It began with aid to Greece and Turkey."
+    explanation: "The Truman Doctrine of 1947 pledged support to countries resisting communist pressure. It began with aid to Greece and Turkey."
   - id: 5e350000-0350-4000-8000-000000000115
     topic_id: c21eba3a-b7ef-7924-84eb-36736c9a4f43
     difficulty: 2
@@ -1250,7 +1250,7 @@ questions:
       - { id: c, text: "Havana" }
       - { id: d, text: "Colombo" }
     correct: a
-    explanation: "Tito, Nehru, Nasser and others led it."
+    explanation: "The first Non-Aligned Movement summit was held in 1961 at Belgrade, with leaders such as Tito, Nehru and Nasser."
   - id: 5e350000-0350-4000-8000-000000000117
     topic_id: c21eba3a-b7ef-7924-84eb-36736c9a4f43
     difficulty: 3
@@ -1338,7 +1338,7 @@ questions:
       - { id: c, text: "Saudi Arabia" }
       - { id: d, text: "South Africa" }
     correct: d
-    explanation: "South Africa joined in 2010."
+    explanation: "South Africa joined Brazil, Russia, India and China in 2010, making the group BRICS."
   - id: 5e350000-0350-4000-8000-000000000125
     topic_id: cf0db1e8-7515-7860-8d92-a5848dad4e9f
     difficulty: 2
@@ -1393,7 +1393,7 @@ questions:
       - { id: c, text: "Spain's exit from NATO" }
       - { id: d, text: "The Eurozone's creation" }
     correct: a
-    explanation: "The UK formally left the EU in 2020."
+    explanation: "Brexit is the departure of the United Kingdom from the European Union, which was formally completed in 2020."
   - id: 5e350000-0350-4000-8000-000000000130
     topic_id: cf0db1e8-7515-7860-8d92-a5848dad4e9f
     difficulty: 4
@@ -1404,7 +1404,7 @@ questions:
       - { id: c, text: "Two blocs dominate" }
       - { id: d, text: "No state is sovereign" }
     correct: b
-    explanation: "Power is spread across several centres."
+    explanation: "Multipolarity describes an order in which several powers hold comparable influence, so power is spread across several centres."
   - id: 5e350000-0350-4000-8000-000000000131
     topic_id: 0a1c3890-c9cb-7c68-8761-ef94b5d8aacd
     difficulty: 1
@@ -1448,7 +1448,7 @@ questions:
       - { id: c, text: "1991" }
       - { id: d, text: "2001" }
     correct: a
-    explanation: "India is not a party to it."
+    explanation: "The Non-Proliferation Treaty opened for signature in 1968. India has not joined it."
   - id: 5e350000-0350-4000-8000-000000000135
     topic_id: 0a1c3890-c9cb-7c68-8761-ef94b5d8aacd
     difficulty: 2
@@ -1558,7 +1558,7 @@ questions:
       - { id: c, text: "UNESCO and ILO" }
       - { id: d, text: "OECD and NATO" }
     correct: b
-    explanation: "It designed the postwar economic order."
+    explanation: "The Bretton Woods conference of 1944 created the IMF and the World Bank, which designed the postwar economic order."
   - id: 5e350000-0350-4000-8000-000000000145
     topic_id: 66db9dea-3bd3-7931-89f3-46aa0e244102
     difficulty: 2
@@ -1569,7 +1569,7 @@ questions:
       - { id: c, text: "One vote" }
       - { id: d, text: "A veto" }
     correct: c
-    explanation: "Resolutions are generally non-binding."
+    explanation: "In the UN General Assembly each member state has one vote, and resolutions are generally non-binding."
   - id: 5e350000-0350-4000-8000-000000000146
     topic_id: 66db9dea-3bd3-7931-89f3-46aa0e244102
     difficulty: 3
@@ -1591,7 +1591,7 @@ questions:
       - { id: c, text: "ICJ" }
       - { id: d, text: "Economic and Social Council" }
     correct: a
-    explanation: "The veto applies at the Council stage."
+    explanation: "The UN General Assembly appoints the Secretary-General on the recommendation of the Security Council, where the veto applies."
   - id: 5e350000-0350-4000-8000-000000000148
     topic_id: 66db9dea-3bd3-7931-89f3-46aa0e244102
     difficulty: 4
@@ -1668,7 +1668,7 @@ questions:
       - { id: c, text: "Pakistan" }
       - { id: d, text: "Sri Lanka" }
     correct: c
-    explanation: "It followed the 1971 war."
+    explanation: "India and Pakistan signed the Simla Agreement in 1972, after the 1971 war."
   - id: 5e350000-0350-4000-8000-000000000155
     topic_id: c76eb705-5235-7199-88e7-643ab2a38503
     difficulty: 2
@@ -1690,7 +1690,7 @@ questions:
       - { id: c, text: "1980" }
       - { id: d, text: "1991" }
     correct: a
-    explanation: "It came before the Bangladesh war."
+    explanation: "The India-Soviet Treaty of Peace, Friendship and Cooperation was signed in 1971, before the Bangladesh war."
   - id: 5e350000-0350-4000-8000-000000000157
     topic_id: c76eb705-5235-7199-88e7-643ab2a38503
     difficulty: 3
@@ -1734,7 +1734,7 @@ questions:
       - { id: c, text: "1971 war" }
       - { id: d, text: "1999 Kargil conflict" }
     correct: a
-    explanation: "It was mediated by the Soviet Union."
+    explanation: "The Tashkent Declaration of 1966 ended the 1965 India-Pakistan war, with the Soviet Union as mediator."
   - id: 5e350000-0350-4000-8000-000000000161
     topic_id: 373da148-0fba-7163-8165-24e3fade5acd
     difficulty: 1
@@ -1745,7 +1745,7 @@ questions:
       - { id: c, text: "Delhi" }
       - { id: d, text: "Islamabad" }
     correct: a
-    explanation: "Its secretariat is in Kathmandu."
+    explanation: "SAARC was founded in 1985 at Dhaka. Its secretariat is in Kathmandu."
   - id: 5e350000-0350-4000-8000-000000000162
     topic_id: 373da148-0fba-7163-8165-24e3fade5acd
     difficulty: 1
@@ -1756,7 +1756,7 @@ questions:
       - { id: c, text: "Thailand" }
       - { id: d, text: "Iran" }
     correct: b
-    explanation: "Afghanistan joined in 2007."
+    explanation: "Afghanistan joined SAARC in 2007. Myanmar, Thailand and Iran are not members."
   - id: 5e350000-0350-4000-8000-000000000163
     topic_id: 373da148-0fba-7163-8165-24e3fade5acd
     difficulty: 1
@@ -1778,7 +1778,7 @@ questions:
       - { id: c, text: "Singapore" }
       - { id: d, text: "Australia" }
     correct: d
-    explanation: "It focuses on Indo-Pacific cooperation."
+    explanation: "The Quad comprises India, the United States, Japan and Australia, and it focuses on Indo-Pacific cooperation."
   - id: 5e350000-0350-4000-8000-000000000165
     topic_id: 373da148-0fba-7163-8165-24e3fade5acd
     difficulty: 2
@@ -1811,7 +1811,7 @@ questions:
       - { id: c, text: "Bangladesh" }
       - { id: d, text: "Pakistan" }
     correct: c
-    explanation: "It covers Farakka dry-season flows."
+    explanation: "The 1996 Ganga Water Sharing Treaty was signed between India and Bangladesh, and it covers the dry-season flows at Farakka."
   - id: 5e350000-0350-4000-8000-000000000168
     topic_id: 373da148-0fba-7163-8165-24e3fade5acd
     difficulty: 4
@@ -1866,7 +1866,7 @@ questions:
       - { id: c, text: "Iran" }
       - { id: d, text: "Oman" }
     correct: c
-    explanation: "The GCC has six Arab Gulf monarchies."
+    explanation: "Iran is not in the Gulf Cooperation Council, which consists of six Arab Gulf monarchies."
   - id: 5e350000-0350-4000-8000-000000000173
     topic_id: 9ad7513b-6ce1-7ad2-8e08-80a6145897aa
     difficulty: 1
@@ -1899,7 +1899,7 @@ questions:
       - { id: c, text: "ECOWAS" }
       - { id: d, text: "NEPAD" }
     correct: b
-    explanation: "The AU was launched in 2002."
+    explanation: "The African Union replaced the Organisation of African Unity, and it was launched in 2002."
   - id: 5e350000-0350-4000-8000-000000000176
     topic_id: 9ad7513b-6ce1-7ad2-8e08-80a6145897aa
     difficulty: 3
@@ -1910,7 +1910,7 @@ questions:
       - { id: c, text: "Tunisia" }
       - { id: d, text: "Iraq" }
     correct: c
-    explanation: "They started in late 2010."
+    explanation: "The Arab Spring uprisings began in Tunisia in late 2010."
   - id: 5e350000-0350-4000-8000-000000000177
     topic_id: 9ad7513b-6ce1-7ad2-8e08-80a6145897aa
     difficulty: 3
@@ -1943,7 +1943,7 @@ questions:
       - { id: c, text: "Hamas" }
       - { id: d, text: "Gulf Council" }
     correct: b
-    explanation: "They date from 1993."
+    explanation: "The Oslo Accords of 1993 were signed between Israel and the Palestine Liberation Organization."
   - id: 5e350000-0350-4000-8000-000000000180
     topic_id: 9ad7513b-6ce1-7ad2-8e08-80a6145897aa
     difficulty: 4
@@ -1954,7 +1954,7 @@ questions:
       - { id: c, text: "Saudi Arabia" }
       - { id: d, text: "Mexico" }
     correct: c
-    explanation: "It was founded in 1960 in Baghdad."
+    explanation: "Saudi Arabia was among OPEC's founding members when it was founded in 1960 in Baghdad."
   - id: 5e350000-0350-4000-8000-000000000181
     topic_id: 32c9b314-8528-7dd5-8801-768bf1394c6b
     difficulty: 1
@@ -1965,7 +1965,7 @@ questions:
       - { id: c, text: "European Union" }
       - { id: d, text: "OSCE" }
     correct: c
-    explanation: "It came into force in 1993."
+    explanation: "The Maastricht Treaty created the European Union and came into force in 1993."
   - id: 5e350000-0350-4000-8000-000000000182
     topic_id: 32c9b314-8528-7dd5-8801-768bf1394c6b
     difficulty: 1
@@ -2020,7 +2020,7 @@ questions:
       - { id: c, text: "2008" }
       - { id: d, text: "1999" }
     correct: d
-    explanation: "Notes and coins followed in 2002."
+    explanation: "The euro was introduced as a currency in 1999. Euro notes and coins followed in 2002."
   - id: 5e350000-0350-4000-8000-000000000187
     topic_id: 32c9b314-8528-7dd5-8801-768bf1394c6b
     difficulty: 3
@@ -2031,7 +2031,7 @@ questions:
       - { id: c, text: "Balkan states" }
       - { id: d, text: "EU members" }
     correct: a
-    explanation: "It was established in 1991."
+    explanation: "The Commonwealth of Independent States was formed by former Soviet republics, and it was established in 1991."
   - id: 5e350000-0350-4000-8000-000000000188
     topic_id: 32c9b314-8528-7dd5-8801-768bf1394c6b
     difficulty: 4
@@ -2053,7 +2053,7 @@ questions:
       - { id: c, text: "Crimea" }
       - { id: d, text: "Poland" }
     correct: c
-    explanation: "The annexation was widely condemned."
+    explanation: "Russia annexed Crimea in 2014, an annexation that was widely condemned."
   - id: 5e350000-0350-4000-8000-000000000190
     topic_id: 32c9b314-8528-7dd5-8801-768bf1394c6b
     difficulty: 4
@@ -2097,7 +2097,7 @@ questions:
       - { id: c, text: "Brasilia" }
       - { id: d, text: "Havana" }
     correct: b
-    explanation: "It was founded in 1948."
+    explanation: "The Organization of American States is headquartered in Washington, D.C. It was founded in 1948."
   - id: 5e350000-0350-4000-8000-000000000194
     topic_id: e274980d-8526-7451-8623-2a94c7b04453
     difficulty: 2
@@ -2119,7 +2119,7 @@ questions:
       - { id: c, text: "Salvador Allende" }
       - { id: d, text: "Fidel Castro" }
     correct: d
-    explanation: "It established a communist government."
+    explanation: "Fidel Castro led the Cuban Revolution of 1959, which established a communist government."
   - id: 5e350000-0350-4000-8000-000000000196
     topic_id: e274980d-8526-7451-8623-2a94c7b04453
     difficulty: 3
@@ -2152,7 +2152,7 @@ questions:
       - { id: c, text: "Brazil" }
       - { id: d, text: "Colombia" }
     correct: c
-    explanation: "It also has the largest population."
+    explanation: "Brazil is the largest country in South America by area, and it also has the largest population."
   - id: 5e350000-0350-4000-8000-000000000199
     topic_id: e274980d-8526-7451-8623-2a94c7b04453
     difficulty: 4

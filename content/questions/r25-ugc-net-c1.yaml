@@ -205,7 +205,7 @@ questions:
       - { id: c, text: "Patents" }
       - { id: d, text: "Serial publications such as journals" }
     correct: d
-    explanation: "ISSN is for serials; ISBN is for books."
+    explanation: "The ISSN, International Standard Serial Number, identifies serial publications such as journals. The ISBN is used for books."
   - topic_id: 19c27591-8f62-7443-8f0a-8941ef50b292
     difficulty: 3
     stem: "ORCID provides"
@@ -435,7 +435,7 @@ questions:
       - { id: c, text: "Systematic sampling" }
       - { id: d, text: "Simple random sampling" }
     correct: b
-    explanation: "The sample grows through referrals."
+    explanation: "In snowball sampling each respondent refers the researcher to others, so the sample grows through referrals. This suits hidden populations."
   - topic_id: 8e6cf63b-dd52-753c-88e6-663e9933d0cc
     difficulty: 3
     stem: "In stratified random sampling, the population is first divided into"
@@ -485,7 +485,7 @@ questions:
       - { id: c, text: "Tertiary data" }
       - { id: d, text: "Archived data only" }
     correct: b
-    explanation: "They originate with this study."
+    explanation: "Data that the researcher collects first-hand for the present study are primary data, since they originate with this study."
   - topic_id: 8e6cf63b-dd52-753c-88e6-663e9933d0cc
     difficulty: 3
     stem: "A test that gives nearly the same scores on repeated use is said to be"
@@ -505,7 +505,7 @@ questions:
       - { id: c, text: "Likert scale" }
       - { id: d, text: "Ratio scale" }
     correct: c
-    explanation: "Likert scales sum ratings of agreement."
+    explanation: "A Likert scale asks respondents to mark a level of agreement from strongly agree to strongly disagree. The ratings are then summed."
   - topic_id: 8e6cf63b-dd52-753c-88e6-663e9933d0cc
     difficulty: 4
     stem: "A researcher fixes that the sample must have 50 men and 50 women but picks whoever is easily available. This is"
@@ -535,7 +535,7 @@ questions:
       - { id: c, text: "8" }
       - { id: d, text: "10" }
     correct: c
-    explanation: "The sum is 40 and 40 ÷ 5 = 8."
+    explanation: "The mean is the sum divided by the count. The sum is 4 + 8 + 6 + 10 + 12 = 40, and 40 ÷ 5 = 8."
   - topic_id: 146a54bd-d4ed-7c16-82d0-13013f5da0f0
     difficulty: 2
     stem: "The mode of 2, 3, 3, 5, 7, 3, 5 is"
@@ -555,7 +555,7 @@ questions:
       - { id: c, text: "Mode" }
       - { id: d, text: "Middle rank" }
     correct: b
-    explanation: "The mean uses the size of every value."
+    explanation: "The mean uses the size of every value, so extreme values pull it. The median and mode are not much affected by them."
   - topic_id: 146a54bd-d4ed-7c16-82d0-13013f5da0f0
     difficulty: 3
     stem: "The variance of a data set is 49. Its standard deviation is"
@@ -645,7 +645,7 @@ questions:
       - { id: c, text: "1.4" }
       - { id: d, text: "0.5" }
     correct: a
-    explanation: "z = (70 - 60) ÷ 5 = 2."
+    explanation: "The z-score is (value - mean) ÷ standard deviation, so z = (70 - 60) ÷ 5 = 2."
   - topic_id: 2c09500d-a1a0-7860-8622-aea0e3e9f96d
     difficulty: 1
     stem: "Plagiarism means"
@@ -665,7 +665,7 @@ questions:
       - { id: c, text: "Contain the full data" }
       - { id: d, text: "Thank the funders at length" }
     correct: b
-    explanation: "It is a short standalone summary."
+    explanation: "An abstract is a short standalone summary of the paper. It states the aim, method, findings and conclusion."
   - topic_id: 2c09500d-a1a0-7860-8622-aea0e3e9f96d
     difficulty: 2
     stem: "Copying a sentence word for word requires"
@@ -675,7 +675,7 @@ questions:
       - { id: c, text: "Only a mention in the preface" }
       - { id: d, text: "Quotation marks and a citation" }
     correct: d
-    explanation: "Exact words must be marked and sourced."
+    explanation: "Copying exact words requires quotation marks and a citation, because exact words must be marked and sourced. Being online does not change this."
   - topic_id: 2c09500d-a1a0-7860-8622-aea0e3e9f96d
     difficulty: 2
     stem: "Rewriting an author's idea in your own words without citing it is"
@@ -725,7 +725,7 @@ questions:
       - { id: c, text: "Two editors approve without reading" }
       - { id: d, text: "Reviews are published before submission" }
     correct: a
-    explanation: "Anonymity both ways reduces bias."
+    explanation: "In double-blind peer review, authors and reviewers do not know each other's identity. Anonymity on both sides reduces bias."
   - topic_id: 2c09500d-a1a0-7860-8622-aea0e3e9f96d
     difficulty: 3
     stem: "Which is the usual in-text pattern in APA style?"
@@ -735,7 +735,7 @@ questions:
       - { id: c, text: "Author and year" }
       - { id: d, text: "Title in capitals" }
     correct: c
-    explanation: "APA uses author-date citation."
+    explanation: "APA style uses author-date citation in the text, that is, the author and the year."
   - topic_id: 2c09500d-a1a0-7860-8622-aea0e3e9f96d
     difficulty: 3
     stem: "Under the UGC regulations of 2018 on academic integrity, similarity up to what level attracts no penalty?"

@@ -150,7 +150,7 @@ questions:
       - { id: c, text: "火" }
       - { id: d, text: "川" }
     correct: d
-    explanation: "The kanji 川 (kawa) means river."
+    explanation: "The kanji 川 (kawa) means river. 山 is mountain, 木 is tree and 火 is fire."
   - id: 5e350000-0260-4000-8000-000000000014
     topic_id: 0cf2342d-0b00-74ad-8700-812161af2011
     difficulty: 2
@@ -1074,7 +1074,7 @@ questions:
       - { id: c, text: "Mount Hotaka" }
       - { id: d, text: "Mount Fuji" }
     correct: d
-    explanation: "Mount Fuji stands about 3,776 metres."
+    explanation: "Mount Fuji, at about 3,776 metres, is Japan's highest mountain."
   - id: 5e350000-0260-4000-8000-000000000098
     topic_id: b2a4da51-b08c-7a49-8b3a-c5554631db95
     difficulty: 3
@@ -1085,7 +1085,7 @@ questions:
       - { id: c, text: "OPEC" }
       - { id: d, text: "SAARC" }
     correct: a
-    explanation: "Japan is a member of the G7."
+    explanation: "Japan is a member of the G7, the grouping of seven advanced economies. BRICS, OPEC and SAARC are different groupings."
   - id: 5e350000-0260-4000-8000-000000000099
     topic_id: b2a4da51-b08c-7a49-8b3a-c5554631db95
     difficulty: 4
@@ -1987,7 +1987,7 @@ questions:
       - { id: c, text: "farce" }
       - { id: d, text: "tragedy" }
     correct: a
-    explanation: "The pastoral idealises rural life."
+    explanation: "The pastoral genre deals with the life of shepherds and idealises rural life."
   - id: 5e350000-0260-4000-8000-000000000181
     topic_id: fa3f3ffd-5ffa-76bb-8345-6ca62072ac63
     difficulty: 1
@@ -2471,7 +2471,7 @@ questions:
       - { id: c, text: "64" }
       - { id: d, text: "12" }
     correct: b
-    explanation: "Sushruta describes 107 marmas."
+    explanation: "Sushruta describes 107 marmas, the vital points of the body."
   - id: 5e350000-0260-4000-8000-000000000225
     topic_id: 84ef0d48-633c-72fd-830f-f7518781d8a9
     difficulty: 2
@@ -2482,7 +2482,7 @@ questions:
       - { id: c, text: "Asthi" }
       - { id: d, text: "Majja" }
     correct: c
-    explanation: "Asthi dhatu forms the bony tissue."
+    explanation: "Asthi dhatu is the tissue associated with the formation of bone."
   - id: 5e350000-0260-4000-8000-000000000226
     topic_id: 84ef0d48-633c-72fd-830f-f7518781d8a9
     difficulty: 3
@@ -2691,7 +2691,7 @@ questions:
       - { id: c, text: "Ghrita" }
       - { id: d, text: "Kvatha" }
     correct: d
-    explanation: "Kvatha is the decoction preparation."
+    explanation: "Kvatha is the Ayurvedic preparation for a decoction. Churna is a powder, vati a tablet and ghrita a medicated ghee."
   - id: 5e350000-0260-4000-8000-000000000245
     topic_id: 1e61c026-c76b-7d58-8b0e-96a468770df1
     difficulty: 2
@@ -2834,7 +2834,7 @@ questions:
       - { id: c, text: "Aushadha" }
       - { id: d, text: "Nidana" }
     correct: d
-    explanation: "Nidana is the etiological factor."
+    explanation: "Nidana is the Ayurvedic term for the cause of disease, the etiological factor. Chikitsa is treatment, pathya is wholesome diet and aushadha is medicine."
   - id: 5e350000-0260-4000-8000-000000000258
     topic_id: 32fbf4ce-3bac-7e3e-82d6-7e582272be58
     difficulty: 3
@@ -2856,7 +2856,7 @@ questions:
       - { id: c, text: "Candida albicans" }
       - { id: d, text: "Escherichia coli" }
     correct: b
-    explanation: "Hepatitis B virus is a DNA virus."
+    explanation: "Hepatitis B virus is a virus, a DNA virus. The other three are a bacterium, a yeast and another bacterium."
   - id: 5e350000-0260-4000-8000-000000000260
     topic_id: 32fbf4ce-3bac-7e3e-82d6-7e582272be58
     difficulty: 4
@@ -2878,7 +2878,7 @@ questions:
       - { id: c, text: "deoxyribose sugar" }
       - { id: d, text: "fructose" }
     correct: c
-    explanation: "DNA contains deoxyribose."
+    explanation: "DNA nucleotides contain the sugar deoxyribose, whereas RNA contains ribose."
   - id: 5e350000-0260-4000-8000-000000000262
     topic_id: faf2b4cc-c623-7d06-8ac1-a51fda78c605
     difficulty: 1
@@ -2955,7 +2955,7 @@ questions:
       - { id: c, text: "Lysosome" }
       - { id: d, text: "Cell wall" }
     correct: b
-    explanation: "Ribosomes translate mRNA into proteins."
+    explanation: "Protein synthesis occurs at the ribosomes, which translate mRNA into proteins."
   - id: 5e350000-0260-4000-8000-000000000269
     topic_id: faf2b4cc-c623-7d06-8ac1-a51fda78c605
     difficulty: 4
@@ -3010,7 +3010,7 @@ questions:
       - { id: c, text: "alveolus" }
       - { id: d, text: "sarcomere" }
     correct: b
-    explanation: "Nephrons filter blood and form urine."
+    explanation: "The nephron is the functional unit of the kidney, and it filters blood and forms urine."
   - id: 5e350000-0260-4000-8000-000000000274
     topic_id: bac92e71-4063-7821-889c-ee2d4731f6ff
     difficulty: 2
@@ -3021,7 +3021,7 @@ questions:
       - { id: c, text: "protein catalysts" }
       - { id: d, text: "carbohydrates" }
     correct: c
-    explanation: "Enzymes speed up biochemical reactions."
+    explanation: "Enzymes are mainly protein catalysts that speed up biochemical reactions."
   - id: 5e350000-0260-4000-8000-000000000275
     topic_id: bac92e71-4063-7821-889c-ee2d4731f6ff
     difficulty: 2
@@ -3032,7 +3032,7 @@ questions:
       - { id: c, text: "Thiamine" }
       - { id: d, text: "Vitamin A" }
     correct: d
-    explanation: "Vitamins A, D, E and K are fat-soluble."
+    explanation: "Vitamin A is fat-soluble. Vitamins A, D, E and K are the fat-soluble vitamins."
   - id: 5e350000-0260-4000-8000-000000000276
     topic_id: bac92e71-4063-7821-889c-ee2d4731f6ff
     difficulty: 3
@@ -3076,7 +3076,7 @@ questions:
       - { id: c, text: "ribosome" }
       - { id: d, text: "cytoplasm" }
     correct: d
-    explanation: "Glycolysis occurs in the cytoplasm."
+    explanation: "Glycolysis takes place in the cytoplasm of the cell."
   - id: 5e350000-0260-4000-8000-000000000280
     topic_id: bac92e71-4063-7821-889c-ee2d4731f6ff
     difficulty: 4
@@ -3208,7 +3208,7 @@ questions:
       - { id: c, text: "6" }
       - { id: d, text: "20" }
     correct: b
-    explanation: "The sum 20 divided by 4 is 5."
+    explanation: "The mean is the sum divided by the count: (2 + 4 + 6 + 8) / 4 = 20 / 4 = 5."
   - id: 5e350000-0260-4000-8000-000000000292
     topic_id: d07a72ab-c189-746b-859d-b54b6251c9cb
     difficulty: 1
@@ -3219,7 +3219,7 @@ questions:
       - { id: c, text: "there is no difference or effect" }
       - { id: d, text: "the study is unethical" }
     correct: c
-    explanation: "The null hypothesis assumes no effect."
+    explanation: "The null hypothesis assumes that there is no difference or effect, and the trial then tests whether the data contradict it."
   - id: 5e350000-0260-4000-8000-000000000293
     topic_id: d07a72ab-c189-746b-859d-b54b6251c9cb
     difficulty: 1

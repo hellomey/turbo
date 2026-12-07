@@ -139,7 +139,7 @@ questions:
       - { id: c, text: "Cairo" }
       - { id: d, text: "Kufa" }
     correct: b
-    explanation: "The Umayyads ruled from Damascus."
+    explanation: "The Umayyad caliphs ruled from Damascus, so it was the capital of the caliphate in the east. Baghdad was the later Abbasid capital."
   - id: 5e350000-0290-4000-8000-000000000013
     topic_id: 291b268f-e75d-7cd3-8146-f15049b74778
     difficulty: 2
@@ -381,7 +381,7 @@ questions:
       - { id: c, text: "1031 CE" }
       - { id: d, text: "1085 CE" }
     correct: b
-    explanation: "He took the title caliph in 929 CE."
+    explanation: "Abd al-Rahman III took the title of caliph and proclaimed the caliphate of Cordoba in 929 CE."
   - id: 5e350000-0290-4000-8000-000000000035
     topic_id: b56f56b7-3023-77df-85d9-e190a9f8ecdb
     difficulty: 2
@@ -678,7 +678,7 @@ questions:
       - { id: c, text: "Babur" }
       - { id: d, text: "Muhammad ibn Qasim" }
     correct: d
-    explanation: "He defeated Raja Dahir of Sindh."
+    explanation: "The Arab conquest of Sindh in 711-712 CE was led by Muhammad ibn Qasim, who defeated Raja Dahir. Mahmud of Ghazni, Ghori and Babur came much later."
   - id: 5e350000-0290-4000-8000-000000000062
     topic_id: ab14063b-52bd-7178-8674-8bf109b665b5
     difficulty: 2
@@ -799,7 +799,7 @@ questions:
       - { id: c, text: "Al-Shafi'i" }
       - { id: d, text: "Ahmad ibn Hanbal" }
     correct: b
-    explanation: "Abu Hanifa of Kufa is its eponym."
+    explanation: "The Hanafi school of Sunni law is named after Abu Hanifa of Kufa. The other options name the founders of the Maliki, Shafi'i and Hanbali schools."
   - id: 5e350000-0290-4000-8000-000000000073
     topic_id: d2ed944c-34e9-745f-846a-905e5f8c0256
     difficulty: 2
@@ -975,7 +975,7 @@ questions:
       - { id: c, text: "Ahmad Sirhindi" }
       - { id: d, text: "Ibn Arabi" }
     correct: d
-    explanation: "Ibn Arabi's Fusus al-Hikam expounds it."
+    explanation: "Ibn Arabi expounded wahdat al-wujud, the unity of being, in works such as the Fusus al-Hikam."
   - id: 5e350000-0290-4000-8000-000000000089
     topic_id: 71b4fbc9-477d-7d2e-8f58-d94054f46621
     difficulty: 3
@@ -1019,7 +1019,7 @@ questions:
       - { id: c, text: "Muhammad Abduh" }
       - { id: d, text: "Rashid Rida" }
     correct: b
-    explanation: "Al-Banna began it in Ismailia."
+    explanation: "Hasan al-Banna founded the Muslim Brotherhood in Egypt in 1928, beginning in Ismailia."
   - id: 5e350000-0290-4000-8000-000000000093
     topic_id: d09ed73a-6211-79c4-8e6f-3d42e0977563
     difficulty: 2
@@ -1316,7 +1316,7 @@ questions:
       - { id: c, text: "Pressure is uniform" }
       - { id: d, text: "Humidity is zero" }
     correct: b
-    explanation: "It traps pollutants near the ground."
+    explanation: "In a temperature inversion, temperature rises with height in a layer instead of falling. This traps pollutants near the ground."
   - id: 5e350000-0290-4000-8000-000000000120
     topic_id: 186a8ef7-8be9-7979-8d94-3c93893a2ac2
     difficulty: 2
@@ -1327,7 +1327,7 @@ questions:
       - { id: c, text: "Rate of evaporation" }
       - { id: d, text: "Height of cloud base" }
     correct: b
-    explanation: "Fresh snow has a high albedo."
+    explanation: "Albedo is the fraction of incoming solar radiation that a surface reflects. Fresh snow has a high albedo."
   - id: 5e350000-0290-4000-8000-000000000121
     topic_id: 47b94ee6-d5dd-78c5-8785-8f084b06ae7e
     difficulty: 1
@@ -1393,7 +1393,7 @@ questions:
       - { id: c, text: "Cold current off Norway" }
       - { id: d, text: "Cold current off western South America" }
     correct: d
-    explanation: "It is cold and supports rich fisheries."
+    explanation: "The Humboldt, or Peru, Current is a cold current off western South America, and it supports rich fisheries."
   - id: 5e350000-0290-4000-8000-000000000127
     topic_id: 47b94ee6-d5dd-78c5-8785-8f084b06ae7e
     difficulty: 3
@@ -1437,7 +1437,7 @@ questions:
       - { id: c, text: "Ice sheets" }
       - { id: d, text: "Ocean currents rather than land" }
     correct: d
-    explanation: "It lies within the North Atlantic gyre."
+    explanation: "The Sargasso Sea is unusual because ocean currents, and not land, bound it. It lies within the North Atlantic gyre."
   - id: 5e350000-0290-4000-8000-000000000131
     topic_id: 673c5d84-f625-7f35-8de9-f19c4b61cf98
     difficulty: 2
@@ -1448,7 +1448,7 @@ questions:
       - { id: c, text: "Eugene Odum" }
       - { id: d, text: "Carl Linnaeus" }
     correct: b
-    explanation: "Tansley introduced it in 1935."
+    explanation: "A. G. Tansley coined the term ecosystem in 1935."
   - id: 5e350000-0290-4000-8000-000000000132
     topic_id: 673c5d84-f625-7f35-8de9-f19c4b61cf98
     difficulty: 2
@@ -1481,7 +1481,7 @@ questions:
       - { id: c, text: "Hazardous waste trade" }
       - { id: d, text: "Whale hunting" }
     correct: b
-    explanation: "It controls CFCs and related chemicals."
+    explanation: "The Montreal Protocol was adopted to phase out ozone-depleting substances, and it controls CFCs and related chemicals."
   - id: 5e350000-0290-4000-8000-000000000135
     topic_id: 673c5d84-f625-7f35-8de9-f19c4b61cf98
     difficulty: 2
@@ -1580,7 +1580,7 @@ questions:
       - { id: c, text: "Stage 5" }
       - { id: d, text: "Stage 2" }
     correct: d
-    explanation: "Stage 2 sees rapid natural increase."
+    explanation: "Stage 2 of the demographic transition has high birth rates and falling death rates, so natural increase is rapid."
   - id: 5e350000-0290-4000-8000-000000000144
     topic_id: 910298f5-b41b-7f1e-8d9e-71e924155461
     difficulty: 2
@@ -1635,7 +1635,7 @@ questions:
       - { id: c, text: "Walter Isard" }
       - { id: d, text: "Ernest Burgess" }
     correct: d
-    explanation: "Burgess based it on Chicago."
+    explanation: "Ernest Burgess proposed the concentric zone model of urban structure, basing it on Chicago."
   - id: 5e350000-0290-4000-8000-000000000149
     topic_id: 910298f5-b41b-7f1e-8d9e-71e924155461
     difficulty: 3
@@ -1734,7 +1734,7 @@ questions:
       - { id: c, text: "Secondary" }
       - { id: d, text: "Subsistence" }
     correct: b
-    explanation: "Tertiary activities provide services."
+    explanation: "Banking, trade and education provide services, so they belong to the tertiary sector."
   - id: 5e350000-0290-4000-8000-000000000158
     topic_id: c7b1ccb0-4530-763b-8bd8-7a4be0b63cac
     difficulty: 3
@@ -1833,7 +1833,7 @@ questions:
       - { id: c, text: "Is a temporary frontier" }
       - { id: d, text: "Was drawn before the area was settled" }
     correct: d
-    explanation: "It precedes dense human settlement."
+    explanation: "An antecedent boundary was drawn before the area was settled, so it precedes dense human settlement."
   - id: 5e350000-0290-4000-8000-000000000168
     topic_id: 6c9e00a1-9fe2-7d5a-8deb-c4a40cb04b85
     difficulty: 3
@@ -1954,7 +1954,7 @@ questions:
       - { id: c, text: "Edward Relph" }
       - { id: d, text: "Peter Gould" }
     correct: b
-    explanation: "Harvey turned toward Marxist analysis."
+    explanation: "David Harvey wrote Social Justice and the City in 1973, in which he turned toward Marxist analysis."
   - id: 5e350000-0290-4000-8000-000000000179
     topic_id: 827b7aee-90c3-78f5-8792-1ba20e0a4f8e
     difficulty: 3
@@ -2020,7 +2020,7 @@ questions:
       - { id: c, text: "Flow of goods" }
       - { id: d, text: "Lines joining points of equal value" }
     correct: d
-    explanation: "Isotherms and isobars are examples."
+    explanation: "An isopleth map shows lines joining points of equal value. Isotherms and isobars are examples."
   - id: 5e350000-0290-4000-8000-000000000185
     topic_id: 4c00ad31-a630-7ae2-8d35-2280e3bda9ac
     difficulty: 2
@@ -2174,7 +2174,7 @@ questions:
       - { id: c, text: "Mahanadi" }
       - { id: d, text: "Kaveri" }
     correct: b
-    explanation: "It spans India and Bangladesh."
+    explanation: "The Sundarbans mangrove forest lies mainly in the delta of the Ganga and Brahmaputra, and it spans India and Bangladesh."
   - id: 5e350000-0290-4000-8000-000000000200
     topic_id: 7eaae0a8-19f2-72be-8388-54b9259e04c6
     difficulty: 3

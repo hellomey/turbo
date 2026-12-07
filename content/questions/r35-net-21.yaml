@@ -249,7 +249,7 @@ questions:
       - { id: c, text: "Rashid Ayyub" }
       - { id: d, text: "Kahlil Gibran" }
     correct: d
-    explanation: "Gibran published The Prophet in 1923."
+    explanation: "Kahlil Gibran, a Lebanese-American Mahjar writer, published The Prophet in English in 1923. The other names are also Mahjar writers but did not write it."
   - id: 5e350000-0210-4000-8000-000000000023
     topic_id: 7d529396-278c-7963-80ad-43eea39421de
     difficulty: 1
@@ -755,7 +755,7 @@ questions:
       - { id: c, text: "Abd al-Rahman Munif" }
       - { id: d, text: "Elias Khoury" }
     correct: b
-    explanation: "Tayeb Salih is a Sudanese novelist."
+    explanation: "This novel, known in English as Season of Migration to the North, is by the Sudanese writer Tayeb Salih. Mahfouz, Munif and Khoury are other Arab novelists."
   - id: 5e350000-0210-4000-8000-000000000069
     topic_id: 5eab67f6-387d-7c4f-8eb5-208277f1d90a
     difficulty: 3
@@ -975,7 +975,7 @@ questions:
       - { id: c, text: "The sixteenth century CE" }
       - { id: d, text: "The early eighth century CE" }
     correct: d
-    explanation: "It occurred around 711 CE."
+    explanation: "The campaign of Muhammad ibn al-Qasim in Sindh is traditionally dated to about 711 CE, which is the early eighth century."
   - id: 5e350000-0210-4000-8000-000000000089
     topic_id: 1f9ae753-8611-729d-8b8b-5391aa42a875
     difficulty: 3
@@ -1008,7 +1008,7 @@ questions:
       - { id: c, text: "Top to bottom" }
       - { id: d, text: "Bottom to top" }
     correct: b
-    explanation: "Arabic script runs right to left."
+    explanation: "Arabic script is written and read from right to left, unlike Latin script."
   - id: 5e350000-0210-4000-8000-000000000092
     topic_id: a8c9a829-e095-7c83-8767-4746658556cf
     difficulty: 1
@@ -1041,7 +1041,7 @@ questions:
       - { id: c, text: "Al-bayt kabir" }
       - { id: d, text: "Hadha kitab" }
     correct: a
-    explanation: "A verbal sentence begins with a verb."
+    explanation: "A verbal sentence begins with a verb. Here dhahaba (went) opens the sentence, while the other options begin with a noun."
   - id: 5e350000-0210-4000-8000-000000000095
     topic_id: a8c9a829-e095-7c83-8767-4746658556cf
     difficulty: 2
@@ -1063,7 +1063,7 @@ questions:
       - { id: c, text: "Cairo" }
       - { id: d, text: "Damascus" }
     correct: c
-    explanation: "The Arab League is based in Cairo."
+    explanation: "The League of Arab States has its headquarters in Cairo, Egypt."
   - id: 5e350000-0210-4000-8000-000000000097
     topic_id: a8c9a829-e095-7c83-8767-4746658556cf
     difficulty: 2
@@ -1250,7 +1250,7 @@ questions:
       - { id: c, text: "Cleaning of an object" }
       - { id: d, text: "Exhibition of an object" }
     correct: b
-    explanation: "It must follow policy and be recorded."
+    explanation: "Deaccessioning is the formal, documented removal of an object from a museum's collection. It must follow the museum's policy and be recorded."
   - id: 5e350000-0210-4000-8000-000000000114
     topic_id: 9d280b09-8a5f-78d0-8018-e504773b0487
     difficulty: 2
@@ -1261,7 +1261,7 @@ questions:
       - { id: c, text: "Bequest" }
       - { id: d, text: "Field collection" }
     correct: c
-    explanation: "A bequest is a gift made by will."
+    explanation: "A bequest is a gift that passes to the museum through the will of a deceased person, unlike a loan or an exchange."
   - id: 5e350000-0210-4000-8000-000000000115
     topic_id: 9d280b09-8a5f-78d0-8018-e504773b0487
     difficulty: 2
@@ -1272,7 +1272,7 @@ questions:
       - { id: c, text: "Permanent transfer" }
       - { id: d, text: "Incoming loan" }
     correct: d
-    explanation: "Loans do not change ownership."
+    explanation: "An object borrowed for a limited period is an incoming loan. Ownership stays with the lender."
   - id: 5e350000-0210-4000-8000-000000000116
     topic_id: 9d280b09-8a5f-78d0-8018-e504773b0487
     difficulty: 2
@@ -1360,7 +1360,7 @@ questions:
       - { id: c, text: "2003" }
       - { id: d, text: "1995" }
     correct: c
-    explanation: "It was adopted in 2003."
+    explanation: "UNESCO adopted the Convention for the Safeguarding of the Intangible Cultural Heritage in 2003. The 1972 date belongs to a different convention, on World Heritage."
   - id: 5e350000-0210-4000-8000-000000000124
     topic_id: 3fde957f-f743-7619-89f3-073a9dd998cc
     difficulty: 2
@@ -1393,7 +1393,7 @@ questions:
       - { id: c, text: "Building plans" }
       - { id: d, text: "Pest damage" }
     correct: b
-    explanation: "It records first-hand testimony."
+    explanation: "Oral history interviews record first-hand testimony, so they capture spoken memories and intangible knowledge rather than physical or structural details."
   - id: 5e350000-0210-4000-8000-000000000127
     topic_id: 3fde957f-f743-7619-89f3-073a9dd998cc
     difficulty: 3
@@ -1415,7 +1415,7 @@ questions:
       - { id: c, text: "Measure humidity" }
       - { id: d, text: "Ensure consistent terms for cataloguing and retrieval" }
     correct: d
-    explanation: "Standard terms prevent inconsistency."
+    explanation: "A controlled vocabulary or thesaurus fixes the standard terms used in cataloguing. This keeps records consistent and makes retrieval reliable."
   - id: 5e350000-0210-4000-8000-000000000129
     topic_id: 3fde957f-f743-7619-89f3-073a9dd998cc
     difficulty: 3
@@ -1470,7 +1470,7 @@ questions:
       - { id: c, text: "Reduce lighting" }
       - { id: d, text: "Give visitors information about the object" }
     correct: d
-    explanation: "Labels interpret objects for visitors."
+    explanation: "An exhibit label gives visitors information about the object on display. It interprets the object and does not serve a security or environmental purpose."
   - id: 5e350000-0210-4000-8000-000000000134
     topic_id: 1edc8402-0b90-7202-8104-81c11f0d3bc6
     difficulty: 2
@@ -1525,7 +1525,7 @@ questions:
       - { id: c, text: "Limiting access times" }
       - { id: d, text: "Using only text" }
     correct: a
-    explanation: "Tactile labels and ramps are examples."
+    explanation: "Universal design means exhibitions that people of varied abilities can use. Ramps and tactile labels are typical examples."
   - id: 5e350000-0210-4000-8000-000000000139
     topic_id: 1edc8402-0b90-7202-8104-81c11f0d3bc6
     difficulty: 3
@@ -1547,7 +1547,7 @@ questions:
       - { id: c, text: "Inert, supportive and reversible" }
       - { id: d, text: "Adhesive tape" }
     correct: c
-    explanation: "Mounts must not harm the object."
+    explanation: "Mounts must be inert, supportive and reversible so they hold the object without harming it. Acidic wood, permanent glue and tape can all damage objects."
   - id: 5e350000-0210-4000-8000-000000000141
     topic_id: 440f2de4-b9c7-771e-805f-3c5a516f8bf5
     difficulty: 1
@@ -1558,7 +1558,7 @@ questions:
       - { id: c, text: "Schools, families and adults" }
       - { id: d, text: "Insurers" }
     correct: c
-    explanation: "Education serves diverse visitors."
+    explanation: "Museum education programmes are designed for a wide public, such as schools, families and adults. Staff, auditors and insurers are not the target audience."
   - id: 5e350000-0210-4000-8000-000000000142
     topic_id: 440f2de4-b9c7-771e-805f-3c5a516f8bf5
     difficulty: 1
@@ -1591,7 +1591,7 @@ questions:
       - { id: c, text: "Georges Hein" }
       - { id: d, text: "John Cotton Dana" }
     correct: b
-    explanation: "Tilden wrote Interpreting Our Heritage."
+    explanation: "Freeman Tilden set out the principles of heritage interpretation in his 1957 book Interpreting Our Heritage."
   - id: 5e350000-0210-4000-8000-000000000145
     topic_id: 440f2de4-b9c7-771e-805f-3c5a516f8bf5
     difficulty: 2
@@ -1624,7 +1624,7 @@ questions:
       - { id: c, text: "Learn only from text" }
       - { id: d, text: "Learn only by tests" }
     correct: a
-    explanation: "Visitors make meaning actively."
+    explanation: "Constructivist learning holds that visitors actively build their own meaning from their experience. It rejects the idea that they simply absorb facts."
   - id: 5e350000-0210-4000-8000-000000000148
     topic_id: 440f2de4-b9c7-771e-805f-3c5a516f8bf5
     difficulty: 3
@@ -1635,7 +1635,7 @@ questions:
       - { id: c, text: "Reduce lighting" }
       - { id: d, text: "Remove labels" }
     correct: b
-    explanation: "They offer individual commentary."
+    explanation: "Audio guides give individual commentary that visitors can follow at their own pace. They supplement objects and labels and do not replace them."
   - id: 5e350000-0210-4000-8000-000000000149
     topic_id: 440f2de4-b9c7-771e-805f-3c5a516f8bf5
     difficulty: 3
@@ -1646,7 +1646,7 @@ questions:
       - { id: c, text: "During development to improve it" }
       - { id: d, text: "Only by auditors" }
     correct: c
-    explanation: "Formative evaluation tests prototypes."
+    explanation: "Formative evaluation takes place while an exhibition is being developed, so that prototypes can be tested and improved before opening."
   - id: 5e350000-0210-4000-8000-000000000150
     topic_id: 440f2de4-b9c7-771e-805f-3c5a516f8bf5
     difficulty: 3
@@ -1668,7 +1668,7 @@ questions:
       - { id: c, text: "Sell damaged items" }
       - { id: d, text: "Reduce deterioration by controlling the environment" }
     correct: d
-    explanation: "It prevents damage before it occurs."
+    explanation: "Preventive conservation controls the environment, for example light, humidity and pests, to reduce deterioration. It aims to stop damage before it happens."
   - id: 5e350000-0210-4000-8000-000000000152
     topic_id: 602ed2e9-2ad7-76ec-8ce9-349920a45b0b
     difficulty: 1
@@ -1701,7 +1701,7 @@ questions:
       - { id: c, text: "45 to 55 percent" }
       - { id: d, text: "95 to 100 percent" }
     correct: c
-    explanation: "Moderate and stable RH is preferred."
+    explanation: "A moderate, stable relative humidity of about 45 to 55 percent suits mixed collections. Very dry or very damp air harms different materials."
   - id: 5e350000-0210-4000-8000-000000000155
     topic_id: 602ed2e9-2ad7-76ec-8ce9-349920a45b0b
     difficulty: 2
@@ -1712,7 +1712,7 @@ questions:
       - { id: c, text: "Absent in organic materials" }
       - { id: d, text: "Cumulative and irreversible" }
     correct: d
-    explanation: "Fading cannot be undone."
+    explanation: "Light damage such as fading is cumulative and cannot be undone. Resting objects in the dark only slows further damage."
   - id: 5e350000-0210-4000-8000-000000000156
     topic_id: 602ed2e9-2ad7-76ec-8ce9-349920a45b0b
     difficulty: 2
@@ -1734,7 +1734,7 @@ questions:
       - { id: c, text: "30 percent" }
       - { id: d, text: "40 percent" }
     correct: b
-    explanation: "Sustained high RH favours mould."
+    explanation: "Mould becomes likely when relative humidity stays high, above about 65 percent, for long periods."
   - id: 5e350000-0210-4000-8000-000000000158
     topic_id: 602ed2e9-2ad7-76ec-8ce9-349920a45b0b
     difficulty: 3
@@ -1745,7 +1745,7 @@ questions:
       - { id: c, text: "Monitoring, prevention and minimal chemical use" }
       - { id: d, text: "Closing the museum" }
     correct: c
-    explanation: "IPM combines prevention and monitoring."
+    explanation: "Integrated pest management relies on monitoring, prevention and the least possible use of chemicals, rather than routine fumigation."
   - id: 5e350000-0210-4000-8000-000000000159
     topic_id: 602ed2e9-2ad7-76ec-8ce9-349920a45b0b
     difficulty: 3
@@ -1756,7 +1756,7 @@ questions:
       - { id: c, text: "White powder" }
       - { id: d, text: "Reddish-brown spots" }
     correct: d
-    explanation: "Foxing is brownish discolouration."
+    explanation: "Foxing shows up on old paper as reddish-brown spots, a form of brownish discolouration."
   - id: 5e350000-0210-4000-8000-000000000160
     topic_id: 602ed2e9-2ad7-76ec-8ce9-349920a45b0b
     difficulty: 3
@@ -1778,7 +1778,7 @@ questions:
       - { id: c, text: "Silver sulphide" }
       - { id: d, text: "Calcium carbonate" }
     correct: a
-    explanation: "Rust results from iron corrosion."
+    explanation: "Rust is the corrosion product of iron and consists mainly of iron oxides and hydroxides."
   - id: 5e350000-0210-4000-8000-000000000162
     topic_id: ee05cb0a-e242-729e-8606-745cbaa8efe7
     difficulty: 1
@@ -1800,7 +1800,7 @@ questions:
       - { id: c, text: "Silver sulphide" }
       - { id: d, text: "Copper carbonate" }
     correct: c
-    explanation: "Sulphur compounds darken silver."
+    explanation: "Tarnish on silver forms when sulphur compounds in the air react with the metal. The dark layer is silver sulphide."
   - id: 5e350000-0210-4000-8000-000000000164
     topic_id: ee05cb0a-e242-729e-8606-745cbaa8efe7
     difficulty: 2
@@ -1811,7 +1811,7 @@ questions:
       - { id: c, text: "Dry brushing only" }
       - { id: d, text: "Controlled soaking in water for desalination" }
     correct: d
-    explanation: "Water leaches soluble salts."
+    explanation: "Soluble salts in excavated ceramics are drawn out by controlled soaking in water, called desalination. Dry brushing cannot remove salts held inside the body."
   - id: 5e350000-0210-4000-8000-000000000165
     topic_id: ee05cb0a-e242-729e-8606-745cbaa8efe7
     difficulty: 2
@@ -1822,7 +1822,7 @@ questions:
       - { id: c, text: "Hung in the sun" }
       - { id: d, text: "Nailed to boards" }
     correct: a
-    explanation: "Rolling or flat storage avoids stress."
+    explanation: "Large flat textiles are best rolled on a tube or laid flat in acid-free tissue, which avoids creasing and stress on the fibres."
   - id: 5e350000-0210-4000-8000-000000000166
     topic_id: ee05cb0a-e242-729e-8606-745cbaa8efe7
     difficulty: 2
@@ -1844,7 +1844,7 @@ questions:
       - { id: c, text: "Consolidant and adhesive" }
       - { id: d, text: "Light source" }
     correct: c
-    explanation: "It is a stable acrylic resin."
+    explanation: "Paraloid B-72 is a stable acrylic resin. Conservators use it to consolidate fragile material and as an adhesive."
   - id: 5e350000-0210-4000-8000-000000000168
     topic_id: ee05cb0a-e242-729e-8606-745cbaa8efe7
     difficulty: 3
@@ -1855,7 +1855,7 @@ questions:
       - { id: c, text: "Never shrinks" }
       - { id: d, text: "Tangential direction" }
     correct: d
-    explanation: "Shrinkage is greatest tangentially."
+    explanation: "Wood shrinks and swells with humidity, and the change is greatest in the tangential direction, along the growth rings. It is smallest along the grain."
   - id: 5e350000-0210-4000-8000-000000000169
     topic_id: ee05cb0a-e242-729e-8606-745cbaa8efe7
     difficulty: 3
@@ -1866,7 +1866,7 @@ questions:
       - { id: c, text: "Dye paper" }
       - { id: d, text: "Remove writing" }
     correct: a
-    explanation: "It slows acid decay."
+    explanation: "Deacidification neutralises the acids in paper and leaves an alkaline reserve, which slows acid-driven decay."
   - id: 5e350000-0210-4000-8000-000000000170
     topic_id: ee05cb0a-e242-729e-8606-745cbaa8efe7
     difficulty: 3
@@ -1910,7 +1910,7 @@ questions:
       - { id: c, text: "Cataloguing" }
       - { id: d, text: "Security" }
     correct: d
-    explanation: "CCTV helps protect collections."
+    explanation: "CCTV is a security measure. It helps protect collections and monitor galleries."
   - id: 5e350000-0210-4000-8000-000000000174
     topic_id: 4f376efa-2d77-78bd-87f4-38ca95abe2c7
     difficulty: 2
@@ -1921,7 +1921,7 @@ questions:
       - { id: c, text: "Opening hours" }
       - { id: d, text: "Menu in the cafe" }
     correct: a
-    explanation: "It guides collecting decisions."
+    explanation: "A collections policy states what the museum will acquire, care for and dispose of, and so guides collecting decisions."
   - id: 5e350000-0210-4000-8000-000000000175
     topic_id: 4f376efa-2d77-78bd-87f4-38ca95abe2c7
     difficulty: 2
@@ -1932,7 +1932,7 @@ questions:
       - { id: c, text: "Printing money" }
       - { id: d, text: "Closing galleries" }
     correct: b
-    explanation: "Museums raise funds from many sources."
+    explanation: "Museums raise funds from several sources, including grants, donations and sponsorship."
   - id: 5e350000-0210-4000-8000-000000000176
     topic_id: 4f376efa-2d77-78bd-87f4-38ca95abe2c7
     difficulty: 2
@@ -1943,7 +1943,7 @@ questions:
       - { id: c, text: "Identifying and reducing threats to collections and people" }
       - { id: d, text: "Stopping loans" }
     correct: c
-    explanation: "It assesses and mitigates risks."
+    explanation: "Risk management means identifying threats to collections and people and then reducing them. Insurance alone does not do this."
   - id: 5e350000-0210-4000-8000-000000000177
     topic_id: 4f376efa-2d77-78bd-87f4-38ca95abe2c7
     difficulty: 3
@@ -1954,7 +1954,7 @@ questions:
       - { id: c, text: "Object count" }
       - { id: d, text: "Its purpose and what it exists to do" }
     correct: d
-    explanation: "The mission guides strategic planning."
+    explanation: "A mission statement sets out why the museum exists and what it aims to do. Strategic planning follows from it."
   - id: 5e350000-0210-4000-8000-000000000178
     topic_id: 4f376efa-2d77-78bd-87f4-38ca95abe2c7
     difficulty: 3
@@ -1976,7 +1976,7 @@ questions:
       - { id: c, text: "Staff preference only" }
       - { id: d, text: "Visitor weather" }
     correct: b
-    explanation: "Budget follows plans."
+    explanation: "Museum spending should follow the priorities in the strategic plan, so the budget supports the museum's stated aims."
   - id: 5e350000-0210-4000-8000-000000000180
     topic_id: 4f376efa-2d77-78bd-87f4-38ca95abe2c7
     difficulty: 3
@@ -1987,7 +1987,7 @@ questions:
       - { id: c, text: "Records, loans and legal documentation of objects" }
       - { id: d, text: "Marketing" }
     correct: c
-    explanation: "Registrars manage collection paperwork."
+    explanation: "A registrar looks after collection records, loans and the legal documentation of objects."
   - id: 5e350000-0210-4000-8000-000000000181
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 1
@@ -1998,7 +1998,7 @@ questions:
       - { id: c, text: "Promotion" }
       - { id: d, text: "Publication" }
     correct: c
-    explanation: "Promotion completes the classic 4Ps."
+    explanation: "The four Ps of the marketing mix are product, price, place and promotion."
   - id: 5e350000-0210-4000-8000-000000000182
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 1
@@ -2009,7 +2009,7 @@ questions:
       - { id: c, text: "Accession" }
       - { id: d, text: "Earned income and visitor experience" }
     correct: d
-    explanation: "Shops raise revenue."
+    explanation: "A museum shop brings in earned income and adds to the visitor experience. It does not store or catalogue the collection."
   - id: 5e350000-0210-4000-8000-000000000183
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 1
@@ -2020,7 +2020,7 @@ questions:
       - { id: c, text: "Voting rights over collections" }
       - { id: d, text: "Staff jobs" }
     correct: a
-    explanation: "Friends groups support museums."
+    explanation: "A Friends scheme offers membership that builds support and loyalty. Members gain benefits but no control over collections."
   - id: 5e350000-0210-4000-8000-000000000184
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 2
@@ -2031,7 +2031,7 @@ questions:
       - { id: c, text: "Accession number" }
       - { id: d, text: "Weight" }
     correct: b
-    explanation: "Segmentation helps target messages."
+    explanation: "Market segmentation splits an audience into groups that share traits such as age or interests, so messages can be targeted."
   - id: 5e350000-0210-4000-8000-000000000185
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 2
@@ -2053,7 +2053,7 @@ questions:
       - { id: c, text: "Avoid visitors" }
       - { id: d, text: "Engage audiences and share content" }
     correct: d
-    explanation: "It supports outreach."
+    explanation: "Social media lets museums engage audiences and share content. It supports outreach but does not replace exhibitions."
   - id: 5e350000-0210-4000-8000-000000000187
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 3
@@ -2064,7 +2064,7 @@ questions:
       - { id: c, text: "Catalogue objects" }
       - { id: d, text: "Cure pests" }
     correct: a
-    explanation: "Surveys inform improvement."
+    explanation: "A visitor satisfaction survey collects feedback, which the museum uses to improve its services."
   - id: 5e350000-0210-4000-8000-000000000188
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 3
@@ -2075,7 +2075,7 @@ questions:
       - { id: c, text: "A lending form" }
       - { id: d, text: "A showcase type" }
     correct: b
-    explanation: "Brand shapes public perception."
+    explanation: "Museum branding is the identity and promise that the museum communicates, and it shapes how the public sees it."
   - id: 5e350000-0210-4000-8000-000000000189
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 3
@@ -2086,7 +2086,7 @@ questions:
       - { id: c, text: "Not compromise the museum's independence and ethics" }
       - { id: d, text: "Replace trustees" }
     correct: c
-    explanation: "Sponsors must not dictate content."
+    explanation: "Corporate sponsorship should not compromise the museum's independence or ethics. A sponsor must not dictate the content."
   - id: 5e350000-0210-4000-8000-000000000190
     topic_id: 506a4a05-9754-78ba-8af6-6bca768b4c63
     difficulty: 3
@@ -2097,7 +2097,7 @@ questions:
       - { id: c, text: "Raise insurance" }
       - { id: d, text: "Widen access for groups such as students" }
     correct: d
-    explanation: "Concessions broaden participation."
+    explanation: "Concessional ticket prices widen access for groups such as students, which broadens participation."
   - id: 5e350000-0210-4000-8000-000000000191
     topic_id: 0ff275dd-ff3f-7f44-8ec8-fcf93cc56b0e
     difficulty: 1
@@ -2130,7 +2130,7 @@ questions:
       - { id: c, text: "Armed conflict only" }
       - { id: d, text: "Marine fisheries" }
     correct: b
-    explanation: "It aims to prevent illicit trade."
+    explanation: "The 1970 UNESCO Convention deals with the illicit import, export and transfer of ownership of cultural property, and aims to prevent illicit trade."
   - id: 5e350000-0210-4000-8000-000000000194
     topic_id: 0ff275dd-ff3f-7f44-8ec8-fcf93cc56b0e
     difficulty: 2
@@ -2141,7 +2141,7 @@ questions:
       - { id: c, text: "1972" }
       - { id: d, text: "2003" }
     correct: c
-    explanation: "It was adopted in 1972."
+    explanation: "UNESCO adopted the World Heritage Convention in 1972. The 2003 date belongs to the convention on intangible heritage."
   - id: 5e350000-0210-4000-8000-000000000195
     topic_id: 0ff275dd-ff3f-7f44-8ec8-fcf93cc56b0e
     difficulty: 2
@@ -2163,7 +2163,7 @@ questions:
       - { id: c, text: "Ministry of Defence" }
       - { id: d, text: "Ministry of Home" }
     correct: a
-    explanation: "ASI is under the Ministry of Culture."
+    explanation: "The Archaeological Survey of India is an organisation under the Ministry of Culture."
   - id: 5e350000-0210-4000-8000-000000000197
     topic_id: 0ff275dd-ff3f-7f44-8ec8-fcf93cc56b0e
     difficulty: 3
@@ -2174,7 +2174,7 @@ questions:
       - { id: c, text: "Marine heritage" }
       - { id: d, text: "Natural parks" }
     correct: b
-    explanation: "It supports return of stolen objects."
+    explanation: "The 1995 UNIDROIT Convention deals with stolen or illegally exported cultural objects and supports their return."
   - id: 5e350000-0210-4000-8000-000000000198
     topic_id: 0ff275dd-ff3f-7f44-8ec8-fcf93cc56b0e
     difficulty: 3
@@ -2185,7 +2185,7 @@ questions:
       - { id: c, text: "World Heritage Committee" }
       - { id: d, text: "UN Security Council" }
     correct: c
-    explanation: "The Committee decides inscription."
+    explanation: "Sites are inscribed on the World Heritage List by the World Heritage Committee, which meets under UNESCO."
   - id: 5e350000-0210-4000-8000-000000000199
     topic_id: 0ff275dd-ff3f-7f44-8ec8-fcf93cc56b0e
     difficulty: 3
@@ -2218,7 +2218,7 @@ questions:
       - { id: c, text: "Gained by purchase" }
       - { id: d, text: "Limited to citizens" }
     correct: a
-    explanation: "Natural rights are seen as inherent."
+    explanation: "Natural rights theorists hold that human rights belong to every person by virtue of being human. Governments do not grant them."
   - id: 5e350000-0210-4000-8000-000000000202
     topic_id: da5fad75-196b-7a71-8e10-b6c1e4d9b7c8
     difficulty: 1
@@ -2229,7 +2229,7 @@ questions:
       - { id: c, text: "44th Amendment" }
       - { id: d, text: "73rd Amendment" }
     correct: b
-    explanation: "They appear in Article 51A of Part IVA."
+    explanation: "The 42nd Amendment added the Fundamental Duties to the Constitution. They appear in Article 51A, in Part IVA."
   - id: 5e350000-0210-4000-8000-000000000203
     topic_id: da5fad75-196b-7a71-8e10-b6c1e4d9b7c8
     difficulty: 1
@@ -2240,7 +2240,7 @@ questions:
       - { id: c, text: "Apply to all persons everywhere" }
       - { id: d, text: "Apply to voters only" }
     correct: c
-    explanation: "Universality is a core principle."
+    explanation: "Human rights are called universal because they apply to all persons everywhere, regardless of citizenship or status."
   - id: 5e350000-0210-4000-8000-000000000204
     topic_id: da5fad75-196b-7a71-8e10-b6c1e4d9b7c8
     difficulty: 2
@@ -2295,7 +2295,7 @@ questions:
       - { id: c, text: "Contract right" }
       - { id: d, text: "Collective right" }
     correct: d
-    explanation: "It belongs to peoples."
+    explanation: "Self-determination is the right of peoples to decide their political status, so it is classed as a collective right."
   - id: 5e350000-0210-4000-8000-000000000209
     topic_id: da5fad75-196b-7a71-8e10-b6c1e4d9b7c8
     difficulty: 3
@@ -2306,7 +2306,7 @@ questions:
       - { id: c, text: "Applies only in peace" }
       - { id: d, text: "Applies only to citizens" }
     correct: a
-    explanation: "Some rights allow no exception."
+    explanation: "A non-derogable right, such as freedom from torture, allows no exception. It cannot be suspended even in an emergency."
   - id: 5e350000-0210-4000-8000-000000000210
     topic_id: da5fad75-196b-7a71-8e10-b6c1e4d9b7c8
     difficulty: 3
@@ -2317,7 +2317,7 @@ questions:
       - { id: c, text: "Rights do not exist" }
       - { id: d, text: "Only states have rights" }
     correct: b
-    explanation: "It challenges strict universalism."
+    explanation: "Cultural relativism argues that rights should be understood within their cultural contexts. This challenges strict universalism."
   - id: 5e350000-0210-4000-8000-000000000211
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 1
@@ -2339,7 +2339,7 @@ questions:
       - { id: c, text: "1215" }
       - { id: d, text: "1688" }
     correct: c
-    explanation: "King John accepted it in 1215."
+    explanation: "The Magna Carta, an early limit on royal power, was accepted by King John in 1215."
   - id: 5e350000-0210-4000-8000-000000000213
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 1
@@ -2350,7 +2350,7 @@ questions:
       - { id: c, text: "1989" }
       - { id: d, text: "1966" }
     correct: d
-    explanation: "Both covenants were adopted in 1966."
+    explanation: "The UN General Assembly adopted both the ICCPR and the ICESCR in 1966."
   - id: 5e350000-0210-4000-8000-000000000214
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 2
@@ -2361,7 +2361,7 @@ questions:
       - { id: c, text: "Ban Ki-moon" }
       - { id: d, text: "Kofi Annan" }
     correct: a
-    explanation: "She chaired the Commission."
+    explanation: "Eleanor Roosevelt chaired the UN Commission on Human Rights while the Universal Declaration of Human Rights was drafted."
   - id: 5e350000-0210-4000-8000-000000000215
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 2
@@ -2383,7 +2383,7 @@ questions:
       - { id: c, text: "The first ten amendments" }
       - { id: d, text: "The Preamble" }
     correct: c
-    explanation: "Ratified in 1791."
+    explanation: "The US Bill of Rights is the first ten amendments to the Constitution, ratified in 1791."
   - id: 5e350000-0210-4000-8000-000000000217
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 3
@@ -2394,7 +2394,7 @@ questions:
       - { id: c, text: "ICC and ICJ" }
       - { id: d, text: "UDHR, ICCPR and ICESCR" }
     correct: d
-    explanation: "These three form the Bill."
+    explanation: "The International Bill of Human Rights is made up of the UDHR, the ICCPR and the ICESCR."
   - id: 5e350000-0210-4000-8000-000000000218
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 3
@@ -2405,7 +2405,7 @@ questions:
       - { id: c, text: "Only economic" }
       - { id: d, text: "Optional" }
     correct: a
-    explanation: "It reaffirmed these principles."
+    explanation: "The 1993 Vienna Declaration reaffirmed that human rights are universal, indivisible and interdependent."
   - id: 5e350000-0210-4000-8000-000000000219
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 3
@@ -2416,7 +2416,7 @@ questions:
       - { id: c, text: "1966" }
       - { id: d, text: "1989" }
     correct: b
-    explanation: "CEDAW was adopted in 1979."
+    explanation: "The UN adopted CEDAW, the Convention on the Elimination of All Forms of Discrimination against Women, in 1979."
   - id: 5e350000-0210-4000-8000-000000000220
     topic_id: 33c38d38-7949-7186-8347-c72738379b99
     difficulty: 3
@@ -2427,7 +2427,7 @@ questions:
       - { id: c, text: "1989" }
       - { id: d, text: "1979" }
     correct: c
-    explanation: "The CRC dates from 1989."
+    explanation: "The UN General Assembly adopted the Convention on the Rights of the Child in 1989."
   - id: 5e350000-0210-4000-8000-000000000221
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 1
@@ -2449,7 +2449,7 @@ questions:
       - { id: c, text: "A trade policy" }
       - { id: d, text: "Hierarchical ranking of groups in society" }
     correct: d
-    explanation: "Caste and class are examples."
+    explanation: "Social stratification is the hierarchical ranking of groups in society. Caste and class are common examples."
   - id: 5e350000-0210-4000-8000-000000000223
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 1
@@ -2460,7 +2460,7 @@ questions:
       - { id: c, text: "Only language" }
       - { id: d, text: "A set of laws" }
     correct: a
-    explanation: "Culture covers a whole way of life."
+    explanation: "Culture is the set of shared values, beliefs and practices of a group, which together make up a whole way of life."
   - id: 5e350000-0210-4000-8000-000000000224
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 2
@@ -2471,7 +2471,7 @@ questions:
       - { id: c, text: "Only religion" }
       - { id: d, text: "Only geography" }
     correct: b
-    explanation: "Base determines superstructure."
+    explanation: "In Marxist thought the economic base shapes the social and political superstructure, including law, politics and ideas."
   - id: 5e350000-0210-4000-8000-000000000225
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 2
@@ -2482,7 +2482,7 @@ questions:
       - { id: c, text: "Takes responsibility for citizens' basic well-being" }
       - { id: d, text: "Bans trade" }
     correct: c
-    explanation: "It provides social protection."
+    explanation: "A welfare state takes responsibility for the basic well-being of its citizens by providing social protection."
   - id: 5e350000-0210-4000-8000-000000000226
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 2
@@ -2493,7 +2493,7 @@ questions:
       - { id: c, text: "No laws" }
       - { id: d, text: "Coexistence of diverse groups and views" }
     correct: d
-    explanation: "Pluralism values diversity."
+    explanation: "Pluralism means that diverse groups and views coexist in society. It values diversity over a single uniform culture."
   - id: 5e350000-0210-4000-8000-000000000227
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 3
@@ -2504,7 +2504,7 @@ questions:
       - { id: c, text: "Height" }
       - { id: d, text: "Taste" }
     correct: a
-    explanation: "It guarantees non-discrimination."
+    explanation: "Article 15 prohibits discrimination on grounds of religion, race, caste, sex or place of birth. Profession, height and taste are not listed."
   - id: 5e350000-0210-4000-8000-000000000228
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 3
@@ -2515,7 +2515,7 @@ questions:
       - { id: c, text: "Land" }
       - { id: d, text: "Natural resources" }
     correct: b
-    explanation: "Social capital is relational."
+    explanation: "Robert Putnam used social capital for the networks and trust that let people cooperate. It is a relational resource and not money or land."
   - id: 5e350000-0210-4000-8000-000000000229
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 3
@@ -2526,7 +2526,7 @@ questions:
       - { id: c, text: "Voluntary associations outside state and market" }
       - { id: d, text: "Tax offices" }
     correct: c
-    explanation: "It includes NGOs and associations."
+    explanation: "Civil society is the space of voluntary associations that sit outside the state and the market, such as NGOs and community groups."
   - id: 5e350000-0210-4000-8000-000000000230
     topic_id: 0b014964-2ea7-7129-8dc7-e74e9b82c641
     difficulty: 3
@@ -2537,7 +2537,7 @@ questions:
       - { id: c, text: "Own weapons" }
       - { id: d, text: "Take part in cultural life" }
     correct: d
-    explanation: "It covers cultural rights."
+    explanation: "The ICESCR recognises the right of everyone to take part in cultural life, along with other economic and social rights."
   - id: 5e350000-0210-4000-8000-000000000231
     topic_id: 94b96140-1ee5-75b5-8854-5eb3fb13d598
     difficulty: 1
@@ -2548,7 +2548,7 @@ questions:
       - { id: c, text: "Plato" }
       - { id: d, text: "John Stuart Mill" }
     correct: d
-    explanation: "Mill wrote it in 1859."
+    explanation: "John Stuart Mill wrote On Liberty in 1859. It is a classic defence of individual freedom."
   - id: 5e350000-0210-4000-8000-000000000232
     topic_id: 94b96140-1ee5-75b5-8854-5eb3fb13d598
     difficulty: 1
@@ -2581,7 +2581,7 @@ questions:
       - { id: c, text: "Equality before the law and no arbitrary power" }
       - { id: d, text: "Supremacy of the executive" }
     correct: c
-    explanation: "Dicey emphasised supremacy of law."
+    explanation: "Dicey's rule of law requires equality before the law and rules out arbitrary power. The law, not the executive, is supreme."
   - id: 5e350000-0210-4000-8000-000000000235
     topic_id: 94b96140-1ee5-75b5-8854-5eb3fb13d598
     difficulty: 2
@@ -2603,7 +2603,7 @@ questions:
       - { id: c, text: "19" }
       - { id: d, text: "32" }
     correct: a
-    explanation: "Article 22 permits it with safeguards."
+    explanation: "Article 22 deals with arrest and detention, and it permits preventive detention subject to safeguards."
   - id: 5e350000-0210-4000-8000-000000000237
     topic_id: 94b96140-1ee5-75b5-8854-5eb3fb13d598
     difficulty: 3
@@ -2614,7 +2614,7 @@ questions:
       - { id: c, text: "Increase wealth" }
       - { id: d, text: "Enforce custom" }
     correct: b
-    explanation: "Harm to others justifies interference."
+    explanation: "Mill's harm principle says power may be used against a person against their will only to prevent harm to others. A person's own good is not enough."
   - id: 5e350000-0210-4000-8000-000000000238
     topic_id: 94b96140-1ee5-75b5-8854-5eb3fb13d598
     difficulty: 3
@@ -2625,7 +2625,7 @@ questions:
       - { id: c, text: "Fair, just and reasonable" }
       - { id: d, text: "Secret" }
     correct: c
-    explanation: "The case widened Article 21."
+    explanation: "In Maneka Gandhi (1978) the Court held that a procedure affecting life or liberty under Article 21 must be fair, just and reasonable. This widened Article 21."
   - id: 5e350000-0210-4000-8000-000000000239
     topic_id: 94b96140-1ee5-75b5-8854-5eb3fb13d598
     difficulty: 3
@@ -2636,7 +2636,7 @@ questions:
       - { id: c, text: "Divine right" }
       - { id: d, text: "The general will" }
     correct: d
-    explanation: "It refers to obeying the general will."
+    explanation: "Rousseau's idea that people may be forced to be free relates to the general will. Obeying it is presented as true freedom."
   - id: 5e350000-0210-4000-8000-000000000240
     topic_id: 94b96140-1ee5-75b5-8854-5eb3fb13d598
     difficulty: 3
@@ -2669,7 +2669,7 @@ questions:
       - { id: c, text: "Chief Justice" }
       - { id: d, text: "UN High Commissioner for Human Rights" }
     correct: d
-    explanation: "It leads UN human rights work."
+    explanation: "The Office of the High Commissioner for Human Rights is headed by the UN High Commissioner for Human Rights, who leads UN human rights work."
   - id: 5e350000-0210-4000-8000-000000000245
     topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
     difficulty: 2
@@ -2680,7 +2680,7 @@ questions:
       - { id: c, text: "Trusteeship Council" }
       - { id: d, text: "General Assembly" }
     correct: a
-    explanation: "It was created in 2006."
+    explanation: "The UN Human Rights Council was created in 2006 and replaced the Commission on Human Rights."
   - id: 5e350000-0210-4000-8000-000000000246
     topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
     difficulty: 2
@@ -2691,7 +2691,7 @@ questions:
       - { id: c, text: "Trade only" }
       - { id: d, text: "Education only" }
     correct: b
-    explanation: "The ILO develops labour standards."
+    explanation: "The International Labour Organization develops international standards on labour and work."
   - id: 5e350000-0210-4000-8000-000000000247
     topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
     difficulty: 3
@@ -2702,7 +2702,7 @@ questions:
       - { id: c, text: "Children" }
       - { id: d, text: "Farmers" }
     correct: c
-    explanation: "UNICEF works for children."
+    explanation: "UNICEF is the UN agency concerned with the rights and welfare of children."
   - id: 5e350000-0210-4000-8000-000000000248
     topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
     difficulty: 3
@@ -2713,7 +2713,7 @@ questions:
       - { id: c, text: "Political party" }
       - { id: d, text: "INGO that investigates and reports abuses" }
     correct: d
-    explanation: "It is a non-governmental body."
+    explanation: "Human Rights Watch is an international non-governmental organisation. It investigates and reports on abuses and is not a UN body, court or party."
   - id: 5e350000-0210-4000-8000-000000000249
     topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
     difficulty: 3
@@ -2724,7 +2724,7 @@ questions:
       - { id: c, text: "Woodrow Wilson" }
       - { id: d, text: "Eleanor Roosevelt" }
     correct: a
-    explanation: "Dunant inspired the Red Cross movement."
+    explanation: "Henry Dunant, a Swiss businessman, inspired the Red Cross movement and was a founder of the International Committee of the Red Cross."
   - id: 5e350000-0210-4000-8000-000000000250
     topic_id: c26ce5f7-b2e0-74be-8156-b0409eaa7018
     difficulty: 3
@@ -2735,7 +2735,7 @@ questions:
       - { id: c, text: "Workers" }
       - { id: d, text: "Students" }
     correct: b
-    explanation: "UNHCR is the UN refugee agency."
+    explanation: "UNHCR is the UN refugee agency, and it works to protect refugees."
   - id: 5e350000-0210-4000-8000-000000000251
     topic_id: b715f7cb-d9d5-7ffb-84fc-7f9ac181cbec
     difficulty: 1
@@ -2746,7 +2746,7 @@ questions:
       - { id: c, text: "Literacy" }
       - { id: d, text: "Rainfall" }
     correct: b
-    explanation: "GDP is a measure of output."
+    explanation: "GDP measures the total value of the goods and services produced in an economy, so it is a measure of output."
   - id: 5e350000-0210-4000-8000-000000000252
     topic_id: b715f7cb-d9d5-7ffb-84fc-7f9ac181cbec
     difficulty: 1
@@ -2757,7 +2757,7 @@ questions:
       - { id: c, text: "UNDP" }
       - { id: d, text: "ILO" }
     correct: c
-    explanation: "UNDP issues the HDI."
+    explanation: "The United Nations Development Programme publishes the Human Development Index."
   - id: 5e350000-0210-4000-8000-000000000253
     topic_id: b715f7cb-d9d5-7ffb-84fc-7f9ac181cbec
     difficulty: 1
@@ -2768,7 +2768,7 @@ questions:
       - { id: c, text: "25" }
       - { id: d, text: "17" }
     correct: d
-    explanation: "The 2030 Agenda has 17 goals."
+    explanation: "The 2030 Agenda, adopted in 2015, sets 17 Sustainable Development Goals."
   - id: 5e350000-0210-4000-8000-000000000254
     topic_id: b715f7cb-d9d5-7ffb-84fc-7f9ac181cbec
     difficulty: 2
@@ -2790,7 +2790,7 @@ questions:
       - { id: c, text: "Growth is harmful" }
       - { id: d, text: "Redistribution is required" }
     correct: b
-    explanation: "It assumes benefits spread downward."
+    explanation: "The trickle-down theory assumes that growth at the top eventually benefits the poor as gains spread downward."
   - id: 5e350000-0210-4000-8000-000000000256
     topic_id: b715f7cb-d9d5-7ffb-84fc-7f9ac181cbec
     difficulty: 2
@@ -2812,7 +2812,7 @@ questions:
       - { id: c, text: "2015" }
       - { id: d, text: "1986" }
     correct: d
-    explanation: "The UN adopted it in 1986."
+    explanation: "The UN General Assembly adopted the Declaration on the Right to Development in 1986."
   - id: 5e350000-0210-4000-8000-000000000258
     topic_id: b715f7cb-d9d5-7ffb-84fc-7f9ac181cbec
     difficulty: 3
@@ -2834,7 +2834,7 @@ questions:
       - { id: c, text: "Free trade" }
       - { id: d, text: "Colonial rule" }
     correct: b
-    explanation: "It stresses decentralisation."
+    explanation: "Gandhian development thinking is linked to sarvodaya, the welfare of all, and to village self-reliance and decentralisation. It opposes heavy industrialisation."
   - id: 5e350000-0210-4000-8000-000000000260
     topic_id: b715f7cb-d9d5-7ffb-84fc-7f9ac181cbec
     difficulty: 3
@@ -2845,7 +2845,7 @@ questions:
       - { id: c, text: "Shares benefits widely across society" }
       - { id: d, text: "Reduces jobs" }
     correct: c
-    explanation: "It broadens participation."
+    explanation: "Inclusive growth shares its benefits widely across society and broadens participation, unlike growth that helps only a few."
   - id: 5e350000-0210-4000-8000-000000000261
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 1
@@ -2856,7 +2856,7 @@ questions:
       - { id: c, text: "Low per capita income and widespread poverty" }
       - { id: d, text: "Rich welfare" }
     correct: c
-    explanation: "Underdevelopment is marked by poverty."
+    explanation: "Underdevelopment is marked by low per capita income and widespread poverty. High literacy and full employment point the other way."
   - id: 5e350000-0210-4000-8000-000000000262
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 1
@@ -2867,7 +2867,7 @@ questions:
       - { id: c, text: "Foreigners only" }
       - { id: d, text: "Any person to approach courts for public causes" }
     correct: d
-    explanation: "PIL widened access to justice."
+    explanation: "Public Interest Litigation lets any person approach the courts for a public cause. It widened access to justice."
   - id: 5e350000-0210-4000-8000-000000000263
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 1
@@ -2878,7 +2878,7 @@ questions:
       - { id: c, text: "Trade unions" }
       - { id: d, text: "Dams" }
     correct: a
-    explanation: "Villagers hugged trees."
+    explanation: "The Chipko movement was a campaign to protect forests, in which villagers hugged trees to stop felling."
   - id: 5e350000-0210-4000-8000-000000000264
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 2
@@ -2889,7 +2889,7 @@ questions:
       - { id: c, text: "Sunderlal Bahuguna" }
       - { id: d, text: "Baba Amte" }
     correct: b
-    explanation: "It opposed large dams."
+    explanation: "Medha Patkar is the leader associated with the Narmada Bachao Andolan, which opposed large dams on the Narmada."
   - id: 5e350000-0210-4000-8000-000000000265
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 2
@@ -2900,7 +2900,7 @@ questions:
       - { id: c, text: "Mobilising communities and delivering services" }
       - { id: d, text: "Collecting tax" }
     correct: c
-    explanation: "They work with and for people."
+    explanation: "NGOs contribute to social action by mobilising communities and delivering services. Making laws, appointing judges and collecting tax are state functions."
   - id: 5e350000-0210-4000-8000-000000000266
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 2
@@ -2911,7 +2911,7 @@ questions:
       - { id: c, text: "Jayaprakash Narayan" }
       - { id: d, text: "Vinoba Bhave" }
     correct: d
-    explanation: "Vinoba asked landowners to donate land."
+    explanation: "Vinoba Bhave started the Bhoodan movement, in which he asked landowners to donate land for the landless."
   - id: 5e350000-0210-4000-8000-000000000267
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 3
@@ -2922,7 +2922,7 @@ questions:
       - { id: c, text: "A court ruling" }
       - { id: d, text: "A loan" }
     correct: a
-    explanation: "It promotes accountability."
+    explanation: "A social audit is a public verification of a programme's performance, with beneficiaries taking part. It promotes accountability."
   - id: 5e350000-0210-4000-8000-000000000268
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 3
@@ -2933,7 +2933,7 @@ questions:
       - { id: c, text: "Pension" }
       - { id: d, text: "Education" }
     correct: b
-    explanation: "The Act of 2005 guarantees work."
+    explanation: "MGNREGA, passed in 2005, gives a legal entitlement to wage employment."
   - id: 5e350000-0210-4000-8000-000000000269
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 3
@@ -2944,7 +2944,7 @@ questions:
       - { id: c, text: "Seek information from public authorities" }
       - { id: d, text: "Vote" }
     correct: c
-    explanation: "It promotes transparency."
+    explanation: "The Right to Information Act, 2005 lets citizens seek information from public authorities, which promotes transparency."
   - id: 5e350000-0210-4000-8000-000000000270
     topic_id: f71f873f-f950-71fb-8d9e-d43f8b12d63a
     difficulty: 3
@@ -2955,7 +2955,7 @@ questions:
       - { id: c, text: "Literacy only" }
       - { id: d, text: "Rehabilitation and rights of the displaced" }
     correct: d
-    explanation: "Rights of affected people matter."
+    explanation: "Development-induced displacement, for example by large projects, raises concerns about the rehabilitation and rights of the people displaced."
   - id: 5e350000-0210-4000-8000-000000000271
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 1
@@ -2966,7 +2966,7 @@ questions:
       - { id: c, text: "Part I" }
       - { id: d, text: "Part III" }
     correct: d
-    explanation: "Articles 12 to 35."
+    explanation: "Fundamental Rights are in Part III of the Constitution, in Articles 12 to 35."
   - id: 5e350000-0210-4000-8000-000000000272
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 1
@@ -2977,7 +2977,7 @@ questions:
       - { id: c, text: "Part II" }
       - { id: d, text: "Part VI" }
     correct: a
-    explanation: "They guide state policy."
+    explanation: "The Directive Principles of State Policy are in Part IV of the Constitution and guide state policy."
   - id: 5e350000-0210-4000-8000-000000000273
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 1
@@ -2988,7 +2988,7 @@ questions:
       - { id: c, text: "Basic duty" }
       - { id: d, text: "Last resort" }
     correct: b
-    explanation: "It provides remedies for rights."
+    explanation: "Dr Ambedkar called Article 32 the heart and soul of the Constitution because it gives a remedy for enforcing Fundamental Rights."
   - id: 5e350000-0210-4000-8000-000000000275
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 2
@@ -2999,7 +2999,7 @@ questions:
       - { id: c, text: "32" }
       - { id: d, text: "21A" }
     correct: d
-    explanation: "Inserted by the 86th Amendment."
+    explanation: "Article 21A gives the right to education to children aged 6 to 14. It was inserted by the 86th Amendment."
   - id: 5e350000-0210-4000-8000-000000000276
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 2
@@ -3010,7 +3010,7 @@ questions:
       - { id: c, text: "23" }
       - { id: d, text: "21" }
     correct: a
-    explanation: "Article 17 abolishes it."
+    explanation: "Article 17 abolishes untouchability and forbids its practice."
   - id: 5e350000-0210-4000-8000-000000000277
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 3
@@ -3021,7 +3021,7 @@ questions:
       - { id: c, text: "Companies Act" }
       - { id: d, text: "RTI Act" }
     correct: b
-    explanation: "It was established under the 1993 Act."
+    explanation: "The National Human Rights Commission was established under the Protection of Human Rights Act, 1993."
   - id: 5e350000-0210-4000-8000-000000000278
     topic_id: c20619a1-7ba0-7e28-8543-356ada08c60e
     difficulty: 3
@@ -3032,7 +3032,7 @@ questions:
       - { id: c, text: "25" }
       - { id: d, text: "32" }
     correct: c
-    explanation: "Article 25 protects religious freedom."
+    explanation: "Article 25 protects freedom of conscience and the right to profess, practise and propagate religion."
   - id: 5e350000-0210-4000-8000-000000000281
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 1
@@ -3043,7 +3043,7 @@ questions:
       - { id: c, text: "Supreme Court" }
       - { id: d, text: "Council of States only" }
     correct: a
-    explanation: "The President is part of Parliament."
+    explanation: "Parliament consists of the President and the two Houses, the Lok Sabha and the Rajya Sabha."
   - id: 5e350000-0210-4000-8000-000000000282
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 1
@@ -3054,7 +3054,7 @@ questions:
       - { id: c, text: "Courts" }
       - { id: d, text: "Parties" }
     correct: b
-    explanation: "India is federal in structure."
+    explanation: "A federal system divides powers between the Union and the states, as the Indian Constitution does."
   - id: 5e350000-0210-4000-8000-000000000285
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 2
@@ -3087,7 +3087,7 @@ questions:
       - { id: c, text: "Conduct elections" }
       - { id: d, text: "Safeguard women's rights" }
     correct: d
-    explanation: "It is a statutory body."
+    explanation: "The National Commission for Women is a statutory body set up to safeguard women's rights."
   - id: 5e350000-0210-4000-8000-000000000289
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 3
@@ -3098,7 +3098,7 @@ questions:
       - { id: c, text: "324" }
       - { id: d, text: "356" }
     correct: a
-    explanation: "CAG audits public accounts."
+    explanation: "Article 148 provides for the Comptroller and Auditor General, who audits public accounts."
   - id: 5e350000-0210-4000-8000-000000000290
     topic_id: d1c0a805-87f9-715c-888e-344ab2f2d96b
     difficulty: 3
@@ -3109,7 +3109,7 @@ questions:
       - { id: c, text: "Read" }
       - { id: d, text: "Enforced" }
     correct: b
-    explanation: "The 44th Amendment protects them."
+    explanation: "Articles 20 and 21 cannot be suspended even during a national Emergency. The 44th Amendment protects them."
   - id: 5e350000-0210-4000-8000-000000000291
     topic_id: 9a87efbd-b997-7c6a-8780-47a62d0c1859
     difficulty: 1
@@ -3131,7 +3131,7 @@ questions:
       - { id: c, text: "Rome Statute" }
       - { id: d, text: "Hague Convention" }
     correct: c
-    explanation: "Adopted in 1998."
+    explanation: "The International Criminal Court was established by the Rome Statute, adopted in 1998."
   - id: 5e350000-0210-4000-8000-000000000293
     topic_id: 9a87efbd-b997-7c6a-8780-47a62d0c1859
     difficulty: 1
@@ -3153,7 +3153,7 @@ questions:
       - { id: c, text: "Asia" }
       - { id: d, text: "Europe" }
     correct: a
-    explanation: "It works under the American Convention."
+    explanation: "The Inter-American Court of Human Rights serves the Americas and works under the American Convention on Human Rights."
   - id: 5e350000-0210-4000-8000-000000000295
     topic_id: 9a87efbd-b997-7c6a-8780-47a62d0c1859
     difficulty: 2
@@ -3164,7 +3164,7 @@ questions:
       - { id: c, text: "1966" }
       - { id: d, text: "1993" }
     correct: b
-    explanation: "The Charter dates from 1981."
+    explanation: "The African Charter on Human and Peoples' Rights was adopted in 1981."
   - id: 5e350000-0210-4000-8000-000000000296
     topic_id: 9a87efbd-b997-7c6a-8780-47a62d0c1859
     difficulty: 2
@@ -3175,7 +3175,7 @@ questions:
       - { id: c, text: "Review of every UN member state's human rights record" }
       - { id: d, text: "Trade talks" }
     correct: c
-    explanation: "Each state is reviewed periodically."
+    explanation: "In the Universal Periodic Review, the human rights record of every UN member state is reviewed periodically."
   - id: 5e350000-0210-4000-8000-000000000297
     topic_id: 9a87efbd-b997-7c6a-8780-47a62d0c1859
     difficulty: 3
@@ -3186,7 +3186,7 @@ questions:
       - { id: c, text: "WTO" }
       - { id: d, text: "Human Rights Committee" }
     correct: d
-    explanation: "It reviews state reports."
+    explanation: "The Human Rights Committee is the treaty body that monitors the ICCPR, and it reviews state reports."
   - id: 5e350000-0210-4000-8000-000000000298
     topic_id: 9a87efbd-b997-7c6a-8780-47a62d0c1859
     difficulty: 3
@@ -3208,7 +3208,7 @@ questions:
       - { id: c, text: "1993" }
       - { id: d, text: "2002" }
     correct: b
-    explanation: "Adopted the day before the UDHR."
+    explanation: "The UN General Assembly adopted the Genocide Convention in 1948, the day before the UDHR."
   - id: 5e350000-0210-4000-8000-000000000300
     topic_id: 9a87efbd-b997-7c6a-8780-47a62d0c1859
     difficulty: 3

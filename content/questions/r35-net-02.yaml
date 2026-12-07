@@ -1360,7 +1360,7 @@ questions:
       - { id: c, text: "8" }
       - { id: d, text: "5" }
     correct: d
-    explanation: "1 / (1 - 0.8) = 5."
+    explanation: "The simple multiplier is 1 / (1 - MPC) = 1 / (1 - 0.8) = 1 / 0.2 = 5."
   - id: 5e350000-0002-4000-8000-000000000136
     topic_id: cdb6dd09-4cff-7ed2-815e-2f8642622621
     difficulty: 2
@@ -1437,7 +1437,7 @@ questions:
       - { id: c, text: "The value that occurs most often" }
       - { id: d, text: "The difference between highest and lowest" }
     correct: c
-    explanation: "The mode is the most frequent value."
+    explanation: "The mode is the value that occurs most often in a data set. The middle value is the median and the average is the mean."
   - id: 5e350000-0002-4000-8000-000000000144
     topic_id: a7d71373-7c5d-7b7a-8668-4adb4925a62c
     difficulty: 2
@@ -1525,7 +1525,7 @@ questions:
       - { id: c, text: "x squared" }
       - { id: d, text: "2" }
     correct: b
-    explanation: "By the power rule, d(x^2)/dx = 2x."
+    explanation: "By the power rule, d(x^n)/dx = n x^(n-1), so d(x^2)/dx = 2x."
   - id: 5e350000-0002-4000-8000-000000000152
     topic_id: 5dd3e5da-4a08-761b-801e-bf613a5fdf0f
     difficulty: 1
@@ -1547,7 +1547,7 @@ questions:
       - { id: c, text: "-5" }
       - { id: d, text: "5" }
     correct: d
-    explanation: "2 x 4 - 1 x 3 = 5."
+    explanation: "The determinant of a 2 by 2 matrix is ad - bc, so 2 x 4 - 1 x 3 = 8 - 3 = 5."
   - id: 5e350000-0002-4000-8000-000000000154
     topic_id: 5dd3e5da-4a08-761b-801e-bf613a5fdf0f
     difficulty: 2

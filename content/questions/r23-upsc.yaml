@@ -324,7 +324,7 @@ questions:
       - { id: c, text: "1.6" }
       - { id: d, text: "6.4" }
     correct: a
-    explanation: "16% of 25 equals 25% of 16, which is 4."
+    explanation: "16% of 25 equals 25% of 16, since percentages can be swapped. That gives 4."
   - id: 5e230000-0501-4000-8000-000000000002
     topic_id: d8f58070-3183-7a96-88e0-52c115fa03ff
     difficulty: 2
@@ -357,7 +357,7 @@ questions:
       - { id: c, text: "7.2 m/s" }
       - { id: d, text: "20 m/s" }
     correct: d
-    explanation: "Multiply by 5/18: 72 × 5/18 = 20 m/s."
+    explanation: "To convert km/h into m/s, multiply by 5/18. So 72 × 5/18 = 20 m/s."
   - id: 5e230000-0501-4000-8000-000000000005
     topic_id: d8f58070-3183-7a96-88e0-52c115fa03ff
     difficulty: 2

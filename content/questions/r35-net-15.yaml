@@ -931,7 +931,7 @@ questions:
       - { id: c, text: "1985" }
       - { id: d, text: "1995" }
     correct: b
-    explanation: "ICDS began on 2 October 1975."
+    explanation: "The Integrated Child Development Services scheme began on 2 October 1975."
   - id: 5e350000-0015-4000-8000-000000000085
     topic_id: 9edc8f72-d370-7acd-806a-0bae51fa6682
     difficulty: 2
@@ -1536,7 +1536,7 @@ questions:
       - { id: c, text: "Rs 1,210" }
       - { id: d, text: "Rs 1,100" }
     correct: a
-    explanation: "1,100 divided by 1.10 equals Rs 1,000."
+    explanation: "Present value is the future amount divided by one plus the rate: 1,100 / 1.10 = Rs 1,000."
   - id: 5e350000-0015-4000-8000-000000000143
     topic_id: 59fac872-7f59-7469-8e7d-01cafd2f97a7
     difficulty: 1
@@ -1833,7 +1833,7 @@ questions:
       - { id: c, text: "7" }
       - { id: d, text: "30" }
     correct: b
-    explanation: "The sum is 30 and 30 divided by 5 is 6."
+    explanation: "The arithmetic mean is the sum divided by the count: (2 + 4 + 6 + 8 + 10) / 5 = 30 / 5 = 6."
   - id: 5e350000-0015-4000-8000-000000000173
     topic_id: abba67ec-7742-72a7-8a02-e241bc7dbef4
     difficulty: 1
