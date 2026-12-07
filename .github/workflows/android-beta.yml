@@ -3,11 +3,15 @@
 name: android-beta
 
 on:
-  # Publishing waits for a green `ci` run on the same main commit (never a bare push trigger).
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
+  push:
     branches: [main]
+    # Only changes that reach the app publish a new APK. Every APK is offered to phones as an update
+    # (heymey-latest.json), so an API-only or docs-only merge must not ship a new build.
+    paths:
+      - "apps/mobile/**"
+      - "dart/**"
+      - "tools/release/**"
+      - ".github/workflows/android-beta.yml"
   workflow_dispatch:
     inputs:
       allow_debug_signing:
@@ -29,19 +33,43 @@ concurrency:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
+  # Publishing waits for a green `ci` run on this exact commit. A manual run skips the wait.
+  gate:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Wait for ci on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          for i in $(seq 1 110); do
+            r=$(gh run list --repo "$REPO" --workflow ci --commit "$SHA" --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"' 2>/dev/null || echo "none")
+            echo "ci for $SHA: $r"
+            case "$r" in
+              "completed success") exit 0 ;;
+              "completed "*) echo "::error::ci did not succeed on this commit; no APK is published."; exit 1 ;;
+            esac
+            sleep 30
+          done
+          echo "::error::ci did not finish in time; no APK is published."; exit 1
+
   apk:
-    # Only a successful ci run on main, or a manual run.
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    needs: [gate]
+    # Runs after the gate on a push, or alone on a manual dispatch (the gate is skipped then).
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.gate.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           lfs: false
-          # The commit ci validated, not whatever main is now. Depth 2 lets the path check below diff it.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # Depth 2 lets the path check below diff this commit against its parent.
           fetch-depth: 2
 
       # Every APK is offered to phones as an update (heymey-latest.json), so an API-only or docs-only merge must not ship one.
@@ -146,7 +174,7 @@ jobs:
           d=$(date -u +%Y%m%d)
           debug=false; [ "$SIGN_MODE" = "release keystore" ] || debug=true
           tag="v${NAME}-beta.${d}.${{ github.run_number }}"
-          sha="${{ github.event.workflow_run.head_sha || github.sha }}"
+          sha="${{ github.sha }}"
           cp "$RUNNER_TEMP/heymey.apk" "$RUNNER_TEMP/heymey-${tag}.apk"
           cp "$RUNNER_TEMP/heymey.apk" "$RUNNER_TEMP/heymey-latest.apk"
           # The update check reads this file (GET /v1/app/version, apps/api/src/health/android-release.ts).
