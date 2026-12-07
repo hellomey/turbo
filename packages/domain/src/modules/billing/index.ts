@@ -177,6 +177,7 @@ export function createBilling(
       payments.handleWebhook(d, raw, sig, {
         event: (e) => subscriptions.handleSubscriptionEvent(d, e),
         payment: (p) => subscriptions.handleSubscriptionPayment(d, p),
+        cancelAll: (userId) => subscriptions.cancelAllFor(d, userId),
       }),
     subscription: (userId) => payments.mySubscription(d, userId),
     entitlementOf: (userId) => payments.entitlementOf(d, userId),

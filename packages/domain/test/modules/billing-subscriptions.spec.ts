@@ -781,3 +781,47 @@ describe("real promos: what Razorpay charges", () => {
     expect(h.rp.calls.filter((c) => c.path === "/subscriptions").at(-1)!.body).not.toMatchObject({ plan_id: "plan_env1" });
   });
 });
+
+describe("a refunded or lost subscription charge stops the mandate", () => {
+  const cancelCalls = (h: ReturnType<typeof harness>, sid: string) => h.rp.calls.filter((c) => c.path === `/subscriptions/${sid}/cancel`);
+  const refundBody = (pay: string, notes?: Record<string, string>) =>
+    JSON.stringify({ event: "refund.processed", payload: { payment: { entity: { id: pay, order_id: "order_rzp_internal" } }, refund: { entity: { id: "rfnd_1", payment_id: pay, ...(notes ? { notes } : {}) } } } });
+  const disputeBody = (pay: string) =>
+    JSON.stringify({ event: "payment.dispute.lost", payload: { payment: { entity: { id: pay, order_id: "order_rzp_internal" } }, dispute: { entity: { id: "disp_1", payment_id: pay } } } });
+
+  async function charged(h: ReturnType<typeof harness>) {
+    const c = await subscribed(h);
+    h.subs.rows[0]!.status = "active";
+    const b = chargedEvent(c.subscriptionId, "pay_1");
+    await h.billing.webhook(b, sign(b));
+    return c;
+  }
+
+  it("dispute lost: Pro ends and the Razorpay subscription is cancelled", async () => {
+    const h = harness();
+    const c = await charged(h);
+    const b = disputeBody("pay_1");
+    await h.billing.webhook(b, sign(b));
+    expect(proEnds(h)).toHaveLength(0);
+    expect(cancelCalls(h, c.subscriptionId)).toHaveLength(1);
+    expect(h.subs.rows[0]!.status).toBe("cancelled");
+  });
+
+  it("Desk refund without keep_access cancels the subscription; a repeat does not cancel twice", async () => {
+    const h = harness();
+    const c = await charged(h);
+    const b = refundBody("pay_1");
+    await h.billing.webhook(b, sign(b));
+    await h.billing.webhook(b, sign(b));
+    expect(cancelCalls(h, c.subscriptionId)).toHaveLength(1);
+  });
+
+  it("Desk refund with keep_access keeps the mandate and the time", async () => {
+    const h = harness();
+    const c = await charged(h);
+    const b = refundBody("pay_1", { keep_access: "1" });
+    await h.billing.webhook(b, sign(b));
+    expect(cancelCalls(h, c.subscriptionId)).toHaveLength(0);
+    expect(h.subs.rows[0]!.status).toBe("active");
+  });
+});

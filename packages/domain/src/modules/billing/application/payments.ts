@@ -589,6 +589,8 @@ interface RazorpayEvent {
 export interface SubscriptionWebhookHandlers {
   event(e: RazorpayEvent): Promise<void>;
   payment(p: { id: string; subscription_id?: string; amount?: number; currency?: string }): Promise<void>;
+  /** Stops the user's Razorpay mandates, so a refunded or lost charge cannot be followed by another one that re-grants Pro. */
+  cancelAll?(userId: string): Promise<unknown>;
 }
 
 /** Razorpay webhook. Subscription events go to `subs` (subscriptions.ts), passed in so the two files do not import each other. */
@@ -644,7 +646,10 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
     await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: `billing.dispute_${outcome}`, target: `order:${key}`, after: base });
     if (outcome === "created") console.warn(`razorpay dispute opened order=${key} dispute=${base.disputeId ?? "?"} reason=${base.reason ?? "?"}`);
     // A lost chargeback takes the money for good: same as a full refund, Pro and Sparks from it go. A dispute on a duplicate charge is audit only.
-    else if (outcome === "lost" && (!row.paymentId || !disputedPayment || row.paymentId === disputedPayment)) await applyRefund(d, row, { keepAccess: false });
+    else if (outcome === "lost" && (!row.paymentId || !disputedPayment || row.paymentId === disputedPayment)) {
+      await applyRefund(d, row, { keepAccess: false });
+      await stopMandate(d, row, subs);
+    }
   } else if ((e.event === "refund.processed" || e.event === "refund.created") && !duplicate) {
     const refund = e.payload?.refund?.entity;
     const refundedSoFar = payment?.amount_refunded ?? refund?.amount;
@@ -653,10 +658,17 @@ export async function handleWebhook(d: BillingDeps, rawBody: string, signature: 
       // A partial (goodwill) refund: the learner keeps what they bought until it ends.
       await d.audit.record({ actor: { userId: null, role: "SYSTEM" }, action: "billing.partial_refund", target: `order:${key}`, after: { refundedPaise: refundedSoFar } });
     } else {
-      await applyRefund(d, row, { keepAccess: notes.keep_access === "1" });
+      const keepAccess = notes.keep_access === "1";
+      await applyRefund(d, row, { keepAccess });
+      if (!keepAccess) await stopMandate(d, row, subs);
     }
   }
   return { ok: true };
+}
+
+/** A subscription charge that is gone for good ends the mandate too. Safe to repeat: ended mandates are skipped. */
+async function stopMandate(d: BillingDeps, row: PurchaseRow, subs: SubscriptionWebhookHandlers): Promise<void> {
+  if ((await productOf(d, row.productId))?.kind === "pro_sub") await subs.cancelAll?.(row.userId);
 }
 
 /**
