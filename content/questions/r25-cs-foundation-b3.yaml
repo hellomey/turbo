@@ -34,7 +34,7 @@ questions:
       - { id: c, text: "30" }
       - { id: d, text: "60" }
     correct: a
-    explanation: "Each term doubles. 24 × 2 = 48."
+    explanation: "Each term is twice the one before: 3, 6, 12, 24, so the next is 24 × 2 = 48. A fixed add-on would not fit, since the gaps keep growing."
   - topic_id: 1299ddf7-3875-7c7a-889f-5d2bfe736a02
     difficulty: 1
     stem: "Find the next number: 100, 92, 84, 76, ?"
@@ -114,7 +114,7 @@ questions:
       - { id: c, text: "20" }
       - { id: d, text: "25" }
     correct: d
-    explanation: "64 is 8², so the answer is 5² = 25."
+    explanation: "In the first pair 64 is 8 squared, so the same rule applied to 5 gives 5² = 25. The option 125 would be 5 cubed, which does not match the pair."
   - topic_id: 1299ddf7-3875-7c7a-889f-5d2bfe736a02
     difficulty: 1
     stem: "Find the odd one out: Mango, Apple, Potato, Banana"
@@ -164,7 +164,7 @@ questions:
       - { id: c, text: "EOH" }
       - { id: d, text: "DPH" }
     correct: a
-    explanation: "D→E, O→P, G→H, giving EPH."
+    explanation: "Each letter moves one place forward in the alphabet, so D becomes E, O becomes P and G becomes H, giving EPH. The option CNF shifts backward instead."
   - topic_id: 1299ddf7-3875-7c7a-889f-5d2bfe736a02
     difficulty: 4
     stem: "Pointing to a girl, Anil says, \"She is the daughter of my mother's only son.\" How is the girl related to Anil?"

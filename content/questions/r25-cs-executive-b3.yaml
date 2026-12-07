@@ -24,7 +24,7 @@ questions:
       - { id: c, text: "Two" }
       - { id: d, text: "Seven" }
     correct: c
-    explanation: "An LLP needs at least two partners."
+    explanation: "The LLP Act requires a minimum of two partners, and there is no upper limit. Seven is the minimum for a public company's members, so it does not apply to an LLP."
   - topic_id: 7507c080-5ae0-742b-87a6-5b60838f2447
     difficulty: 2
     stem: "Registration of a partnership firm under the Indian Partnership Act, 1932 is:"

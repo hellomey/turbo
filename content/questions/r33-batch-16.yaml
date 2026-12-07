@@ -788,7 +788,7 @@ questions:
       - { id: c, text: "2010" }
       - { id: d, text: "2000" }
     correct: a
-    explanation: "The RTI Act was enacted in 2005."
+    explanation: "The Right to Information Act was passed by Parliament in 2005 and lets citizens ask public authorities for information. The other years do not match this law."
   - id: 5e330000-0016-4000-8000-000000000080
     topic_id: 5f394d06-4943-70a7-843a-b8f329ec8101
     difficulty: 2
@@ -887,7 +887,7 @@ questions:
       - { id: c, text: "1 July 2017" }
       - { id: d, text: "15 August 2016" }
     correct: c
-    explanation: "GST came into effect on 1 July 2017."
+    explanation: "GST was rolled out on 1 July 2017, replacing many earlier indirect taxes with a single tax structure. The other dates are not the roll-out date."
   - id: 5e330000-0016-4000-8000-000000000090
     topic_id: 1dc960c3-6496-76d4-8551-748fb5cdf46f
     difficulty: 3

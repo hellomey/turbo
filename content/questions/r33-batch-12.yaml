@@ -1217,7 +1217,7 @@ questions:
       - { id: c, text: "2002" }
       - { id: d, text: "2013" }
     correct: c
-    explanation: "The SARFAESI Act was enacted in 2002."
+    explanation: "The SARFAESI Act was passed in 2002 and lets secured lenders enforce their security without going to court first. The year 1993 is not the year of this Act."
   - id: 5e330000-0012-4000-8000-000000000113
     topic_id: d4d0578b-e82e-75f7-8a44-e50ff243feab
     difficulty: 2

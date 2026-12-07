@@ -1162,7 +1162,7 @@ questions:
       - { id: c, text: "Rs 22,000" }
       - { id: d, text: "Rs 9,000" }
     correct: a
-    explanation: "(1,00,000 - 10,000) / 5 = Rs 18,000."
+    explanation: "Straight line depreciation is applied to the depreciable amount, which is cost less scrap value: Rs 1,00,000 − Rs 10,000 = Rs 90,000. Over 5 years that is Rs 18,000 a year. The option Rs 20,000 ignores the scrap value."
   - id: 5e330000-0003-4000-8000-000000000108
     topic_id: d666929b-1511-72a3-80be-8d8ca907649d
     difficulty: 3

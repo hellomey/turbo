@@ -224,7 +224,7 @@ questions:
       - { id: c, text: "Palar" }
       - { id: d, text: "Tamirabarani" }
     correct: b
-    explanation: "Madurai is on the Vaigai."
+    explanation: "The Meenakshi Amman temple stands in Madurai, which lies on the Vaigai river. Kaveri, Palar and Tamirabarani flow past other places."
   - topic_id: 08bfad61-1533-77c5-86e3-8d11cb972c77
     difficulty: 3
     stem: "Vaikuntha Ekadashi is the major festival of which temple among the following?"
@@ -494,7 +494,7 @@ questions:
       - { id: c, text: "Watt" }
       - { id: d, text: "Pascal" }
     correct: b
-    explanation: "Force is measured in newtons (kg·m/s²)."
+    explanation: "The newton is the SI unit of force, defined as the force that gives a 1 kg mass an acceleration of 1 m/s². The joule measures energy and the watt measures power."
   - topic_id: 3a98a5e3-70f5-744f-8976-a76a9a943b1b
     difficulty: 2
     stem: "According to Ohm's law, current through a conductor is"
@@ -514,7 +514,7 @@ questions:
       - { id: c, text: "9 Ω" }
       - { id: d, text: "4 Ω" }
     correct: d
-    explanation: "R = V/I = 12 ÷ 3 = 4 Ω."
+    explanation: "Ohm's law gives resistance as voltage divided by current, so 12 V ÷ 3 A = 4 Ω. The option 36 Ω multiplies the two values instead."
   - topic_id: 3a98a5e3-70f5-744f-8976-a76a9a943b1b
     difficulty: 3
     stem: "Work done is the product of force and"
@@ -534,7 +534,7 @@ questions:
       - { id: c, text: "3 Ω" }
       - { id: d, text: "36 Ω" }
     correct: c
-    explanation: "1/R = 1/6 + 1/6 = 1/3, so R = 3 Ω."
+    explanation: "For parallel resistors add the reciprocals: 1/6 + 1/6 = 2/6 = 1/3, so the total is 3 Ω. Parallel resistance is always lower than either resistor, so 12 Ω cannot be right."
   - topic_id: 3a98a5e3-70f5-744f-8976-a76a9a943b1b
     difficulty: 2
     stem: "The unit of power is the"
@@ -544,7 +544,7 @@ questions:
       - { id: c, text: "Newton" }
       - { id: d, text: "Ampere" }
     correct: a
-    explanation: "Power is rate of work, in watts (J/s)."
+    explanation: "Power is the rate of doing work, measured in watts, where one watt is one joule per second. The joule is a unit of energy."
   - topic_id: 3a98a5e3-70f5-744f-8976-a76a9a943b1b
     difficulty: 3
     stem: "A body of mass 5 kg moves at 4 m/s. Its kinetic energy is"
@@ -554,7 +554,7 @@ questions:
       - { id: c, text: "40 J" }
       - { id: d, text: "10 J" }
     correct: c
-    explanation: "KE = ½mv² = ½ × 5 × 16 = 40 J."
+    explanation: "Kinetic energy is half the mass times the square of the speed: ½ × 5 × 4² = ½ × 5 × 16 = 40 J. The option 80 J forgets the half."
   - topic_id: 3a98a5e3-70f5-744f-8976-a76a9a943b1b
     difficulty: 3
     stem: "Stress is defined as"
@@ -574,7 +574,7 @@ questions:
       - { id: c, text: "0.2 m/s" }
       - { id: d, text: "50 m/s" }
     correct: b
-    explanation: "Q = A × v, so v = 0.5 ÷ 0.1 = 5 m/s."
+    explanation: "Flow rate equals area times velocity, so velocity is flow rate divided by area: 0.5 ÷ 0.1 = 5 m/s. A narrow pipe carrying a large flow needs a fast stream."
   - topic_id: 3a98a5e3-70f5-744f-8976-a76a9a943b1b
     difficulty: 3
     stem: "In a series circuit with a 2 Ω and a 3 Ω resistor, the total resistance is"
@@ -584,7 +584,7 @@ questions:
       - { id: c, text: "1 Ω" }
       - { id: d, text: "5 Ω" }
     correct: d
-    explanation: "Series resistances add: 2 + 3 = 5 Ω."
+    explanation: "Resistors in series carry the same current and their resistances simply add: 2 + 3 = 5 Ω. The option 1.2 Ω is the parallel combination."
   - topic_id: 3a98a5e3-70f5-744f-8976-a76a9a943b1b
     difficulty: 3
     stem: "The first law of thermodynamics is a statement of"
@@ -604,7 +604,7 @@ questions:
       - { id: c, text: "400 J" }
       - { id: d, text: "250 J" }
     correct: c
-    explanation: "Output = 0.8 × 500 = 400 J."
+    explanation: "Efficiency is the useful output as a fraction of the input, so the output is 80% of 500 J = 400 J. The option 625 J divides instead of multiplying."
   - topic_id: b0c23adb-2d23-7345-8274-20e4ae7e591e
     difficulty: 2
     stem: "A vernier caliper has 10 vernier divisions equal to 9 main-scale divisions of 1 mm each. Its least count is"
@@ -674,7 +674,7 @@ questions:
       - { id: c, text: "1" }
       - { id: d, text: "100" }
     correct: c
-    explanation: "100 W × 10 h = 1000 Wh = 1 kWh."
+    explanation: "Energy in kilowatt-hours is power in kilowatts times hours. 100 W is 0.1 kW, and 0.1 × 10 = 1 kWh. The option 10 forgets to convert watts to kilowatts."
   - topic_id: b0c23adb-2d23-7345-8274-20e4ae7e591e
     difficulty: 3
     stem: "Welding joins metals by"

@@ -274,7 +274,7 @@ questions:
       - { id: c, text: "Ordinance" }
       - { id: d, text: "Bye-law" }
     correct: a
-    explanation: "Precedents set by courts form case law."
+    explanation: "Case law is built from the decisions of courts, which later courts follow as precedent. A statute is made by a legislature, and an ordinance is issued by the executive."
   - topic_id: 588b4d80-aab4-7cb2-8480-fa689d023edb
     difficulty: 4
     stem: "For a custom to be recognised as a source of law, it must generally be:"
@@ -424,7 +424,7 @@ questions:
       - { id: c, text: "Interest" }
       - { id: d, text: "Profit" }
     correct: c
-    explanation: "Interest is the return to capital."
+    explanation: "In economics each factor of production earns its own reward. Capital earns interest, land earns rent, labour earns wages and the entrepreneur earns profit."
   - topic_id: 6067d27a-a251-75e1-83d9-a49aba829377
     difficulty: 2
     stem: "GDP is best defined as the total market value of:"
@@ -634,7 +634,7 @@ questions:
       - { id: c, text: "Kolkata" }
       - { id: d, text: "Mumbai" }
     correct: d
-    explanation: "The RBI central office is in Mumbai."
+    explanation: "The Reserve Bank of India has its central office in Mumbai, not in the capital. New Delhi, Chennai and Kolkata have regional offices but not the headquarters."
   - topic_id: 984290d9-c0fd-7297-8256-8a11b17b9987
     difficulty: 3
     stem: "The Economic Survey is a document that:"

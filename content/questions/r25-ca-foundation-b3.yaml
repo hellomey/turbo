@@ -354,7 +354,7 @@ questions:
       - { id: c, text: "₹1,210" }
       - { id: d, text: "₹1,090" }
     correct: a
-    explanation: "PV = 1,100/1.10 = ₹1,000."
+    explanation: "Present value divides a future sum by (1 + rate) for each year. For one year at 10%, ₹1,100 ÷ 1.10 = ₹1,000. The option ₹1,210 compounds forward instead of discounting."
   - topic_id: 1a0cd985-5483-752d-840f-2985898394de
     difficulty: 2
     stem: "An asset costs ₹1,00,000, has a scrap value of ₹10,000 and a life of 5 years. Straight-line depreciation per year is"
@@ -454,7 +454,7 @@ questions:
       - { id: c, text: "₹20,000" }
       - { id: d, text: "₹25,000" }
     correct: c
-    explanation: "X's share = 30,000 × 2/3 = ₹20,000."
+    explanation: "A ratio of 2:1 means X gets 2 of 3 equal parts, so X's share is ₹30,000 × 2/3 = ₹20,000. ₹10,000 would be Y's share."
   - topic_id: ac281cf5-ea7b-7595-84e4-63364e1e5ba5
     difficulty: 3
     stem: "In sale on approval, the sale is recorded when the buyer"
@@ -564,7 +564,7 @@ questions:
       - { id: c, text: "60" }
       - { id: d, text: "75" }
     correct: c
-    explanation: "400 × 15/100 = 60."
+    explanation: "10% of 400 is 40 and 5% is 20, so 15% is 60. The option 40 is only 10%."
   - topic_id: 23f5f0cc-3a81-768b-81f4-231a2d756cdc
     difficulty: 2
     stem: "The shape of a typical demand curve for an ordinary good is"
@@ -584,7 +584,7 @@ questions:
       - { id: c, text: "25" }
       - { id: d, text: "20" }
     correct: d
-    explanation: "Sum = 60 and n = 3, so the mean is 20."
+    explanation: "The mean is the total divided by the count: (10 + 20 + 30) ÷ 3 = 20. With evenly spaced values the mean is the middle one."
   - topic_id: 23f5f0cc-3a81-768b-81f4-231a2d756cdc
     difficulty: 2
     stem: "Which of these is capital expenditure?"

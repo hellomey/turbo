@@ -19,7 +19,7 @@ questions:
       - { id: c, text: "360" }
       - { id: d, text: "225" }
     correct: a
-    explanation: "15% of 240 = 15 / 100 x 240 = 36."
+    explanation: "Take 15 parts out of every 100 and apply it to 240: 240 ÷ 100 × 15 = 36. The option 360 comes from forgetting to divide by 100."
   - id: 22dd008c-399d-5385-86c2-274e00947fef
     topic_id: 0199f5a0-0601-7000-8000-000000000601
     difficulty: 1
@@ -30,7 +30,7 @@ questions:
       - { id: c, text: "28" }
       - { id: d, text: "38" }
     correct: c
-    explanation: "35% of 80 = 35 / 100 x 80 = 28."
+    explanation: "35% means 35 out of every 100, so 80 × 35 ÷ 100 = 28. The option 280 comes from skipping the division by 100."
   - id: d2e6bd4c-1ec2-5e12-8a28-8a0561299d21
     topic_id: 0199f5a0-0601-7000-8000-000000000601
     difficulty: 2
@@ -85,7 +85,7 @@ questions:
       - { id: c, text: "140" }
       - { id: d, text: "72" }
     correct: d
-    explanation: "Percentage = 360 / 500 x 100 = 72%."
+    explanation: "Divide the marks scored by the total marks and scale to 100: 360 ÷ 500 = 0.72, which is 72%. The option 140 comes from dividing the wrong way round."
   - id: 6ed55b8a-dab3-536d-844d-fcf09208aa3b
     topic_id: 0199f5a0-0601-7000-8000-000000000601
     difficulty: 1
@@ -96,7 +96,7 @@ questions:
       - { id: c, text: "67" }
       - { id: d, text: "80" }
     correct: b
-    explanation: "Percentage = 27 / 36 x 100 = 75%."
+    explanation: "27 out of 36 simplifies to 3/4, and three quarters is 75%. The option 9 is just the difference of the two numbers, which is not a percentage."
   - id: 9acb62fa-a86d-571a-83ea-5565fdf7d6bd
     topic_id: 0199f5a0-0601-7000-8000-000000000601
     difficulty: 3
@@ -129,7 +129,7 @@ questions:
       - { id: c, text: "125" }
       - { id: d, text: "135" }
     correct: c
-    explanation: "Percent = (25 / 20) x 100 = 125%."
+    explanation: "The percentage is the part divided by the base, and here the base is 20, so 25 ÷ 20 × 100 = 125%. A figure above 100% is correct because 25 is larger than 20."
   - id: 844b25e3-892d-5c86-82af-eabd9d495b85
     topic_id: 0199f5a0-0601-7000-8000-000000000601
     difficulty: 2
@@ -140,7 +140,7 @@ questions:
       - { id: c, text: "50" }
       - { id: d, text: "75" }
     correct: a
-    explanation: "Percent = (150 / 75) x 100 = 200%."
+    explanation: "The base is 75, so 150 ÷ 75 = 2, and 2 × 100 = 200%. 150 is exactly twice 75."
   - id: bd72b843-8aed-5c17-8c42-d66affa7fac1
     topic_id: 0199f5a0-0601-7000-8000-000000000601
     difficulty: 3

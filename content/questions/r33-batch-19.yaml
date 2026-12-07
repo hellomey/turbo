@@ -117,7 +117,7 @@ questions:
       - { id: c, text: "நள்ளிரவு" }
       - { id: d, text: "இருள்" }
     correct: b
-    explanation: "இரவுக்கு எதிரான நேரம் பகல்."
+    explanation: "இரவுக்கு எதிர்ச்சொல் பகல், ஏனெனில் இரவு இருட்டான நேரம், பகல் ஒளியுள்ள நேரம். மாலை, நள்ளிரவு, இருள் ஆகியவை எதிர்ச்சொல் அல்ல."
   - id: 5e330000-0019-4000-8000-000000000011
     topic_id: 9c78c780-66d9-75c1-858c-377994800c95
     difficulty: 2
@@ -128,7 +128,7 @@ questions:
       - { id: c, text: "ஆறு" }
       - { id: d, text: "ஆழி" }
     correct: d
-    explanation: "ஆழி என்பது கடலைக் குறிக்கும் சொல்."
+    explanation: "ஆழி என்பது கடலுக்கு வழங்கும் மற்றொரு பெயர், எனவே அது ஒத்த சொல். மலை, வானம், ஆறு ஆகியவை கடலைக் குறிக்கும் சொற்கள் அல்ல."
   - id: 5e330000-0019-4000-8000-000000000012
     topic_id: 9c78c780-66d9-75c1-858c-377994800c95
     difficulty: 3
@@ -249,7 +249,7 @@ questions:
       - { id: c, text: "பை" }
       - { id: d, text: "மேசை" }
     correct: b
-    explanation: "Book என்பதன் தமிழ் வடிவம் புத்தகம்."
+    explanation: "ஆங்கிலச் சொல் Book என்பதற்கு இணையான தமிழ்ச்சொல் புத்தகம். பேனா, பை, மேசை ஆகியவை வேறு பொருள்களைக் குறிக்கின்றன."
   - id: 5e330000-0019-4000-8000-000000000023
     topic_id: 3bc877d0-1fa2-7bf6-8cdf-a2bcc2859554
     difficulty: 2
@@ -1074,7 +1074,7 @@ questions:
       - { id: c, text: "Nine" }
       - { id: d, text: "Twelve" }
     correct: c
-    explanation: "Navaratri literally means nine nights."
+    explanation: "The word Navaratri joins nava, meaning nine, and ratri, meaning night, so the festival is observed for nine nights."
   - id: 5e330000-0019-4000-8000-000000000108
     topic_id: 2b4b0bba-e00e-7661-832e-d9f07bb932e9
     difficulty: 3

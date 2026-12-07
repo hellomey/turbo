@@ -392,7 +392,7 @@ questions:
       - { id: c, text: "Bengaluru" }
       - { id: d, text: "Thiruvananthapuram" }
     correct: c
-    explanation: "ISRO's headquarters is in Bengaluru."
+    explanation: "ISRO's headquarters is in Bengaluru. Thiruvananthapuram hosts a major ISRO centre but not the head office."
   - id: 5e330000-0020-4000-8000-000000000038
     topic_id: abdcdd7a-8a11-7191-888e-5c8e6f8bd06e
     difficulty: 2
@@ -502,7 +502,7 @@ questions:
       - { id: c, text: "1 January 2016" }
       - { id: d, text: "1 April 2019" }
     correct: b
-    explanation: "GST came into effect on 1 July 2017."
+    explanation: "GST was introduced on 1 July 2017 as a single indirect tax that replaced many earlier central and state levies. The other dates are not the launch date."
   - id: 5e330000-0020-4000-8000-000000000052
     topic_id: 563a3e89-6a41-76c5-886f-990e7c98aa11
     difficulty: 1

@@ -371,7 +371,7 @@ questions:
       - { id: c, text: "6" }
       - { id: d, text: "3" }
     correct: a
-    explanation: "32 = 2⁵, so x + 1 = 5 and x = 4."
+    explanation: "Write 32 as a power of 2, which is 2⁵. Matching exponents gives x + 1 = 5, so x = 4. The option 5 forgets the +1."
   - topic_id: d3468a69-bf3a-75f9-8dfc-d1b71e835c75
     difficulty: 3
     stem: "What is the value of log₂ 64 + log₅ 125?"

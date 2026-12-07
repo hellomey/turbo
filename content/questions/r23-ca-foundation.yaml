@@ -423,7 +423,7 @@ questions:
       - { id: c, text: "9" }
       - { id: d, text: "4" }
     correct: d
-    explanation: "3⁴ = 81, so log₃ 81 = 4."
+    explanation: "A logarithm asks which power of the base gives the number. Since 3 × 3 × 3 × 3 = 81, the power is 4. The option 27 is 3³, which equals 27 and not 81."
   - id: 5e230000-0104-4000-8000-000000000008
     topic_id: d3468a69-bf3a-75f9-8dfc-d1b71e835c75
     difficulty: 2
