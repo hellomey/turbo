@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { track } from "../../lib/track";
-import { APK_URL, WEB_APP_URL, chooseDevice, cleanSrc, destination, withSrc, type Device } from "../../lib/try-route";
+import { APK_URL, WEB_APP_URL, chooseDevice, cleanSrc, withSrc, type Device } from "../../lib/try-route";
 import "./try.css";
 
 const STEPS = [
@@ -14,6 +14,8 @@ const STEPS = [
 export default function TryRouter() {
   const [device, setDevice] = useState<Device | null>(null);
   const [src, setSrc] = useState<string | null>(null);
+  // The visible link is also what we "press" automatically: no script-controlled location change.
+  const mainLink = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -22,13 +24,9 @@ export default function TryRouter() {
     setSrc(s);
     setDevice(d);
     track("try_route", { device: d, src: s });
-    const url = destination(d, s);
-    // Android starts the download and stays here, so the install steps remain on screen.
-    // Everyone else goes straight to the app (replace, so Back returns to where they came from).
-    const timer = window.setTimeout(() => {
-      if (d === "android") window.location.assign(url);
-      else window.location.replace(url);
-    }, 700);
+    // Pressing the page's own link starts the Android download (the page stays, so the steps remain visible)
+    // or opens the web app for everyone else. Both targets are fixed HeyMey addresses.
+    const timer = window.setTimeout(() => mainLink.current?.click(), 700);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -57,7 +55,7 @@ export default function TryRouter() {
 
         {android && (
           <>
-            <a className="try-btn" href={apkHref} onClick={() => track("apk_download_click", { from: "try", src })}>
+            <a ref={mainLink} className="try-btn" href={apkHref} onClick={() => track("apk_download_click", { from: "try", src })}>
               Download again
             </a>
             <ol className="try-steps">
@@ -76,7 +74,7 @@ export default function TryRouter() {
         )}
 
         {!android && (
-          <a className="try-btn" href={webHref} onClick={() => track("try_open_web_app", { src })}>
+          <a ref={mainLink} className="try-btn" href={webHref} onClick={() => track("try_open_web_app", { src })}>
             Open HeyMey
           </a>
         )}
