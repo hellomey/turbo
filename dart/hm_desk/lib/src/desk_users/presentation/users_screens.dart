@@ -1174,7 +1174,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final ok = _c.text.trim().length >= 5;
+    final ok = _c.text.trim().length >= 5 && !_c.text.contains('@');
     return AlertDialog(
       title: const Text('Why do you need this email?'),
       content: SingleChildScrollView(
@@ -1191,8 +1191,12 @@ class _ReasonDialogState extends State<_ReasonDialog> {
               maxLength: 300,
               maxLines: 3,
               minLines: 2,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Reason (at least 5 characters)',
+                helperText: 'Do not type an email address here.',
+                errorText: _c.text.contains('@')
+                    ? 'Remove the email address.'
+                    : null,
               ),
               onChanged: (_) => setState(() {}),
             ),

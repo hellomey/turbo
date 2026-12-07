@@ -47,9 +47,9 @@ function setup(opts: { users?: UserFacts[]; failAudit?: boolean } = {}) {
       listFilter = f;
       return listRows;
     },
-    facts: async (id) => users.find((u) => u.id === id) ?? null,
+    facts: async (id) => (calls.push("facts"), users.find((u) => u.id === id) ?? null),
     tracks: async () => [{ examCode: "TNPSC_G4", isMain: true }],
-    readiness: async () => [{ examCode: "TNPSC_G4", day: "2026-12-07", label: "building", coverage: 40, memory: 30, examPerformance: null, speed: null, litPct: 40, steadyPct: 10, goldPct: 0 }],
+    readiness: async () => (calls.push("readiness"), [{ examCode: "TNPSC_G4", day: "2026-12-07", label: "building", coverage: 40, memory: 30, examPerformance: null, speed: null, litPct: 40, steadyPct: 10, goldPct: 0 }]),
     focusSince: async () => {
       calls.push("focusSince");
       return [
@@ -123,6 +123,12 @@ describe("pure helpers", () => {
     expect(d[13]).toEqual({ day: "2026-12-08", minutes: 10 });
     expect(d[12]?.minutes).toBe(0);
   });
+  it("malformed cursors are refused", () => {
+    const enc = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    for (const bad of [enc({ k: 1.5, id: U1 }), enc({ k: 1e20, id: U1 }), enc({ k: 5, id: "0000000000000000000000000000000000x0" }), enc({ k: 5, id: "zzzzzzzz-zzzz-zzzz-zzzz-zzzzzzzzzzzz" }), enc(null), enc({ k: "5", id: U1 }), enc({ id: U1 })]) {
+      expect(() => decodeCursor(bad), bad).toThrowError(expect.objectContaining({ code: "VALIDATION_FAILED" }));
+    }
+  });
   it("a tampered cursor is refused", () => {
     expect(() => decodeCursor("not-a-cursor")).toThrow(DomainError);
     expect(decodeCursor(encodeCursor(new Date(5), U1))).toEqual({ key: new Date(5), id: U1 });
@@ -132,13 +138,44 @@ describe("pure helpers", () => {
 describe("list", () => {
   it("shapes rows, hides activity of a minor, and pages with a cursor", async () => {
     const s = setup();
-    s.setRows([row(U1, "2026-12-08T08:00:00Z"), row(MINOR, "2026-12-07T08:00:00Z", { minor: true }), row(U2, "2026-12-06T08:00:00Z")]);
+    s.setRows([row(U1, "2026-12-08T08:00:00Z"), row(MINOR, "2026-12-07T08:00:00Z", { minorUntil: new Date("2028-01-01T00:00:00Z") }), row(U2, "2026-12-06T08:00:00Z")]);
     const page = await s.api.list(AGENT, { sort: "last_active", limit: 2 });
     expect(page.items).toHaveLength(2);
     expect(page.items[1]).toMatchObject({ id: MINOR, restricted: true, lastActiveAt: null });
-    expect(page.nextCursor).toBe(encodeCursor(new Date("2026-12-07T08:00:00Z"), MINOR));
+    // The last row on the page is the minor: its cursor holds the epoch, never its real last-active time.
+    expect(page.nextCursor).toBe(encodeCursor(new Date(0), MINOR));
+    expect(decodeCursor(page.nextCursor as string).key.getTime()).toBe(0);
     expect(s.filter()?.limit).toBe(3); // one extra row tells there is a next page
     expect(JSON.stringify(page)).not.toMatch(/email|dateOfBirth|token/i);
+  });
+
+  it("a minor known only by date of birth is restricted in the list too", async () => {
+    const s = setup();
+    s.setRows([row(MINOR, "2026-12-07T08:00:00Z", { dateOfBirth: new Date("2010-05-05T00:00:00Z") })]);
+    const page = await s.api.list(AGENT, { sort: "last_active", limit: 10 });
+    expect(page.items[0]).toMatchObject({ restricted: true, lastActiveAt: null });
+  });
+
+  it("joined sort keeps the joined time in the cursor", async () => {
+    const s = setup();
+    s.setRows([row(U1, "2026-12-08T08:00:00Z"), row(MINOR, "2026-12-07T08:00:00Z", { minorUntil: new Date("2028-01-01T00:00:00Z") })]);
+    const page = await s.api.list(AGENT, { sort: "joined", limit: 1 });
+    expect(decodeCursor(page.nextCursor as string).key).toEqual(new Date("2026-12-08T08:00:00Z"));
+  });
+
+  it("email prefix search needs 3 characters; name search can be shorter", async () => {
+    const s = setup();
+    await s.api.list(AGENT, { q: "as", sort: "joined", limit: 10 });
+    expect(s.filter()?.namePrefix).toBe("as");
+    expect(s.filter()?.emailPrefix).toBeUndefined();
+    await s.api.list(AGENT, { q: "asa", sort: "joined", limit: 10 });
+    expect(s.filter()?.emailPrefix).toBe("asa");
+  });
+
+  it("the search is audited before the store is asked", async () => {
+    const s = setup({ failAudit: true });
+    await expect(s.api.list(AGENT, { q: "asha", sort: "joined", limit: 10 })).rejects.toThrow("audit down");
+    expect(s.filter()).toBeUndefined();
   });
 
   it("last page has no cursor", async () => {
@@ -196,14 +233,16 @@ describe("detail", () => {
     expect(text).not.toMatch(/2000-03-02|dateOfBirth|password|token|otp|deviceId/i);
   });
 
-  it("no data is returned when the audit write fails", async () => {
-    await expect(setup({ failAudit: true }).api.detail(AGENT, U1)).rejects.toThrow("audit down");
+  it("nothing is loaded when the audit write fails", async () => {
+    const s = setup({ failAudit: true });
+    await expect(s.api.detail(AGENT, U1)).rejects.toThrow("audit down");
+    expect(s.calls).toEqual([]);
   });
 
-  it("unknown or erased account is USER_NOT_FOUND and writes no view row", async () => {
+  it("unknown or erased account is USER_NOT_FOUND, and the attempt is still audited", async () => {
     const s = setup();
     await expect(s.api.detail(AGENT, U2)).rejects.toMatchObject({ code: "USER_NOT_FOUND" });
-    expect(s.audit).toHaveLength(0);
+    expect(s.audit).toEqual([{ actor: AGENT, action: "users.view", target: `user:${U2}` }]);
   });
 
   it("an under-18 account shows identity, track and tickets only, and reads no activity", async () => {
@@ -214,6 +253,7 @@ describe("detail", () => {
     expect(d.squads).toEqual([]);
     expect(d.tracks[0]?.readiness).toBeNull();
     expect(s.calls).not.toContain("focusSince");
+    expect(s.calls).not.toContain("readiness");
   });
 
   it("pro plan and onboarding states", async () => {
@@ -227,6 +267,7 @@ describe("reveal email", () => {
   it("needs a reason, writes an audit row with the reason but not the address", async () => {
     const s = setup();
     await expect(s.api.revealEmail(AGENT, U1, "  hi ")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(s.api.revealEmail(AGENT, U1, "send to asha@gmail.com")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     expect(s.audit).toHaveLength(0);
     const r = await s.api.revealEmail(AGENT, U1, "Billing ticket #1405 asks to change email");
     expect(r.email).toBe("asha.k@gmail.com");

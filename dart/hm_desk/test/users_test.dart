@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:hm_desk/hm_desk.dart';
@@ -123,7 +124,7 @@ Map<String, dynamic> detail({bool restricted = false}) => {
 Future<void> pump(
   WidgetTester tester,
   Widget child, {
-  List overrides = const [],
+  List<Override> overrides = const [],
   Size size = const Size(1300, 1100),
   double textScale = 1,
 }) async {
@@ -323,6 +324,12 @@ void main() {
     final confirm = find.byKey(const Key('users-reveal-confirm'));
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
     await tester.enterText(find.byKey(const Key('users-reveal-reason')), 'abc');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
+    await tester.enterText(
+      find.byKey(const Key('users-reveal-reason')),
+      'send to a@b.com please',
+    );
     await tester.pump();
     expect(tester.widget<FilledButton>(confirm).onPressed, isNull);
     await tester.enterText(

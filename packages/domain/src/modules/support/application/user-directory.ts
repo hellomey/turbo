@@ -13,6 +13,7 @@ import { DomainError, type Actor } from "../../../shared/index.js";
 import { maskEmail } from "./support-service.js";
 
 export const USER_LIST_MAX = 50;
+export const EMAIL_SEARCH_MIN = 3;
 export const STUDY_DAYS = 14;
 export const TIMELINE_MAX = 30;
 const STREAK_WINDOW_DAYS = 60;
@@ -37,6 +38,7 @@ export interface UserListQuery {
 /** What the store is asked for. `activeSince` is for 24h/7d/30d; `neverActive` is the "never" filter. */
 export interface UserListFilter {
   namePrefix?: string;
+  /** Only set when the search text is at least 3 characters. */
   emailPrefix?: string;
   track?: string;
   plan?: UserPlan;
@@ -58,7 +60,8 @@ export interface UserListRecord {
   sortKey: Date;
   tracks: string[];
   plan: UserPlan;
-  minor: boolean;
+  minorUntil: Date | null;
+  dateOfBirth: Date | null;
 }
 
 export interface UserFacts {
@@ -186,14 +189,20 @@ export function encodeCursor(key: Date, id: string): string {
   return Buffer.from(JSON.stringify({ k: key.getTime(), id }), "utf8").toString("base64url");
 }
 
+const STRICT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function decodeCursor(raw: string): { key: Date; id: string } {
+  const bad = () => new DomainError("VALIDATION_FAILED", { field: "cursor" });
+  let v: { k?: unknown; id?: unknown };
   try {
-    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { k?: unknown; id?: unknown };
-    if (typeof v.k !== "number" || !Number.isFinite(v.k) || typeof v.id !== "string" || !/^[0-9a-f-]{36}$/i.test(v.id)) throw new Error("shape");
-    return { key: new Date(v.k), id: v.id };
+    v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { k?: unknown; id?: unknown };
   } catch {
-    throw new DomainError("VALIDATION_FAILED", { field: "cursor" });
+    throw bad();
   }
+  if (!v || typeof v !== "object" || typeof v.k !== "number" || !Number.isSafeInteger(v.k) || typeof v.id !== "string" || !STRICT_UUID.test(v.id)) throw bad();
+  const key = new Date(v.k);
+  if (Number.isNaN(key.getTime())) throw bad();
+  return { key, id: v.id };
 }
 
 const name = (n: string | null) => n?.trim() || "Learner";
@@ -205,7 +214,7 @@ export async function listUsers(d: UserDirectoryDeps, actor: Actor, q: UserListQ
   const filter: UserListFilter = { sort: q.sort, limit: limit + 1, now };
   if (text) {
     filter.namePrefix = likeEscape(text.toLowerCase());
-    filter.emailPrefix = likeEscape(text.toLowerCase());
+    if (text.length >= EMAIL_SEARCH_MIN) filter.emailPrefix = likeEscape(text.toLowerCase());
   }
   if (q.track) filter.track = q.track;
   if (q.plan) filter.plan = q.plan;
@@ -213,11 +222,14 @@ export async function listUsers(d: UserDirectoryDeps, actor: Actor, q: UserListQ
   else if (q.active) filter.activeSince = new Date(now.getTime() - ACTIVE_WINDOW_MS[q.active]);
   if (q.cursor) filter.after = decodeCursor(q.cursor);
 
+  // Searching can reveal who has an account at an email prefix, so a search is on the record first (never its text).
+  if (text) await d.audit.record({ actor, action: "users.search", after: { queryLength: text.length, track: q.track ?? null, plan: q.plan ?? null, active: q.active ?? null } });
   const rows = await d.store.list(filter);
   const page = rows.slice(0, limit);
   const last = page[page.length - 1];
-  // Searching can reveal who has an account at an email prefix, so a search is on the record (never its text).
-  if (text) await d.audit.record({ actor, action: "users.search", after: { queryLength: text.length, track: q.track ?? null, plan: q.plan ?? null, active: q.active ?? null } });
+  const minor = (r: UserListRecord) => isRestricted({ minorUntil: r.minorUntil, dateOfBirth: r.dateOfBirth }, now);
+  // An under-18 account sorts as "never active" so neither the order nor the cursor can reveal when they were last on.
+  const keyOf = (r: UserListRecord) => (q.sort === "last_active" && minor(r) ? new Date(0) : r.sortKey);
   return {
     items: page.map((r) => ({
       id: r.id,
@@ -226,10 +238,10 @@ export async function listUsers(d: UserDirectoryDeps, actor: Actor, q: UserListQ
       tracks: r.tracks,
       plan: r.plan,
       joinedAt: r.createdAt,
-      lastActiveAt: r.minor ? null : r.lastActiveAt,
-      restricted: r.minor,
+      lastActiveAt: minor(r) ? null : r.lastActiveAt,
+      restricted: minor(r),
     })),
-    nextCursor: rows.length > limit && last ? encodeCursor(last.sortKey, last.id) : null,
+    nextCursor: rows.length > limit && last ? encodeCursor(keyOf(last), last.id) : null,
   };
 }
 
@@ -240,13 +252,15 @@ async function visible(d: UserDirectoryDeps, userId: string): Promise<UserFacts>
 }
 
 export async function userDetail(d: UserDirectoryDeps, actor: Actor, userId: string) {
+  // The view is on the record before anything is loaded, even for an id that does not exist. A failed audit write
+  // means nothing is read or shown.
+  await d.audit.record({ actor, action: "users.view", target: `user:${userId}` });
   const f = await visible(d, userId);
   const now = d.now();
-  // The view is on the record before anything is returned. A failed audit write means nothing is shown.
-  await d.audit.record({ actor, action: "users.view", target: `user:${userId}` });
 
   const restricted = isRestricted(f, now);
-  const [tracks, readiness, tickets] = await Promise.all([d.store.tracks(userId), d.store.readiness(userId), d.store.tickets(userId)]);
+  const [tracks, tickets] = await Promise.all([d.store.tracks(userId), d.store.tickets(userId)]);
+  const readiness = restricted ? [] : await d.store.readiness(userId);
   const ready = new Map(readiness.map((r) => [r.examCode, r]));
 
   const profile = {
@@ -322,7 +336,7 @@ export async function userDetail(d: UserDirectoryDeps, actor: Actor, userId: str
 
 export async function revealUserEmail(d: UserDirectoryDeps, actor: Actor, userId: string, reason: string) {
   const why = reason.trim();
-  if (why.length < 5) throw new DomainError("VALIDATION_FAILED", { field: "reason" });
+  if (why.length < 5 || why.includes("@")) throw new DomainError("VALIDATION_FAILED", { field: "reason" });
   const f = await visible(d, userId);
   // The reason is written to the audit log; the email itself is not (the log never stores addresses).
   await d.audit.record({ actor, action: "users.reveal_email", target: `user:${userId}`, after: { reason: why } });

@@ -23,26 +23,35 @@ export class PrismaUserDirectoryStore implements UserDirectoryStore {
 
   async list(f: UserListFilter): Promise<UserListRecord[]> {
     const inner: Prisma.Sql[] = [Prisma.sql`u."deletedAt" IS NULL`];
-    if (f.namePrefix !== undefined && f.emailPrefix !== undefined) {
-      inner.push(Prisma.sql`(lower(u."nickname") LIKE ${`${f.namePrefix}%`} OR u."email" LIKE ${`${f.emailPrefix}%`})`);
+    if (f.namePrefix !== undefined) {
+      const parts = [Prisma.sql`lower(u."nickname") LIKE ${`${f.namePrefix}%`}`];
+      if (f.emailPrefix !== undefined) parts.push(Prisma.sql`u."email" LIKE ${`${f.emailPrefix}%`}`);
+      inner.push(Prisma.sql`(${Prisma.join(parts, " OR ")})`);
     }
+    const adultBy = new Date(f.now.getTime());
+    adultBy.setUTCFullYear(adultBy.getUTCFullYear() - 18);
     const outer: Prisma.Sql[] = [];
     if (f.track) outer.push(Prisma.sql`x."tracks" @> ARRAY[${f.track}]::text[]`);
     if (f.plan) outer.push(f.plan === "pro" ? Prisma.sql`x."pro" = true` : Prisma.sql`x."pro" = false`);
     // Under-18 accounts never match an activity filter: their activity is not shown to staff.
     if (f.neverActive) outer.push(Prisma.sql`x."lastActiveAt" IS NULL AND x."minor" = false`);
     else if (f.activeSince) outer.push(Prisma.sql`x."lastActiveAt" >= ${f.activeSince} AND x."minor" = false`);
-    const key = f.sort === "joined" ? Prisma.sql`x."createdAt"` : Prisma.sql`COALESCE(x."lastActiveAt", ${EPOCH})`;
+    // An under-18 account sorts as never active, so order and cursor never carry its real last-active time.
+    const key = f.sort === "joined" ? Prisma.sql`x."createdAt"` : Prisma.sql`CASE WHEN x."minor" THEN ${EPOCH} ELSE COALESCE(x."lastActiveAt", ${EPOCH}) END`;
     if (f.after) outer.push(Prisma.sql`(${key}, x."id") < (${f.after.key}, ${f.after.id}::uuid)`);
     const whereOuter = outer.length ? Prisma.sql`WHERE ${Prisma.join(outer, " AND ")}` : Prisma.empty;
 
     const rows = await this.prisma.$queryRaw<
-      { id: string; displayName: string | null; avatarKey: string | null; createdAt: Date; lastActiveAt: Date | null; sortKey: Date; tracks: string[]; pro: boolean; minor: boolean }[]
+      { id: string; displayName: string | null; avatarKey: string | null; createdAt: Date; lastActiveAt: Date | null; sortKey: Date; tracks: string[]; pro: boolean; minor: boolean; minorUntil: Date | null; dateOfBirth: Date | null }[]
     >(Prisma.sql`
-      SELECT x."id", x."displayName", x."avatarKey", x."createdAt", x."lastActiveAt", ${key} AS "sortKey", x."tracks", x."pro", x."minor"
+      SELECT x."id", x."displayName", x."avatarKey", x."createdAt", x."lastActiveAt", ${key} AS "sortKey", x."tracks", x."pro", x."minor", x."minorUntil", x."dateOfBirth"
       FROM (
-        SELECT u."id", u."nickname" AS "displayName", u."avatarKey", u."createdAt",
-          (u."minorUntil" IS NOT NULL AND u."minorUntil" > ${f.now}) AS "minor",
+        SELECT u."id", u."nickname" AS "displayName", u."avatarKey", u."createdAt", u."minorUntil",
+          (SELECT p2."dateOfBirth" FROM "UserProfile" p2 WHERE p2."userId" = u."id") AS "dateOfBirth",
+          (
+            (u."minorUntil" IS NOT NULL AND u."minorUntil" > ${f.now})
+            OR EXISTS (SELECT 1 FROM "UserProfile" p WHERE p."userId" = u."id" AND p."dateOfBirth" > ${adultBy}::date)
+          ) AS "minor",
           (SELECT max(s."lastUsedAt") FROM "Session" s WHERE s."userId" = u."id" AND s."isDesk" = false) AS "lastActiveAt",
           EXISTS (SELECT 1 FROM "Entitlement" e WHERE e."userId" = u."id" AND e."kind" = 'pro' AND e."revokedAt" IS NULL
             AND e."startsAt" <= ${f.now} AND (e."endsAt" IS NULL OR e."endsAt" > ${f.now})) AS "pro",
@@ -62,7 +71,8 @@ export class PrismaUserDirectoryStore implements UserDirectoryStore {
       sortKey: r.sortKey,
       tracks: r.tracks,
       plan: r.pro ? "pro" : "free",
-      minor: r.minor,
+      minorUntil: r.minorUntil,
+      dateOfBirth: r.dateOfBirth,
     }));
   }
 

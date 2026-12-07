@@ -110,7 +110,7 @@ export const DeskUserDetail = z
   .openapi("DeskUserDetail");
 
 export const DeskUserRevealBody = z
-  .object({ reason: z.string().trim().min(5).max(300) })
+  .object({ reason: z.string().trim().min(5).max(300).refine((v) => !v.includes("@"), "Do not write an email address in the reason.") })
   .strict()
   .openapi("DeskUserRevealBody");
 

@@ -79,6 +79,7 @@ describe("Desk Users controller", () => {
     expect(() => c.reveal(req(["ADMIN"]), ID, { reason: "x" })).toThrow();
     expect(() => c.reveal(req(["ADMIN"]), ID, { reason: "long enough", extra: 1 })).toThrow();
     expect(DeskUserRevealBody.safeParse({ reason: "  " }).success).toBe(false);
+    expect(DeskUserRevealBody.safeParse({ reason: "send it to asha@x.com" }).success).toBe(false);
     expect(DeskUsersQuery.parse({}).sort).toBe("last_active");
   });
 
