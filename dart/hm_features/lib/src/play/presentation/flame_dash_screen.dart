@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
 import '../../home/presentation/home_shell_parts.dart';
+import '../../limits/pro_upsell.dart' show GameActiveScope;
 import '../../progress/application/progress_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/flame_dash_controller.dart';
@@ -106,7 +107,8 @@ class _FlameDashScreenState extends ConsumerState<FlameDashScreen> {
   Widget build(BuildContext context) {
     final exam = ref.watch(mainExamCodeProvider);
     final course = _course;
-    return StoryCoach(
+    return GameActiveScope(
+      child: StoryCoach(
       id: 'flame-dash',
       steps: _story,
       child: Scaffold(
@@ -136,6 +138,7 @@ class _FlameDashScreenState extends ConsumerState<FlameDashScreen> {
                       : _body(context, code),
                 ),
         ),
+      ),
       ),
     );
   }

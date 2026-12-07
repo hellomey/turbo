@@ -77,6 +77,49 @@ class GameActive extends Notifier<bool> {
 
 final gameActiveProvider = NotifierProvider<GameActive, bool>(GameActive.new);
 
+/// Wrap a game screen in this so [gameActiveProvider] is true while it is open and no Pro sheet can appear.
+class GameActiveScope extends ConsumerStatefulWidget {
+  const GameActiveScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<GameActiveScope> createState() => _GameActiveScopeState();
+}
+
+class _GameActiveScopeState extends ConsumerState<GameActiveScope> {
+  GameActive? _notifier;
+
+  @override
+  void initState() {
+    super.initState();
+    final n = ref.read(gameActiveProvider.notifier);
+    _notifier = n;
+    // Providers cannot change while the tree builds.
+    Future.microtask(() {
+      if (mounted) n.setActive(true);
+    });
+  }
+
+  @override
+  void dispose() {
+    final n = _notifier;
+    if (n != null) {
+      Future.microtask(() {
+        try {
+          n.setActive(false);
+        } on Object {
+          // The app is closing; nothing to reset.
+        }
+      });
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _ProUpsellSheet extends StatelessWidget {
   const _ProUpsellSheet({
     required this.moment,
@@ -204,3 +247,13 @@ Future<bool> maybeShowProUpsell(
   if (wantsPro && context.mounted) open(context, '/store');
   return true;
 }
+
+/// How screens open the Pro sheet. Tests override this with a no-op so no unexpected sheet covers a screen.
+typedef ProUpsellHook =
+    Future<bool> Function(
+      BuildContext context,
+      WidgetRef ref,
+      ProUpsellMoment moment,
+    );
+
+final proUpsellHookProvider = Provider<ProUpsellHook>((ref) => maybeShowProUpsell);

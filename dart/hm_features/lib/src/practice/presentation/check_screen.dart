@@ -10,6 +10,7 @@ import '../../engage/domain/engage_rules.dart';
 import '../../engage/presentation/next_step_panel.dart';
 import '../../engage/presentation/notify_explainer.dart';
 import '../../feed/presentation/share_with_mates.dart';
+import '../../limits/pro_upsell.dart';
 import '../../profile/application/profile_controller.dart';
 import '../../study_map/application/study_providers.dart';
 import '../application/check_controller.dart';
@@ -107,6 +108,14 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
       ref,
       checkDone(widget.request.kind, v, widget.request.topicId),
       firstLampLit: first,
+    );
+    // After a passed or failed Lit check, one calm Pro sheet may show. Never on the first lamp: that moment
+    // belongs to "Collect your sticker".
+    if (!mounted || first || widget.request.kind != CheckKind.lit) return;
+    await ref.read(proUpsellHookProvider)(
+      context,
+      ref,
+      ProUpsellMoment.litCheckDone,
     );
   }
 
