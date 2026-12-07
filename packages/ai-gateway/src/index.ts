@@ -25,3 +25,4 @@ export {
 export * from "./clean-text.js";
 export * from "./openrouter.js";
 export * from "./guard/index.js";
+export * from "./agent-guard.js";
