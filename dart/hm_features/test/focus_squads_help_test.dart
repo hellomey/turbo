@@ -166,6 +166,7 @@ void main() {
       [
         focusBlockerProvider.overrideWithValue(_NoBlocker()),
         focusPrefsProvider.overrideWith(_FakePrefs.new),
+        focusSubjectsProvider.overrideWith((ref) async => focusSubjects),
         currentFocusProvider.overrideWith((_) async => null),
         focusTasksProvider.overrideWith((ref, day) async => []),
         focusStatsProvider.overrideWith(

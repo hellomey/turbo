@@ -37,6 +37,8 @@ export const ERROR_CODES = {
   PRACTICE_DAILY_LIMIT: "You've used today's free questions. More open tomorrow at 12 AM.",
   AI_LIMIT_REACHED: "You've used your AI help for now.",
   AI_BUSY: "AI help is busy. Here is the written explanation.",
+  AI_TOO_LARGE: "That question is too long for AI help. Please shorten it and try again.",
+  AI_SLOW_DOWN: "You are asking very quickly. Please wait a little, then try again.",
   GAMES_SLEEPING: "Games are sleeping now. They wake up at 5 AM. Study is open.",
   RANKED_DAILY_CAP: "You've played today's 10 ranked duels. Practice duels are open.",
   DUEL_NOT_FOUND: "We couldn't find that duel. Please start a new one.",

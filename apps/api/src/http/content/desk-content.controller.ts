@@ -69,8 +69,10 @@ export class DeskContentController {
   @Post("v1/desk/questions/bulk")
   @HttpCode(200)
   bulk(@Req() req: HmRequest, @Body() body: unknown) {
+    // The widest role check runs before the body is read, so a role with no access learns nothing about the request shape.
+    this.held(req, ["REVIEWER", "OPS", "ADMIN"]);
     const b = parse(DeskQuestionBulkBody, body);
-    this.held(req, b.action === "retrack" ? ["REVIEWER", "OPS", "ADMIN"] : ["REVIEWER", "ADMIN"]);
+    if (b.action !== "retrack") this.held(req, ["REVIEWER", "ADMIN"]);
     return this.questions.bulk(actorOf(req), b, null);
   }
 

@@ -4,6 +4,7 @@ import 'package:hm_design/hm_design.dart';
 
 import '../../home/presentation/home_shell_parts.dart';
 import '../../common/ports.dart';
+import '../../engage/application/analytics.dart';
 import '../../engage/application/engage_providers.dart';
 import '../../engage/domain/next_action.dart';
 import '../../engage/presentation/next_action_hero.dart';
@@ -28,6 +29,8 @@ import 'weekly_goals_card.dart';
 /// Calm Mode (§10.7, INT-002-S19): only the Today Card, Study and Relight, with slightly bigger text. The
 /// rank bar and pocket sessions are hidden; switching Calm off brings them back with no data change.
 class TodayTab extends ConsumerWidget {
+  static bool _firstOpenSent = false;
+
   const TodayTab({
     super.key,
     required this.onOpenStudyMap,
@@ -95,6 +98,12 @@ class TodayTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!_firstOpenSent) {
+      _firstOpenSent = true;
+      Future.microtask(
+        () => trackOnce(ref, 'first_open', 'first_open', {'screen': 'today'}),
+      );
+    }
     final calm = ref.watch(meProvider).value?.calmMode ?? false;
     final today = onStartItem == null ? null : ref.watch(todayViewProvider);
     if (onStartItem != null) {

@@ -9,14 +9,14 @@ All URIs are relative to *https://api.heymey.app*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**razorpayWebhook**](WebhooksApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+[**razorpayWebhook**](WebhooksApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
 [**receiveSiteChange**](WebhooksApi.md#receivesitechange) | **POST** /v1/webhooks/changedetection | changedetection.io site-change webhook. Stores a pending change; NOTHING is sent to users (§17.5).
 
 
 # **razorpayWebhook**
 > RazorpayWebhookAck razorpayWebhook(xRazorpaySignature, requestBody)
 
-Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
 
 ### Example
 ```dart

@@ -10,6 +10,15 @@ doc/AddSquadMembersResult.md
 doc/AddSquadMembersResultSkippedInner.md
 doc/AddTaskBody.md
 doc/AiApi.md
+doc/AiUsageOverview.md
+doc/AiUsageOverviewBreakersInner.md
+doc/AiUsageOverviewBudgetAlerts.md
+doc/AiUsageOverviewBudgetAlertsReachedInner.md
+doc/AiUsageOverviewByFeatureInner.md
+doc/AiUsageOverviewSpend.md
+doc/AiUsageOverviewSpendDay.md
+doc/AiUsageOverviewTopConsumers.md
+doc/AiUsageOverviewTopConsumersRowsInner.md
 doc/AlertDraft.md
 doc/AlertDraftBody.md
 doc/AlertDraftDecided.md
@@ -29,6 +38,8 @@ doc/ApproveExamChangeBody.md
 doc/ApproveExamChangeBodyNewStageDate.md
 doc/ArtworkTicket.md
 doc/ArtworkTicketBody.md
+doc/AskDoubtBody.md
+doc/AskDoubtResult.md
 doc/AuditApi.md
 doc/AuditEntryView.md
 doc/AuditExport.md
@@ -247,6 +258,7 @@ doc/DistractingAppList.md
 doc/DistractingAppRemoved.md
 doc/DistractingCategory.md
 doc/District.md
+doc/DoubtAllowance.md
 doc/DuelAnswerResult.md
 doc/DuelResult.md
 doc/DuelRules.md
@@ -553,6 +565,7 @@ doc/PaperSetPaper.md
 doc/PaperStatusBody.md
 doc/PaperStatusResult.md
 doc/PaperType.md
+doc/PapersRekeyResult.md
 doc/PapersRunResult.md
 doc/PapersServiceStatus.md
 doc/PasskeyList.md
@@ -923,6 +936,15 @@ lib/model/add_squad_members_body.dart
 lib/model/add_squad_members_result.dart
 lib/model/add_squad_members_result_skipped_inner.dart
 lib/model/add_task_body.dart
+lib/model/ai_usage_overview.dart
+lib/model/ai_usage_overview_breakers_inner.dart
+lib/model/ai_usage_overview_budget_alerts.dart
+lib/model/ai_usage_overview_budget_alerts_reached_inner.dart
+lib/model/ai_usage_overview_by_feature_inner.dart
+lib/model/ai_usage_overview_spend.dart
+lib/model/ai_usage_overview_spend_day.dart
+lib/model/ai_usage_overview_top_consumers.dart
+lib/model/ai_usage_overview_top_consumers_rows_inner.dart
 lib/model/alert_draft.dart
 lib/model/alert_draft_body.dart
 lib/model/alert_draft_decided.dart
@@ -941,6 +963,8 @@ lib/model/approve_exam_change_body.dart
 lib/model/approve_exam_change_body_new_stage_date.dart
 lib/model/artwork_ticket.dart
 lib/model/artwork_ticket_body.dart
+lib/model/ask_doubt_body.dart
+lib/model/ask_doubt_result.dart
 lib/model/audit_entry_view.dart
 lib/model/audit_export.dart
 lib/model/audit_page.dart
@@ -1153,6 +1177,7 @@ lib/model/distracting_app_list.dart
 lib/model/distracting_app_removed.dart
 lib/model/distracting_category.dart
 lib/model/district.dart
+lib/model/doubt_allowance.dart
 lib/model/duel_answer_result.dart
 lib/model/duel_result.dart
 lib/model/duel_rules.dart
@@ -1443,6 +1468,7 @@ lib/model/paper_set_paper.dart
 lib/model/paper_status_body.dart
 lib/model/paper_status_result.dart
 lib/model/paper_type.dart
+lib/model/papers_rekey_result.dart
 lib/model/papers_run_result.dart
 lib/model/papers_service_status.dart
 lib/model/passkey_list.dart
@@ -1753,6 +1779,15 @@ test/add_squad_members_result_skipped_inner_test.dart
 test/add_squad_members_result_test.dart
 test/add_task_body_test.dart
 test/ai_api_test.dart
+test/ai_usage_overview_breakers_inner_test.dart
+test/ai_usage_overview_budget_alerts_reached_inner_test.dart
+test/ai_usage_overview_budget_alerts_test.dart
+test/ai_usage_overview_by_feature_inner_test.dart
+test/ai_usage_overview_spend_day_test.dart
+test/ai_usage_overview_spend_test.dart
+test/ai_usage_overview_test.dart
+test/ai_usage_overview_top_consumers_rows_inner_test.dart
+test/ai_usage_overview_top_consumers_test.dart
 test/alert_draft_body_test.dart
 test/alert_draft_decided_test.dart
 test/alert_draft_test.dart
@@ -1772,6 +1807,8 @@ test/approve_exam_change_body_new_stage_date_test.dart
 test/approve_exam_change_body_test.dart
 test/artwork_ticket_body_test.dart
 test/artwork_ticket_test.dart
+test/ask_doubt_body_test.dart
+test/ask_doubt_result_test.dart
 test/audit_api_test.dart
 test/audit_entry_view_test.dart
 test/audit_export_test.dart
@@ -1990,6 +2027,7 @@ test/distracting_app_removed_test.dart
 test/distracting_app_test.dart
 test/distracting_category_test.dart
 test/district_test.dart
+test/doubt_allowance_test.dart
 test/duel_answer_result_test.dart
 test/duel_result_test.dart
 test/duel_rules_test.dart
@@ -2296,6 +2334,7 @@ test/paper_set_test.dart
 test/paper_status_body_test.dart
 test/paper_status_result_test.dart
 test/paper_type_test.dart
+test/papers_rekey_result_test.dart
 test/papers_run_result_test.dart
 test/papers_service_status_test.dart
 test/passkey_list_items_inner_test.dart

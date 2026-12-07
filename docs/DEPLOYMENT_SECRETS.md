@@ -23,7 +23,16 @@ Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any
 | INVOICE_LINK_SECRET | 32+ chars | Signed invoice links |
 | PAPERS_SERVICE_URL, PAPERS_SERVICE_SECRET | Existing (Render) | |
 | TRUST_PROXY_HOPS | `1` after checking `req.ip` on staging | Rate limits |
-| OPENROUTER_API_KEY, AI_MONTHLY_BUDGET_INR | When AI doubt help goes live | |
+| OPENROUTER_API_KEY | OpenRouter key, server only | Unset: AI doubt help answers with the written fallback and costs nothing |
+| AI_MODEL_PRIMARY, AI_MODEL_FALLBACKS | Model ids, cheap or free first; fallbacks comma separated (max 5) | Required with the key |
+| AI_SUBJECT_SALT | 32+ random characters (`openssl rand -hex 32`) | Pseudonymises users in the AI tables (HMAC). Required: AI stays off without it. **Do not rotate**: old usage rows and the per-person limits would stop matching their owner |
+| AI_DAILY_TOKEN_BUDGET, AI_MONTHLY_TOKEN_BUDGET | Whole tokens, all users together per UTC day and month | Safe defaults when unset: 500000 a day, 10000000 a month. Never uncapped |
+| AI_USER_DAILY_TOKEN_LIMIT, AI_USER_MONTHLY_TOKEN_LIMIT | Whole tokens per person | Defaults 30000 a day, 300000 a month |
+| AI_GLOBAL_DAILY_COST_MICRO_USD, AI_GLOBAL_MONTHLY_COST_MICRO_USD | Micro-USD (1000000 = 1 USD) | Defaults 2000000 (2 USD) a day, 30000000 (30 USD) a month |
+| AI_USER_DAILY_COST_MICRO_USD, AI_USER_MONTHLY_COST_MICRO_USD | Micro-USD per person | Defaults 100000 (0.10 USD) a day, 1000000 (1 USD) a month |
+| AI_MODEL_PRICES | `model=inPer1k/outPer1k;...` in micro-USD per 1000 tokens | Used to reserve the worst-case cost before each call. An unlisted paid model is priced at 3000/15000 (never 0); `:free` models cost 0 |
+| AI_DOUBT_FREE_PER_MONTH, AI_DOUBT_PRO_PER_DAY | Doubt help plan limits | Defaults 3 a month (Free), 30 a day (Pro). Counted on the IST calendar |
+| AI_TIMEOUT_LIVE_MS, AI_TIMEOUT_BATCH_MS, AI_MAX_RETRIES, AI_MAX_INPUT_TOKENS, AI_MAX_TURNS, AI_MAX_MESSAGE_CHARS, AI_CACHE_TTL_MS | Optional tuning, see `packages/ai-gateway/AGENTS.md` | Defaults are fine |
 
 ## Supabase (SQL editor / Vault), per project
 

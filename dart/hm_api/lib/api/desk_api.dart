@@ -2683,6 +2683,62 @@ class DeskApi {
     return null;
   }
 
+  /// AI tokens and cost per feature per day, top consumers by pseudonym (only with 5 or more users), spend against the monthly cap, and circuit breaker state. Role FINANCE or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [int] days:
+  Future<Response> getAiUsageWithHttpInfo({ int? days, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/ai/usage';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (days != null) {
+      queryParams.addAll(_queryParams('', 'days', days));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// AI tokens and cost per feature per day, top consumers by pseudonym (only with 5 or more users), spend against the monthly cap, and circuit breaker state. Role FINANCE or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [int] days:
+  Future<AiUsageOverview?> getAiUsage({ int? days, }) async {
+    final response = await getAiUsageWithHttpInfo( days: days, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'AiUsageOverview',) as AiUsageOverview;
+    
+    }
+    return null;
+  }
+
   /// This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
@@ -2785,7 +2841,7 @@ class DeskApi {
     return null;
   }
 
-  /// Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
+  /// Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use, top screens, install to first lesson to Pro screen counts and notification open rate per template. Aggregates only, consenting adults only; any group under 5 learners is hidden (null or left out). Role OPS, FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -2821,7 +2877,7 @@ class DeskApi {
     );
   }
 
-  /// Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
+  /// Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use, top screens, install to first lesson to Pro screen counts and notification open rate per template. Aggregates only, consenting adults only; any group under 5 learners is hidden (null or left out). Role OPS, FINANCE or ADMIN.
   ///
   /// Parameters:
   ///
@@ -6150,6 +6206,60 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'ExamChange',) as ExamChange;
+    
+    }
+    return null;
+  }
+
+  /// Ask the papers service to read stuck answer keys again and pair them with their papers. Role OPS or ADMIN. Audited.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<Response> rekeyPapersServiceWithHttpInfo(String idempotencyKey,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/papers/rekey';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Ask the papers service to read stuck answer keys again and pair them with their papers. Role OPS or ADMIN. Audited.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] idempotencyKey (required):
+  Future<PapersRekeyResult?> rekeyPapersService(String idempotencyKey,) async {
+    final response = await rekeyPapersServiceWithHttpInfo(idempotencyKey,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'PapersRekeyResult',) as PapersRekeyResult;
     
     }
     return null;

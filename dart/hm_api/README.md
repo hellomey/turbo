@@ -48,14 +48,14 @@ import 'package:hm_api/api.dart';
 //defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
 
 final api_instance = AiApi();
-final topicId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
 final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final askDoubtBody = AskDoubtBody(); // AskDoubtBody | 
 
 try {
-    final result = api_instance.draftDeskLesson(topicId, idempotencyKey);
+    final result = api_instance.askAiDoubt(idempotencyKey, askDoubtBody);
     print(result);
 } catch (e) {
-    print('Exception when calling AiApi->draftDeskLesson: $e\n');
+    print('Exception when calling AiApi->askAiDoubt: $e\n');
 }
 
 ```
@@ -66,7 +66,9 @@ All URIs are relative to *https://api.heymey.app*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
+*AiApi* | [**askAiDoubt**](doc//AiApi.md#askaidoubt) | **POST** /v1/ai/doubt | Ask AI for help with one doubt. Free 3 a month, Pro 30 a day, decided on the server. When AI is busy the answer is a written fallback (state fallback) and the doubt is not counted.
 *AiApi* | [**draftDeskLesson**](doc//AiApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
+*AiApi* | [**getAiUsage**](doc//AiApi.md#getaiusage) | **GET** /v1/desk/ai/usage | AI tokens and cost per feature per day, top consumers by pseudonym (only with 5 or more users), spend against the monthly cap, and circuit breaker state. Role FINANCE or ADMIN.
 *AnalyticsApi* | [**getAnalyticsConsent**](doc//AnalyticsApi.md#getanalyticsconsent) | **GET** /v1/me/analytics-consent | Whether I allow first-party product analytics, with the text to show. Off unless turned on.
 *AnalyticsApi* | [**ingestAnalyticsEvents**](doc//AnalyticsApi.md#ingestanalyticsevents) | **POST** /v1/me/events | First-party product events, up to 50 per batch. Stored only for adults who gave analytics consent; otherwise every event is dropped. Unknown names and personal-data props are dropped.
 *AnalyticsApi* | [**putAnalyticsConsent**](doc//AnalyticsApi.md#putanalyticsconsent) | **PUT** /v1/me/analytics-consent | Turn product analytics on or off (recorded as a consent row). Under-18 accounts cannot turn it on (MINOR_RESTRICTED).
@@ -111,9 +113,9 @@ Class | Method | HTTP request | Description
 *BillingApi* | [**listFinancePayments**](doc//BillingApi.md#listfinancepayments) | **GET** /v1/desk/finance/payments | Razorpay payments, newest first, filtered by status, plan and date, paged by cursor. Role FINANCE or ADMIN.
 *BillingApi* | [**listMyInvoices**](doc//BillingApi.md#listmyinvoices) | **GET** /v1/me/invoices | My payment receipts, newest first. A refunded one carries its refund receipt.
 *BillingApi* | [**listProducts**](doc//BillingApi.md#listproducts) | **GET** /v1/billing/products | What can be bought, with final prices in paise (nothing is added at checkout).
-*BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+*BillingApi* | [**razorpayWebhook**](doc//BillingApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
 *BillingApi* | [**refundFinancePayment**](doc//BillingApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
-*BillingApi* | [**requestSelfRefund**](doc//BillingApi.md#requestselfrefund) | **POST** /v1/me/purchases/{id}/refund | Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since, or an unspent Sparks pack within 7 days. Pro ends at once and auto-renew stops; Sparks go back.
+*BillingApi* | [**requestSelfRefund**](doc//BillingApi.md#requestselfrefund) | **POST** /v1/me/purchases/{id}/refund | Full refund from the app, no staff step: the first Pro purchase within 7 days if fewer than 3 full mock tests were started since. Sparks packs are not refundable from the app. Pro ends at once and auto-renew stops.
 *BillingApi* | [**setDeskProductPromo**](doc//BillingApi.md#setdeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo | Start or change a real promo: list price, current price, optional label and end time. Role ADMIN. Needs `confirm` = the product code. Audited.
 *BillingApi* | [**updateDeskProduct**](doc//BillingApi.md#updatedeskproduct) | **POST** /v1/desk/billing/products/{productId} | Edit a product's title, description, badge, price or on/off. Role ADMIN. A price change needs `confirm` = the product code. Audited.
 *BillingApi* | [**verifyPayment**](doc//BillingApi.md#verifypayment) | **POST** /v1/billing/orders/{orderId}/verify | Checks Razorpay's payment signature and grants the product. Safe to repeat; the webhook grants it too.
@@ -153,6 +155,7 @@ Class | Method | HTTP request | Description
 *ContentApi* | [**listPapers**](doc//ContentApi.md#listpapers) | **GET** /v1/papers | Previous year question papers and answer keys from tnpsc.gov.in, newest year first. Published papers only.
 *ContentApi* | [**papersServiceStatus**](doc//ContentApi.md#papersservicestatus) | **GET** /v1/desk/papers/service | Whether the papers service is set up and awake, and its last run. Role OPS or ADMIN.
 *ContentApi* | [**questionForReview**](doc//ContentApi.md#questionforreview) | **GET** /v1/desk/review/questions/{questionId} | One question with its marked answer and source. Role REVIEWER or ADMIN.
+*ContentApi* | [**rekeyPapersService**](doc//ContentApi.md#rekeypapersservice) | **POST** /v1/desk/papers/rekey | Ask the papers service to read stuck answer keys again and pair them with their papers. Role OPS or ADMIN. Audited.
 *ContentApi* | [**reportQuestion**](doc//ContentApi.md#reportquestion) | **POST** /v1/questions/{questionId}/reports | Report a problem with a question (§19.4 Q34). Goes to the content fix loop.
 *ContentApi* | [**reviewDecide**](doc//ContentApi.md#reviewdecide) | **POST** /v1/desk/review/decisions | Verify (publishes), send back with a note, or reject with a note. Role REVIEWER or ADMIN. Audited.
 *ContentApi* | [**reviewQueue**](doc//ContentApi.md#reviewqueue) | **GET** /v1/desk/review/queue | Questions and lessons waiting for review, oldest first. Role REVIEWER or ADMIN.
@@ -219,9 +222,10 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**exportAudit**](doc//DeskApi.md#exportaudit) | **GET** /v1/desk/admin/audit/export | CSV of audit entries matching the filters (up to 5,000, newest first). Role ADMIN. The export itself is audited.
 *DeskApi* | [**exportDeskBatchProgress**](doc//DeskApi.md#exportdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/export | The same progress as plain-text CSV: consenting learners only, display names only. Audited.
 *DeskApi* | [**exportFinancePayments**](doc//DeskApi.md#exportfinancepayments) | **GET** /v1/desk/finance/export | CSV of paid and refunded payments in a date range. Role FINANCE or ADMIN. Audited.
+*DeskApi* | [**getAiUsage**](doc//DeskApi.md#getaiusage) | **GET** /v1/desk/ai/usage | AI tokens and cost per feature per day, top consumers by pseudonym (only with 5 or more users), spend against the monthly cap, and circuit breaker state. Role FINANCE or ADMIN.
 *DeskApi* | [**getDeskBatchProgress**](doc//DeskApi.md#getdeskbatchprogress) | **GET** /v1/desk/institutions/{institutionId}/batches/{batchId}/progress | This week's batch totals and one row per learner who agreed to share. Display names only. Audited.
 *DeskApi* | [**getDeskGrowth**](doc//DeskApi.md#getdeskgrowth) | **GET** /v1/desk/growth | Desk Growth (plan v2 Phase 4): per-day aggregates for the last 30 IST days. Counts only, no person is named. Role OPS or ADMIN.
-*DeskApi* | [**getDeskGrowthEngagement**](doc//DeskApi.md#getdeskgrowthengagement) | **GET** /v1/desk/growth/engagement | Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use and notification open rate per template. Aggregates only, consenting adults only. Role OPS, FINANCE or ADMIN.
+*DeskApi* | [**getDeskGrowthEngagement**](doc//DeskApi.md#getdeskgrowthengagement) | **GET** /v1/desk/growth/engagement | Desk Growth engagement cards for 7, 30 or 90 days: DAU and WAU, D1/D3/D7/D30 retention, sessions per active learner, core action completion, onboarding funnel, feature use, top screens, install to first lesson to Pro screen counts and notification open rate per template. Aggregates only, consenting adults only; any group under 5 learners is hidden (null or left out). Role OPS, FINANCE or ADMIN.
 *DeskApi* | [**getDeskGrowthInsights**](doc//DeskApi.md#getdeskgrowthinsights) | **GET** /v1/desk/growth/insights | Desk Growth cards for 7, 30 or 90 days: sign-ups, activation, active learners by track, mocks, retention cohorts, referrals, Pro conversion, feed. Aggregates only; a card that cannot be read comes back with ok=false and the rest still load. Role OPS, FINANCE or ADMIN.
 *DeskApi* | [**getDeskInstitution**](doc//DeskApi.md#getdeskinstitution) | **GET** /v1/desk/institutions/{institutionId} | Batches, seat plans, seat usage and admins. ADMIN, or an INSTITUTION_ADMIN of this institution.
 *DeskApi* | [**getDeskInstitutionOnboarding**](doc//DeskApi.md#getdeskinstitutiononboarding) | **GET** /v1/desk/institutions/{institutionId}/onboarding | Onboarding status (invited, accepted, active) and the invitations of one institution.
@@ -278,6 +282,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**redeemStickerCode**](doc//DeskApi.md#redeemstickercode) | **POST** /v1/desk/sticker-codes/redeem | Staff check a visitor's code and mark it used (one sticker per code). Role OPS, ADMIN or SUPPORT_AGENT. Audited.
 *DeskApi* | [**refundFinancePayment**](doc//DeskApi.md#refundfinancepayment) | **POST** /v1/desk/finance/payments/{purchaseId}/refund | Refund a payment through Razorpay (server side). Follows the documented rule: double charge or not delivered in full; Sparks only when the law requires; other reasons are Admin only. Audited.
 *DeskApi* | [**rejectExamChange**](doc//DeskApi.md#rejectexamchange) | **POST** /v1/desk/exam-changes/{changeId}/reject | 
+*DeskApi* | [**rekeyPapersService**](doc//DeskApi.md#rekeypapersservice) | **POST** /v1/desk/papers/rekey | Ask the papers service to read stuck answer keys again and pair them with their papers. Role OPS or ADMIN. Audited.
 *DeskApi* | [**removeDeskInstitutionAdmin**](doc//DeskApi.md#removedeskinstitutionadmin) | **POST** /v1/desk/institutions/{institutionId}/admins/{userId}/remove | Role ADMIN. Take away a person's admin access to this institution. Audited.
 *DeskApi* | [**removeDeskSeat**](doc//DeskApi.md#removedeskseat) | **POST** /v1/desk/institutions/{institutionId}/seats/{seatId}/remove | Remove a learner's seat. ADMIN, or an INSTITUTION_ADMIN of this institution. Sharing stops and the seat's Pro is revoked. Audited.
 *DeskApi* | [**removeDistractingApp**](doc//DeskApi.md#removedistractingapp) | **POST** /v1/desk/ops/distracting-apps/remove | Remove one entry. Role OPS or ADMIN. Audited.
@@ -670,7 +675,7 @@ Class | Method | HTTP request | Description
 *UsersApi* | [**putProfile**](doc//UsersApi.md#putprofile) | **PUT** /v1/me/profile | Save the onboarding eligibility answers. Under 18 is refused (UNDER_18).
 *UsersApi* | [**recordConsents**](doc//UsersApi.md#recordconsents) | **POST** /v1/me/consents | 
 *UsersApi* | [**updateMe**](doc//UsersApi.md#updateme) | **PATCH** /v1/me | 
-*WebhooksApi* | [**razorpayWebhook**](doc//WebhooksApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+*WebhooksApi* | [**razorpayWebhook**](doc//WebhooksApi.md#razorpaywebhook) | **POST** /v1/webhooks/razorpay | Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
 *WebhooksApi* | [**receiveSiteChange**](doc//WebhooksApi.md#receivesitechange) | **POST** /v1/webhooks/changedetection | changedetection.io site-change webhook. Stores a pending change; NOTHING is sent to users (§17.5).
 
 
@@ -682,6 +687,15 @@ Class | Method | HTTP request | Description
  - [AddSquadMembersResult](doc//AddSquadMembersResult.md)
  - [AddSquadMembersResultSkippedInner](doc//AddSquadMembersResultSkippedInner.md)
  - [AddTaskBody](doc//AddTaskBody.md)
+ - [AiUsageOverview](doc//AiUsageOverview.md)
+ - [AiUsageOverviewBreakersInner](doc//AiUsageOverviewBreakersInner.md)
+ - [AiUsageOverviewBudgetAlerts](doc//AiUsageOverviewBudgetAlerts.md)
+ - [AiUsageOverviewBudgetAlertsReachedInner](doc//AiUsageOverviewBudgetAlertsReachedInner.md)
+ - [AiUsageOverviewByFeatureInner](doc//AiUsageOverviewByFeatureInner.md)
+ - [AiUsageOverviewSpend](doc//AiUsageOverviewSpend.md)
+ - [AiUsageOverviewSpendDay](doc//AiUsageOverviewSpendDay.md)
+ - [AiUsageOverviewTopConsumers](doc//AiUsageOverviewTopConsumers.md)
+ - [AiUsageOverviewTopConsumersRowsInner](doc//AiUsageOverviewTopConsumersRowsInner.md)
  - [AlertDraft](doc//AlertDraft.md)
  - [AlertDraftBody](doc//AlertDraftBody.md)
  - [AlertDraftDecided](doc//AlertDraftDecided.md)
@@ -700,6 +714,8 @@ Class | Method | HTTP request | Description
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)
  - [ArtworkTicket](doc//ArtworkTicket.md)
  - [ArtworkTicketBody](doc//ArtworkTicketBody.md)
+ - [AskDoubtBody](doc//AskDoubtBody.md)
+ - [AskDoubtResult](doc//AskDoubtResult.md)
  - [AuditEntryView](doc//AuditEntryView.md)
  - [AuditExport](doc//AuditExport.md)
  - [AuditPage](doc//AuditPage.md)
@@ -912,6 +928,7 @@ Class | Method | HTTP request | Description
  - [DistractingAppRemoved](doc//DistractingAppRemoved.md)
  - [DistractingCategory](doc//DistractingCategory.md)
  - [District](doc//District.md)
+ - [DoubtAllowance](doc//DoubtAllowance.md)
  - [DuelAnswerResult](doc//DuelAnswerResult.md)
  - [DuelResult](doc//DuelResult.md)
  - [DuelRules](doc//DuelRules.md)
@@ -1202,6 +1219,7 @@ Class | Method | HTTP request | Description
  - [PaperStatusBody](doc//PaperStatusBody.md)
  - [PaperStatusResult](doc//PaperStatusResult.md)
  - [PaperType](doc//PaperType.md)
+ - [PapersRekeyResult](doc//PapersRekeyResult.md)
  - [PapersRunResult](doc//PapersRunResult.md)
  - [PapersServiceStatus](doc//PapersServiceStatus.md)
  - [PasskeyList](doc//PasskeyList.md)

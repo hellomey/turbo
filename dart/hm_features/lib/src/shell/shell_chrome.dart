@@ -128,6 +128,19 @@ final chromeVisibleProvider = NotifierProvider<ChromeVisible, bool>(
   ChromeVisible.new,
 );
 
+/// True while Mey travels to the next lamp on the Study Map: both bars slide away so the whole screen is the map,
+/// and come back when Mey arrives. Set only by the map, and always cleared when it leaves the screen.
+class MapJourney extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool active) {
+    if (state != active) state = active;
+  }
+}
+
+final mapJourneyProvider = NotifierProvider<MapJourney, bool>(MapJourney.new);
+
 /// Hides the chrome while the learner scrolls [child] down and brings it back on scroll up or at the top.
 /// Listens only to vertical scrolling of the main list (nested horizontal carousels are ignored).
 class HideChromeOnScroll extends ConsumerWidget {

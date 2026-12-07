@@ -167,6 +167,8 @@ class ErrorEnvelopeErrorCodeEnum {
   static const PRACTICE_DAILY_LIMIT = ErrorEnvelopeErrorCodeEnum._(r'PRACTICE_DAILY_LIMIT');
   static const AI_LIMIT_REACHED = ErrorEnvelopeErrorCodeEnum._(r'AI_LIMIT_REACHED');
   static const AI_BUSY = ErrorEnvelopeErrorCodeEnum._(r'AI_BUSY');
+  static const AI_TOO_LARGE = ErrorEnvelopeErrorCodeEnum._(r'AI_TOO_LARGE');
+  static const AI_SLOW_DOWN = ErrorEnvelopeErrorCodeEnum._(r'AI_SLOW_DOWN');
   static const GAMES_SLEEPING = ErrorEnvelopeErrorCodeEnum._(r'GAMES_SLEEPING');
   static const RANKED_DAILY_CAP = ErrorEnvelopeErrorCodeEnum._(r'RANKED_DAILY_CAP');
   static const DUEL_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'DUEL_NOT_FOUND');
@@ -371,6 +373,8 @@ class ErrorEnvelopeErrorCodeEnum {
     PRACTICE_DAILY_LIMIT,
     AI_LIMIT_REACHED,
     AI_BUSY,
+    AI_TOO_LARGE,
+    AI_SLOW_DOWN,
     GAMES_SLEEPING,
     RANKED_DAILY_CAP,
     DUEL_NOT_FOUND,
@@ -610,6 +614,8 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'PRACTICE_DAILY_LIMIT': return ErrorEnvelopeErrorCodeEnum.PRACTICE_DAILY_LIMIT;
         case r'AI_LIMIT_REACHED': return ErrorEnvelopeErrorCodeEnum.AI_LIMIT_REACHED;
         case r'AI_BUSY': return ErrorEnvelopeErrorCodeEnum.AI_BUSY;
+        case r'AI_TOO_LARGE': return ErrorEnvelopeErrorCodeEnum.AI_TOO_LARGE;
+        case r'AI_SLOW_DOWN': return ErrorEnvelopeErrorCodeEnum.AI_SLOW_DOWN;
         case r'GAMES_SLEEPING': return ErrorEnvelopeErrorCodeEnum.GAMES_SLEEPING;
         case r'RANKED_DAILY_CAP': return ErrorEnvelopeErrorCodeEnum.RANKED_DAILY_CAP;
         case r'DUEL_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.DUEL_NOT_FOUND;

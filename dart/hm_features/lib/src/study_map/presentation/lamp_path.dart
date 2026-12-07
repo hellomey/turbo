@@ -10,15 +10,34 @@ import 'package:hm_design/hm_design.dart';
 import '../domain/study_map_view.dart';
 
 /// The Study Map as a level road (design/ui/06, BOLT-0118). On arrival the road draws itself down the
-/// screen, each lamp pops in as the road reaches it, an amber trail runs over the finished stretch, and Mey hops
-/// onto the next lamp to light, which then pulses. Each lamp carries its level number. Lamps are buttons named
+/// screen, each lamp pops in as the road reaches it, an amber trail runs over the finished stretch, and Mey stands
+/// on the next lamp to light, which then pulses. Each lamp carries its level number. Lamps are buttons named
 /// after their topic, so the map reads as a list for screen readers; the road is decoration and hidden from them.
+///
+/// When a lamp has just been lit, Mey does not jump: the screen follows Mey as they walk the road from the lamp
+/// they lit to the next one (the "journey"). [onJourney] tells the app to hide its bars for that moment.
 /// Under reduce motion (OS, Calm or Lite) everything is shown at rest.
 class LampPath extends StatefulWidget {
-  const LampPath({super.key, required this.topics, this.onTap});
+  const LampPath({
+    super.key,
+    required this.topics,
+    this.onTap,
+    this.restedAt,
+    this.onRested,
+    this.onJourney,
+  });
 
   final List<TopicView> topics;
   final ValueChanged<TopicView>? onTap;
+
+  /// The topic id Mey last stood on. When it is now lit and Mey belongs further down, Mey walks there.
+  final String? restedAt;
+
+  /// Mey stands still on this topic (after the intro or a journey).
+  final ValueChanged<String>? onRested;
+
+  /// True when a journey starts, false when it ends or the map leaves the screen.
+  final ValueChanged<bool>? onJourney;
 
   static const rowHeight = 132.0;
   static const node = 84.0;
@@ -42,7 +61,22 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
     vsync: this,
     duration: const Duration(milliseconds: 1300),
   );
+  late final AnimationController _walk = AnimationController(vsync: this)
+    ..addListener(_followMey)
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) _arrive();
+    });
   bool _still = false;
+
+  /// Index Mey walks from and to; null when not travelling.
+  int? _from;
+  int? _to;
+  double _startPixels = 0;
+
+  // The road is measured once per layout, not on every frame.
+  List<Offset>? _roadPoints;
+  PathMetric? _metric;
+  List<double> _dist = const [];
 
   @override
   void didChangeDependencies() {
@@ -51,35 +85,144 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
     if (_still) {
       _intro.value = 1;
       _pulse.value = 0;
+      if (_walk.isAnimating) _endJourney();
     } else if (_intro.value == 0 && !_intro.isAnimating) {
       _intro.forward().whenComplete(() {
         // A few gentle pulses on the next lamp, then rest (saves battery, lets tests settle).
         if (mounted) _pulse.repeat(count: 8);
+        _settle();
       });
     }
+    // The map may only now be on screen (the check screen above it closed, or the tab was shown again).
+    _settle();
   }
 
   @override
   void didUpdateWidget(covariant LampPath old) {
     super.didUpdateWidget(old);
-    // A lamp was just lit: Mey hops forward to the new next lamp and it pulses again.
-    final before = LampPath.nextIndex(old.topics);
-    final now = LampPath.nextIndex(widget.topics);
-    if (now != before && !_still) {
-      HapticFeedback.mediumImpact();
-      _intro
-        ..value = 0.7
-        ..forward().whenComplete(() {
-          if (mounted) _pulse.repeat(count: 8);
-        });
+    if (LampPath.nextIndex(old.topics) != LampPath.nextIndex(widget.topics)) {
+      _settle();
     }
+  }
+
+  /// Either start Mey's walk (a lamp was lit since Mey last stood still) or just remember where Mey stands.
+  void _settle() {
+    if (!mounted || _walk.isAnimating || _intro.isAnimating) return;
+    // Covered by another screen or tab: tickers are off, so wait and try again when shown.
+    if (!TickerMode.valuesOf(context).enabled) return;
+    final topics = widget.topics;
+    final now = LampPath.nextIndex(topics);
+    if (now < 0) return;
+    final restId = widget.restedAt;
+    final from = restId == null ? -1 : topics.indexWhere((t) => t.id == restId);
+    if (!_still && from >= 0 && from < now && topics[from].lamp.lit) {
+      _startJourney(from, now);
+      return;
+    }
+    final id = topics[now].id;
+    _later(() => widget.onRested?.call(id));
+  }
+
+  void _startJourney(int from, int to) {
+    final scroll = Scrollable.maybeOf(context)?.position;
+    _startPixels = scroll?.pixels ?? 0;
+    setState(() {
+      _from = from;
+      _to = to;
+    });
+    _later(() => widget.onJourney?.call(true));
+    final steps = to - from;
+    _walk.duration = Duration(
+      milliseconds: (2000 + 450 * steps).clamp(2400, 4600),
+    );
+    _pulse.stop();
+    _walk.forward(from: 0);
+  }
+
+  void _arrive() {
+    final to = _to;
+    HapticFeedback.mediumImpact();
+    _endJourney();
+    if (to != null && to < widget.topics.length) {
+      final id = widget.topics[to].id;
+      _later(() => widget.onRested?.call(id));
+    }
+    if (mounted) _pulse.repeat(count: 8);
+  }
+
+  void _endJourney() {
+    _walk.stop();
+    _from = null;
+    _to = null;
+    _later(() => widget.onJourney?.call(false));
+    if (mounted) setState(() {});
+  }
+
+  /// 0..1 progress of Mey along the road between the two lamps: a pause, the walk, a pause.
+  double get _meyT => Curves.easeInOutCubic.transform(
+    ((_walk.value - 0.22) / 0.58).clamp(0.0, 1.0),
+  );
+
+  /// Keeps Mey near the middle of the screen while they walk. First eases the screen over to where Mey starts.
+  void _followMey() {
+    final from = _from, to = _to, metric = _metric;
+    if (from == null || to == null || metric == null || !mounted) return;
+    final scroll = Scrollable.maybeOf(context)?.position;
+    final box = context.findRenderObject();
+    final scrollBox = Scrollable.maybeOf(context)?.context.findRenderObject();
+    if (scroll == null || box is! RenderBox || scrollBox is! RenderBox) return;
+    final d = _dist[from] + (_dist[to] - _dist[from]) * _meyT;
+    final y = metric.getTangentForOffset(d)!.position.dy;
+    // Where the top of the road sits in the scrolled content right now.
+    final roadTop =
+        scroll.pixels + box.localToGlobal(Offset.zero, ancestor: scrollBox).dy;
+    final target = roadTop + y - scroll.viewportDimension * 0.5;
+    final ease = Curves.easeOutCubic.transform(
+      (_walk.value / 0.22).clamp(0.0, 1.0),
+    );
+    final pix = _startPixels + (target - _startPixels) * ease;
+    scroll.jumpTo(pix.clamp(scroll.minScrollExtent, scroll.maxScrollExtent));
   }
 
   @override
   void dispose() {
     _intro.dispose();
     _pulse.dispose();
+    _walk.dispose();
     super.dispose();
+  }
+
+  /// Tell the app after this frame: providers must not change while the tree is building.
+  void _later(VoidCallback fn) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => fn());
+
+  void _measure(List<Offset> points) {
+    if (points.isEmpty) return;
+    if (identical(_roadPoints, points) || _sameAs(_roadPoints, points)) return;
+    _roadPoints = points;
+    _metric = roadPath(points).computeMetrics().first;
+    // Distance along the road of each lamp: one pass, since the lamps come in road order.
+    final m = _metric!;
+    final out = <double>[];
+    var i = 0;
+    for (var d = 0.0; d < m.length && i < points.length; d += 4) {
+      if ((m.getTangentForOffset(d)!.position - points[i]).distance < 6) {
+        out.add(d);
+        i++;
+      }
+    }
+    while (out.length < points.length) {
+      out.add(m.length);
+    }
+    _dist = out;
+  }
+
+  static bool _sameAs(List<Offset>? a, List<Offset> b) {
+    if (a == null || a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   @override
@@ -99,13 +242,25 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
           rowH * i + rowH / 2,
         );
         final points = [for (var i = 0; i < topics.length; i++) centre(i)];
+        _measure(points);
         final height = rowH * topics.length + HmSpace.lg;
         return AnimatedBuilder(
-          animation: Listenable.merge([_intro, _pulse]),
+          animation: Listenable.merge([_intro, _pulse, _walk]),
           builder: (context, _) {
             final t = Curves.easeOutCubic.transform(_intro.value);
             // Mey hops in during the last 30% of the intro.
             final hop = ((_intro.value - 0.7) / 0.3).clamp(0.0, 1.0);
+            final travelling = _from != null && _to != null;
+            // Mey's place on the road while walking, and how far the amber trail has reached.
+            Offset? mey;
+            double? trailEnd;
+            if (travelling &&
+                _metric != null &&
+                _dist.length == points.length) {
+              final d = _dist[_from!] + (_dist[_to!] - _dist[_from!]) * _meyT;
+              mey = _metric!.getTangentForOffset(d)!.position;
+              trailEnd = d;
+            }
             return SizedBox(
               height: height,
               child: Stack(
@@ -117,9 +272,16 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
                         painter: _RoadPainter(
                           dark: Theme.of(context).brightness == Brightness.dark,
                           points,
+                          metric: _metric,
                           progress: t,
-                          trailTo: done,
-                          pulse: next < 0 ? null : (centre(next), _pulse.value),
+                          trailDistance:
+                              trailEnd ??
+                              (done > 0
+                                  ? _dist[math.min(done, points.length) - 1]
+                                  : 0),
+                          pulse: next < 0 || travelling
+                              ? null
+                              : (centre(next), _pulse.value),
                         ),
                       ),
                     ),
@@ -133,7 +295,8 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
                       final s = ((t - reach) / 0.18).clamp(0.0, 1.0);
                       // Fade and lift in, no bounce.
                       final e = Curves.easeOutCubic.transform(s);
-                      final isNext = i == next;
+                      // While Mey walks, the lamp they walk to stays dim until they arrive.
+                      final isNext = i == next && !travelling;
                       return Positioned(
                         left: (centre(i).dx - 60).clamp(0, w - 120),
                         top: centre(i).dy - nodeS / 2 - 8,
@@ -155,6 +318,27 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
                         ),
                       );
                     }(),
+                  if (mey != null)
+                    Positioned(
+                      left: (mey.dx - 60).clamp(0, w - 120),
+                      // A small hop with every stride.
+                      top:
+                          mey.dy -
+                          nodeS / 2 -
+                          8 -
+                          math
+                                  .sin(_meyT * math.pi * (2 + (_to! - _from!)))
+                                  .abs() *
+                              14,
+                      width: 120,
+                      child: const IgnorePointer(
+                        child: ExcludeSemantics(
+                          child: Center(
+                            child: HmPicture(HmPic.meyWink, height: 98),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );
@@ -163,6 +347,26 @@ class _LampPathState extends State<LampPath> with TickerProviderStateMixin {
       },
     );
   }
+}
+
+/// A Catmull-Rom spline through every lamp, so the road bends smoothly with no kinks between lamps.
+Path roadPath(List<Offset> points) {
+  final pts = [
+    Offset(points.first.dx, points.first.dy - 60),
+    ...points,
+    Offset(points.last.dx, points.last.dy + 70),
+  ];
+  final path = Path()..moveTo(pts.first.dx, pts.first.dy);
+  for (var i = 0; i < pts.length - 1; i++) {
+    final p0 = pts[i == 0 ? 0 : i - 1];
+    final p1 = pts[i];
+    final p2 = pts[i + 1];
+    final p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+    final c1 = p1 + (p2 - p0) / 6;
+    final c2 = p2 - (p3 - p1) / 6;
+    path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
+  }
+  return path;
 }
 
 class _Node extends StatelessWidget {
@@ -318,41 +522,23 @@ class _Node extends StatelessWidget {
 }
 
 /// The road: a soft beige band drawn down to [progress], an amber dotted trail over the finished stretch (up to
-/// node [trailTo]), and pulsing rings under the next lamp.
+/// [trailDistance] along the road), and pulsing rings under the next lamp.
 class _RoadPainter extends CustomPainter {
   _RoadPainter(
     this.points, {
+    required this.metric,
     required this.progress,
-    required this.trailTo,
+    required this.trailDistance,
     this.pulse,
     this.dark = false,
   });
 
   final bool dark;
   final List<Offset> points;
+  final PathMetric? metric;
   final double progress;
-  final int trailTo;
+  final double trailDistance;
   final (Offset, double)? pulse;
-
-  /// A Catmull-Rom spline through every lamp, so the road bends smoothly with no kinks between lamps.
-  Path _road() {
-    final pts = [
-      Offset(points.first.dx, points.first.dy - 60),
-      ...points,
-      Offset(points.last.dx, points.last.dy + 70),
-    ];
-    final path = Path()..moveTo(pts.first.dx, pts.first.dy);
-    for (var i = 0; i < pts.length - 1; i++) {
-      final p0 = pts[i == 0 ? 0 : i - 1];
-      final p1 = pts[i];
-      final p2 = pts[i + 1];
-      final p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
-      final c1 = p1 + (p2 - p0) / 6;
-      final c2 = p2 - (p3 - p1) / 6;
-      path.cubicTo(c1.dx, c1.dy, c2.dx, c2.dy, p2.dx, p2.dy);
-    }
-    return path;
-  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -363,8 +549,8 @@ class _RoadPainter extends CustomPainter {
         canvas.drawCircle(Offset(x, y), 2, dots);
       }
     }
-    if (points.isEmpty || progress <= 0) return;
-    final metric = _road().computeMetrics().first;
+    final metric = this.metric;
+    if (points.isEmpty || metric == null || progress <= 0) return;
     final shown = metric.extractPath(0, metric.length * progress);
     canvas
       ..drawPath(
@@ -384,7 +570,12 @@ class _RoadPainter extends CustomPainter {
           ..strokeWidth = 4
           ..strokeCap = StrokeCap.round,
       );
-    if (trailTo > 0) _trail(canvas, metric);
+    // Amber dots along the road from the start to the last finished lamp (or to Mey while they walk).
+    final stop = math.min(trailDistance, metric.length * progress);
+    final trail = Paint()..color = const Color(0xFFF5A524);
+    for (var d = 0.0; d <= stop; d += 18) {
+      canvas.drawCircle(metric.getTangentForOffset(d)!.position, 4.5, trail);
+    }
     final pulse = this.pulse;
     if (pulse != null && progress >= 1) {
       final (c, v) = pulse;
@@ -410,30 +601,12 @@ class _RoadPainter extends CustomPainter {
     }
   }
 
-  /// Amber dots along the road from the start to the last finished lamp.
-  void _trail(Canvas canvas, PathMetric metric) {
-    final end = points[math.min(trailTo, points.length) - 1];
-    // Find how far along the road the last finished lamp sits.
-    var stop = metric.length;
-    for (var d = 0.0; d < metric.length; d += 4) {
-      final pos = metric.getTangentForOffset(d)!.position;
-      if ((pos - end).distance < 6) {
-        stop = d;
-        break;
-      }
-    }
-    stop = math.min(stop, metric.length * progress);
-    final paint = Paint()..color = const Color(0xFFF5A524);
-    for (var d = 0.0; d <= stop; d += 18) {
-      canvas.drawCircle(metric.getTangentForOffset(d)!.position, 4.5, paint);
-    }
-  }
-
   @override
   bool shouldRepaint(_RoadPainter old) =>
       old.progress != progress ||
-      old.trailTo != trailTo ||
+      old.trailDistance != trailDistance ||
       old.pulse != pulse ||
+      old.metric != metric ||
       old.points.length != points.length;
 }
 

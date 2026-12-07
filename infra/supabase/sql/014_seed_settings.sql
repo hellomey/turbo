@@ -44,7 +44,7 @@ INSERT INTO "Setting" ("key", "value") VALUES
   ('limits.free_pyq_years',            '2'),
   ('limits.mistakes_free',             '20'),
   ('limits.ai_doubt_free',             '3'),
-  ('limits.ai_doubt_pro',              '25'),
+  ('limits.ai_doubt_pro',              '30'),
   ('limits.squad_size_free',           '10'),
   ('limits.squad_size_pro',            '50'),
   ('boost.enabled',               '0'),
