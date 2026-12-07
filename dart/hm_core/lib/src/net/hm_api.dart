@@ -2404,6 +2404,34 @@ class HmApi {
           )['email']
           as String?;
 
+  /// `GET /v1/desk/users` (contract `DeskUserPage`). SUPPORT_AGENT, OPS or ADMIN. Never returns an email.
+  Future<Map<String, dynamic>> deskUsers({
+    String? q,
+    String? track,
+    String? plan,
+    String? active,
+    String sort = 'last_active',
+    String? cursor,
+    int limit = 25,
+  }) async => _map(
+    await _get(
+      '/v1/desk/users${_query({'q': q, 'track': track, 'plan': plan, 'active': active, 'sort': sort, 'cursor': cursor, 'limit': limit})}',
+    ),
+  );
+
+  /// `GET /v1/desk/users/{id}` (contract `DeskUserDetail`). Every view is audited on the server.
+  Future<Map<String, dynamic>> deskUser(String id) async =>
+      _map(await _get('/v1/desk/users/$id'));
+
+  /// `POST /v1/desk/users/{id}/reveal-email` (audited, a reason is required)
+  Future<String?> deskUserRevealEmail(String id, String reason) async =>
+      _map(
+            await _write('POST', '/v1/desk/users/$id/reveal-email', {
+              'reason': reason,
+            }),
+          )['email']
+          as String?;
+
   /// `POST /v1/desk/support/tickets/{id}/replies`
   Future<Map<String, dynamic>> supportReply(
     String id, {

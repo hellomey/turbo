@@ -27,6 +27,7 @@ export const PAPER_QUESTIONS_API = Symbol("PAPER_QUESTIONS_API"); // r21 bolt D
 export const PAPER_PIPELINE_API = Symbol("PAPER_PIPELINE_API"); // r22: Desk sources and review facts
 export const PAPER_HOSTS = Symbol("PAPER_HOSTS"); // r22: allowlist from the PaperSource table
 export const SUPPORT_API = Symbol("SUPPORT_API"); // BOLT-0128
+export const USER_DIRECTORY_API = Symbol("USER_DIRECTORY_API"); // Desk Users
 export const MODERATION_API = Symbol("MODERATION_API"); // BOLT-0129
 export const SQUADS_API = Symbol("SQUADS_API"); // BOLT-0133
 export const DIRECT_MESSAGES_API = Symbol("DIRECT_MESSAGES_API"); // r29 one-to-one messages

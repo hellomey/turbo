@@ -2229,6 +2229,220 @@ class DeskApi {
     return null;
   }
 
+  /// One learner: profile, progress, activity and recent events. Email masked. Writes an audit row for every view. Role SUPPORT_AGENT, OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  Future<Response> deskUserWithHttpInfo(String userId,) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/users/{userId}'
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// One learner: profile, progress, activity and recent events. Email masked. Writes an audit row for every view. Role SUPPORT_AGENT, OPS or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  Future<DeskUserDetail?> deskUser(String userId,) async {
+    final response = await deskUserWithHttpInfo(userId,);
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskUserDetail',) as DeskUserDetail;
+    
+    }
+    return null;
+  }
+
+  /// Show the learner's email to staff. A reason is required and the reveal is audited. Role SUPPORT_AGENT, OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskUserRevealBody] deskUserRevealBody:
+  Future<Response> deskUserRevealEmailWithHttpInfo(String userId, String idempotencyKey, { DeskUserRevealBody? deskUserRevealBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/users/{userId}/reveal-email'
+      .replaceAll('{userId}', userId);
+
+    // ignore: prefer_final_locals
+    Object? postBody = deskUserRevealBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    headerParams[r'idempotency-key'] = parameterToString(idempotencyKey);
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Show the learner's email to staff. A reason is required and the reveal is audited. Role SUPPORT_AGENT, OPS or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] userId (required):
+  ///
+  /// * [String] idempotencyKey (required):
+  ///
+  /// * [DeskUserRevealBody] deskUserRevealBody:
+  Future<DeskUserRevealedEmail?> deskUserRevealEmail(String userId, String idempotencyKey, { DeskUserRevealBody? deskUserRevealBody, }) async {
+    final response = await deskUserRevealEmailWithHttpInfo(userId, idempotencyKey,  deskUserRevealBody: deskUserRevealBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskUserRevealedEmail',) as DeskUserRevealedEmail;
+    
+    }
+    return null;
+  }
+
+  /// Search and list learners: by display name or email prefix, with track, plan and activity filters. Email is never returned. Role SUPPORT_AGENT, OPS or ADMIN.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [String] q:
+  ///
+  /// * [String] track:
+  ///
+  /// * [String] plan:
+  ///
+  /// * [String] active:
+  ///
+  /// * [String] sort:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<Response> deskUsersWithHttpInfo({ String? q, String? track, String? plan, String? active, String? sort, String? cursor, int? limit, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/users';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    if (q != null) {
+      queryParams.addAll(_queryParams('', 'q', q));
+    }
+    if (track != null) {
+      queryParams.addAll(_queryParams('', 'track', track));
+    }
+    if (plan != null) {
+      queryParams.addAll(_queryParams('', 'plan', plan));
+    }
+    if (active != null) {
+      queryParams.addAll(_queryParams('', 'active', active));
+    }
+    if (sort != null) {
+      queryParams.addAll(_queryParams('', 'sort', sort));
+    }
+    if (cursor != null) {
+      queryParams.addAll(_queryParams('', 'cursor', cursor));
+    }
+    if (limit != null) {
+      queryParams.addAll(_queryParams('', 'limit', limit));
+    }
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Search and list learners: by display name or email prefix, with track, plan and activity filters. Email is never returned. Role SUPPORT_AGENT, OPS or ADMIN.
+  ///
+  /// Parameters:
+  ///
+  /// * [String] q:
+  ///
+  /// * [String] track:
+  ///
+  /// * [String] plan:
+  ///
+  /// * [String] active:
+  ///
+  /// * [String] sort:
+  ///
+  /// * [String] cursor:
+  ///
+  /// * [int] limit:
+  Future<DeskUserPage?> deskUsers({ String? q, String? track, String? plan, String? active, String? sort, String? cursor, int? limit, }) async {
+    final response = await deskUsersWithHttpInfo( q: q, track: track, plan: plan, active: active, sort: sort, cursor: cursor, limit: limit, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'DeskUserPage',) as DeskUserPage;
+    
+    }
+    return null;
+  }
+
   /// Discard a draft. Role OPS or ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].

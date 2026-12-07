@@ -9,7 +9,8 @@
   "responsibilities": [
     "In-app Help -> ticket queue",
     "account/purchase context (never card data)",
-    "payment issues first (4h target)"
+    "payment issues first (4h target)",
+    "Desk Users: staff-only learner directory and read-only detail (masked email, audited, no minors' activity)"
   ],
   "dependsOn": [
     "users",
