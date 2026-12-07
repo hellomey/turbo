@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -53,7 +54,14 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: page views only, no cookies, no personal data. */}
+        <Script id="vercel-analytics-init" strategy="afterInteractive">
+          {"window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};"}
+        </Script>
+        <Script src="/_vercel/insights/script.js" strategy="afterInteractive" defer />
+      </body>
     </html>
   );
 }
