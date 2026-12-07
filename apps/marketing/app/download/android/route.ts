@@ -1,7 +1,6 @@
 /**
- * Android download on our own domain: heymey.app/download/android streams the latest release APK as HeyMey.apk.
- * The source location stays on the server, so the page and the browser only ever see heymey.app. The release
- * workflow keeps a stable "heymey-latest.apk" asset up to date. Edge runtime: the body streams without a size cap.
+ * Android download on our own domain: heymey.app/download/android redirects to the latest release APK (the file is not proxied, to keep Vercel origin transfer low). The release
+ * workflow keeps a stable "heymey-latest.apk" asset up to date.
  */
 export const runtime = "edge";
 
@@ -45,20 +44,28 @@ export async function GET(request: Request): Promise<Response> {
       headers: { location: `${requestUrl.pathname}${wanted}`, "cache-control": "public, max-age=3600" },
     });
   }
-  const check = wanted === "?check=1";
-  const upstream = await fetchAllowed(check ? "HEAD" : "GET");
-  if (!upstream || !upstream.ok || (!check && !upstream.body)) return unavailable();
-  const length = upstream.headers.get("content-length");
-  if (!lengthWithinCap(length)) return unavailable();
-  const headers = new Headers({
-    "content-type": "application/vnd.android.package-archive",
-    "content-disposition": 'attachment; filename="HeyMey.apk"',
-    // Short CDN cache so a new release reaches people within minutes.
-    "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
-    "x-content-type-options": "nosniff",
+  if (wanted === "?check=1") {
+    // Uptime check: headers only, so the file itself never moves through this function.
+    const upstream = await fetchAllowed("HEAD");
+    if (!upstream || !upstream.ok || !lengthWithinCap(upstream.headers.get("content-length"))) return unavailable();
+    return new Response(null, {
+      status: 200,
+      headers: {
+        "content-type": "application/vnd.android.package-archive",
+        "cache-control": "public, max-age=0, s-maxage=300",
+        "x-content-type-options": "nosniff",
+      },
+    });
+  }
+  // The download itself goes straight from the release host to the phone. Streaming ~40 MB through Vercel counted
+  // as Fast Origin Transfer on every install, so the function now only answers with a short, cacheable redirect.
+  if (!isAllowedUpstream(SOURCE)) return unavailable();
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: SOURCE,
+      "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600",
+      "x-content-type-options": "nosniff",
+    },
   });
-  if (length) headers.set("content-length", length);
-  // ?check=1 returns only the headers (uptime checks), without moving the file.
-  if (check) return new Response(null, { status: 200, headers });
-  return new Response(upstream.body, { status: 200, headers });
 }
