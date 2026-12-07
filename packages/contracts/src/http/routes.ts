@@ -57,6 +57,7 @@ import { chatRoutes } from "./routes-chat.js";
 import { LeaveSquadResult } from "./chat.js";
 import { deskContentRoutes } from "./routes-desk-content.js";
 import { deskOpsRoutes } from "./routes-desk-ops.js";
+import { deskUsersRoutes } from "./routes-desk-users.js";
 import { AppVersion, AppVersionQuery } from "./app.js";
 import { referralRoutes } from "./routes-referrals.js";
 import { aiRoutes } from "./routes-ai.js";
@@ -1549,6 +1550,7 @@ export const routes: HmRoute[] = [
   ...syllabusDeskRoutes,
   ...deskContentRoutes,
   ...deskOpsRoutes,
+  ...deskUsersRoutes,
   // r23 engagement
   ...engagementRoutes,
 ];

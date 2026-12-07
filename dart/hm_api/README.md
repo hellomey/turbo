@@ -215,6 +215,9 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**deskPapers**](doc//DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 *DeskApi* | [**deskSparksLedger**](doc//DeskApi.md#desksparksledger) | **GET** /v1/desk/sparks/ledger | One learner's Sparks ledger by user id or email, for support. Read-only. Every lookup is audited. Role SUPPORT_AGENT, FINANCE or ADMIN.
 *DeskApi* | [**deskSparksOverview**](doc//DeskApi.md#desksparksoverview) | **GET** /v1/desk/sparks/overview | Read-only Sparks totals: sold, spent, reversed, outstanding, and the items bought with Sparks. Role FINANCE or ADMIN.
+*DeskApi* | [**deskUser**](doc//DeskApi.md#deskuser) | **GET** /v1/desk/users/{userId} | One learner: profile, progress, activity and recent events. Email masked. Writes an audit row for every view. Role SUPPORT_AGENT, OPS or ADMIN.
+*DeskApi* | [**deskUserRevealEmail**](doc//DeskApi.md#deskuserrevealemail) | **POST** /v1/desk/users/{userId}/reveal-email | Show the learner's email to staff. A reason is required and the reveal is audited. Role SUPPORT_AGENT, OPS or ADMIN.
+*DeskApi* | [**deskUsers**](doc//DeskApi.md#deskusers) | **GET** /v1/desk/users | Search and list learners: by display name or email prefix, with track, plan and activity filters. Email is never returned. Role SUPPORT_AGENT, OPS or ADMIN.
 *DeskApi* | [**discardAlertDraft**](doc//DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 *DeskApi* | [**draftDeskLesson**](doc//DeskApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
 *DeskApi* | [**endDeskProductPromo**](doc//DeskApi.md#enddeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo/end | End a promo now: the product returns to its list price. Role ADMIN. Audited.
@@ -910,6 +913,23 @@ Class | Method | HTTP request | Description
  - [DeskUnplacedList](doc//DeskUnplacedList.md)
  - [DeskUnplacedPaper](doc//DeskUnplacedPaper.md)
  - [DeskUnread](doc//DeskUnread.md)
+ - [DeskUserDetail](doc//DeskUserDetail.md)
+ - [DeskUserDetailActivity](doc//DeskUserDetailActivity.md)
+ - [DeskUserDetailActivityLamps](doc//DeskUserDetailActivityLamps.md)
+ - [DeskUserDetailActivityMocks](doc//DeskUserDetailActivityMocks.md)
+ - [DeskUserDetailActivityMocksRecentInner](doc//DeskUserDetailActivityMocksRecentInner.md)
+ - [DeskUserDetailActivityPractice](doc//DeskUserDetailActivityPractice.md)
+ - [DeskUserDetailActivityStudyDaysInner](doc//DeskUserDetailActivityStudyDaysInner.md)
+ - [DeskUserDetailActivityTimelineInner](doc//DeskUserDetailActivityTimelineInner.md)
+ - [DeskUserDetailProfile](doc//DeskUserDetailProfile.md)
+ - [DeskUserDetailSquadsInner](doc//DeskUserDetailSquadsInner.md)
+ - [DeskUserDetailTickets](doc//DeskUserDetailTickets.md)
+ - [DeskUserDetailTracksInner](doc//DeskUserDetailTracksInner.md)
+ - [DeskUserDetailTracksInnerReadiness](doc//DeskUserDetailTracksInnerReadiness.md)
+ - [DeskUserPage](doc//DeskUserPage.md)
+ - [DeskUserRevealBody](doc//DeskUserRevealBody.md)
+ - [DeskUserRevealedEmail](doc//DeskUserRevealedEmail.md)
+ - [DeskUserRow](doc//DeskUserRow.md)
  - [DirectChatInbox](doc//DirectChatInbox.md)
  - [DirectChatItem](doc//DirectChatItem.md)
  - [DirectChatItemLast](doc//DirectChatItemLast.md)

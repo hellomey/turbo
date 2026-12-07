@@ -46,6 +46,9 @@ Method | HTTP request | Description
 [**deskPapers**](DeskApi.md#deskpapers) | **GET** /v1/desk/papers | All fetched papers with their status. Role OPS or ADMIN.
 [**deskSparksLedger**](DeskApi.md#desksparksledger) | **GET** /v1/desk/sparks/ledger | One learner's Sparks ledger by user id or email, for support. Read-only. Every lookup is audited. Role SUPPORT_AGENT, FINANCE or ADMIN.
 [**deskSparksOverview**](DeskApi.md#desksparksoverview) | **GET** /v1/desk/sparks/overview | Read-only Sparks totals: sold, spent, reversed, outstanding, and the items bought with Sparks. Role FINANCE or ADMIN.
+[**deskUser**](DeskApi.md#deskuser) | **GET** /v1/desk/users/{userId} | One learner: profile, progress, activity and recent events. Email masked. Writes an audit row for every view. Role SUPPORT_AGENT, OPS or ADMIN.
+[**deskUserRevealEmail**](DeskApi.md#deskuserrevealemail) | **POST** /v1/desk/users/{userId}/reveal-email | Show the learner's email to staff. A reason is required and the reveal is audited. Role SUPPORT_AGENT, OPS or ADMIN.
+[**deskUsers**](DeskApi.md#deskusers) | **GET** /v1/desk/users | Search and list learners: by display name or email prefix, with track, plan and activity filters. Email is never returned. Role SUPPORT_AGENT, OPS or ADMIN.
 [**discardAlertDraft**](DeskApi.md#discardalertdraft) | **POST** /v1/desk/ops/alert-drafts/{draftId}/discard | Discard a draft. Role OPS or ADMIN. Audited.
 [**draftDeskLesson**](DeskApi.md#draftdesklesson) | **POST** /v1/desk/syllabus/topics/{topicId}/lesson-draft | Ask the AI gateway (free models first) for a lesson DRAFT for this topic. Saved as a Studio draft; never shown to learners until a reviewer approves it. Off unless the setting ai.lesson_drafts_enabled is 1. Role CREATOR or ADMIN.
 [**endDeskProductPromo**](DeskApi.md#enddeskproductpromo) | **POST** /v1/desk/billing/products/{productId}/promo/end | End a promo now: the product returns to its list price. Role ADMIN. Audited.
@@ -1981,6 +1984,163 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**SparksOverview**](SparksOverview.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deskUser**
+> DeskUserDetail deskUser(userId)
+
+One learner: profile, progress, activity and recent events. Email masked. Writes an audit row for every view. Role SUPPORT_AGENT, OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+
+try {
+    final result = api_instance.deskUser(userId);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->deskUser: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userId** | **String**|  | 
+
+### Return type
+
+[**DeskUserDetail**](DeskUserDetail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deskUserRevealEmail**
+> DeskUserRevealedEmail deskUserRevealEmail(userId, idempotencyKey, deskUserRevealBody)
+
+Show the learner's email to staff. A reason is required and the reveal is audited. Role SUPPORT_AGENT, OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final userId = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final idempotencyKey = 38400000-8cf0-11bd-b23e-10b96e4ef00d; // String | 
+final deskUserRevealBody = DeskUserRevealBody(); // DeskUserRevealBody | 
+
+try {
+    final result = api_instance.deskUserRevealEmail(userId, idempotencyKey, deskUserRevealBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->deskUserRevealEmail: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userId** | **String**|  | 
+ **idempotencyKey** | **String**|  | 
+ **deskUserRevealBody** | [**DeskUserRevealBody**](DeskUserRevealBody.md)|  | [optional] 
+
+### Return type
+
+[**DeskUserRevealedEmail**](DeskUserRevealedEmail.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **deskUsers**
+> DeskUserPage deskUsers(q, track, plan, active, sort, cursor, limit)
+
+Search and list learners: by display name or email prefix, with track, plan and activity filters. Email is never returned. Role SUPPORT_AGENT, OPS or ADMIN.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = DeskApi();
+final q = q_example; // String | 
+final track = track_example; // String | 
+final plan = plan_example; // String | 
+final active = active_example; // String | 
+final sort = sort_example; // String | 
+final cursor = cursor_example; // String | 
+final limit = 56; // int | 
+
+try {
+    final result = api_instance.deskUsers(q, track, plan, active, sort, cursor, limit);
+    print(result);
+} catch (e) {
+    print('Exception when calling DeskApi->deskUsers: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **q** | **String**|  | [optional] 
+ **track** | **String**|  | [optional] 
+ **plan** | **String**|  | [optional] 
+ **active** | **String**|  | [optional] 
+ **sort** | **String**|  | [optional] [default to 'last_active']
+ **cursor** | **String**|  | [optional] 
+ **limit** | **int**|  | [optional] [default to 25]
+
+### Return type
+
+[**DeskUserPage**](DeskUserPage.md)
 
 ### Authorization
 

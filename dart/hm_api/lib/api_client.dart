@@ -640,6 +640,40 @@ class ApiClient {
           return DeskUnplacedPaper.fromJson(value);
         case 'DeskUnread':
           return DeskUnread.fromJson(value);
+        case 'DeskUserDetail':
+          return DeskUserDetail.fromJson(value);
+        case 'DeskUserDetailActivity':
+          return DeskUserDetailActivity.fromJson(value);
+        case 'DeskUserDetailActivityLamps':
+          return DeskUserDetailActivityLamps.fromJson(value);
+        case 'DeskUserDetailActivityMocks':
+          return DeskUserDetailActivityMocks.fromJson(value);
+        case 'DeskUserDetailActivityMocksRecentInner':
+          return DeskUserDetailActivityMocksRecentInner.fromJson(value);
+        case 'DeskUserDetailActivityPractice':
+          return DeskUserDetailActivityPractice.fromJson(value);
+        case 'DeskUserDetailActivityStudyDaysInner':
+          return DeskUserDetailActivityStudyDaysInner.fromJson(value);
+        case 'DeskUserDetailActivityTimelineInner':
+          return DeskUserDetailActivityTimelineInner.fromJson(value);
+        case 'DeskUserDetailProfile':
+          return DeskUserDetailProfile.fromJson(value);
+        case 'DeskUserDetailSquadsInner':
+          return DeskUserDetailSquadsInner.fromJson(value);
+        case 'DeskUserDetailTickets':
+          return DeskUserDetailTickets.fromJson(value);
+        case 'DeskUserDetailTracksInner':
+          return DeskUserDetailTracksInner.fromJson(value);
+        case 'DeskUserDetailTracksInnerReadiness':
+          return DeskUserDetailTracksInnerReadiness.fromJson(value);
+        case 'DeskUserPage':
+          return DeskUserPage.fromJson(value);
+        case 'DeskUserRevealBody':
+          return DeskUserRevealBody.fromJson(value);
+        case 'DeskUserRevealedEmail':
+          return DeskUserRevealedEmail.fromJson(value);
+        case 'DeskUserRow':
+          return DeskUserRow.fromJson(value);
         case 'DirectChatInbox':
           return DirectChatInbox.fromJson(value);
         case 'DirectChatItem':

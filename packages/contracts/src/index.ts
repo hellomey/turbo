@@ -12,6 +12,7 @@ export * from "./http/support.js";
 export * from "./http/moderation.js";
 export * from "./http/ops.js";
 export * from "./http/desk-ops.js";
+export * from "./http/desk-users.js";
 export * from "./http/squads.js";
 export * from "./http/chat.js";
 export * from "./http/papers.js";
