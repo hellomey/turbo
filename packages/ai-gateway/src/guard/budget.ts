@@ -40,6 +40,11 @@ export function readBudgetLimits(env: Record<string, string | undefined>): Budge
 export interface BudgetStore {
   /** Add `delta` to the counter and return the new value. `ttlMs` lets the store expire old periods. */
   add(key: string, delta: number, ttlMs: number): Promise<number>;
+  /**
+   * Optional and preferred: add `delta` only if the new value stays at or under `limit`, in ONE atomic step (a single
+   * UPSERT with the check inside). Returns the new value, or null when it would cross the limit (nothing is counted).
+   */
+  tryAdd?(key: string, delta: number, ttlMs: number, limit: number): Promise<number | null>;
   /** True the first time this key is seen (used so each alert fires once per period). */
   once(key: string, ttlMs: number): Promise<boolean>;
 }
@@ -54,6 +59,13 @@ export function createMemoryBudgetStore(clock: Clock): BudgetStore {
   return {
     async add(key, delta, ttlMs) {
       const c = live(key) ?? { value: 0, expires: clock.now() + ttlMs };
+      c.value += delta;
+      counters.set(key, c);
+      return c.value;
+    },
+    async tryAdd(key, delta, ttlMs, limit) {
+      const c = live(key) ?? { value: 0, expires: clock.now() + ttlMs };
+      if (c.value + delta > limit) return null;
       c.value += delta;
       counters.set(key, c);
       return c.value;
@@ -159,7 +171,14 @@ export function createBudgetGuard(deps: BudgetGuardDeps) {
       const applied: { cap: Cap; used: number }[] = [];
       for (const c of caps(input.subjectId !== undefined)) {
         const delta = amount(c, r.tokens, r.costMicroUsd);
-        const used = await deps.store.add(keyOf(c, r), delta, ttl(c));
+        const key = keyOf(c, r);
+        const atomic = deps.store.tryAdd ? await deps.store.tryAdd(key, delta, ttl(c), c.limit) : undefined;
+        if (atomic === null) {
+          for (const a of applied) await deps.store.add(keyOf(a.cap, r), -amount(a.cap, r.tokens, r.costMicroUsd), ttl(a.cap));
+          await alertCheck(c, r, c.limit);
+          throw new AiBudgetExceededError(c.scope, c.period, c.unit);
+        }
+        const used = atomic ?? (await deps.store.add(key, delta, ttl(c)));
         applied.push({ cap: c, used });
         if (used > c.limit) {
           for (const a of applied) await deps.store.add(keyOf(a.cap, r), -amount(a.cap, r.tokens, r.costMicroUsd), ttl(a.cap));

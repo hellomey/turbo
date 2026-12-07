@@ -20,7 +20,9 @@ Typed errors: `AiBudgetExceededError(scope user|global, period day|month, unit)`
 retryAfterMs)`, `AiInputTooLargeError`, and `AiUnavailableError` (maps to `AI_BUSY`, reason `circuit_open` or
 `all_models_failed`). Caller cancellation surfaces as an `AbortError`.
 
-Environment (all optional; unset means no cap, or the default shown):
+Environment (all optional; unset means no cap, or the default shown). The API never runs uncapped: the `ai` module's
+`safeBudgetLimits` fills every unset cap with a finite default (`SAFE_BUDGET_DEFAULTS`, see docs/DEPLOYMENT_SECRETS.md).
+The table below is what the gateway alone does:
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -33,6 +35,10 @@ Environment (all optional; unset means no cap, or the default shown):
 | `AI_MAX_RETRIES` | 2 | retries after the first try, hard max 5 |
 | `AI_MAX_INPUT_TOKENS`, `AI_MAX_TURNS`, `AI_MAX_MESSAGE_CHARS` | 6000, 12, 4000 | context caps (chars/4 estimate) |
 | `AI_CACHE_TTL_MS`, `AI_CACHE_MAX_ENTRIES` | 7 days, 500 | answer cache for explain_question, verify_answer, weekly_report |
+
+Persistence: `BudgetStore.tryAdd` is the preferred atomic path (one UPSERT with the limit inside). The Postgres adapters
+(SQL 080) live in `packages/domain/src/modules/ai/infrastructure`. `createOpenRouterProvider` is the OpenRouter
+`AiProvider` for the guard layer.
 
 Plan limits (Free 3 doubts per month, Pro 30 per day) are request counts and stay in the `ai` module; this layer
 enforces tokens, cost, rate and abuse. Prompts are never logged; abuse detection and usage records hold hashes and counts only.

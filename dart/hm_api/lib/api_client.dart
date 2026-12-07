@@ -194,6 +194,20 @@ class ApiClient {
           return AddSquadMembersResultSkippedInner.fromJson(value);
         case 'AddTaskBody':
           return AddTaskBody.fromJson(value);
+        case 'AiUsageOverview':
+          return AiUsageOverview.fromJson(value);
+        case 'AiUsageOverviewBreakersInner':
+          return AiUsageOverviewBreakersInner.fromJson(value);
+        case 'AiUsageOverviewByFeatureInner':
+          return AiUsageOverviewByFeatureInner.fromJson(value);
+        case 'AiUsageOverviewSpend':
+          return AiUsageOverviewSpend.fromJson(value);
+        case 'AiUsageOverviewSpendDay':
+          return AiUsageOverviewSpendDay.fromJson(value);
+        case 'AiUsageOverviewTopConsumers':
+          return AiUsageOverviewTopConsumers.fromJson(value);
+        case 'AiUsageOverviewTopConsumersRowsInner':
+          return AiUsageOverviewTopConsumersRowsInner.fromJson(value);
         case 'AlertDraft':
           return AlertDraft.fromJson(value);
         case 'AlertDraftBody':
@@ -230,6 +244,10 @@ class ApiClient {
           return ArtworkTicket.fromJson(value);
         case 'ArtworkTicketBody':
           return ArtworkTicketBody.fromJson(value);
+        case 'AskDoubtBody':
+          return AskDoubtBody.fromJson(value);
+        case 'AskDoubtResult':
+          return AskDoubtResult.fromJson(value);
         case 'AuditEntryView':
           return AuditEntryView.fromJson(value);
         case 'AuditExport':
@@ -654,6 +672,8 @@ class ApiClient {
           return DistractingCategoryTypeTransformer().decode(value);
         case 'District':
           return DistrictTypeTransformer().decode(value);
+        case 'DoubtAllowance':
+          return DoubtAllowance.fromJson(value);
         case 'DuelAnswerResult':
           return DuelAnswerResult.fromJson(value);
         case 'DuelResult':
@@ -1234,6 +1254,8 @@ class ApiClient {
           return PaperStatusResult.fromJson(value);
         case 'PaperType':
           return PaperTypeTypeTransformer().decode(value);
+        case 'PapersRekeyResult':
+          return PapersRekeyResult.fromJson(value);
         case 'PapersRunResult':
           return PapersRunResult.fromJson(value);
         case 'PapersServiceStatus':

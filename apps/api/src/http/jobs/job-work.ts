@@ -71,6 +71,8 @@ export interface DeletionSweepDeps {
   uploads?: { forgetUser(userId: string): Promise<number> };
   /** r23: engagement profile, milestones and product analytics events of the person. */
   engagement?: { forgetUser(userId: string): Promise<number> };
+  /** AI usage, budget, abuse and in-flight rows under the person's pseudonym (ai module, SQL 080). */
+  ai?: { forgetUser(userId: string): Promise<number> };
   /** Password hash, passkeys and Desk authenticator of the erased account (auth module). */
   credentials?: { purgeCredentialsFor(userId: string): Promise<number> };
   outOfTime: () => boolean;
@@ -86,7 +88,7 @@ const ERASE_BATCH = 500;
  * `users.deletion` processor.
  */
 export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boolean; counts: Record<string, number> }> {
-  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, uploadsRemoved: 0, engagementRows: 0, credentialsRemoved: 0 };
+  const counts = { inactiveGuestsScheduled: 0, erased: 0, otpRowsPurged: 0, sessionsRevoked: 0, pushTokensRemoved: 0, mandatesCancelled: 0, imagesRemoved: 0, uploadsRemoved: 0, engagementRows: 0, aiRows: 0, credentialsRemoved: 0 };
   counts.inactiveGuestsScheduled = await d.users.scheduleInactiveGuestErasure();
   let done = false;
   while (!done) {
@@ -105,6 +107,7 @@ export async function deletionSweep(d: DeletionSweepDeps): Promise<{ done: boole
         counts.imagesRemoved += (await d.feed.forgetUser(user.id)).imagesRemoved;
         counts.uploadsRemoved += (await d.uploads?.forgetUser(user.id)) ?? 0;
         counts.engagementRows += (await d.engagement?.forgetUser(user.id)) ?? 0;
+        counts.aiRows += (await d.ai?.forgetUser(user.id)) ?? 0;
         counts.credentialsRemoved += (await d.credentials?.purgeCredentialsFor(user.id)) ?? 0;
       },
     });

@@ -280,7 +280,7 @@ export async function acquireRun(counter: InFlightCounter, subject: string, maxI
   };
 }
 
-export interface RetryOptions {
+export interface AgentRetryOptions {
   /** Hard ceiling of 5 regardless of the value passed. Default 3. */
   maxAttempts?: number;
   baseDelayMs?: number;
@@ -312,7 +312,7 @@ const abortableSleep = (ms: number, signal?: AbortSignal): Promise<void> =>
   });
 
 /** Bounded retry: exponential backoff with equal jitter, hard attempt cap, total time cap, retryable errors only. */
-export async function retryWithBackoff<T>(fn: (attempt: number) => Promise<T>, opts: RetryOptions = {}): Promise<T> {
+export async function retryWithBackoff<T>(fn: (attempt: number) => Promise<T>, opts: AgentRetryOptions = {}): Promise<T> {
   const max = Math.min(Math.max(1, Math.floor(opts.maxAttempts ?? 3)), HARD_MAX_ATTEMPTS);
   const base = opts.baseDelayMs ?? 200;
   const cap = opts.maxDelayMs ?? 5_000;

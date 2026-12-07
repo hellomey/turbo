@@ -94,6 +94,8 @@ export const MINOR_BLOCKED_OPERATIONS = {
   closeRoom: "no_cam_rooms",
   removeRoomPeer: "no_cam_rooms",
   reportRoom: "no_cam_rooms",
+  // AI doubt help: closed to minors until compliance reviews how a child's question may reach a model.
+  askAiDoubt: "no_ai_doubt_help",
 } as const;
 
 export type MinorBlockedOperation = keyof typeof MINOR_BLOCKED_OPERATIONS;

@@ -16,7 +16,7 @@ class WebhooksApi {
 
   final ApiClient apiClient;
 
-  /// Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+  /// Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -52,7 +52,7 @@ class WebhooksApi {
     );
   }
 
-  /// Razorpay events (payment.captured, payment.failed, refund.processed, subscription.*). The source of truth for payments.
+  /// Razorpay events (payment.captured, payment.failed, refund.processed, payment.dispute.created/lost/won, subscription.*). The source of truth for payments.
   ///
   /// Parameters:
   ///

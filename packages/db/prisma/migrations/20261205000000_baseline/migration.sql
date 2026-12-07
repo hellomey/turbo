@@ -138,6 +138,65 @@ CREATE TABLE "EmailSendCount" (
 );
 
 -- CreateTable
+CREATE TABLE "AiUsageDaily" (
+    "day" TEXT NOT NULL,
+    "task" TEXT NOT NULL,
+    "model" TEXT NOT NULL,
+    "subjectId" TEXT NOT NULL DEFAULT '',
+    "inputTokens" BIGINT NOT NULL DEFAULT 0,
+    "outputTokens" BIGINT NOT NULL DEFAULT 0,
+    "costMicroUsd" BIGINT NOT NULL DEFAULT 0,
+    "requests" INTEGER NOT NULL DEFAULT 0,
+    "failures" INTEGER NOT NULL DEFAULT 0,
+    "cached" INTEGER NOT NULL DEFAULT 0,
+
+    CONSTRAINT "AiUsageDaily_pkey" PRIMARY KEY ("day","task","model","subjectId")
+);
+
+-- CreateTable
+CREATE TABLE "AiBudgetCounter" (
+    "key" TEXT NOT NULL,
+    "scope" TEXT NOT NULL,
+    "period" TEXT NOT NULL,
+    "unit" TEXT NOT NULL,
+    "subjectId" TEXT NOT NULL DEFAULT '',
+    "used" BIGINT NOT NULL DEFAULT 0,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AiBudgetCounter_pkey" PRIMARY KEY ("key")
+);
+
+-- CreateTable
+CREATE TABLE "AiAnswerCache" (
+    "cacheKey" TEXT NOT NULL,
+    "text" TEXT NOT NULL,
+    "model" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL,
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AiAnswerCache_pkey" PRIMARY KEY ("cacheKey")
+);
+
+-- CreateTable
+CREATE TABLE "AiAbuseBlock" (
+    "subjectId" TEXT NOT NULL,
+    "until" TIMESTAMP(3) NOT NULL,
+    "reason" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AiAbuseBlock_pkey" PRIMARY KEY ("subjectId")
+);
+
+-- CreateTable
+CREATE TABLE "AiInFlightRun" (
+    "runId" TEXT NOT NULL,
+    "subjectId" TEXT NOT NULL,
+    "leaseUntil" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "AiInFlightRun_pkey" PRIMARY KEY ("runId")
+);
+
+-- CreateTable
 CREATE TABLE "AnalyticsEvent" (
     "id" BIGSERIAL NOT NULL,
     "userId" UUID NOT NULL,
@@ -2480,6 +2539,27 @@ CREATE UNIQUE INDEX "JobQueueItem_jobId_key" ON "JobQueueItem"("jobId");
 
 -- CreateIndex
 CREATE INDEX "JobQueueItem_queue_status_runAt_idx" ON "JobQueueItem"("queue", "status", "runAt");
+
+-- CreateIndex
+CREATE INDEX "AiUsageDaily_subjectId_idx" ON "AiUsageDaily"("subjectId");
+
+-- CreateIndex
+CREATE INDEX "AiBudgetCounter_expiresAt_idx" ON "AiBudgetCounter"("expiresAt");
+
+-- CreateIndex
+CREATE INDEX "AiBudgetCounter_subjectId_idx" ON "AiBudgetCounter"("subjectId");
+
+-- CreateIndex
+CREATE INDEX "AiAnswerCache_expiresAt_idx" ON "AiAnswerCache"("expiresAt");
+
+-- CreateIndex
+CREATE INDEX "AiAbuseBlock_until_idx" ON "AiAbuseBlock"("until");
+
+-- CreateIndex
+CREATE INDEX "AiInFlightRun_subjectId_leaseUntil_idx" ON "AiInFlightRun"("subjectId", "leaseUntil");
+
+-- CreateIndex
+CREATE INDEX "AiInFlightRun_leaseUntil_idx" ON "AiInFlightRun"("leaseUntil");
 
 -- CreateIndex
 CREATE INDEX "AnalyticsEvent_createdAt_idx" ON "AnalyticsEvent"("createdAt");

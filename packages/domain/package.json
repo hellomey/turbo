@@ -23,6 +23,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
+    "@heymey/ai-gateway": "workspace:*",
     "@heymey/contracts": "workspace:*",
     "@heymey/db": "workspace:*",
     "@simplewebauthn/server": "^14.1.0",
