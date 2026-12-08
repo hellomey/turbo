@@ -10,6 +10,8 @@ const Uuid = z.uuid();
 const iso = (d: Date | null) => (d ? d.toISOString() : null);
 /** The only roles that may look at learners. Checked before the query or body is read. */
 const USER_VIEW_ROLES = ["SUPPORT_AGENT", "OPS", "ADMIN"];
+/** Unmasking an email address is for Support (who answer the learner) and Admin. Ops sees masked emails only (least privilege). */
+const EMAIL_REVEAL_ROLES = ["SUPPORT_AGENT", "ADMIN"];
 const PRIVATE = "private, no-store";
 
 /** Desk Users: staff-only learner directory. Every response is private; email is masked unless revealed with a reason. */
@@ -17,9 +19,9 @@ const PRIVATE = "private, no-store";
 export class UserDirectoryController {
   constructor(@Inject(USER_DIRECTORY_API) private readonly users: UserDirectoryApi) {}
 
-  private staff(req: HmRequest) {
+  private staff(req: HmRequest, allowed: readonly string[] = USER_VIEW_ROLES) {
     const auth = requireAuth(req);
-    if (!auth.roles.some((r) => USER_VIEW_ROLES.includes(r))) throw new DomainError("FORBIDDEN");
+    if (!auth.roles.some((r) => allowed.includes(r))) throw new DomainError("FORBIDDEN");
     return auth;
   }
 
@@ -56,7 +58,7 @@ export class UserDirectoryController {
   @HttpCode(200)
   @Header("Cache-Control", PRIVATE)
   reveal(@Req() req: HmRequest, @Param("userId") id: string, @Body() body: unknown) {
-    this.staff(req);
+    this.staff(req, EMAIL_REVEAL_ROLES);
     return this.users.revealEmail(actorOf(req), parse(Uuid, id), parse(DeskUserRevealBody, body).reason);
   }
 }

@@ -40,6 +40,14 @@ describe("role permissions", () => {
     expect(permissionProblem("OPS", ["ops.alerts", "growth.view"])).toBeNull();
   });
 
+  it("no role but ADMIN can be given staff management or the audit log", () => {
+    for (const key of ["staff.manage", "audit.view", "audit.export"]) {
+      for (const role of ["OPS", "FINANCE", "SUPPORT_AGENT", "MODERATOR", "REVIEWER", "PUBLISHER", "CREATOR", "INSTITUTION_ADMIN"]) {
+        expect(permissionProblem(role, [key]), `${role} ${key}`).toMatch(/Admins only/);
+      }
+    }
+  });
+
   it("gives Admin every permission even if the table is empty", () => {
     expect(hasPermission(new Map(), ["ADMIN"], "staff.manage")).toBe(true);
     expect(hasPermission(new Map(), ["ADMIN"], "finance.refund")).toBe(true);

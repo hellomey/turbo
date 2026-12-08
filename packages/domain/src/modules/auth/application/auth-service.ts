@@ -533,6 +533,16 @@ export async function resetDeskTotp(d: AuthDeps, userId: string, actor: Actor): 
 }
 
 /**
+ * True when this Desk session began (authenticator code accepted) no longer than `maxAgeMs` ago. Admin-grade actions use
+ * it so a session left open on a shared laptop cannot hand out the ADMIN role. Refreshing tokens never extends it.
+ */
+export async function isFreshDeskSession(d: AuthDeps, sessionId: string, maxAgeMs: number): Promise<boolean> {
+  const session = await d.repos.sessions.findById(sessionId);
+  if (!session || !session.isDesk || session.revokedAt || !session.createdAt) return false;
+  return d.clock.now().getTime() - session.createdAt.getTime() <= maxAgeMs;
+}
+
+/**
  * Desk second factor (§15, §38 step 5). Brute-force limits (SEC-H2): the challenge is single-use (burnt before the
  * code is compared, so parallel guesses on one challenge are never evaluated), 5 consecutive wrong codes lock the
  * user's TOTP for 15 minutes (TOTP_LOCKED even for the right code), success resets the counter. Failures, locks and
