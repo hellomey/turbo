@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../desk_admin/presentation/email_usage_screen.dart';
 import '../../desk_admin/presentation/roles_screen.dart';
 import '../../desk_admin/presentation/staff_screen.dart';
 import '../../desk_ops/presentation/challenges_screen.dart';
@@ -166,6 +167,9 @@ enum DeskSection {
   }),
   staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
   roleDefs('Admin', 'Role definitions', Icons.rule_folder_outlined, {'ADMIN'}),
+  emailUsage('Admin', 'Email and OTP usage', Icons.forward_to_inbox_outlined, {
+    'ADMIN',
+  }),
   audit('Admin', 'Audit log', Icons.receipt_long_outlined, {'ADMIN'});
 
   const DeskSection(this.group, this.label, this.icon, this.roles);
@@ -216,6 +220,7 @@ enum DeskSection {
     ),
     DeskSection.staff => const StaffScreen(),
     DeskSection.roleDefs => const RolesScreen(),
+    DeskSection.emailUsage => const EmailUsageScreen(),
     DeskSection.audit => const AuditLogScreen(),
   };
 }

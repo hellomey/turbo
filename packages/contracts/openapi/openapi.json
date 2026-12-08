@@ -22929,6 +22929,324 @@
         ],
         "additionalProperties": false
       },
+      "EmailUsage": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dayKey": {
+            "type": "string",
+            "description": "Today in India, YYYY-MM-DD."
+          },
+          "recording": {
+            "type": "object",
+            "properties": {
+              "tableReady": {
+                "type": "boolean"
+              },
+              "hasData": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tableReady",
+              "hasData"
+            ]
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "brevo",
+                    "smtp",
+                    "resend"
+                  ]
+                },
+                "configured": {
+                  "type": "boolean"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "fallback",
+                    "unused"
+                  ]
+                },
+                "dailyLimit": {
+                  "type": "integer"
+                },
+                "used": {
+                  "type": "integer"
+                },
+                "percentUsed": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "remaining": {
+                  "type": "integer"
+                },
+                "level": {
+                  "type": "string",
+                  "enum": [
+                    "ok",
+                    "warn",
+                    "full",
+                    "off"
+                  ]
+                },
+                "today": {
+                  "type": "object",
+                  "properties": {
+                    "sent": {
+                      "type": "integer"
+                    },
+                    "failed": {
+                      "type": "integer"
+                    },
+                    "quotaExhausted": {
+                      "type": "integer"
+                    },
+                    "skipped": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "sent",
+                    "failed",
+                    "quotaExhausted",
+                    "skipped"
+                  ]
+                },
+                "days": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sent": {
+                        "type": "integer"
+                      },
+                      "failed": {
+                        "type": "integer"
+                      },
+                      "quotaExhausted": {
+                        "type": "integer"
+                      },
+                      "skipped": {
+                        "type": "integer"
+                      },
+                      "dayKey": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sent",
+                      "failed",
+                      "quotaExhausted",
+                      "skipped",
+                      "dayKey"
+                    ]
+                  }
+                },
+                "byPurpose": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sent": {
+                        "type": "integer"
+                      },
+                      "failed": {
+                        "type": "integer"
+                      },
+                      "quotaExhausted": {
+                        "type": "integer"
+                      },
+                      "skipped": {
+                        "type": "integer"
+                      },
+                      "purpose": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "sent",
+                      "failed",
+                      "quotaExhausted",
+                      "skipped",
+                      "purpose"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "provider",
+                "configured",
+                "role",
+                "dailyLimit",
+                "used",
+                "percentUsed",
+                "remaining",
+                "level",
+                "today",
+                "days",
+                "byPurpose"
+              ]
+            }
+          },
+          "purposesToday": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sent": {
+                  "type": "integer"
+                },
+                "failed": {
+                  "type": "integer"
+                },
+                "quotaExhausted": {
+                  "type": "integer"
+                },
+                "skipped": {
+                  "type": "integer"
+                },
+                "purpose": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sent",
+                "failed",
+                "quotaExhausted",
+                "skipped",
+                "purpose"
+              ]
+            }
+          },
+          "abuse": {
+            "type": "object",
+            "properties": {
+              "guardEnabled": {
+                "type": "boolean"
+              },
+              "refusedToday": {
+                "type": "integer"
+              },
+              "refusedByReason": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    },
+                    "today": {
+                      "type": "integer"
+                    },
+                    "last7Days": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "reason",
+                    "today",
+                    "last7Days"
+                  ]
+                }
+              },
+              "blocksActive": {
+                "type": "integer"
+              },
+              "disposableRefusalsToday": {
+                "type": "integer"
+              },
+              "budget": {
+                "type": "object",
+                "properties": {
+                  "used": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "percentUsed": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "signupStopAt": {
+                    "type": "integer"
+                  },
+                  "signupStopped": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "used",
+                  "limit",
+                  "percentUsed",
+                  "signupStopAt",
+                  "signupStopped"
+                ]
+              }
+            },
+            "required": [
+              "guardEnabled",
+              "refusedToday",
+              "refusedByReason",
+              "blocksActive",
+              "disposableRefusalsToday",
+              "budget"
+            ]
+          },
+          "failures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "provider": {
+                  "type": "string"
+                },
+                "purpose": {
+                  "type": "string"
+                },
+                "errorCode": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "at",
+                "provider",
+                "purpose",
+                "errorCode"
+              ]
+            }
+          }
+        },
+        "required": [
+          "generatedAt",
+          "dayKey",
+          "recording",
+          "providers",
+          "purposesToday",
+          "abuse",
+          "failures"
+        ]
+      },
       "AuditExport": {
         "type": "object",
         "properties": {
@@ -65316,6 +65634,81 @@
           },
           "409": {
             "description": "SELF_LOCKOUT or LAST_ADMIN",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/admin/email-usage": {
+      "get": {
+        "tags": [
+          "desk"
+        ],
+        "operationId": "getEmailUsage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Emails and codes sent today and over 7 days per provider (Brevo, SMTP), quota used and left, split by purpose, the code abuse guard numbers and the last 20 failures (error codes only). Never an address, a code or a key. Role ADMIN. Response is Cache-Control: private, no-store.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 60,
+            "windowSeconds": 600
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Usage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {

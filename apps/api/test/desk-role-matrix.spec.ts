@@ -212,6 +212,7 @@ const EXPECTED: Record<string, string> = {
   "POST /v1/desk/ops/settings": "A",
   "GET /v1/desk/admin/audit": "A",
   "GET /v1/desk/admin/audit/export": "A",
+  "GET /v1/desk/admin/email-usage": "A",
   "GET /v1/desk/admin/staff": "A",
   "POST /v1/desk/admin/staff/grant": "A",
   "POST /v1/desk/admin/staff/reset-authenticator": "A",

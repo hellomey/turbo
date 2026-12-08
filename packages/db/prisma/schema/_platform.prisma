@@ -88,3 +88,19 @@ model EmailSendCount {
 
   @@id([provider, dayKey])
 }
+
+/// Append-only log of every email send attempt: which provider, what for, what happened and a short error code. No address,
+/// no code; at most a 12-character keyed hash of the mailbox. Read by Desk "Email and OTP usage" (ADMIN). The daily
+/// `cleanup` job deletes rows after 30 days. SQL 083.
+model EmailSendLog {
+  id          BigInt   @id @default(autoincrement())
+  sentAt      DateTime
+  provider    String // brevo | smtp | resend | none
+  purpose     String // login | password_reset | guardian | delete_account | desk | other
+  outcome     String // sent | failed | quota_exhausted | skipped
+  errorCode   String?
+  mailboxHash String?
+
+  @@index([sentAt])
+  @@index([provider, sentAt])
+}

@@ -235,6 +235,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**getDeskPaperCoverage**](doc//DeskApi.md#getdeskpapercoverage) | **GET** /v1/desk/papers/coverage | Per exam: papers found, downloaded, parsed, drafted, approved and live, with the sources that feed it. Role OPS or ADMIN.
 *DeskApi* | [**getDeskSyllabus**](doc//DeskApi.md#getdesksyllabus) | **GET** /v1/desk/syllabus/{examCode} | One exam's syllabus by subject and level, retired topics included.
 *DeskApi* | [**getDeskUnread**](doc//DeskApi.md#getdeskunread) | **GET** /v1/desk/notifications/unread | How many unread notices the signed-in staff member has (the bell).
+*DeskApi* | [**getEmailUsage**](doc//DeskApi.md#getemailusage) | **GET** /v1/desk/admin/email-usage | Emails and codes sent today and over 7 days per provider (Brevo, SMTP), quota used and left, split by purpose, the code abuse guard numbers and the last 20 failures (error codes only). Never an address, a code or a key. Role ADMIN. Response is Cache-Control: private, no-store.
 *DeskApi* | [**getFinanceAttention**](doc//DeskApi.md#getfinanceattention) | **GET** /v1/desk/finance/attention | Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
 *DeskApi* | [**getFinancePayment**](doc//DeskApi.md#getfinancepayment) | **GET** /v1/desk/finance/payments/{purchaseId} | One payment with its invoice, access, subscription and refunds. Role FINANCE or ADMIN.
 *DeskApi* | [**getFinanceReconciliation**](doc//DeskApi.md#getfinancereconciliation) | **GET** /v1/desk/finance/reconciliation | Compares recorded Razorpay payments with the access learners hold: paid without access, refunded still active, stuck. Role FINANCE or ADMIN.
@@ -959,6 +960,16 @@ Class | Method | HTTP request | Description
  - [EligibilityCheckBody](doc//EligibilityCheckBody.md)
  - [EligibilityReason](doc//EligibilityReason.md)
  - [EligibilityResult](doc//EligibilityResult.md)
+ - [EmailUsage](doc//EmailUsage.md)
+ - [EmailUsageAbuse](doc//EmailUsageAbuse.md)
+ - [EmailUsageAbuseBudget](doc//EmailUsageAbuseBudget.md)
+ - [EmailUsageAbuseRefusedByReasonInner](doc//EmailUsageAbuseRefusedByReasonInner.md)
+ - [EmailUsageFailuresInner](doc//EmailUsageFailuresInner.md)
+ - [EmailUsageProvidersInner](doc//EmailUsageProvidersInner.md)
+ - [EmailUsageProvidersInnerByPurposeInner](doc//EmailUsageProvidersInnerByPurposeInner.md)
+ - [EmailUsageProvidersInnerDaysInner](doc//EmailUsageProvidersInnerDaysInner.md)
+ - [EmailUsageProvidersInnerToday](doc//EmailUsageProvidersInnerToday.md)
+ - [EmailUsageRecording](doc//EmailUsageRecording.md)
  - [ErrorEnvelope](doc//ErrorEnvelope.md)
  - [ErrorEnvelopeError](doc//ErrorEnvelopeError.md)
  - [ExamAlert](doc//ExamAlert.md)

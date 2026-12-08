@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { httpOtpMailer } from "../src/platform/mailer.js";
+import { httpOtpMailer, httpPlainMailer } from "../src/platform/mailer.js";
 
 const base = {
   EMAIL_PROVIDER: "smtp" as const,
@@ -83,5 +83,70 @@ describe("daily quota chain (r24: Brevo 300, then Gmail SMTP 500)", () => {
       .catch((e: unknown) => e);
     expect(err).toMatchObject({ code: "EMAIL_QUOTA_EXHAUSTED", details: { alternatives: ["google", "passkey"] } });
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+});
+
+describe("send log (Desk Email and OTP usage)", () => {
+  const chain = { ...base, EMAIL_PROVIDER: "brevo" as const, EMAIL_FALLBACK_PROVIDER: "smtp" as const, BREVO_API_KEY: "k" };
+  const logger = () => {
+    const rows: Record<string, unknown>[] = [];
+    return { rows, record: vi.fn(async (e: Record<string, unknown>) => void rows.push(e)) };
+  };
+  const open = { reserve: async () => true };
+
+  it("records one sent row for the provider that sent, with the purpose and a mailbox hash but no address or code", async () => {
+    const l = logger();
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    await httpOtpMailer(chain, fetchImpl as unknown as typeof fetch, open, l).send({ ...msg, purpose: "password_reset" });
+    expect(l.rows).toEqual([{ provider: "brevo", purpose: "password_reset", outcome: "sent", errorCode: null, mailbox: "user@example.com" }]);
+    expect(JSON.stringify(l.rows)).not.toContain("123456");
+  });
+
+  it("maps the sign-in purposes to the log's names", async () => {
+    const l = logger();
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    const m = httpOtpMailer(chain, fetchImpl as unknown as typeof fetch, open, l);
+    await m.send({ ...msg, purpose: "login" });
+    await m.send({ ...msg, purpose: "guardian_action" });
+    await m.send({ ...msg, purpose: "delete_account" });
+    expect(l.rows.map((r) => r.purpose)).toEqual(["login", "guardian", "delete_account"]);
+  });
+
+  it("records the failure on Brevo, then the send on SMTP, with a status code only", async () => {
+    const l = logger();
+    const fetchImpl = vi.fn(async () => new Response("quota", { status: 429 }));
+    // SMTP has no credentials: recorded as skipped (not configured), and the request fails visibly.
+    await expect(httpOtpMailer(chain, fetchImpl as unknown as typeof fetch, open, l).send(msg)).rejects.toThrow(/every provider failed/);
+    expect(l.rows.map((r) => [r.provider, r.outcome, r.errorCode])).toEqual([
+      ["brevo", "failed", "http_429"],
+      ["smtp", "skipped", "not_configured"],
+    ]);
+  });
+
+  it("records quota_exhausted per provider, and one row with provider none when nothing could be tried", async () => {
+    const l = logger();
+    const q = { reserve: async () => false };
+    await expect(httpOtpMailer(chain, vi.fn() as unknown as typeof fetch, q, l).send(msg)).rejects.toMatchObject({ code: "EMAIL_QUOTA_EXHAUSTED" });
+    expect(l.rows.map((r) => [r.provider, r.outcome, r.errorCode])).toEqual([
+      ["brevo", "quota_exhausted", "daily_limit"],
+      ["smtp", "quota_exhausted", "daily_limit"],
+      ["none", "quota_exhausted", "all_exhausted"],
+    ]);
+  });
+
+  it("never lets a failing log stop or delay the mail", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    const broken = { record: vi.fn(async () => { throw new Error("table missing"); }) };
+    await expect(httpOtpMailer(chain, fetchImpl as unknown as typeof fetch, open, broken).send(msg)).resolves.toBeUndefined();
+    expect(broken.record).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the default purpose for plain messages and the one on the message when given", async () => {
+    const l = logger();
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 201 }));
+    const plain = httpPlainMailer(chain, fetchImpl as unknown as typeof fetch, open, () => {}, l, "guardian");
+    await plain.send({ to: "a@example.com", subject: "s", text: "t" });
+    await plain.send({ to: "a@example.com", subject: "s", text: "t", purpose: "other" });
+    expect(l.rows.map((r) => r.purpose)).toEqual(["guardian", "other"]);
   });
 });
