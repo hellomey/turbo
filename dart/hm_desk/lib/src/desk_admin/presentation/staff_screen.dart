@@ -3,21 +3,66 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../home/presentation/desk_home.dart';
 import '../../home/presentation/desk_ui.dart';
 
-/// Desk roles an Admin can give, with what each one opens.
+/// Desk roles an Admin can give, with the daily work each one does. Admin comes last on purpose.
 const staffRoles = <(String, String, String)>[
-  ('ADMIN', 'Admin', 'Everything, including staff and roles.'),
-  ('OPS', 'Ops', 'Exam data changes, alerts, the stall and sticker codes.'),
-  ('SUPPORT_AGENT', 'Support agent', 'Help tickets and sticker codes.'),
-  ('MODERATOR', 'Moderator', 'Reports, squad chat and the feed.'),
-  ('REVIEWER', 'Reviewer', 'Checks questions and lessons before they go live.'),
-  ('CREATOR', 'Content editor', 'Writes questions and lessons in Studio.'),
+  (
+    'REVIEWER',
+    'Reviewer',
+    'Checks questions, lessons and past-paper questions against the official source before learners see them.',
+  ),
+  (
+    'CREATOR',
+    'Content editor',
+    'Writes and edits lessons and questions in Studio. Cannot publish them.',
+  ),
+  (
+    'SUPPORT_AGENT',
+    'Support agent',
+    'Answers help tickets, looks up a learner, verifies sticker codes at the stall.',
+  ),
+  (
+    'MODERATOR',
+    'Moderator',
+    'Works reported posts, squad chat and the feed. Applies and lifts sanctions.',
+  ),
+  (
+    'OPS',
+    'Ops',
+    'Runs exam data: papers, tracks, mocks, Exam Alerts, the stall and challenges.',
+  ),
+  (
+    'FINANCE',
+    'Finance',
+    'Sees payments, invoices and revenue, and refunds a payment.',
+  ),
+  (
+    'PUBLISHER',
+    'Publisher',
+    'Edits Expo Challenge questions only. A narrow role for event content.',
+  ),
   (
     'INSTITUTION_ADMIN',
     'Institution admin',
-    'Their institution\'s students and seats.',
+    'Runs one institution: its batches, seats and learner progress. Sees nothing else.',
   ),
+  (
+    'ADMIN',
+    'Admin',
+    'Everything, including staff, role definitions, switches and the audit log. Give this to as few people as you can.',
+  ),
+];
+
+/// Quick starts for the people HeyMey actually hires. Each one is just a role with a friendlier name.
+const staffPresets = <(String, String)>[
+  ('Paper checker', 'REVIEWER'),
+  ('Content writer', 'CREATOR'),
+  ('Support', 'SUPPORT_AGENT'),
+  ('Community moderator', 'MODERATOR'),
+  ('Exam data and stall', 'OPS'),
+  ('Accounts', 'FINANCE'),
 ];
 
 String staffRoleLabel(String role) => staffRoles
@@ -42,10 +87,14 @@ class StaffScreen extends ConsumerWidget {
       ? e.message
       : 'Something went wrong. Please try again.';
 
-  Future<void> _add(BuildContext context, WidgetRef ref) async {
+  Future<void> _add(
+    BuildContext context,
+    WidgetRef ref, {
+    String? email,
+  }) async {
     final added = await showDialog<(String, String)>(
       context: context,
-      builder: (_) => const _AddStaffDialog(),
+      builder: (_) => _AddStaffDialog(email: email),
     );
     if (added == null || !context.mounted) return;
     final messenger = HmToast.of(context);
@@ -185,11 +234,18 @@ class StaffScreen extends ConsumerWidget {
     return DeskPage(
       title: 'Staff and roles',
       subtitle:
-          'Add a person by email and pick a role. They sign in at Desk with that email and set up an '
-          'authenticator app the first time. Every change is recorded in the audit log.',
+          'Give each person only the role their work needs, so nobody has to share the Admin account. '
+          'Every change is recorded in the audit log.',
       pic: HmPic.meyWink,
       onRefresh: () async => ref.invalidate(staffListProvider),
       actions: [
+        DeskButton(
+          key: const Key('staff-matrix'),
+          label: 'Who can do what',
+          icon: Icons.grid_view_rounded,
+          primary: false,
+          onPressed: () => showDeskRoleMatrix(context),
+        ),
         DeskButton(
           key: const Key('staff-add'),
           label: 'Add staff',
@@ -215,6 +271,7 @@ class StaffScreen extends ConsumerWidget {
         ),
       ],
       children: [
+        const _OnboardingHint(),
         DeskCard(
           title: 'Team',
           child: staff.when(
@@ -284,6 +341,18 @@ class StaffScreen extends ConsumerWidget {
                               if (m['disabled'] == true)
                                 const Chip(label: Text('Switched off')),
                               TextButton.icon(
+                                key: Key('staff-${m['userId']}-add-role'),
+                                icon: const Icon(Icons.add_moderator_outlined),
+                                label: const Text('Add role'),
+                                onPressed: m['email'] == null
+                                    ? null
+                                    : () => _add(
+                                        context,
+                                        ref,
+                                        email: '${m['email']}',
+                                      ),
+                              ),
+                              TextButton.icon(
                                 key: Key('staff-${m['userId']}-toggle'),
                                 icon: Icon(
                                   m['disabled'] == true
@@ -316,16 +385,125 @@ class StaffScreen extends ConsumerWidget {
   }
 }
 
+/// How a new team member gets in. Shown above the team so nobody tries to add a person who has no account yet.
+class _OnboardingHint extends StatelessWidget {
+  const _OnboardingHint();
+
+  @override
+  Widget build(BuildContext context) => const DeskCard(
+    title: 'Adding a new team member',
+    child: Column(
+      key: Key('staff-hint'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Step(
+          '1',
+          'They sign up in the HeyMey app with their own email. Desk cannot create an account for them.',
+        ),
+        _Step('2', 'You add that email here and pick one role.'),
+        _Step(
+          '3',
+          'They open desk.heymey.app, sign in with the emailed code and set up an authenticator app (TOTP) the first time.',
+        ),
+      ],
+    ),
+  );
+}
+
+class _Step extends StatelessWidget {
+  const _Step(this.n, this.text);
+  final String n;
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 11,
+          backgroundColor: DeskColors.amber,
+          child: Text(
+            n,
+            style: const TextStyle(
+              color: Color(0xFF2B1A05),
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(text, style: const TextStyle(color: DeskColors.text)),
+        ),
+      ],
+    ),
+  );
+}
+
+/// "Who can do what": built from the live section list, so it can never drift from the sidebar.
+Future<void> showDeskRoleMatrix(BuildContext context) => showDialog<void>(
+  context: context,
+  builder: (c) => HmDialog(
+    title: const Text('Who can do what'),
+    content: SizedBox(
+      width: 560,
+      child: SingleChildScrollView(
+        child: Column(
+          key: const Key('role-matrix'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (id, label, what) in staffRoles) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  label,
+                  style: const TextStyle(
+                    color: DeskColors.amber,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              Text(what, style: const TextStyle(color: DeskColors.muted)),
+              const SizedBox(height: 4),
+              Text(
+                id == 'ADMIN'
+                    ? 'Opens every page.'
+                    : [
+                        for (final s in DeskSection.values)
+                          if (s.roles.contains(id)) s.label,
+                      ].join(', '),
+              ),
+            ],
+            const SizedBox(height: 12),
+            const Text(
+              'Every role also opens Home and Notifications. The server checks the role again on every action.',
+              style: TextStyle(color: DeskColors.muted, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(c), child: const Text('Close')),
+    ],
+  ),
+);
+
 class _AddStaffDialog extends StatefulWidget {
-  const _AddStaffDialog();
+  const _AddStaffDialog({this.email});
+
+  /// Set when adding a role to someone already on the team: the email is fixed.
+  final String? email;
 
   @override
   State<_AddStaffDialog> createState() => _AddStaffDialogState();
 }
 
 class _AddStaffDialogState extends State<_AddStaffDialog> {
-  final _email = TextEditingController();
-  String _role = 'OPS';
+  late final _email = TextEditingController(text: widget.email ?? '');
+  String? _role;
+  bool _adminOk = false;
   String? _error;
 
   @override
@@ -334,22 +512,25 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
     super.dispose();
   }
 
+  bool get _ready => _role != null && (_role != 'ADMIN' || _adminOk);
+
   void _submit() {
     final email = _email.text.trim().toLowerCase();
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       setState(() => _error = 'Enter a valid email address.');
       return;
     }
-    Navigator.pop(context, (email, _role));
+    if (!_ready) return;
+    Navigator.pop(context, (email, _role!));
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return HmDialog(
-      title: const Text('Add staff'),
+      title: Text(widget.email == null ? 'Add staff' : 'Add a role'),
       content: SizedBox(
-        width: 420,
+        width: 460,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -358,18 +539,44 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
               TextField(
                 key: const Key('staff-email'),
                 controller: _email,
+                readOnly: widget.email != null,
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   labelText: 'Email',
+                  helperText: widget.email == null
+                      ? 'They must have signed up in the app first.'
+                      : null,
                   errorText: _error,
                 ),
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 16),
+              Text('Quick start', style: text.titleSmall),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final (label, role) in staffPresets)
+                    ChoiceChip(
+                      key: Key('staff-preset-$role'),
+                      label: Text(label),
+                      selected: _role == role,
+                      onSelected: (_) => setState(() {
+                        _role = role;
+                        _adminOk = false;
+                      }),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
               Text('Role', style: text.titleSmall),
               RadioGroup<String>(
                 groupValue: _role,
-                onChanged: (v) => setState(() => _role = v ?? _role),
+                onChanged: (v) => setState(() {
+                  _role = v;
+                  _adminOk = false;
+                }),
                 child: Column(
                   children: [
                     for (final (id, label, what) in staffRoles)
@@ -383,6 +590,42 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
                   ],
                 ),
               ),
+              if (_role == 'ADMIN')
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Material(
+                    key: const Key('staff-admin-warning'),
+                    color: DeskColors.danger.withValues(alpha: 0.12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(HmRadius.md),
+                      side: const BorderSide(color: DeskColors.danger),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Admin can change staff, roles, switches, prices and read every audit entry. '
+                            'Most team members need a smaller role.',
+                            style: TextStyle(color: DeskColors.text),
+                          ),
+                          CheckboxListTile(
+                            key: const Key('staff-admin-confirm'),
+                            contentPadding: EdgeInsets.zero,
+                            controlAffinity: ListTileControlAffinity.leading,
+                            value: _adminOk,
+                            onChanged: (v) =>
+                                setState(() => _adminOk = v ?? false),
+                            title: const Text(
+                              'I understand and want to give Admin',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -394,7 +637,7 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
         ),
         FilledButton(
           key: const Key('staff-add-confirm'),
-          onPressed: _submit,
+          onPressed: _ready ? _submit : null,
           child: const Text('Add'),
         ),
       ],
