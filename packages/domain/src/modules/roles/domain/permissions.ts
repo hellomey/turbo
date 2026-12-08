@@ -31,11 +31,19 @@ export const PERMISSION_KEYS: readonly string[] = PERMISSIONS.map((p) => p.key);
 /** Roles whose permissions can be edited. Others (visitors, learners, system) never have Desk permissions. */
 export const MATRIX_ROLES = ["SUPPORT_AGENT", "MODERATOR", "REVIEWER", "PUBLISHER", "CREATOR", "OPS", "FINANCE", "INSTITUTION_ADMIN", "ADMIN"] as const;
 
+/**
+ * Permissions that belong to ADMIN alone. A role-permission edit can never give them to another role, so staff management,
+ * role definitions and the audit log stay with Admins even if one edit goes wrong.
+ */
+export const ADMIN_ONLY_PERMISSIONS: readonly string[] = ["staff.manage", "audit.view", "audit.export"];
+
 export function permissionProblem(role: string, keys: readonly string[]): string | null {
   if (!(MATRIX_ROLES as readonly string[]).includes(role)) return `${role} has no editable permissions.`;
   const unknown = keys.find((k) => !PERMISSION_KEYS.includes(k));
   if (unknown) return `Unknown permission ${unknown}.`;
   if (new Set(keys).size !== keys.length) return "A permission is listed twice.";
+  const adminOnly = keys.find((k) => ADMIN_ONLY_PERMISSIONS.includes(k));
+  if (adminOnly && role !== "ADMIN") return `${adminOnly} is for Admins only.`;
   if (role === "ADMIN") return "Admin always holds every permission, so this role is not edited.";
   return null;
 }
