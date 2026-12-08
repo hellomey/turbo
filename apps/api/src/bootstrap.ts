@@ -36,7 +36,7 @@ export async function createApiApp(options: { logger?: false | ("log" | "warn" |
       trustProxy: trustHops(Number(process.env.TRUST_PROXY_HOPS ?? 0)),
       bodyLimit: 256 * 1024,
       // Signed receipt links (/v1/invoices/doc/:token) are about 150 characters; Fastify's default of 100 answered 414.
-      maxParamLength: 512,
+      routerOptions: { maxParamLength: 512 },
       genReqId: () => randomUUID(),
     });
   const app = await NestFactory.create<NestFastifyApplication>(AppModule, adapter, {

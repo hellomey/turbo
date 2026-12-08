@@ -144,5 +144,9 @@ export function pgEmailQuota(prisma: PrismaClient, clock: Clock): EmailQuota {
         RETURNING "count"`;
       return rows.length > 0;
     },
+    async release(provider) {
+      const day = istDayKey(clock.now());
+      await prisma.$executeRaw`UPDATE "EmailSendCount" SET "count" = "count" - 1 WHERE "provider" = ${provider} AND "dayKey" = ${day} AND "count" > 0`;
+    },
   };
 }
