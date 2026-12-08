@@ -8,6 +8,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../home/presentation/desk_ui.dart';
+import '../sign_in/application/desk_sign_in_controller.dart';
+
+/// The signed-in staff member's own account id, so Desk can hide actions the server refuses on your own row.
+final deskViewerIdProvider = Provider<String?>(
+  (ref) => ref.watch(deskSignInProvider.select((s) => s.me?.id)),
+);
+
+/// Only Support and Admin may unmask a learner's email; Ops sees the masked address only (server: 403 for Ops).
+final deskCanRevealEmailProvider = Provider<bool>((ref) {
+  final roles =
+      ref.watch(deskSignInProvider.select((s) => s.me?.roles)) ??
+      const <String>[];
+  return roles.contains('SUPPORT_AGENT') || roles.contains('ADMIN');
+});
 
 /// A plain-English message for any failure, with the server's own reasons when it sent them.
 String deskError(Object e) {

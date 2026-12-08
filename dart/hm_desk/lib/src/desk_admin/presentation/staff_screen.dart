@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
+import '../../common/desk_kit.dart';
 import '../../home/presentation/desk_home.dart';
+import '../../sign_in/application/desk_sign_in_controller.dart';
 import '../../home/presentation/desk_ui.dart';
 
 /// Desk roles an Admin can give, with the daily work each one does. Admin comes last on purpose.
@@ -78,21 +80,53 @@ final staffListProvider =
       ];
     });
 
+/// Looks an account up by exact email (`POST /v1/desk/admin/staff/lookup`). Overridable in tests.
+typedef StaffLookupFn = Future<Map<String, dynamic>> Function(String email);
+
+final staffLookupProvider = Provider<StaffLookupFn>(
+  (ref) => ref.read(hmApiProvider).lookupStaffByEmail,
+);
+
+/// A plain message for each staff-management failure code the server can send.
+String staffErrorMessage(Object e) {
+  if (e is! HmApiException) return 'Something went wrong. Please try again.';
+  return switch (e.code) {
+    'SELF_ROLE_EDIT' => 'You cannot change your own roles. Ask another admin.',
+    'REASON_REQUIRED' =>
+      'Admin changes need a reason of 10 to 300 characters. Write one and try again.',
+    'DESK_REAUTH_REQUIRED' =>
+      'For safety, sign in to Desk again, then repeat this. Admin changes need a sign-in from the last 30 minutes.',
+    'LAST_ADMIN' => 'This is the last Admin. Give Admin to someone else first.',
+    'SELF_LOCKOUT' =>
+      'You cannot remove your own Admin role. Ask another admin to do it.',
+    'ROLE_NOT_ALLOWED' => 'That account cannot hold this role.',
+    'USER_NOT_FOUND' =>
+      'No account with this email yet. Ask them to sign up in the app first.',
+    _ => e.message,
+  };
+}
+
 /// Admin Desk: Staff and roles (BOLT-0123). Add someone by email with a role, or take a role away. The person signs
 /// in at Desk with that email and sets up an authenticator app the first time. Every change is audited.
 class StaffScreen extends ConsumerWidget {
   const StaffScreen({super.key});
 
-  String _message(Object e) => e is HmApiException
-      ? e.message
-      : 'Something went wrong. Please try again.';
+  String _message(Object e) => staffErrorMessage(e);
+
+  /// Shows the plain message. A stale Desk sign-in also takes the admin back to Desk sign-in.
+  void _fail(WidgetRef ref, HmToastTarget messenger, Object e) {
+    messenger.show(_message(e), kind: HmToastKind.error);
+    if (e is HmApiException && e.code == 'DESK_REAUTH_REQUIRED') {
+      ref.read(deskSignInProvider.notifier).logout();
+    }
+  }
 
   Future<void> _add(
     BuildContext context,
     WidgetRef ref, {
     String? email,
   }) async {
-    final added = await showDialog<(String, String)>(
+    final added = await showDialog<_Grant>(
       context: context,
       builder: (_) => _AddStaffDialog(email: email),
     );
@@ -101,15 +135,15 @@ class StaffScreen extends ConsumerWidget {
     try {
       final changed = await ref
           .read(hmApiProvider)
-          .grantStaffRole(added.$1, added.$2);
+          .grantStaffRole(added.email, added.role, reason: added.reason);
       messenger.success(
         changed
-            ? '${added.$1} is now ${staffRoleLabel(added.$2)}.'
-            : '${added.$1} already had that role.',
+            ? '${added.email} is now ${staffRoleLabel(added.role)}.'
+            : '${added.email} already had that role.',
       );
       ref.invalidate(staffListProvider);
     } on Object catch (e) {
-      messenger.show(_message(e), kind: HmToastKind.error);
+      _fail(ref, messenger, e);
     }
   }
 
@@ -134,7 +168,7 @@ class StaffScreen extends ConsumerWidget {
         off ? 'Switched on.' : 'Switched off. Their sessions have ended.',
       );
     } on Object catch (e) {
-      messenger.show(_message(e), kind: HmToastKind.error);
+      _fail(ref, messenger, e);
     }
   }
 
@@ -176,7 +210,7 @@ class StaffScreen extends ConsumerWidget {
         '$email will set up a new authenticator at next sign-in.',
       );
     } on Object catch (e) {
-      messenger.show(_message(e), kind: HmToastKind.error);
+      _fail(ref, messenger, e);
     }
   }
 
@@ -187,42 +221,27 @@ class StaffScreen extends ConsumerWidget {
     String role,
   ) async {
     final email = '${member['email'] ?? 'this person'}';
-    final ok = await showDialog<bool>(
+    final result = await showDialog<_Removal>(
       context: context,
-      builder: (c) => HmDialog(
-        title: Text('Remove ${staffRoleLabel(role)}?'),
-        content: Text(
-          '$email will lose ${staffRoleLabel(role)} access at once.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            key: const Key('staff-remove-confirm'),
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Remove'),
-          ),
-        ],
-      ),
+      builder: (_) => _RemoveDialog(email: email, role: role),
     );
-    if (ok != true || !context.mounted) return;
+    if (result == null || !context.mounted) return;
     final messenger = HmToast.of(context);
     try {
       await ref
           .read(hmApiProvider)
-          .revokeStaffRole('${member['userId']}', role);
+          .revokeStaffRole('${member['userId']}', role, reason: result.reason);
       messenger.success('Removed ${staffRoleLabel(role)} from $email.');
       ref.invalidate(staffListProvider);
     } on Object catch (e) {
-      messenger.show(_message(e), kind: HmToastKind.error);
+      _fail(ref, messenger, e);
     }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final staff = ref.watch(staffListProvider);
+    final viewer = ref.watch(deskViewerIdProvider);
     final list = staff.value ?? const <Map<String, dynamic>>[];
     int holding(String role) => list
         .where(
@@ -317,6 +336,12 @@ class StaffScreen extends ConsumerWidget {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: [
+                                  if (viewer != null &&
+                                      '${m['userId']}' == viewer)
+                                    const Chip(
+                                      key: Key('staff-self-note'),
+                                      label: Text('You'),
+                                    ),
                                   for (final r
                                       in (m['roles'] as List? ?? const []))
                                     if (r is Map)
@@ -327,12 +352,16 @@ class StaffScreen extends ConsumerWidget {
                                         label: Text(
                                           staffRoleLabel('${r['role']}'),
                                         ),
-                                        onDeleted: () => _remove(
-                                          context,
-                                          ref,
-                                          m,
-                                          '${r['role']}',
-                                        ),
+                                        onDeleted:
+                                            viewer != null &&
+                                                '${m['userId']}' == viewer
+                                            ? null
+                                            : () => _remove(
+                                                context,
+                                                ref,
+                                                m,
+                                                '${r['role']}',
+                                              ),
                                         deleteButtonTooltipMessage:
                                             'Remove this role',
                                       ),
@@ -340,18 +369,21 @@ class StaffScreen extends ConsumerWidget {
                               ),
                               if (m['disabled'] == true)
                                 const Chip(label: Text('Switched off')),
-                              TextButton.icon(
-                                key: Key('staff-${m['userId']}-add-role'),
-                                icon: const Icon(Icons.add_moderator_outlined),
-                                label: const Text('Add role'),
-                                onPressed: m['email'] == null
-                                    ? null
-                                    : () => _add(
-                                        context,
-                                        ref,
-                                        email: '${m['email']}',
-                                      ),
-                              ),
+                              if (viewer == null || '${m['userId']}' != viewer)
+                                TextButton.icon(
+                                  key: Key('staff-${m['userId']}-add-role'),
+                                  icon: const Icon(
+                                    Icons.add_moderator_outlined,
+                                  ),
+                                  label: const Text('Add role'),
+                                  onPressed: m['email'] == null
+                                      ? null
+                                      : () => _add(
+                                          context,
+                                          ref,
+                                          email: '${m['email']}',
+                                        ),
+                                ),
                               TextButton.icon(
                                 key: Key('staff-${m['userId']}-toggle'),
                                 icon: Icon(
@@ -366,13 +398,16 @@ class StaffScreen extends ConsumerWidget {
                                 ),
                                 onPressed: () => _toggle(context, ref, m),
                               ),
-                              TextButton.icon(
-                                key: Key('staff-${m['userId']}-reset-2fa'),
-                                icon: const Icon(Icons.phonelink_lock_outlined),
-                                label: const Text('Reset authenticator'),
-                                onPressed: () =>
-                                    _resetAuthenticator(context, ref, m),
-                              ),
+                              if (viewer == null || '${m['userId']}' != viewer)
+                                TextButton.icon(
+                                  key: Key('staff-${m['userId']}-reset-2fa'),
+                                  icon: const Icon(
+                                    Icons.phonelink_lock_outlined,
+                                  ),
+                                  label: const Text('Reset authenticator'),
+                                  onPressed: () =>
+                                      _resetAuthenticator(context, ref, m),
+                                ),
                             ],
                           ),
                         ),
@@ -480,6 +515,35 @@ Future<void> showDeskRoleMatrix(BuildContext context) => showDialog<void>(
               'Every role also opens Home and Notifications. The server checks the role again on every action.',
               style: TextStyle(color: DeskColors.muted, fontSize: 12),
             ),
+            const SizedBox(height: 16),
+            const Text(
+              'Rules for changing roles',
+              style: TextStyle(
+                color: DeskColors.amber,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const Column(
+              key: Key('role-rules'),
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Rule(
+                  'Giving or removing Admin needs a written reason of 10 to 300 characters. It is saved in the audit log.',
+                ),
+                _Rule(
+                  'Giving or removing Admin, and resetting an authenticator, need a Desk sign-in from the last 30 minutes. If it is older, sign in again.',
+                ),
+                _Rule(
+                  'You cannot change your own roles or reset your own authenticator. Ask another admin.',
+                ),
+                _Rule(
+                  'The person must already have an account, and it must be an 18+ account.',
+                ),
+                _Rule(
+                  'Ops cannot show a learner\'s full email address. Only Support and Admin can.',
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -490,38 +554,210 @@ Future<void> showDeskRoleMatrix(BuildContext context) => showDialog<void>(
   ),
 );
 
-class _AddStaffDialog extends StatefulWidget {
+class _Rule extends StatelessWidget {
+  const _Rule(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('• ', style: TextStyle(color: DeskColors.muted)),
+        Expanded(
+          child: Text(text, style: const TextStyle(color: DeskColors.text)),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Why ADMIN is given or taken: 10 to 300 characters, kept in the audit log.
+bool _reasonOk(String s) => s.trim().length >= 10 && s.trim().length <= 300;
+
+class _Grant {
+  const _Grant(this.email, this.role, this.reason);
+  final String email;
+  final String role;
+  final String? reason;
+}
+
+class _Removal {
+  const _Removal(this.reason);
+  final String? reason;
+}
+
+class _RemoveDialog extends StatefulWidget {
+  const _RemoveDialog({required this.email, required this.role});
+  final String email;
+  final String role;
+
+  @override
+  State<_RemoveDialog> createState() => _RemoveDialogState();
+}
+
+class _RemoveDialogState extends State<_RemoveDialog> {
+  final _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  bool get _isAdmin => widget.role == 'ADMIN';
+
+  @override
+  Widget build(BuildContext context) {
+    final label = staffRoleLabel(widget.role);
+    final text = _reason.text;
+    return HmDialog(
+      title: Text('Remove $label?'),
+      content: SizedBox(
+        width: 420,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${widget.email} will lose $label access at once.'),
+            if (_isAdmin) ...[
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('staff-remove-reason'),
+                controller: _reason,
+                maxLength: 300,
+                minLines: 2,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: 'Reason (kept in the audit log)',
+                  errorText: text.isNotEmpty && !_reasonOk(text)
+                      ? 'Write at least 10 characters.'
+                      : null,
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('staff-remove-confirm'),
+          onPressed: _isAdmin && !_reasonOk(text)
+              ? null
+              : () => Navigator.pop(
+                  context,
+                  _Removal(_isAdmin ? text.trim() : null),
+                ),
+          child: const Text('Remove'),
+        ),
+      ],
+    );
+  }
+}
+
+class _AddStaffDialog extends ConsumerStatefulWidget {
   const _AddStaffDialog({this.email});
 
   /// Set when adding a role to someone already on the team: the email is fixed.
   final String? email;
 
   @override
-  State<_AddStaffDialog> createState() => _AddStaffDialogState();
+  ConsumerState<_AddStaffDialog> createState() => _AddStaffDialogState();
 }
 
-class _AddStaffDialogState extends State<_AddStaffDialog> {
+class _AddStaffDialogState extends ConsumerState<_AddStaffDialog> {
   late final _email = TextEditingController(text: widget.email ?? '');
+  final _reason = TextEditingController();
   String? _role;
   bool _adminOk = false;
   String? _error;
 
+  /// The result of the email lookup: null until checked, reset whenever the email changes.
+  Map<String, dynamic>? _account;
+  bool _checking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.email != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+    }
+  }
+
   @override
   void dispose() {
     _email.dispose();
+    _reason.dispose();
     super.dispose();
   }
 
-  bool get _ready => _role != null && (_role != 'ADMIN' || _adminOk);
+  String get _clean => _email.text.trim().toLowerCase();
 
-  void _submit() {
-    final email = _email.text.trim().toLowerCase();
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+  bool get _canHold =>
+      _account?['found'] == true && _account?['canHoldStaffRole'] == true;
+
+  bool get _ready =>
+      _canHold &&
+      _role != null &&
+      (_role != 'ADMIN' || (_adminOk && _reasonOk(_reason.text)));
+
+  Future<void> _check() async {
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_clean)) {
       setState(() => _error = 'Enter a valid email address.');
       return;
     }
+    setState(() {
+      _error = null;
+      _checking = true;
+    });
+    try {
+      final r = await ref.read(staffLookupProvider)(_clean);
+      if (mounted) setState(() => _account = r);
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = staffErrorMessage(e));
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  Widget _accountNote() {
+    final a = _account;
+    if (a == null) return const SizedBox.shrink();
+    if (a['found'] != true) {
+      return const _Note(
+        'No account with this email yet. Ask them to sign up in the app first.',
+        warn: true,
+      );
+    }
+    if (a['canHoldStaffRole'] != true) {
+      return const _Note(
+        'Under-18 accounts cannot hold staff roles',
+        warn: true,
+      );
+    }
+    final held = [
+      for (final r in (a['roles'] as List? ?? const []))
+        if (deskRoleLabels.containsKey('$r')) deskRoleLabels['$r']!,
+    ];
+    return _Note(
+      held.isEmpty
+          ? 'Account found. No Desk roles yet.'
+          : 'Account found. Current roles: ${held.join(', ')}.',
+      key: const Key('staff-current-roles'),
+    );
+  }
+
+  void _submit() {
     if (!_ready) return;
-    Navigator.pop(context, (email, _role!));
+    Navigator.pop(
+      context,
+      _Grant(_clean, _role!, _role == 'ADMIN' ? _reason.text.trim() : null),
+    );
   }
 
   @override
@@ -548,8 +784,26 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
                       : null,
                   errorText: _error,
                 ),
-                onSubmitted: (_) => _submit(),
+                onChanged: (_) => setState(() {
+                  _account = null;
+                  _error = null;
+                }),
+                onSubmitted: (_) => _check(),
               ),
+              if (widget.email == null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    key: const Key('staff-lookup'),
+                    onPressed: _checking ? null : _check,
+                    icon: const Icon(Icons.search_rounded),
+                    label: Text(_checking ? 'Checking...' : 'Check email'),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              _accountNote(),
               const SizedBox(height: 16),
               Text('Quick start', style: text.titleSmall),
               const SizedBox(height: 6),
@@ -621,6 +875,22 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
                               'I understand and want to give Admin',
                             ),
                           ),
+                          TextField(
+                            key: const Key('staff-admin-reason'),
+                            controller: _reason,
+                            maxLength: 300,
+                            minLines: 2,
+                            maxLines: 3,
+                            decoration: InputDecoration(
+                              labelText: 'Reason (kept in the audit log)',
+                              errorText:
+                                  _reason.text.isNotEmpty &&
+                                      !_reasonOk(_reason.text)
+                                  ? 'Write at least 10 characters.'
+                                  : null,
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
                         ],
                       ),
                     ),
@@ -643,4 +913,18 @@ class _AddStaffDialogState extends State<_AddStaffDialog> {
       ],
     );
   }
+}
+
+class _Note extends StatelessWidget {
+  const _Note(this.text, {super.key, this.warn = false});
+  final String text;
+  final bool warn;
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: TextStyle(
+      color: warn ? DeskColors.danger : DeskColors.muted,
+      fontWeight: FontWeight.w700,
+    ),
+  );
 }

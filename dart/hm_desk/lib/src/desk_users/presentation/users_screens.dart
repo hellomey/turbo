@@ -1121,6 +1121,7 @@ class _EmailCardState extends ConsumerState<_EmailCard> {
   @override
   Widget build(BuildContext context) {
     final masked = widget.masked;
+    final canReveal = ref.watch(deskCanRevealEmailProvider);
     return DeskCard(
       title: 'Email',
       child: Column(
@@ -1135,11 +1136,14 @@ class _EmailCardState extends ConsumerState<_EmailCard> {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Showing an email needs a reason and is recorded in the audit log.',
-            style: TextStyle(color: DeskColors.muted, fontSize: 12),
+          Text(
+            canReveal
+                ? 'Showing an email needs a reason and is recorded in the audit log.'
+                : 'Your role sees the masked email only. Support and Admin can show it.',
+            key: const Key('users-email-note'),
+            style: const TextStyle(color: DeskColors.muted, fontSize: 12),
           ),
-          if (_email == null && masked != null) ...[
+          if (canReveal && _email == null && masked != null) ...[
             const SizedBox(height: 10),
             DeskButton(
               key: const Key('users-reveal'),

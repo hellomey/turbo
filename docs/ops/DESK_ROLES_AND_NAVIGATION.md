@@ -122,14 +122,24 @@ who approves.
 3. The person opens `desk.heymey.app`, signs in with the emailed code and sets up an authenticator app (TOTP) the first time.
 4. Lost phone: an Admin uses **Reset authenticator**. Leaving the team: **Switch off** (ends their sessions at once).
 
-Granting Admin shows a warning and needs a tick box first.
+Add staff looks the email up first. With no account it says "No account with this email yet. Ask them to sign up in the app
+first."; an under-18 account cannot hold a staff role; a found account shows its current roles.
+
+Rules the server enforces and the Desk screens now follow (`docs/security/desk-role-matrix.md`):
+
+- **Admin needs a reason.** Granting or removing Admin shows a warning, a tick box and a reason box (10 to 300 characters,
+  kept in the audit log).
+- **Fresh sign-in.** Giving or removing Admin and resetting an authenticator need a Desk sign-in from the last 30 minutes.
+  Otherwise Desk asks the admin to sign in again and returns to the sign-in page.
+- **No self edits.** Nobody changes their own roles or resets their own authenticator; another admin does it. Those actions
+  are hidden on your own row.
+- **Ops cannot reveal emails.** Reveal email in Users is for Support and Admin. Ops sees the masked address only.
 
 ## Mismatches found between the old sidebar, the Desk screens and the server
 
 1. **PUBLISHER had no label** in `deskRoleLabels`, so a Publisher saw no role chip. Fixed.
-2. **FINANCE and PUBLISHER could not be given from Staff and roles**: the Dart role list omitted them. Fixed in the UI. But the
-   server's `StaffRole` enum (`packages/contracts/src/http/staff.ts`) has no `FINANCE`, so granting Finance from Desk is
-   refused until the server adds it. **API change needed (kaaval).**
+2. **FINANCE and PUBLISHER could not be given from Staff and roles**: the Dart role list omitted them. Fixed in the UI, and
+   the server's `StaffRole` now includes `FINANCE`, so the Finance preset works.
 3. **Role permission matrix is not what the routes check.** Many routes hard-code roles (Studio: CREATOR or ADMIN; Review:
    REVIEWER or ADMIN; Ops: OPS or ADMIN) instead of reading the editable matrix, so the seeded `PUBLISHER` permissions
    `studio.edit` and `review.queue` do nothing, and edits on Role definitions do not change those pages. Only finance, growth
