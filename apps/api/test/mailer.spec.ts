@@ -85,3 +85,28 @@ describe("daily quota chain (r24: Brevo 300, then Gmail SMTP 500)", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 });
+
+describe("failed sends do not use up the daily quota", () => {
+  it("gives the slot back when the provider answers with an error, and names the provider's error code", async () => {
+    const used: string[] = [];
+    const released: string[] = [];
+    const quota = {
+      reserve: async (p: string) => (used.push(p), true),
+      release: async (p: string) => void released.push(p),
+    };
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ code: "unauthorized", message: "Key not found for user@example.com" }), { status: 401 }));
+    const logs: string[] = [];
+    const { httpPlainMailer } = await import("../src/platform/mailer.js");
+    const mailer = httpPlainMailer(
+      { ...base, EMAIL_PROVIDER: "brevo" as const, EMAIL_FALLBACK_PROVIDER: "none" as const, BREVO_API_KEY: "bad" },
+      fetchImpl as unknown as typeof fetch,
+      quota as never,
+      (l) => logs.push(l),
+    );
+    await expect(mailer.send({ to: "user@example.com", subject: "s", text: "t" })).rejects.toThrow(/brevo responded 401 \(unauthorized\)/);
+    expect(used).toEqual(["brevo"]);
+    expect(released).toEqual(["brevo"]);
+    expect(logs.join(" ")).toContain("401");
+    expect(logs.join(" ")).not.toContain("user@example.com");
+  });
+});

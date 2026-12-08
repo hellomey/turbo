@@ -16,6 +16,8 @@ type MailEnv = Pick<
  */
 export interface EmailQuota {
   reserve(provider: Provider, limit: number): Promise<boolean>;
+  /** Gives back a slot taken by `reserve` when the send then failed, so failed attempts do not use up the day's quota. */
+  release?(provider: Provider): Promise<void>;
 }
 type Provider = "smtp" | "brevo" | "resend";
 type Message = { to: string; subject: string; text: string; html?: string };
@@ -39,6 +41,17 @@ async function viaSmtp(env: MailEnv, m: Message): Promise<void> {
   }
 }
 
+/** The provider's short error code or name (for example `unauthorized`, `invalid_parameter`), never the message body, which can echo an address. */
+async function safeReason(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as { code?: unknown; name?: unknown; error?: unknown };
+    const v = [body.code, body.name].find((x) => typeof x === "string" && /^[\w.-]{1,60}$/.test(x));
+    return typeof v === "string" ? ` (${v})` : "";
+  } catch {
+    return "";
+  }
+}
+
 async function viaBrevo(env: MailEnv, m: Message, fetchImpl: typeof fetch): Promise<void> {
   if (!env.BREVO_API_KEY) throw new Error("mailer: BREVO_API_KEY is not set");
   const res = await fetchImpl("https://api.brevo.com/v3/smtp/email", {
@@ -46,7 +59,7 @@ async function viaBrevo(env: MailEnv, m: Message, fetchImpl: typeof fetch): Prom
     headers: { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify(buildBrevoPayload(env, m)),
   });
-  if (!res.ok) throw new Error(`mailer: brevo responded ${res.status}`);
+  if (!res.ok) throw new Error(`mailer: brevo responded ${res.status}${await safeReason(res)}`);
 }
 
 async function viaResend(env: MailEnv, m: Message, fetchImpl: typeof fetch): Promise<void> {
@@ -56,7 +69,7 @@ async function viaResend(env: MailEnv, m: Message, fetchImpl: typeof fetch): Pro
     headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "content-type": "application/json" },
     body: JSON.stringify(buildResendPayload(env, m)),
   });
-  if (!res.ok) throw new Error(`mailer: resend responded ${res.status}`);
+  if (!res.ok) throw new Error(`mailer: resend responded ${res.status}${await safeReason(res)}`);
 }
 
 /**
@@ -95,10 +108,12 @@ export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: 
           log(`mailer: sent via ${p}${errors.length ? ` after ${errors.length} failed attempt(s)` : ""}`);
           return;
         } catch (err) {
+          await quota?.release?.(p).catch(() => undefined);
           errors.push(`${p}: ${err instanceof Error ? err.message.replace(/[\w.+-]+@[\w.-]+/g, "<email>") : "failed"}`);
         }
       }
       if (errors.length === 0) throw new DomainError("EMAIL_QUOTA_EXHAUSTED", { alternatives: ["google", "passkey"] });
+      log(`mailer: every provider failed (${errors.join("; ")})`);
       throw new Error(`mailer: every provider failed (${errors.join("; ")})`);
     },
   };

@@ -32,7 +32,7 @@ function signInOptions(env: ApiEnv, clock: Clock) {
   const clientIds = list(env.GOOGLE_OAUTH_CLIENT_IDS);
   const origins = list(env.WEBAUTHN_ORIGINS);
   return {
-    ...(clientIds.length ? { google: new GoogleJwksVerifier(clientIds, undefined, () => clock.now()) } : {}),
+    ...(clientIds.length ? { google: new GoogleJwksVerifier(clientIds, undefined, () => clock.now(), (reason) => console.warn(`google sign-in refused: ${reason}`)) } : {}),
     ...(origins.length ? { webauthn: new SimpleWebAuthnService({ rpId: env.WEBAUTHN_RP_ID, rpName: env.WEBAUTHN_RP_NAME, origins }) } : {}),
   };
 }

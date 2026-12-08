@@ -137,6 +137,8 @@ export class GoogleJwksVerifier implements GoogleIdTokenVerifier {
     private readonly clientIds: string[],
     keys?: JWTVerifyGetKey,
     private readonly now: () => Date = () => new Date(),
+    /** Called with a short reason (for example `ERR_JWT_CLAIM_VALIDATION_FAILED aud`) when a token is refused. Never the token or the email. */
+    private readonly onReject: (reason: string) => void = () => undefined,
   ) {
     this.keys = keys ?? createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
   }
@@ -148,9 +150,14 @@ export class GoogleJwksVerifier implements GoogleIdTokenVerifier {
         audience: this.clientIds,
         currentDate: this.now(),
       });
-      if (typeof payload.email !== "string") return null;
+      if (typeof payload.email !== "string") {
+        this.onReject("token has no email claim");
+        return null;
+      }
       return { email: payload.email, emailVerified: payload.email_verified === true || payload.email_verified === "true" };
-    } catch {
+    } catch (err) {
+      const e = err as { code?: unknown; claim?: unknown };
+      this.onReject([typeof e.code === "string" ? e.code : "verify failed", typeof e.claim === "string" ? e.claim : ""].join(" ").trim());
       return null;
     }
   }
