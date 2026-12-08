@@ -4,7 +4,10 @@ import type { RoleRepository } from "../application/roles-service.js";
 import { isRole } from "../domain/roles.js";
 
 export class PrismaRoleRepository implements RoleRepository {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
 
   async activeRoles(userId: string): Promise<Role[]> {
     const rows = await this.prisma.roleAssignment.findMany({ where: { userId, revokedAt: null }, select: { role: true } });
@@ -50,11 +53,10 @@ export class PrismaRoleRepository implements RoleRepository {
     return [...byUser].map(([userId, roles]) => ({ userId, email: email.get(userId) ?? null, roles }));
   }
 
-  async userIdForEmail(email: string): Promise<string | null> {
-    const found = await this.prisma.user.findUnique({ where: { email }, select: { id: true, deletedAt: true } });
-    if (found) return found.deletedAt ? null : found.id;
-    const created = await this.prisma.user.upsert({ where: { email }, update: {}, create: { email }, select: { id: true } });
-    return created.id;
+  async findUserByEmail(email: string): Promise<{ id: string; isMinor: boolean } | null> {
+    const found = await this.prisma.user.findUnique({ where: { email }, select: { id: true, deletedAt: true, minorUntil: true } });
+    if (!found || found.deletedAt) return null;
+    return { id: found.id, isMinor: found.minorUntil !== null && found.minorUntil.getTime() > this.now().getTime() };
   }
 
   async revoke(userId: string, role: Role, at: Date): Promise<boolean> {

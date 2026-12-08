@@ -68,6 +68,8 @@ export interface SessionRecord {
   userId: string;
   deviceId: string;
   isDesk: boolean;
+  /** When the session began, which for a Desk session is when the authenticator code was accepted. Refresh does not move it. */
+  createdAt?: Date;
   expiresAt: Date;
   revokedAt: Date | null;
   revokedReason: string | null;

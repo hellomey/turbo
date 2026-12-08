@@ -162,9 +162,17 @@ export class MemRoles implements RoleRepository {
     const emailOf = new Map([...this.emails].map(([e, id]) => [id, e]));
     return [...byUser].map(([userId, roles]) => ({ userId, email: emailOf.get(userId) ?? null, roles }));
   }
-  async userIdForEmail(email: string) {
-    if (!this.emails.has(email)) this.emails.set(email, randomUUID());
-    return this.emails.get(email) ?? null;
+  /** Emails of under-18 accounts, for the "never staff" rule. */
+  minors = new Set<string>();
+  async findUserByEmail(email: string) {
+    const id = this.emails.get(email);
+    return id ? { id, isMinor: this.minors.has(email) } : null;
+  }
+  /** Test helper: an account that has signed up. */
+  signUp(email: string): string {
+    const id = randomUUID();
+    this.emails.set(email, id);
+    return id;
   }
   async revoke(userId: string, role: Role) {
     const before = this.rows.length;
@@ -295,7 +303,7 @@ export function memAuthRepos() {
     },
     sessions: {
       async create(i) {
-        const s: SessionRecord = { id: randomUUID(), userId: i.userId, deviceId: i.deviceId, isDesk: i.isDesk, expiresAt: i.expiresAt, revokedAt: null, revokedReason: null };
+        const s: SessionRecord = { id: randomUUID(), userId: i.userId, deviceId: i.deviceId, isDesk: i.isDesk, createdAt: i.at, expiresAt: i.expiresAt, revokedAt: null, revokedReason: null };
         sessions.set(s.id, s);
         return { ...s };
       },
