@@ -5,7 +5,7 @@ export const ALLOWED_HOSTS = [
   "release-assets.githubusercontent.com",
   "dl.heymey.app",
 ];
-export const MAX_APK_BYTES = 120 * 1024 * 1024;
+export const MAX_APK_BYTES = 250 * 1024 * 1024;
 export const MAX_HOPS = 5;
 
 export function isAllowedUpstream(url: string): boolean {
