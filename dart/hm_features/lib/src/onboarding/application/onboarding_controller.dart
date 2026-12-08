@@ -211,7 +211,11 @@ class OnboardingController extends Notifier<OnboardingState> {
   }
 
   /// Every network step gives up after this long, so a stalled request ends in a message, never a frozen spinner.
-  static const requestTimeout = Duration(seconds: 30);
+  /// Longer than hm_core's own 25 s per request, so a slow network surfaces as the network error first.
+  static const requestTimeout = Duration(seconds: 40);
+
+  /// One sign-in action can chain several requests (verify the code, then fetch the consent notice).
+  static const attemptTimeout = Duration(seconds: 90);
 
   Future<T> _limit<T>(Future<T> call) => call.timeout(requestTimeout);
 
@@ -244,12 +248,9 @@ class OnboardingController extends Notifier<OnboardingState> {
         return;
       }
       state = state.copyWith(busy: false, error: e.message);
-    } on Object {
+    } on Object catch (e, st) {
       if (_isStale(started)) return;
-      state = state.copyWith(
-        busy: false,
-        error: 'Could not reach HeyMey. Check your internet and try again.',
-      );
+      state = state.copyWith(busy: false, error: _messageFor(e, st));
     }
   }
 
@@ -409,9 +410,12 @@ class OnboardingController extends Notifier<OnboardingState> {
         ),
         busy: false,
       );
-    } on Object {
+    } on Object catch (e, st) {
       if (_isStale(started)) return;
-      // Timeout or any other fault: same as offline, so the spinner always ends.
+      if (e is! TimeoutException) {
+        ErrorReporting.report(e, st, source: 'onboarding');
+      }
+      // Timeout or any other fault: the result never blocks studying, so the spinner always ends.
       state = state.copyWith(
         step: OnboardingStep.result,
         result: const EligibilityView(
@@ -497,6 +501,16 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   static const _offline =
       'Could not reach HeyMey. Check your internet and try again.';
+  static const _unexpected =
+      'Something went wrong on our side. Please try again in a moment.';
+
+  /// Only a real network problem (hm_core already turns those into [HmApiException.network]) or a timeout says
+  /// "offline". Anything else is a bug on our side: say so, and send it to [ErrorReporting] so it is not silent.
+  static String _messageFor(Object error, StackTrace stack) {
+    if (error is TimeoutException) return _offline;
+    ErrorReporting.report(error, stack, source: 'onboarding');
+    return _unexpected;
+  }
 
   /// Runs one sign-in action: busy while it runs, the server's plain message if it fails.
   Future<void> _attempt(Future<void> Function() body) async {
@@ -504,7 +518,7 @@ class OnboardingController extends Notifier<OnboardingState> {
     final started = _generation;
     state = state.copyWith(busy: true, clearError: true);
     try {
-      await _limit(body());
+      await body().timeout(attemptTimeout);
     } on HmApiException catch (e) {
       if (_isStale(started)) return;
       state = state.copyWith(
@@ -515,9 +529,9 @@ class OnboardingController extends Notifier<OnboardingState> {
     } on SignInPlatformException catch (e) {
       if (_isStale(started)) return;
       state = state.copyWith(busy: false, error: e.message);
-    } on Object {
+    } on Object catch (e, st) {
       if (_isStale(started)) return;
-      state = state.copyWith(busy: false, error: _offline);
+      state = state.copyWith(busy: false, error: _messageFor(e, st));
     }
   }
 
@@ -684,12 +698,9 @@ class OnboardingController extends Notifier<OnboardingState> {
         error: e.message,
         emailQuotaExhausted: e.code == 'EMAIL_QUOTA_EXHAUSTED' ? true : null,
       );
-    } on Object {
+    } on Object catch (e, st) {
       if (_isStale(started)) return;
-      state = state.copyWith(
-        busy: false,
-        error: 'Could not reach HeyMey. Check your internet and try again.',
-      );
+      state = state.copyWith(busy: false, error: _messageFor(e, st));
     }
   }
 
@@ -706,9 +717,9 @@ class OnboardingController extends Notifier<OnboardingState> {
     } on HmApiException catch (e) {
       if (_isStale(started)) return;
       state = state.copyWith(error: e.message);
-    } on Object {
+    } on Object catch (e, st) {
       if (_isStale(started)) return;
-      state = state.copyWith(error: _offline);
+      state = state.copyWith(error: _messageFor(e, st));
     } finally {
       _resending = false;
     }
@@ -733,12 +744,9 @@ class OnboardingController extends Notifier<OnboardingState> {
     } on HmApiException catch (e) {
       if (_isStale(started)) return;
       state = state.copyWith(busy: false, error: e.message);
-    } on Object {
+    } on Object catch (e, st) {
       if (_isStale(started)) return;
-      state = state.copyWith(
-        busy: false,
-        error: 'Could not reach HeyMey. Check your internet and try again.',
-      );
+      state = state.copyWith(busy: false, error: _messageFor(e, st));
     }
   }
 
@@ -762,12 +770,9 @@ class OnboardingController extends Notifier<OnboardingState> {
     } on HmApiException catch (e) {
       if (_isStale(started)) return;
       state = state.copyWith(busy: false, error: e.message);
-    } on Object {
+    } on Object catch (e, st) {
       if (_isStale(started)) return;
-      state = state.copyWith(
-        busy: false,
-        error: 'Could not reach HeyMey. Check your internet and try again.',
-      );
+      state = state.copyWith(busy: false, error: _messageFor(e, st));
     }
   }
 
@@ -830,11 +835,8 @@ class OnboardingController extends Notifier<OnboardingState> {
       state = state.copyWith(step: OnboardingStep.done, busy: false);
     } on HmApiException catch (e) {
       state = state.copyWith(busy: false, error: e.message);
-    } on Object {
-      state = state.copyWith(
-        busy: false,
-        error: 'Could not reach HeyMey. Check your internet and try again.',
-      );
+    } on Object catch (e, st) {
+      state = state.copyWith(busy: false, error: _messageFor(e, st));
     }
   }
 }
