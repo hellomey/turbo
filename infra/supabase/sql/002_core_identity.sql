@@ -74,6 +74,18 @@ CREATE TABLE IF NOT EXISTS "JobQueueItem" (
     CONSTRAINT "JobQueueItem_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE IF NOT EXISTS "EmailSendLog" (
+    "id" BIGSERIAL NOT NULL,
+    "sentAt" TIMESTAMP(3) NOT NULL,
+    "provider" TEXT NOT NULL,
+    "purpose" TEXT NOT NULL,
+    "outcome" TEXT NOT NULL,
+    "errorCode" TEXT,
+    "mailboxHash" TEXT,
+
+    CONSTRAINT "EmailSendLog_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE IF NOT EXISTS "AuditLog" (
     "id" BIGSERIAL NOT NULL,
     "at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -309,6 +321,8 @@ CREATE INDEX IF NOT EXISTS "RateLimitCounter_resetAt_idx" ON "RateLimitCounter"(
 CREATE INDEX IF NOT EXISTS "OneTimeToken_expiresAt_idx" ON "OneTimeToken"("expiresAt");
 CREATE UNIQUE INDEX IF NOT EXISTS "JobQueueItem_jobId_key" ON "JobQueueItem"("jobId");
 CREATE INDEX IF NOT EXISTS "JobQueueItem_queue_status_runAt_idx" ON "JobQueueItem"("queue", "status", "runAt");
+CREATE INDEX IF NOT EXISTS "EmailSendLog_sentAt_idx" ON "EmailSendLog"("sentAt");
+CREATE INDEX IF NOT EXISTS "EmailSendLog_provider_sentAt_idx" ON "EmailSendLog"("provider", "sentAt");
 CREATE INDEX IF NOT EXISTS "AuditLog_entityType_entityId_idx" ON "AuditLog"("entityType", "entityId");
 CREATE INDEX IF NOT EXISTS "AuditLog_severity_at_idx" ON "AuditLog"("severity", "at");
 CREATE INDEX IF NOT EXISTS "AuditLog_actorId_at_idx" ON "AuditLog"("actorId", "at");
@@ -349,6 +363,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '002_core_identity' AS file, 23 AS expected_tables,
-  23 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['IdempotencyRecord', 'WebhookEvent', 'SyncReceipt', 'RateLimitCounter', 'OneTimeToken', 'JobQueueItem', 'AuditLog', 'OtpCode', 'OtpAbuseBlock', 'OtpAbuseEvent', 'Device', 'Session', 'RefreshToken', 'TwoFactor', 'GuardianRequest', 'GuardianLink', 'RoleAssignment', 'ApprovalRequest', 'RolePermission', 'StaffAccess', 'User', 'UserProfile', 'Consent']::text[]) AS t;
+SELECT '002_core_identity' AS file, 24 AS expected_tables,
+  24 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['IdempotencyRecord', 'WebhookEvent', 'SyncReceipt', 'RateLimitCounter', 'OneTimeToken', 'JobQueueItem', 'EmailSendLog', 'AuditLog', 'OtpCode', 'OtpAbuseBlock', 'OtpAbuseEvent', 'Device', 'Session', 'RefreshToken', 'TwoFactor', 'GuardianRequest', 'GuardianLink', 'RoleAssignment', 'ApprovalRequest', 'RolePermission', 'StaffAccess', 'User', 'UserProfile', 'Consent']::text[]) AS t;

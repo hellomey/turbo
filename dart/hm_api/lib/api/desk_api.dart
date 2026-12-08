@@ -3414,6 +3414,50 @@ class DeskApi {
     return null;
   }
 
+  /// Emails and codes sent today and over 7 days per provider (Brevo, SMTP), quota used and left, split by purpose, the code abuse guard numbers and the last 20 failures (error codes only). Never an address, a code or a key. Role ADMIN. Response is Cache-Control: private, no-store.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  Future<Response> getEmailUsageWithHttpInfo() async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/email-usage';
+
+    // ignore: prefer_final_locals
+    Object? postBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>[];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'GET',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Emails and codes sent today and over 7 days per provider (Brevo, SMTP), quota used and left, split by purpose, the code abuse guard numbers and the last 20 failures (error codes only). Never an address, a code or a key. Role ADMIN. Response is Cache-Control: private, no-store.
+  Future<EmailUsage?> getEmailUsage() async {
+    final response = await getEmailUsageWithHttpInfo();
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'EmailUsage',) as EmailUsage;
+    
+    }
+    return null;
+  }
+
   /// Payments that need a person: stuck pending, recently failed, refunds Razorpay did not accept. Role FINANCE or ADMIN.
   ///
   /// Note: This method returns the HTTP [Response].

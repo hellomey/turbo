@@ -7,6 +7,7 @@ import type { ApiEnv } from "../../platform/env.js";
 import { AUDIT_API, BILLING_API, CLOCK, ENV, FINANCE_DESK_API, PRISMA, SETTINGS, WEBHOOK_EVENTS } from "../../platform/tokens.js";
 import { PgWebhookEventStore } from "../../platform/webhook-events.js";
 import { httpPlainMailer } from "../../platform/mailer.js";
+import { pgEmailSendLog } from "../../platform/email-log.js";
 import { pgEmailQuota } from "../../platform/pg-stores.js";
 import { BillingController } from "./billing.controller.js";
 import { FinanceController } from "./finance.controller.js";
@@ -33,7 +34,7 @@ import { FinanceController } from "./finance.controller.js";
           playEnabled: env.BILLING_PLAY === "true",
           planIds: planIdsFromEnv(env.RAZORPAY_PLAN_IDS),
           // Receipts by email through the same Brevo/Resend path as sign-in codes.
-          mailer: { send: (m) => httpPlainMailer(env, undefined, pgEmailQuota(prisma, clock)).send(m) },
+          mailer: { send: (m) => httpPlainMailer(env, undefined, pgEmailQuota(prisma, clock), undefined, pgEmailSendLog(prisma, clock, env.OTP_PEPPER)).send(m) },
           // Self-serve refund rule: full mock tests started since the payment. Composition root wiring, so billing never
           // reads Exam Hall's tables itself.
           mocksSince: (userId, since) => prisma.mockAttempt.count({ where: { userId, startedAt: { gte: since }, mock: { kind: "full" } } }),

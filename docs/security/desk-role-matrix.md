@@ -388,3 +388,9 @@ are covered by `desk-role-gate.spec.ts`. `/v1/desk/notifications` and `/v1/desk/
 | --- | --- |
 | `GET /v1/desk/tracks` | Ops |
 | `PATCH /v1/desk/tracks/:code` | Ops |
+
+## Email and OTP usage (Admin only)
+
+`GET /v1/desk/admin/email-usage` is ADMIN only. The role is checked before anything is read, and the response is
+`Cache-Control: private, no-store`. It returns send counts per provider and purpose, abuse-guard numbers, error codes
+and whether each provider is configured. It never returns an email address, a code or a key.

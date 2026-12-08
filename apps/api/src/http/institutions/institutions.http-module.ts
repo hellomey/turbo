@@ -9,6 +9,7 @@ import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock, SettingsPort } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { httpPlainMailer } from "../../platform/mailer.js";
+import { pgEmailSendLog } from "../../platform/email-log.js";
 import { pgEmailQuota } from "../../platform/pg-stores.js";
 import { AUDIT_API, BILLING_API, CLOCK, ENV, EXAMS_API, INSTITUTIONS_API, ONBOARDING_API, PRISMA, ROLES_API, SETTINGS, USERS_API } from "../../platform/tokens.js";
 import { InstitutionsController } from "./institutions.controller.js";
@@ -31,7 +32,7 @@ import { OnboardingController } from "./onboarding.controller.js";
           prisma,
           clock,
           audit,
-          mailer: { send: (m) => httpPlainMailer(env, undefined, pgEmailQuota(prisma, clock)).send(m) },
+          mailer: { send: (m) => httpPlainMailer(env, undefined, pgEmailQuota(prisma, clock), undefined, pgEmailSendLog(prisma, clock, env.OTP_PEPPER)).send(m) },
           deskOrigin: process.env.DESK_ORIGIN ?? "https://desk.heymey.app",
           roles: {
             grantInstitutionAdmin: async (actor, userId) => void (await roles.grant({ userId, role: "INSTITUTION_ADMIN", actor })),

@@ -732,6 +732,26 @@ class ApiClient {
           return EligibilityReason.fromJson(value);
         case 'EligibilityResult':
           return EligibilityResult.fromJson(value);
+        case 'EmailUsage':
+          return EmailUsage.fromJson(value);
+        case 'EmailUsageAbuse':
+          return EmailUsageAbuse.fromJson(value);
+        case 'EmailUsageAbuseBudget':
+          return EmailUsageAbuseBudget.fromJson(value);
+        case 'EmailUsageAbuseRefusedByReasonInner':
+          return EmailUsageAbuseRefusedByReasonInner.fromJson(value);
+        case 'EmailUsageFailuresInner':
+          return EmailUsageFailuresInner.fromJson(value);
+        case 'EmailUsageProvidersInner':
+          return EmailUsageProvidersInner.fromJson(value);
+        case 'EmailUsageProvidersInnerByPurposeInner':
+          return EmailUsageProvidersInnerByPurposeInner.fromJson(value);
+        case 'EmailUsageProvidersInnerDaysInner':
+          return EmailUsageProvidersInnerDaysInner.fromJson(value);
+        case 'EmailUsageProvidersInnerToday':
+          return EmailUsageProvidersInnerToday.fromJson(value);
+        case 'EmailUsageRecording':
+          return EmailUsageRecording.fromJson(value);
         case 'ErrorEnvelope':
           return ErrorEnvelope.fromJson(value);
         case 'ErrorEnvelopeError':

@@ -9,6 +9,7 @@ import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock, RateLimiter } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { httpOtpMailer } from "../../platform/mailer.js";
+import { pgEmailSendLog } from "../../platform/email-log.js";
 import { pgEmailQuota, pgOneTimeTokens } from "../../platform/pg-stores.js";
 import { buildOtpAbuse } from "../../platform/otp-abuse.js";
 import type { AccessTokenVerifier } from "../../platform/request-context.js";
@@ -68,7 +69,7 @@ function signInOptions(env: ApiEnv, clock: Clock) {
           clock,
           rateLimiter,
           minors,
-          mailer: httpOtpMailer(env, undefined, pgEmailQuota(prisma, clock)),
+          mailer: httpOtpMailer(env, undefined, pgEmailQuota(prisma, clock), pgEmailSendLog(prisma, clock, env.OTP_PEPPER)),
           ...signInOptions(env, clock),
           ...(env.OTP_ABUSE_GUARD === "off" ? {} : { abuse: buildOtpAbuse(env, prisma, clock) }),
           oneTimeTokens: pgOneTimeTokens(prisma),

@@ -3006,6 +3006,12 @@ class HmApi {
   Future<Map<String, dynamic>> roleMatrix() async =>
       _map(await _get('/v1/desk/admin/role-permissions'));
 
+  /// `GET /v1/desk/admin/email-usage` (contract `EmailUsage`): emails and codes sent per provider (Brevo, SMTP) today and over
+  /// 7 days, quota used and left, split by purpose, the code abuse guard numbers and the last 20 failures. Counts and error
+  /// codes only. ADMIN only.
+  Future<Map<String, dynamic>> emailUsage() async =>
+      _map(await _get('/v1/desk/admin/email-usage'));
+
   /// `POST /v1/desk/admin/role-permissions`: replaces what one role may do. Audited with before and after.
   Future<Map<String, dynamic>> setRolePermissions(
     String role,

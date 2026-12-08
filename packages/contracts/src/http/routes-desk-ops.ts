@@ -13,6 +13,7 @@ import {
   SeasonChallenge,
   SeasonChallengeList,
   DeskGrowthInsights,
+  EmailUsage,
   FinanceAttention,
   FinanceDetail,
   FinanceExport,
@@ -208,6 +209,12 @@ export const deskOpsRoutes: HmRoute[] = [
     summary: "Switch a staff member off or on. Switching off ends their Desk sessions. Never yourself, never the last Admin. Role ADMIN. Audited.",
     request: { headers: idempotency, body: json(SetStaffEnabledBody) },
     responses: { 200: { description: "Changed", ...json(StaffEnabledSet) }, ...authErrors, 409: err("SELF_LOCKOUT or LAST_ADMIN") },
+  },
+  {
+    method: "get", path: "/v1/desk/admin/email-usage", tags: ["desk"], operationId: "getEmailUsage",
+    auth: "desk", idempotent: false, security: bearer, rateLimit: perUser(60, 600),
+    summary: "Emails and codes sent today and over 7 days per provider (Brevo, SMTP), quota used and left, split by purpose, the code abuse guard numbers and the last 20 failures (error codes only). Never an address, a code or a key. Role ADMIN. Response is Cache-Control: private, no-store.",
+    responses: { 200: { description: "Usage", ...json(EmailUsage) }, ...authErrors },
   },
   // ---- Audit export
   {

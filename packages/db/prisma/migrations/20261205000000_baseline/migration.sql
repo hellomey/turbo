@@ -138,6 +138,19 @@ CREATE TABLE "EmailSendCount" (
 );
 
 -- CreateTable
+CREATE TABLE "EmailSendLog" (
+    "id" BIGSERIAL NOT NULL,
+    "sentAt" TIMESTAMP(3) NOT NULL,
+    "provider" TEXT NOT NULL,
+    "purpose" TEXT NOT NULL,
+    "outcome" TEXT NOT NULL,
+    "errorCode" TEXT,
+    "mailboxHash" TEXT,
+
+    CONSTRAINT "EmailSendLog_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "AiUsageDaily" (
     "day" TEXT NOT NULL,
     "task" TEXT NOT NULL,
@@ -2571,6 +2584,12 @@ CREATE UNIQUE INDEX "JobQueueItem_jobId_key" ON "JobQueueItem"("jobId");
 
 -- CreateIndex
 CREATE INDEX "JobQueueItem_queue_status_runAt_idx" ON "JobQueueItem"("queue", "status", "runAt");
+
+-- CreateIndex
+CREATE INDEX "EmailSendLog_sentAt_idx" ON "EmailSendLog"("sentAt");
+
+-- CreateIndex
+CREATE INDEX "EmailSendLog_provider_sentAt_idx" ON "EmailSendLog"("provider", "sentAt");
 
 -- CreateIndex
 CREATE INDEX "AiUsageDaily_subjectId_idx" ON "AiUsageDaily"("subjectId");
