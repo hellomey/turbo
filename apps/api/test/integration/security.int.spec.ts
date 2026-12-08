@@ -141,7 +141,7 @@ describe("security review BOLT-0006 (open findings; it.fails = still vulnerable)
     const email = "ops-lockout@heymey.app";
     await opsUser(email);
     const fresh = async () => {
-      await prisma.$executeRaw`DELETE FROM "RateLimitCounter" WHERE "key" LIKE 'otp:email:%'`; // the attacker owns the mailbox; skip the 3/10 min mail limit
+      await prisma.$executeRaw`DELETE FROM "RateLimitCounter" WHERE "key" LIKE 'otp2:em:%'`; // the attacker owns the mailbox; skip the 3 an hour mail limit
       return deskChallenge(email);
     };
     const first = await fresh();

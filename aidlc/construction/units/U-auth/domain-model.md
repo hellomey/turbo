@@ -20,7 +20,7 @@ Status: draft (G-D: architect + founder, T2). Blueprint §15, §18 (OTP abuse), 
 
 ## Invariants (each is a unit test)
 1. Email is trimmed + lower-cased before any use; disposable domains → `EMAIL_NOT_ALLOWED`.
-2. Max 3 code requests per email per 10 min (`RATE_LIMITED` + retryAfterSeconds); 10 per IP per hour (contract rule, PlatformGuard).
+2. Max 3 code requests per email per hour and 6 per day, with a growing resend gap (`RATE_LIMITED` + retryAfterSeconds); 10 per IP per hour (contract rule, PlatformGuard); client, range, device, block and daily-budget layers in `docs/security/otp-abuse.md` (supersedes the 3 per 10 minutes rule).
 3. The request answer is always `{resendAfterSeconds: 60}`; it never reveals whether an account exists.
 4. A code expires 10 minutes after creation (at exactly +10 min it is expired); only the latest unused code counts.
 5. A wrong code adds one attempt; the 5th wrong attempt locks the code (`OTP_LOCKED`); a locked code always answers `OTP_LOCKED`.

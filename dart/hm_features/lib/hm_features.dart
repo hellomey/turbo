@@ -7,6 +7,7 @@ export 'src/today/today.dart';
 export 'src/study_map/study_map.dart';
 export 'src/lessons/lessons.dart';
 export 'src/practice/practice.dart';
+export 'src/growth/growth.dart';
 export 'src/limits/limits.dart';
 export 'src/pyq_vault/pyq_vault.dart';
 export 'src/exam_hall/exam_hall.dart';

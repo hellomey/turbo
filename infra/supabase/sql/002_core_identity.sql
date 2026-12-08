@@ -109,6 +109,26 @@ CREATE TABLE IF NOT EXISTS "OtpCode" (
     CONSTRAINT "OtpCode_pkey" PRIMARY KEY ("id")
 );
 
+CREATE TABLE IF NOT EXISTS "OtpAbuseBlock" (
+    "subject" TEXT NOT NULL,
+    "strikes" INTEGER NOT NULL DEFAULT 0,
+    "blockedUntil" TIMESTAMP(3),
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "OtpAbuseBlock_pkey" PRIMARY KEY ("subject")
+);
+
+CREATE TABLE IF NOT EXISTS "OtpAbuseEvent" (
+    "id" BIGSERIAL NOT NULL,
+    "at" TIMESTAMP(3) NOT NULL,
+    "reason" TEXT NOT NULL,
+    "subjectKind" TEXT NOT NULL,
+    "subject" TEXT NOT NULL,
+    "country" TEXT,
+
+    CONSTRAINT "OtpAbuseEvent_pkey" PRIMARY KEY ("id")
+);
+
 CREATE TABLE IF NOT EXISTS "Device" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
@@ -295,6 +315,10 @@ CREATE INDEX IF NOT EXISTS "AuditLog_actorId_at_idx" ON "AuditLog"("actorId", "a
 CREATE INDEX IF NOT EXISTS "AuditLog_action_at_idx" ON "AuditLog"("action", "at");
 CREATE INDEX IF NOT EXISTS "OtpCode_email_purpose_createdAt_idx" ON "OtpCode"("email", "purpose", "createdAt");
 CREATE INDEX IF NOT EXISTS "OtpCode_expiresAt_idx" ON "OtpCode"("expiresAt");
+CREATE INDEX IF NOT EXISTS "OtpAbuseBlock_blockedUntil_idx" ON "OtpAbuseBlock"("blockedUntil");
+CREATE INDEX IF NOT EXISTS "OtpAbuseBlock_updatedAt_idx" ON "OtpAbuseBlock"("updatedAt");
+CREATE INDEX IF NOT EXISTS "OtpAbuseEvent_at_idx" ON "OtpAbuseEvent"("at");
+CREATE INDEX IF NOT EXISTS "OtpAbuseEvent_reason_at_idx" ON "OtpAbuseEvent"("reason", "at");
 CREATE INDEX IF NOT EXISTS "Device_userId_idx" ON "Device"("userId");
 CREATE INDEX IF NOT EXISTS "Session_userId_idx" ON "Session"("userId");
 CREATE UNIQUE INDEX IF NOT EXISTS "RefreshToken_tokenHash_key" ON "RefreshToken"("tokenHash");
@@ -325,6 +349,6 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 COMMIT;
 
 -- Verify: missing must be 0.
-SELECT '002_core_identity' AS file, 21 AS expected_tables,
-  21 - count(to_regclass(format('public.%I', t))) AS missing
-FROM unnest(ARRAY['IdempotencyRecord', 'WebhookEvent', 'SyncReceipt', 'RateLimitCounter', 'OneTimeToken', 'JobQueueItem', 'AuditLog', 'OtpCode', 'Device', 'Session', 'RefreshToken', 'TwoFactor', 'GuardianRequest', 'GuardianLink', 'RoleAssignment', 'ApprovalRequest', 'RolePermission', 'StaffAccess', 'User', 'UserProfile', 'Consent']::text[]) AS t;
+SELECT '002_core_identity' AS file, 23 AS expected_tables,
+  23 - count(to_regclass(format('public.%I', t))) AS missing
+FROM unnest(ARRAY['IdempotencyRecord', 'WebhookEvent', 'SyncReceipt', 'RateLimitCounter', 'OneTimeToken', 'JobQueueItem', 'AuditLog', 'OtpCode', 'OtpAbuseBlock', 'OtpAbuseEvent', 'Device', 'Session', 'RefreshToken', 'TwoFactor', 'GuardianRequest', 'GuardianLink', 'RoleAssignment', 'ApprovalRequest', 'RolePermission', 'StaffAccess', 'User', 'UserProfile', 'Consent']::text[]) AS t;

@@ -34,7 +34,7 @@ describe("auth: email rules", () => {
 
   it("composes emails without links", () => {
     const login = composeOtpEmail("login", "482913");
-    expect(login.subject).toBe("Your HeyMey sign-in code: 482913");
+    expect(login.subject).toBe("Your HeyMey code");
     expect(login.text).toContain("Your HeyMey code is 482913.");
     expect(login.text).toContain("It expires in 10 minutes.");
     const del = composeOtpEmail("delete_account", "482913");
@@ -65,14 +65,14 @@ describe("auth: OTP request", () => {
     expect(await h.auth.requestOtp({ email: EMAIL, purpose: "login" })).toEqual({ resendAfterSeconds: 60 });
   });
 
-  it("allows 3 requests per email per 10 minutes, then RATE_LIMITED with retryAfterSeconds", async () => {
+  it("allows 3 requests per email per hour, then RATE_LIMITED with retryAfterSeconds", async () => {
     const h = identityHarness();
     for (let i = 0; i < 3; i++) await h.auth.requestOtp({ email: EMAIL, purpose: "login" });
     await expect(h.auth.requestOtp({ email: NORM, purpose: "login" })).rejects.toMatchObject({
       code: "RATE_LIMITED",
-      details: { retryAfterSeconds: 600 },
+      details: { retryAfterSeconds: 3600 },
     });
-    h.clock.advanceMinutes(10);
+    h.clock.advanceMinutes(60);
     await expect(h.auth.requestOtp({ email: EMAIL, purpose: "login" })).resolves.toEqual({ resendAfterSeconds: 60 });
   });
 
@@ -179,7 +179,7 @@ describe("auth: OTP verify", () => {
     };
     await expect(h.auth.verifyOtp({ email: EMAIL, code: h.lastCode(), deviceId: randomUUID(), platform: "ios", client: "app" })).rejects.toMatchObject({ code: "OTP_EXPIRED" });
     // The row was locked meanwhile -> OTP_LOCKED.
-    h.clock.advanceMinutes(11);
+    h.clock.advanceMinutes(61); // past the one-hour limit on codes to one address
     await h.auth.requestOtp({ email: EMAIL, purpose: "login" });
     otps.reserveAttempt = async (id, at) => {
       otps.reserveAttempt = original;

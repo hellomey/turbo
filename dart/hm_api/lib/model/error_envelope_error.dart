@@ -340,6 +340,7 @@ class ErrorEnvelopeErrorCodeEnum {
   static const GOOGLE_TOKEN_INVALID = ErrorEnvelopeErrorCodeEnum._(r'GOOGLE_TOKEN_INVALID');
   static const GOOGLE_EMAIL_NOT_VERIFIED = ErrorEnvelopeErrorCodeEnum._(r'GOOGLE_EMAIL_NOT_VERIFIED');
   static const SIGN_IN_METHOD_UNAVAILABLE = ErrorEnvelopeErrorCodeEnum._(r'SIGN_IN_METHOD_UNAVAILABLE');
+  static const CHALLENGE_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'CHALLENGE_REQUIRED');
   static const EMAIL_QUOTA_EXHAUSTED = ErrorEnvelopeErrorCodeEnum._(r'EMAIL_QUOTA_EXHAUSTED');
   static const DEVICE_IN_USE = ErrorEnvelopeErrorCodeEnum._(r'DEVICE_IN_USE');
   static const MAIN_EXAM_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'MAIN_EXAM_REQUIRED');
@@ -549,6 +550,7 @@ class ErrorEnvelopeErrorCodeEnum {
     GOOGLE_TOKEN_INVALID,
     GOOGLE_EMAIL_NOT_VERIFIED,
     SIGN_IN_METHOD_UNAVAILABLE,
+    CHALLENGE_REQUIRED,
     EMAIL_QUOTA_EXHAUSTED,
     DEVICE_IN_USE,
     MAIN_EXAM_REQUIRED,
@@ -793,6 +795,7 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'GOOGLE_TOKEN_INVALID': return ErrorEnvelopeErrorCodeEnum.GOOGLE_TOKEN_INVALID;
         case r'GOOGLE_EMAIL_NOT_VERIFIED': return ErrorEnvelopeErrorCodeEnum.GOOGLE_EMAIL_NOT_VERIFIED;
         case r'SIGN_IN_METHOD_UNAVAILABLE': return ErrorEnvelopeErrorCodeEnum.SIGN_IN_METHOD_UNAVAILABLE;
+        case r'CHALLENGE_REQUIRED': return ErrorEnvelopeErrorCodeEnum.CHALLENGE_REQUIRED;
         case r'EMAIL_QUOTA_EXHAUSTED': return ErrorEnvelopeErrorCodeEnum.EMAIL_QUOTA_EXHAUSTED;
         case r'DEVICE_IN_USE': return ErrorEnvelopeErrorCodeEnum.DEVICE_IN_USE;
         case r'MAIN_EXAM_REQUIRED': return ErrorEnvelopeErrorCodeEnum.MAIN_EXAM_REQUIRED;

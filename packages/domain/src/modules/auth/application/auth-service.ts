@@ -10,16 +10,18 @@ import { gmailMailbox,
   AUTH_POLICY,
   candidateSteps,
   hasDeskRole,
-  isDisposableEmail,
   normalizeEmail,
   otpStatus,
   totpLocked,
   totpRetryAfterSeconds,
   type Purpose,
 } from "../domain/policy.js";
+import { OTP_ABUSE_POLICY, resendGapSeconds } from "../domain/otp-abuse.js";
+import { guardOtpRequest, reserveSend } from "./otp-abuse-guard.js";
 import type {
   AccessContext,
   AuthCrypto,
+  OtpAbuseDeps,
   AuthRepositories,
   ChallengeClaims,
   OneTimeTokenStore,
@@ -59,6 +61,8 @@ export interface AuthDeps {
   /** r24: passkeys and Google sign-in; absent when the server is not configured for them. */
   webauthn?: WebAuthnService;
   google?: GoogleIdTokenVerifier;
+  /** Defences against using code requests to fill strangers' inboxes. Absent = only the per-address hour and day limits. */
+  abuse?: OtpAbuseDeps;
 }
 
 export interface MinorGrants {
@@ -79,35 +83,67 @@ export interface RequestOtpInput {
   ip?: string | null;
   /** r24: the app skips the email when the address already has a password. */
   client?: "app" | "desk" | undefined;
+  /** The install's id, when the app sends it: one install cannot ask for many codes. */
+  deviceId?: string | null | undefined;
+  /** The app build header (a hint that the request comes from the app; scripts rarely send it). */
+  appBuild?: string | null | undefined;
+  /** Two-letter country from the edge. Written to abuse events only; never used to refuse anyone. */
+  country?: string | null | undefined;
+  /** Cloudflare Turnstile token from the web app, when it shows the widget. */
+  challengeToken?: string | null | undefined;
+}
+
+const defaultSleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Every answer takes at least `responseFloorMs`, so "no mail was sent" is not quicker than a real send. Off when the guard is off. */
+async function evenOut(d: AuthDeps, startedAtMs: number): Promise<void> {
+  if (!d.abuse) return;
+  const wait = OTP_ABUSE_POLICY.responseFloorMs - (performance.now() - startedAtMs);
+  if (wait > 0) await (d.abuse.sleep ?? defaultSleep)(wait);
 }
 
 export async function requestOtp(d: AuthDeps, input: RequestOtpInput): Promise<{ resendAfterSeconds: number }> {
+  const startedAtMs = performance.now();
   const email = normalizeEmail(input.email);
-  if (isDisposableEmail(email)) throw new DomainError("EMAIL_NOT_ALLOWED");
 
-  if (input.purpose === "delete_account" || input.purpose === "guardian_action") {
+  const ownAddressOnly = input.purpose === "delete_account" || input.purpose === "guardian_action";
+  if (ownAddressOnly) {
     const caller = input.callerUserId ? await d.users.getById(input.callerUserId) : null;
     if (!caller || caller.deletedAt || caller.email !== email) throw new DomainError("FORBIDDEN");
   }
 
-  const rl = await d.rateLimiter.hit(
-    `otp:email:${d.crypto.sha256(email)}`,
-    AUTH_POLICY.otpPerEmailLimit,
-    AUTH_POLICY.otpPerEmailWindowSeconds,
-  );
-  if (!rl.allowed) throw new DomainError("RATE_LIMITED", { retryAfterSeconds: rl.retryAfterSeconds });
+  // Limits, blocks, throwaway domains, mail-server check, bot check and the day's send budget (otp-abuse-guard.ts).
+  const guard = await guardOtpRequest(d, {
+    email,
+    purpose: input.purpose,
+    client: input.client,
+    authenticated: ownAddressOnly,
+    ip: input.ip,
+    deviceId: input.deviceId,
+    appBuild: input.appBuild,
+    country: input.country,
+    challengeToken: input.challengeToken,
+  });
+  const answer = { resendAfterSeconds: d.abuse ? resendGapSeconds(guard.requestsThisHour) : AUTH_POLICY.resendAfterSeconds };
+  // The same answer, after the same wait, whether or not a code goes out (section 38: nothing reveals if the address has an account).
+  const quiet = async () => {
+    await d.hasher.hash(d.crypto.otpCode()); // the same work as a real code
+    await evenOut(d, startedAtMs);
+    return answer;
+  };
+  if (guard.verdict === "drop") return quiet();
 
-  // r24: no email when it could not be used: a reset for an unknown address, or an app sign-up code for an address
-  // that already has a password. The answer stays the same, so this reveals nothing.
-  if (input.purpose === "password_reset" || (input.purpose === "login" && input.client === "app")) {
+  // r24: no email when it could not be used: a reset for an unknown address, an app sign-up code for an address that
+  // already has a password, or a Desk code for someone who is not staff. The answer stays the same, so this reveals nothing.
+  if (input.purpose === "password_reset" || (input.purpose === "login" && input.client !== undefined)) {
     const user = await findAccount(d, email);
     const live = user && !user.deletedAt ? user : null;
-    if (input.purpose === "password_reset" && !live) return { resendAfterSeconds: AUTH_POLICY.resendAfterSeconds };
-    if (input.purpose === "login" && live && (await d.repos.passwords.find(live.id))) {
-      return { resendAfterSeconds: AUTH_POLICY.resendAfterSeconds };
-    }
+    if (input.purpose === "password_reset" && !live) return quiet();
+    if (input.purpose === "login" && input.client === "app" && live && (await d.repos.passwords.find(live.id))) return quiet();
+    if (input.purpose === "login" && input.client === "desk" && !(live && hasDeskRole(await d.roles.rolesOf(live.id)))) return quiet();
   }
 
+  await reserveSend(d, { purpose: input.purpose, client: input.client });
   const now = d.clock.now();
   const code = d.crypto.otpCode();
   const { id } = await d.repos.otps.create({
@@ -119,8 +155,8 @@ export async function requestOtp(d: AuthDeps, input: RequestOtpInput): Promise<{
     at: now,
   });
   await d.mailer.send({ otpId: id, to: email, code, purpose: input.purpose });
-  // Same answer whether or not the email has an account (§38).
-  return { resendAfterSeconds: AUTH_POLICY.resendAfterSeconds };
+  await evenOut(d, startedAtMs);
+  return answer;
 }
 
 /** Throws OTP_EXPIRED or OTP_LOCKED for a code that cannot be tried any more (locks it if it is maxed out). */

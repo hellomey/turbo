@@ -9,7 +9,7 @@ import '../../engage/application/engage_providers.dart';
 import '../../engage/domain/next_action.dart';
 import '../../engage/presentation/next_action_hero.dart';
 import '../../expo/presentation/expo_hero_tile.dart';
-import '../../limits/pro_promo.dart';
+import '../../growth/growth.dart';
 import '../../plan/application/plan_controller.dart';
 import '../../plan/domain/plan_models.dart';
 import '../../plan/presentation/rank_bar.dart';
@@ -391,7 +391,7 @@ class TodayBody extends StatelessWidget {
       ],
       // One calm Pro tile for free adult learners; it hides itself for Pro, guests, under-18 and after "Not now".
       if (live && !calm) ...[
-        enter(const ProTodayTile()),
+        enter(const ProNudgeSlot()),
         gap,
         enter(const FlameDashCard()),
       ],

@@ -727,7 +727,7 @@ class AuthApi {
     return null;
   }
 
-  /// Send a 6-digit code. Always 200: never reveals whether the email has an account.
+  /// Send a 6-digit code. The answer and its timing are the same whether or not the email has an account. Refusals are RATE_LIMITED (Retry-After), EMAIL_NOT_ALLOWED (throwaway or undeliverable domain), CHALLENGE_REQUIRED (web bot check) and EMAIL_QUOTA_EXHAUSTED (daily send budget used; use Google or a passkey).
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -763,7 +763,7 @@ class AuthApi {
     );
   }
 
-  /// Send a 6-digit code. Always 200: never reveals whether the email has an account.
+  /// Send a 6-digit code. The answer and its timing are the same whether or not the email has an account. Refusals are RATE_LIMITED (Retry-After), EMAIL_NOT_ALLOWED (throwaway or undeliverable domain), CHALLENGE_REQUIRED (web bot check) and EMAIL_QUOTA_EXHAUSTED (daily send budget used; use Google or a passkey).
   ///
   /// Parameters:
   ///

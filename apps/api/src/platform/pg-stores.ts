@@ -12,7 +12,7 @@ import type { EmailQuota } from "./mailer.js";
 export class PgRateLimiter implements RateLimiter {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async hit(key: string, limit: number, windowSeconds: number): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  async hit(key: string, limit: number, windowSeconds: number): Promise<{ allowed: boolean; retryAfterSeconds: number; count: number }> {
     const rows = await this.prisma.$queryRaw<{ count: number; retry: number }[]>`
       INSERT INTO "RateLimitCounter" ("key", "count", "resetAt")
       VALUES (${key}, 1, now() + (${windowSeconds} * interval '1 second'))
@@ -23,7 +23,7 @@ export class PgRateLimiter implements RateLimiter {
       RETURNING "count", GREATEST(1, CEIL(EXTRACT(EPOCH FROM ("resetAt" - now()))))::int AS retry`;
     const row = rows[0];
     const count = Number(row?.count ?? 0);
-    return { allowed: count <= limit, retryAfterSeconds: Number(row?.retry ?? windowSeconds) };
+    return { allowed: count <= limit, retryAfterSeconds: Number(row?.retry ?? windowSeconds), count };
   }
 }
 
@@ -114,7 +114,7 @@ export class PgJobQueue implements JobQueue {
  * `limit` per table per call so one call stays short. Returns how many rows went from each table.
  */
 export async function purgeExpiredPlatformRows(prisma: PrismaClient, limit: number) {
-  const [idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies] = await Promise.all([
+  const [idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies, otpAbuse] = await Promise.all([
     prisma.$executeRaw`DELETE FROM "IdempotencyRecord" WHERE ctid IN (SELECT ctid FROM "IdempotencyRecord" WHERE "expiresAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "RateLimitCounter" WHERE ctid IN (SELECT ctid FROM "RateLimitCounter" WHERE "resetAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "OneTimeToken" WHERE ctid IN (SELECT ctid FROM "OneTimeToken" WHERE "expiresAt" < now() LIMIT ${limit})`,
@@ -124,8 +124,10 @@ export async function purgeExpiredPlatformRows(prisma: PrismaClient, limit: numb
     // r24: daily email counts are kept a week; passkey ceremonies live 5 minutes.
     prisma.$executeRaw`DELETE FROM "EmailSendCount" WHERE "dayKey" < to_char((now() AT TIME ZONE 'Asia/Kolkata') - interval '7 days', 'YYYY-MM-DD')`,
     prisma.$executeRaw`DELETE FROM "PasskeyChallenge" WHERE ctid IN (SELECT ctid FROM "PasskeyChallenge" WHERE "expiresAt" < now() LIMIT ${limit})`,
+    // Code-request abuse log: events 30 days, blocks and their strike counts once idle for 7 days. Missing tables (SQL 082 not run yet) count as 0.
+    purgeOtpAbuse(prisma, limit),
   ]);
-  return { idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies };
+  return { idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies, otpAbuse };
 }
 
 /**
@@ -145,4 +147,14 @@ export function pgEmailQuota(prisma: PrismaClient, clock: Clock): EmailQuota {
       return rows.length > 0;
     },
   };
+}
+
+async function purgeOtpAbuse(prisma: PrismaClient, limit: number): Promise<number> {
+  try {
+    const events = await prisma.$executeRaw`DELETE FROM "OtpAbuseEvent" WHERE "id" IN (SELECT "id" FROM "OtpAbuseEvent" WHERE "at" < now() - interval '30 days' LIMIT ${limit})`;
+    const blocks = await prisma.$executeRaw`DELETE FROM "OtpAbuseBlock" WHERE "subject" IN (SELECT "subject" FROM "OtpAbuseBlock" WHERE "updatedAt" < now() - interval '7 days' AND ("blockedUntil" IS NULL OR "blockedUntil" < now()) LIMIT ${limit})`;
+    return events + blocks;
+  } catch {
+    return 0;
+  }
 }

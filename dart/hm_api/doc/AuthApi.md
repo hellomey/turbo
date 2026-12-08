@@ -22,7 +22,7 @@ Method | HTTP request | Description
 [**passkeyRegister**](AuthApi.md#passkeyregister) | **POST** /v1/auth/passkey/register | Finish adding a passkey.
 [**passkeyRegisterOptions**](AuthApi.md#passkeyregisteroptions) | **POST** /v1/auth/passkey/register/options | Start adding a passkey to this account.
 [**refreshSession**](AuthApi.md#refreshsession) | **POST** /v1/auth/refresh | Rotate the refresh token. Re-using an old one revokes the whole session family.
-[**requestOtp**](AuthApi.md#requestotp) | **POST** /v1/auth/otp/request | Send a 6-digit code. Always 200: never reveals whether the email has an account.
+[**requestOtp**](AuthApi.md#requestotp) | **POST** /v1/auth/otp/request | Send a 6-digit code. The answer and its timing are the same whether or not the email has an account. Refusals are RATE_LIMITED (Retry-After), EMAIL_NOT_ALLOWED (throwaway or undeliverable domain), CHALLENGE_REQUIRED (web bot check) and EMAIL_QUOTA_EXHAUSTED (daily send budget used; use Google or a passkey).
 [**resetPassword**](AuthApi.md#resetpassword) | **POST** /v1/auth/password/reset | Forgot password: a `password_reset` code + new password. Ends every other session and signs in here.
 [**setPassword**](AuthApi.md#setpassword) | **POST** /v1/auth/password/set | Set the first password, right after the first email code. Change it later with the reset flow.
 [**signInWithGoogle**](AuthApi.md#signinwithgoogle) | **POST** /v1/auth/google | Continue with Google: a verified Google ID token signs in, or creates the account for a new email.
@@ -615,7 +615,7 @@ No authorization required
 # **requestOtp**
 > OtpRequestResponse requestOtp(idempotencyKey, otpRequestBody)
 
-Send a 6-digit code. Always 200: never reveals whether the email has an account.
+Send a 6-digit code. The answer and its timing are the same whether or not the email has an account. Refusals are RATE_LIMITED (Retry-After), EMAIL_NOT_ALLOWED (throwaway or undeliverable domain), CHALLENGE_REQUIRED (web bot check) and EMAIL_QUOTA_EXHAUSTED (daily send budget used; use Google or a passkey).
 
 ### Example
 ```dart

@@ -8,7 +8,8 @@ import { randomUUID } from "node:crypto";
  * - The From address matches the domain that signs the mail. Brevo and Resend sign for heymey.app, so they send from
  *   EMAIL_FROM. Gmail SMTP only signs for gmail.com, so it must send from the Gmail account (or a verified Send-as alias),
  *   never from a heymey.app address it cannot sign for.
- * - One From name everywhere, a real Reply-To, a Message-ID on the sender's own domain, no tracking, no links, no images.
+ * - One From name everywhere, a real Reply-To, a Message-ID on the sender's own domain (SMTP; Brevo and Resend assign their
+ *   own), Auto-Submitted, no tracking, no links, no images. Brevo's transactional endpoint is used, never a campaign.
  */
 export const REPLY_TO = "support@heymey.app";
 
@@ -34,7 +35,12 @@ export const domainOf = (address: string): string => address.split("@")[1]?.toLo
 /** Gmail sends as the signed-in account or a verified alias, so SMTP uses SMTP_FROM, else SMTP_USER. */
 export const smtpFromAddress = (env: MailFromEnv): string => env.SMTP_FROM ?? env.SMTP_USER ?? env.EMAIL_FROM;
 
-const headers = () => ({ "X-Auto-Response-Suppress": "OOF, AutoReply" });
+/**
+ * "Auto-Submitted: auto-generated" tells mail systems this is a machine-sent transactional message (RFC 3834), so they do
+ * not send auto-replies to it and do not treat it as a person-to-person mail. No List-Unsubscribe: it is a one-time
+ * security mail the person just asked for, not a mailing list.
+ */
+const headers = () => ({ "Auto-Submitted": "auto-generated", "X-Auto-Response-Suppress": "OOF, AutoReply" });
 
 export function buildSmtpMail(env: MailFromEnv, m: MailMessage, id: string = randomUUID()) {
   const from = smtpFromAddress(env);

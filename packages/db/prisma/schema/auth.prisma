@@ -17,6 +17,30 @@ model OtpCode {
   @@index([expiresAt])
 }
 
+/// A client address (keyed hash, never the address) blocked from requesting email codes. Blocks double on each repeat. SQL 082.
+model OtpAbuseBlock {
+  subject      String    @id
+  strikes      Int       @default(0)
+  blockedUntil DateTime?
+  updatedAt    DateTime
+
+  @@index([blockedUntil])
+  @@index([updatedAt])
+}
+
+/// Append-only log of refused code requests: a reason code, the kind of subject, its keyed hash and a coarse country. No email, no IP. SQL 082.
+model OtpAbuseEvent {
+  id          BigInt   @id @default(autoincrement())
+  at          DateTime
+  reason      String
+  subjectKind String
+  subject     String
+  country     String?
+
+  @@index([at])
+  @@index([reason, at])
+}
+
 model Device {
   id          String   @id @db.Uuid // client-generated deviceId
   userId      String   @db.Uuid
