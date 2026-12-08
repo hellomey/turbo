@@ -95,6 +95,7 @@ part 'model/analytics_events_body.dart';
 part 'model/analytics_events_body_events_inner.dart';
 part 'model/answer_input.dart';
 part 'model/app_version.dart';
+part 'model/app_version_flags.dart';
 part 'model/appeal_body.dart';
 part 'model/approve_exam_change_body.dart';
 part 'model/approve_exam_change_body_new_stage_date.dart';

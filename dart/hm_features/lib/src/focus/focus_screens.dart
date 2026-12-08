@@ -13,6 +13,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../common/ports.dart';
+import '../limits/pro_upsell.dart' show StudyBusyScope;
 import '../feed/presentation/share_with_mates.dart';
 import 'focus_apps.dart';
 import 'focus_blocker.dart';
@@ -762,55 +763,57 @@ class _FocusRunScreenState extends ConsumerState<FocusRunScreen>
       FocusPhase.paused => 'Paused',
       FocusPhase.done => 'Done',
     };
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _confirmEnd();
-      },
-      child: Scaffold(
-        backgroundColor: phase == FocusPhase.breakTime
-            ? p.success.withValues(alpha: 0.12)
-            : p.background,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          title: Text('${widget.session['subject']}'),
-          leading: IconButton(
-            key: const Key('focus-close'),
-            tooltip: 'End session',
-            icon: const Icon(Icons.close_rounded),
-            onPressed: _confirmEnd,
-          ),
-          actions: [
-            IconButton(
-              key: const Key('focus-cam'),
-              tooltip: _cam == null ? 'Cam focus' : 'Camera off',
-              isSelected: _cam != null,
-              icon: _camBusy
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: HmSpinner(size: 20),
-                    )
-                  : Icon(
-                      _cam == null
-                          ? Icons.videocam_outlined
-                          : Icons.videocam_off_rounded,
-                    ),
-              onPressed: _toggleCam,
+    return StudyBusyScope(
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _confirmEnd();
+        },
+        child: Scaffold(
+          backgroundColor: phase == FocusPhase.breakTime
+              ? p.success.withValues(alpha: 0.12)
+              : p.background,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            title: Text('${widget.session['subject']}'),
+            leading: IconButton(
+              key: const Key('focus-close'),
+              tooltip: 'End session',
+              icon: const Icon(Icons.close_rounded),
+              onPressed: _confirmEnd,
             ),
-          ],
-        ),
-        extendBodyBehindAppBar: _cam != null,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (_cam case final cam?)
-              StudyMirror(
-                controller: cam,
-                scrim: p.background.withValues(alpha: 0.55),
+            actions: [
+              IconButton(
+                key: const Key('focus-cam'),
+                tooltip: _cam == null ? 'Cam focus' : 'Camera off',
+                isSelected: _cam != null,
+                icon: _camBusy
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: HmSpinner(size: 20),
+                      )
+                    : Icon(
+                        _cam == null
+                            ? Icons.videocam_outlined
+                            : Icons.videocam_off_rounded,
+                      ),
+                onPressed: _toggleCam,
               ),
-            _runBody(context, phase, label, focus, progress, now),
-          ],
+            ],
+          ),
+          extendBodyBehindAppBar: _cam != null,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (_cam case final cam?)
+                StudyMirror(
+                  controller: cam,
+                  scrim: p.background.withValues(alpha: 0.55),
+                ),
+              _runBody(context, phase, label, focus, progress, now),
+            ],
+          ),
         ),
       ),
     );

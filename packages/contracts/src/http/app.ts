@@ -32,5 +32,10 @@ export const AppVersion = z
     minVersion: z.string(),
     releaseNotes: z.string(),
     downloadUrl: z.url(),
+    /**
+     * Server switches the app needs before sign-in. Older servers omit this; the app treats a missing key as off.
+     * `growth.pro_nudges`: calm Pro suggestions and the plan screen's value line (Desk > Operations > Flags and switches).
+     */
+    flags: z.object({ "growth.pro_nudges": z.boolean() }).optional(),
   })
   .openapi("AppVersion");

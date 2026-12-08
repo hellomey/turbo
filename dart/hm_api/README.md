@@ -715,6 +715,7 @@ Class | Method | HTTP request | Description
  - [AnalyticsEventsBodyEventsInner](doc//AnalyticsEventsBodyEventsInner.md)
  - [AnswerInput](doc//AnswerInput.md)
  - [AppVersion](doc//AppVersion.md)
+ - [AppVersionFlags](doc//AppVersionFlags.md)
  - [AppealBody](doc//AppealBody.md)
  - [ApproveExamChangeBody](doc//ApproveExamChangeBody.md)
  - [ApproveExamChangeBodyNewStageDate](doc//ApproveExamChangeBodyNewStageDate.md)

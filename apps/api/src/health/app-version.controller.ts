@@ -1,8 +1,9 @@
-import { Controller, Get, Inject, Query } from "@nestjs/common";
+import { Controller, Get, Inject, Optional, Query } from "@nestjs/common";
 import { AppVersionQuery } from "@heymey/contracts";
 import type { SettingsPort } from "@heymey/domain/shared";
+import { FLAG_META } from "@heymey/domain/modules/liveops";
 import { parse } from "../platform/zod.js";
-import { SETTINGS } from "../platform/tokens.js";
+import { FLAG_READER, SETTINGS } from "../platform/tokens.js";
 import { AndroidReleaseFeed } from "./android-release.js";
 
 /** Where the GitHub APK is downloaded. The marketing site streams the current file from the `latest` release. */
@@ -28,10 +29,25 @@ export class AppVersionController {
   constructor(
     @Inject(SETTINGS) private readonly settings: SettingsPort,
     @Inject(AndroidReleaseFeed) private readonly feed: AndroidReleaseFeed,
+    @Optional() @Inject(FLAG_READER) private readonly flagReader?: { isOn(key: string): Promise<boolean> },
   ) {}
+
+  /** Flags the app needs before sign-in. A failed read uses the flag's default, so it never breaks the update check. */
+  private async flags(): Promise<{ "growth.pro_nudges": boolean }> {
+    const key = "growth.pro_nudges";
+    try {
+      return { [key]: this.flagReader ? await this.flagReader.isOn(key) : (FLAG_META[key]?.default ?? false) };
+    } catch {
+      return { [key]: FLAG_META[key]?.default ?? false };
+    }
+  }
 
   @Get("v1/app/version")
   async version(@Query() query: unknown) {
+    return { ...(await this.versionInfo(query)), flags: await this.flags() };
+  }
+
+  private async versionInfo(query: unknown) {
     const { platform, channel } = parse(AppVersionQuery, query);
     const play = channel === "play";
     const none = {

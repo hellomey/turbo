@@ -51,6 +51,15 @@ describe("flags and switches are read by the server (r22)", () => {
     expect(await reader.isOn("pause_games")).toBe(false);
   });
 
+  it("growth.pro_nudges is listed, on by default, and Desk can switch it off", async () => {
+    expect(KNOWN_FLAGS["growth.pro_nudges"]).toBeTruthy();
+    expect(FLAG_META["growth.pro_nudges"]).toMatchObject({ group: "Growth", default: true, enforced: true });
+    const unset = createFlagReader({ store: flagStore(), clock: { now: () => new Date() } });
+    expect(await unset.isOn("growth.pro_nudges")).toBe(true);
+    const off = createFlagReader({ store: flagStore({ flags: { "growth.pro_nudges": false } }), clock: { now: () => new Date() } });
+    expect(await off.isOn("growth.pro_nudges")).toBe(false);
+  });
+
   it("every flag and switch Desk lists says what it does and whether the server reads it", async () => {
     for (const key of Object.keys(KNOWN_FLAGS)) {
       expect(FLAG_META[key]?.effect.length, key).toBeGreaterThan(20);

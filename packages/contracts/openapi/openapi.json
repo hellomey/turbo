@@ -919,6 +919,17 @@
           "downloadUrl": {
             "type": "string",
             "format": "uri"
+          },
+          "flags": {
+            "type": "object",
+            "properties": {
+              "growth.pro_nudges": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "growth.pro_nudges"
+            ]
           }
         },
         "required": [
