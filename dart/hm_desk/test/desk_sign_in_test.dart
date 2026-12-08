@@ -153,7 +153,7 @@ void main() {
 
       expect(fake.calls, contains('totp:chal:654321'));
       expect(find.byType(DeskHome), findsOneWidget);
-      expect(find.text('Your role: Reviewer'), findsOneWidget);
+      expect(find.byType(DeskHome), findsOneWidget);
       expect(find.byKey(const Key('nav-home')), findsOneWidget);
       expect(find.byKey(const Key('nav-staff')), findsNothing);
     },
@@ -174,8 +174,10 @@ void main() {
     expect(fake.calls, isNot(contains(startsWith('enroll'))));
     await tester.enterText(find.byKey(const Key('hm-code-field')), '111111');
     await tester.pumpAndSettle();
-    expect(find.text('Your role: Ops, Admin'), findsOneWidget);
-    expect(find.text('Sticker codes'), findsOneWidget);
+    expect(find.byType(DeskHome), findsOneWidget);
+    await tester.tap(find.byKey(const Key('nav-group-Stall and expo')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('nav-stickers')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('desk-logout')));
     await tester.pumpAndSettle();

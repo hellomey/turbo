@@ -311,6 +311,7 @@ void main() {
       const UserDetailScreen(id: idA, onBack: _noop),
       overrides: [
         deskUserDetailProvider.overrideWith((ref, id) async => detail()),
+        deskCanRevealEmailProvider.overrideWithValue(true),
         deskUserRevealProvider.overrideWithValue((id, reason) async {
           asked.add('$id|$reason');
           return 'asha@example.com';
@@ -342,6 +343,22 @@ void main() {
     expect(asked, ['$idA|Ticket 1405 asks to change it']);
     expect(find.text('asha@example.com'), findsOneWidget);
     expect(find.byKey(const Key('users-reveal')), findsNothing);
+  });
+
+  testWidgets('Ops sees only the masked email and no Reveal button', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const UserDetailScreen(id: idA, onBack: _noop),
+      overrides: [
+        deskUserDetailProvider.overrideWith((ref, id) async => detail()),
+        deskCanRevealEmailProvider.overrideWithValue(false),
+      ],
+    );
+    expect(find.text('a•••@gmail.com'), findsOneWidget);
+    expect(find.byKey(const Key('users-reveal')), findsNothing);
+    expect(find.byKey(const Key('users-email-note')), findsOneWidget);
   });
 
   testWidgets('an under-18 account shows no activity', (tester) async {
