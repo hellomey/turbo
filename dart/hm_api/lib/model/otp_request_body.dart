@@ -16,6 +16,8 @@ class OtpRequestBody {
     required this.email,
     this.purpose,
     this.client,
+    this.deviceId,
+    this.challengeToken,
   });
 
   String email;
@@ -30,21 +32,41 @@ class OtpRequestBody {
 
   OtpRequestBodyClientEnum? client;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? deviceId;
+
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? challengeToken;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is OtpRequestBody &&
     other.email == email &&
     other.purpose == purpose &&
-    other.client == client;
+    other.client == client &&
+    other.deviceId == deviceId &&
+    other.challengeToken == challengeToken;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (email.hashCode) +
     (purpose == null ? 0 : purpose!.hashCode) +
-    (client == null ? 0 : client!.hashCode);
+    (client == null ? 0 : client!.hashCode) +
+    (deviceId == null ? 0 : deviceId!.hashCode) +
+    (challengeToken == null ? 0 : challengeToken!.hashCode);
 
   @override
-  String toString() => 'OtpRequestBody[email=$email, purpose=$purpose, client=$client]';
+  String toString() => 'OtpRequestBody[email=$email, purpose=$purpose, client=$client, deviceId=$deviceId, challengeToken=$challengeToken]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -58,6 +80,16 @@ class OtpRequestBody {
       json[r'client'] = this.client;
     } else {
       json[r'client'] = null;
+    }
+    if (this.deviceId != null) {
+      json[r'deviceId'] = this.deviceId;
+    } else {
+      json[r'deviceId'] = null;
+    }
+    if (this.challengeToken != null) {
+      json[r'challengeToken'] = this.challengeToken;
+    } else {
+      json[r'challengeToken'] = null;
     }
     return json;
   }
@@ -85,6 +117,8 @@ class OtpRequestBody {
         email: mapValueOfType<String>(json, r'email')!,
         purpose: OtpPurpose.fromJson(json[r'purpose']),
         client: OtpRequestBodyClientEnum.fromJson(json[r'client']),
+        deviceId: mapValueOfType<String>(json, r'deviceId'),
+        challengeToken: mapValueOfType<String>(json, r'challengeToken'),
       );
     }
     return null;

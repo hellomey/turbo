@@ -1,5 +1,6 @@
 import type { OtpPurpose, Role, z } from "@heymey/contracts";
 import { DESK_ROLES } from "@heymey/contracts";
+import { MORE_DISPOSABLE_EMAIL_DOMAINS, onDomainList } from "./otp-abuse.js";
 
 export type Purpose = z.infer<typeof OtpPurpose>;
 
@@ -10,8 +11,7 @@ const DAY = 24 * 60 * MINUTE;
 export const AUTH_POLICY = {
   otpTtlMs: 10 * MINUTE,
   otpMaxAttempts: 5,
-  otpPerEmailLimit: 3,
-  otpPerEmailWindowSeconds: 10 * 60,
+  /** Per-address, per-IP, per-device and daily-budget limits live in otp-abuse.ts (OTP_ABUSE_POLICY). */
   resendAfterSeconds: 60,
   accessTokenTtlMs: 15 * MINUTE,
   /** A just-used refresh token presented again within this window is a retry from the same device, not reuse. */
@@ -87,9 +87,9 @@ export const DISPOSABLE_EMAIL_DOMAINS: readonly string[] = [
   "getairmail.com", "inboxkitten.com", "mailpoof.com", "spambox.us", "trbvm.com", "fakemail.net",
 ];
 
-export function isDisposableEmail(normalizedEmail: string): boolean {
-  const domain = normalizedEmail.slice(normalizedEmail.lastIndexOf("@") + 1);
-  return DISPOSABLE_EMAIL_DOMAINS.some((d) => domain === d || domain.endsWith(`.${d}`));
+/** `extra` is the Desk-editable list (Setting `auth.extra_disposable_domains`); the built-in lists always apply. */
+export function isDisposableEmail(normalizedEmail: string, extra: readonly string[] = []): boolean {
+  return onDomainList(normalizedEmail, DISPOSABLE_EMAIL_DOMAINS, MORE_DISPOSABLE_EMAIL_DOMAINS, extra);
 }
 
 export interface OtpState {
@@ -127,3 +127,4 @@ export function candidateSteps(at: Date): number[] {
 }
 
 export { composeOtpEmail } from "./otp-email.js";
+export { OTP_ABUSE_POLICY, mailboxKey, ipKeys, blockSeconds, resendGapSeconds, isCriticalOtp } from "./otp-abuse.js";

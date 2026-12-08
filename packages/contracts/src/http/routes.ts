@@ -272,7 +272,8 @@ export const routes: HmRoute[] = [
     method: "post", path: "/v1/auth/otp/request", tags: ["auth"], operationId: "requestOtp",
     auth: "optional", idempotent: true,
     rateLimit: [{ scope: "ip", limit: 10, windowSeconds: 3600 }],
-    summary: "Send a 6-digit code. Always 200: never reveals whether the email has an account.",
+    summary:
+      "Send a 6-digit code. The answer and its timing are the same whether or not the email has an account. Refusals are RATE_LIMITED (Retry-After), EMAIL_NOT_ALLOWED (throwaway or undeliverable domain), CHALLENGE_REQUIRED (web bot check) and EMAIL_QUOTA_EXHAUSTED (daily send budget used; use Google or a passkey).",
     request: { headers: idempotency, body: json(OtpRequestBody) },
     responses: { 200: { description: "Queued", ...json(OtpRequestResponse) }, ...errors },
   },

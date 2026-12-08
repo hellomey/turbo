@@ -1,5 +1,9 @@
 # Email deliverability (OTP and transactional mail)
 
+The current, fuller checklist (DNS, DMARC ramp-up, testing, monitoring, bounces) is
+[runbooks/email-deliverability.md](runbooks/email-deliverability.md). Abuse limits that protect the sender reputation are in
+[security/otp-abuse.md](security/otp-abuse.md).
+
 Sign-in codes land in spam when the sending domain cannot prove it sent the mail. This page lists what the founder
 sets up for `heymey.app` and what the code already does. Code: `apps/api/src/platform/mailer.ts` and
 `apps/api/src/platform/mail-builder.ts`; template: `packages/domain/src/modules/auth/domain/otp-email.ts`.
@@ -14,7 +18,8 @@ sets up for `heymey.app` and what the code already does. Code: `apps/api/src/pla
   Gmail cannot sign for that domain.
 - One From name ("HeyMey"), Reply-To `support@heymey.app`, Message-ID on the sender's own domain.
 - Multipart: plain text plus clean HTML. No links, images, tracking pixels or hidden text. Subject:
-  `Your HeyMey sign-in code: 123456`. Body is the code, the expiry (10 minutes) and a did-not-ask line.
+  `Your HeyMey code` (the same for every purpose). The first line of both parts is `Your HeyMey code is 123456.`, then the
+  expiry (10 minutes) and a did-not-ask line. The mail carries `Auto-Submitted: auto-generated`.
 - No List-Unsubscribe header: this is a one-time security mail the user just asked for.
 
 ## DNS records to add for heymey.app

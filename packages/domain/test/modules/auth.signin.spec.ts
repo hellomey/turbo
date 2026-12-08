@@ -76,7 +76,7 @@ describe("auth: first sign-up asks for a password", () => {
     await expect(h.auth.verifyOtp({ email: EMAIL, code, ...device(), client: "app" })).rejects.toMatchObject({ code: "PASSWORD_LOGIN_REQUIRED" });
 
     const sent = h.mailbox.length;
-    h.clock.advanceMinutes(11);
+    h.clock.advanceMinutes(61); // past the one-hour limit on codes to one address
     expect(await h.auth.requestOtp({ email: EMAIL, purpose: "login", client: "app" })).toEqual({ resendAfterSeconds: 60 });
     expect(h.mailbox).toHaveLength(sent);
     // Desk staff still sign in with an email code (then the authenticator).

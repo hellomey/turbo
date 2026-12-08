@@ -225,6 +225,7 @@ export const ERROR_CODES = {
   GOOGLE_TOKEN_INVALID: "Google sign-in did not work. Please try again.",
   GOOGLE_EMAIL_NOT_VERIFIED: "Your Google account email is not verified. Verify it with Google, or sign up with email.",
   SIGN_IN_METHOD_UNAVAILABLE: "This sign-in option is not set up yet. Please use another one.",
+  CHALLENGE_REQUIRED: "Please complete the check on the page and try again.",
   EMAIL_QUOTA_EXHAUSTED: "We cannot send more email codes today. Continue with Google or a passkey, or try again tomorrow.",
   // r25 production fixes.
   DEVICE_IN_USE: "This phone is still signed in to another HeyMey account. Open HeyMey, sign out of that account, then try again.",

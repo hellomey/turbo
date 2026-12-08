@@ -11,7 +11,7 @@ export interface IdempotencyStore {
 
 /** Fixed-window counter (Valkey in production). */
 export interface RateLimiter {
-  hit(key: string, limit: number, windowSeconds: number): Promise<{ allowed: boolean; retryAfterSeconds: number }>;
+  hit(key: string, limit: number, windowSeconds: number): Promise<{ allowed: boolean; retryAfterSeconds: number; /** Hits so far in this window, this one included, when the store knows it. */ count?: number }>;
 }
 
 /** Domain events cross module boundaries; modules never read each other's tables (§34.8). */

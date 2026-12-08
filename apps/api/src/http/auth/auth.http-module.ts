@@ -10,6 +10,7 @@ import type { Clock, RateLimiter } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { httpOtpMailer } from "../../platform/mailer.js";
 import { pgEmailQuota, pgOneTimeTokens } from "../../platform/pg-stores.js";
+import { buildOtpAbuse } from "../../platform/otp-abuse.js";
 import type { AccessTokenVerifier } from "../../platform/request-context.js";
 import {
   ACCESS_TOKEN_VERIFIER,
@@ -69,6 +70,7 @@ function signInOptions(env: ApiEnv, clock: Clock) {
           minors,
           mailer: httpOtpMailer(env, undefined, pgEmailQuota(prisma, clock)),
           ...signInOptions(env, clock),
+          ...(env.OTP_ABUSE_GUARD === "off" ? {} : { abuse: buildOtpAbuse(env, prisma, clock) }),
           oneTimeTokens: pgOneTimeTokens(prisma),
           config: {
             jwtPrivateKeyPem: env.JWT_PRIVATE_KEY,

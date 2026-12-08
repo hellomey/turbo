@@ -94,7 +94,7 @@ describe("identity API (integration)", () => {
     expect(Number(limited.headers["retry-after"])).toBeGreaterThan(0);
   });
 
-  it("per-email limit: 3 codes per 10 minutes", async () => {
+  it("per-email limit: 3 codes per hour", async () => {
     for (let i = 0; i < 3; i++) {
       expect((await call("POST", "/v1/auth/otp/request", { body: { email: "busy@example.com" } })).statusCode).toBe(200);
     }

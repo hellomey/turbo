@@ -69,6 +69,22 @@ class PrismaOtpRepository implements OtpRepository {
   async purgeCreatedBefore(before: Date): Promise<number> {
     return (await this.prisma.otpCode.deleteMany({ where: { createdAt: { lt: before } } })).count;
   }
+
+  /** Distinct addresses sent a code from `ip` since `since`, split by whether any code for the address was used in the window. */
+  async sendOutcomesFromIp(ip: string, since: Date): Promise<{ unverified: number; verified: number }> {
+    const rows = await this.prisma.$queryRaw<{ unverified: number; verified: number }[]>`
+      WITH mine AS (
+        SELECT DISTINCT o."email",
+          EXISTS (
+            SELECT 1 FROM "OtpCode" u
+            WHERE u."email" = o."email" AND u."usedAt" IS NOT NULL
+              AND u."createdAt" > (${since.toISOString()}::timestamptz AT TIME ZONE 'UTC')) AS ok
+        FROM "OtpCode" o
+        WHERE o."requestIp" = ${ip}
+          AND o."createdAt" > (${since.toISOString()}::timestamptz AT TIME ZONE 'UTC'))
+      SELECT count(*) FILTER (WHERE NOT ok)::int AS unverified, count(*) FILTER (WHERE ok)::int AS verified FROM mine`;
+    return { unverified: Number(rows[0]?.unverified ?? 0), verified: Number(rows[0]?.verified ?? 0) };
+  }
 }
 
 class PrismaDeviceRepository implements DeviceRepository {

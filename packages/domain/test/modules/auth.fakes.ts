@@ -21,6 +21,10 @@ import {
   type DeviceRecord,
   type GoogleIdTokenVerifier,
   type OneTimeTokenStore,
+  type OtpAbuseDeps,
+  type OtpAbuseStore,
+  type OtpSendBudget,
+  type AbuseEvent,
   type PasskeyRecord,
   type WebAuthnService,
   type OtpRecord,
@@ -185,6 +189,7 @@ export function memAuthRepos() {
   const passwords = new Map<string, { hash: string; at: Date }>();
   const passkeys = new Map<string, PasskeyRecord>();
   const ceremonies = new Map<string, { challenge: string; userId: string | null; expiresAt: Date }>();
+  const ipLog = new Map<string, { ip: string; email: string; at: Date }>();
   let seq = 0;
   const repos: AuthRepositories = {
     passwords: {
@@ -246,6 +251,7 @@ export function memAuthRepos() {
       async create(i) {
         const id = randomUUID();
         otps.set(id, { id, email: i.email, purpose: i.purpose, codeHash: i.codeHash, attempts: 0, expiresAt: i.expiresAt, usedAt: null, lockedAt: null, createdAt: i.at, seq: seq++ });
+        if (i.requestIp) ipLog.set(id, { ip: i.requestIp, email: i.email, at: i.at });
         return { id };
       },
       async latest(email, purpose) {
@@ -261,6 +267,11 @@ export function memAuthRepos() {
         const ids = [...otps.values()].filter((o) => o.email === email).map((o) => o.id);
         for (const id of ids) otps.delete(id);
         return ids.length;
+      },
+      async sendOutcomesFromIp(ip, since) {
+        const emails = new Set([...ipLog.values()].filter((r) => r.ip === ip && r.at >= since).map((r) => r.email));
+        const verified = [...emails].filter((e) => [...otps.values()].some((o) => o.email === e && o.usedAt && o.createdAt >= since)).length;
+        return { unverified: emails.size - verified, verified };
       },
       async purgeCreatedBefore(before) {
         const ids = [...otps.values()].filter((o) => o.createdAt < before).map((o) => o.id);
@@ -462,7 +473,7 @@ export class MemRateLimiter implements RateLimiter {
     let w = this.windows.get(key);
     if (!w || now >= w.resetAt) this.windows.set(key, (w = { count: 0, resetAt: now + windowSeconds * 1000 }));
     w.count++;
-    return { allowed: w.count <= limit, retryAfterSeconds: Math.ceil((w.resetAt - now) / 1000) };
+    return { allowed: w.count <= limit, retryAfterSeconds: Math.ceil((w.resetAt - now) / 1000), count: w.count };
   }
 }
 
@@ -478,7 +489,48 @@ export const testKeys = () => {
 };
 
 /** Everything wired with in-memory adapters, a fake clock, and a mailbox that captures codes. */
-export function identityHarness(start = "2026-10-20T06:00:00.000Z") {
+/** Blocks, strikes and the event log in memory, on the fake clock. */
+export class MemAbuseStore implements OtpAbuseStore {
+  blocks = new Map<string, Date>();
+  strikes = new Map<string, { n: number; at: Date }>();
+  events: AbuseEvent[] = [];
+  async blockedUntil(subjects: readonly string[], now: Date) {
+    const live = subjects.map((s) => this.blocks.get(s)).filter((d): d is Date => Boolean(d && d > now));
+    return live.length ? new Date(Math.max(...live.map((d) => +d))) : null;
+  }
+  async addStrike(subject: string, now: Date, memorySeconds: number) {
+    const prev = this.strikes.get(subject);
+    const n = prev && now.getTime() - prev.at.getTime() < memorySeconds * 1000 ? prev.n + 1 : 1;
+    this.strikes.set(subject, { n, at: now });
+    return n;
+  }
+  async blockUntil(subject: string, until: Date) {
+    this.blocks.set(subject, until);
+  }
+  async record(event: AbuseEvent) {
+    this.events.push(event);
+  }
+}
+
+/** A daily send counter that never resets (tests stay inside one day). */
+export class MemSendBudget implements OtpSendBudget {
+  used = 0;
+  async isExhausted(limit: number) {
+    return this.used >= limit;
+  }
+  async reserve(limit: number) {
+    if (this.used >= limit) return false;
+    this.used++;
+    return true;
+  }
+}
+
+export interface HarnessOptions {
+  /** Turns the code-request defences on. Missing parts are filled with in-memory fakes. */
+  abuse?: Partial<OtpAbuseDeps> | true;
+}
+
+export function identityHarness(start = "2026-10-20T06:00:00.000Z", options: HarnessOptions = {}) {
   const clock = new FakeClock(start);
   const auditRows: AuditEntry[] = [];
   const audit = createAuditModule({ repository: { append: async (e) => void auditRows.push(e) } });
@@ -492,6 +544,20 @@ export function identityHarness(start = "2026-10-20T06:00:00.000Z") {
   const mailbox: { otpId: string; to: string; code: string; purpose: string }[] = [];
   const config = testKeys();
   const oneTimeTokens = new MemOneTimeTokens(clock);
+  const abuseStore = new MemAbuseStore();
+  const budget = new MemSendBudget();
+  const warnings: { event: string; fields: Record<string, unknown> }[] = [];
+  const sleeps: number[] = [];
+  const abuse: OtpAbuseDeps | undefined = options.abuse
+    ? {
+        store: abuseStore,
+        budget,
+        sleep: async (ms) => void sleeps.push(ms),
+        log: { warn: (event, fields) => void warnings.push({ event, fields }) },
+        config: { dailyBudget: 300, requireChallenge: false, ipSignalsTrusted: true },
+        ...(options.abuse === true ? {} : options.abuse),
+      }
+    : undefined;
   const auth = createAuthModule({
     repositories: mem.repos,
     users,
@@ -504,9 +570,10 @@ export function identityHarness(start = "2026-10-20T06:00:00.000Z") {
     config,
     webauthn: new FakeWebAuthn(),
     google: fakeGoogle,
+    ...(abuse ? { abuse } : {}),
   });
   const lastCode = (to?: string) => [...mailbox].reverse().find((m) => !to || m.to === to)!.code;
-  return { clock, audit, auditRows, roles, roleRepo, users, userRepo, consentRepo, auth, mem, mailbox, lastCode, config, oneTimeTokens };
+  return { clock, audit, auditRows, roles, roleRepo, users, userRepo, consentRepo, auth, mem, mailbox, lastCode, config, oneTimeTokens, abuseStore, budget, warnings, sleeps };
 }
 
 export const ACTOR = { userId: null, role: "VISITOR", ip: "127.0.0.1", requestId: "req-test" };

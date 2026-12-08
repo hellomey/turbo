@@ -48,6 +48,11 @@ export interface OtpRepository {
   purgeByEmail(email: string): Promise<number>;
   /** Deletes codes created before `before` (scheduled GC, SEC-M3). Returns how many. */
   purgeCreatedBefore(before: Date): Promise<number>;
+  /**
+   * Different addresses that were sent a code from this client address since `since`: how many never had a code used
+   * (`unverified`) and how many did (`verified`). Many unverified and almost no verified means someone is filling inboxes.
+   */
+  sendOutcomesFromIp(ip: string, since: Date): Promise<{ unverified: number; verified: number }>;
 }
 
 export interface DeviceRecord {
@@ -292,4 +297,73 @@ export interface WebAuthnService {
 /** Verifies a Google ID token (signature against Google's keys, issuer, audience = our client IDs, expiry). */
 export interface GoogleIdTokenVerifier {
   verify(idToken: string): Promise<{ email: string; emailVerified: boolean } | null>;
+}
+
+// ---------------------------------------------------------------- OTP abuse guard (docs/security/otp-abuse.md)
+
+/** Why a client address is blocked, kept as a short code. Never an email, never a name. */
+export interface AbuseEvent {
+  reason: string;
+  /** "ip" or "range": what was blocked or counted. The adapter stores only a keyed hash of the value. */
+  subjectKind: "ip" | "range" | "device" | "email";
+  subject: string;
+  /** Two-letter country from the edge header, if any. */
+  country: string | null;
+  at: Date;
+}
+
+/** Blocks and the append-only log of refusals. Postgres in production (SQL 082). */
+export interface OtpAbuseStore {
+  /** The latest block end among these subjects (for example the exact address and its range) that is still in the future. */
+  blockedUntil(subjects: readonly string[], now: Date): Promise<Date | null>;
+  /** Counts a strike (forgotten after `memorySeconds` without one) and returns how many there are now, this one included. */
+  addStrike(subject: string, now: Date, memorySeconds: number): Promise<number>;
+  blockUntil(subject: string, until: Date): Promise<void>;
+  record(event: AbuseEvent): Promise<void>;
+}
+
+/** Today's send count against a ceiling, kept in Postgres. */
+export interface OtpSendBudget {
+  /** True when `limit` sends have already been counted today (IST). Read only. */
+  isExhausted(limit: number): Promise<boolean>;
+  /** Counts one send if `limit` has not been reached. False if it had. */
+  reserve(limit: number): Promise<boolean>;
+}
+
+/** Does the domain of an address accept mail? "unknown" when DNS did not answer in time: the address is then allowed. */
+export interface MxChecker {
+  check(domain: string): Promise<"yes" | "no" | "unknown">;
+}
+
+/** Cloudflare Turnstile (or another bot check) on the web app. `unknown` when the service cannot be reached. */
+export interface ChallengeVerifier {
+  verify(token: string, ip: string | null): Promise<"ok" | "failed" | "unknown">;
+}
+
+/** Structured warnings for the logs. Fields are codes, counts and hashes: never an email or an IP address. */
+export interface AbuseLog {
+  warn(event: string, fields: Record<string, string | number | boolean | null>): void;
+}
+
+export interface OtpAbuseDeps {
+  store: OtpAbuseStore;
+  budget?: OtpSendBudget;
+  mx?: MxChecker;
+  challenge?: ChallengeVerifier;
+  /** Waits `ms`. Tests pass a no-op; the default is a timer. */
+  sleep?: (ms: number) => Promise<void>;
+  /** Extra disposable domains kept in the database (Setting `auth.extra_disposable_domains`), cached by the adapter. */
+  extraDisposableDomains?: () => Promise<readonly string[]>;
+  log?: AbuseLog;
+  config: {
+    /** Provider quota to protect (default 300). Sign-up codes stop at 80% of it. */
+    dailyBudget: number;
+    /** Refuse web requests that carry no valid challenge token. Off until the web app shows the widget. */
+    requireChallenge: boolean;
+    /**
+     * Client addresses are only reliable when the API trusts the right number of proxy hops. When false the IP and range
+     * limits and blocks are skipped (otherwise every user would share one bucket); email and device limits stay on.
+     */
+    ipSignalsTrusted: boolean;
+  };
 }
