@@ -3725,7 +3725,7 @@ class DeskApi {
     return null;
   }
 
-  /// Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+  /// Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -3761,7 +3761,7 @@ class DeskApi {
     );
   }
 
-  /// Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+  /// Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.
   ///
   /// Parameters:
   ///
@@ -5270,6 +5270,58 @@ class DeskApi {
     // FormatException when trying to decode an empty string.
     if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
       return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffList',) as StaffList;
+    
+    }
+    return null;
+  }
+
+  /// Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.
+  ///
+  /// Note: This method returns the HTTP [Response].
+  ///
+  /// Parameters:
+  ///
+  /// * [StaffLookupBody] staffLookupBody:
+  Future<Response> lookupStaffByEmailWithHttpInfo({ StaffLookupBody? staffLookupBody, }) async {
+    // ignore: prefer_const_declarations
+    final path = r'/v1/desk/admin/staff/lookup';
+
+    // ignore: prefer_final_locals
+    Object? postBody = staffLookupBody;
+
+    final queryParams = <QueryParam>[];
+    final headerParams = <String, String>{};
+    final formParams = <String, String>{};
+
+    const contentTypes = <String>['application/json'];
+
+
+    return apiClient.invokeAPI(
+      path,
+      'POST',
+      queryParams,
+      postBody,
+      headerParams,
+      formParams,
+      contentTypes.isEmpty ? null : contentTypes.first,
+    );
+  }
+
+  /// Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.
+  ///
+  /// Parameters:
+  ///
+  /// * [StaffLookupBody] staffLookupBody:
+  Future<StaffLookup?> lookupStaffByEmail({ StaffLookupBody? staffLookupBody, }) async {
+    final response = await lookupStaffByEmailWithHttpInfo( staffLookupBody: staffLookupBody, );
+    if (response.statusCode >= HttpStatus.badRequest) {
+      throw ApiException(response.statusCode, await _decodeBodyBytes(response));
+    }
+    // When a remote server returns no body with a status of 204, we shall not decode it.
+    // At the time of writing this, `dart:convert` will throw an "Unexpected end of input"
+    // FormatException when trying to decode an empty string.
+    if (response.body.isNotEmpty && response.statusCode != HttpStatus.noContent) {
+      return await apiClient.deserializeAsync(await _decodeBodyBytes(response), 'StaffLookup',) as StaffLookup;
     
     }
     return null;
@@ -7107,7 +7159,7 @@ class DeskApi {
     return null;
   }
 
-  /// Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+  /// Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.
   ///
   /// Note: This method returns the HTTP [Response].
   ///
@@ -7143,7 +7195,7 @@ class DeskApi {
     );
   }
 
-  /// Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+  /// Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.
   ///
   /// Parameters:
   ///

@@ -15,6 +15,7 @@ export 'src/desk_institution/desk_institution.dart';
 export 'src/desk_studio/desk_studio.dart';
 
 export 'src/home/presentation/desk_home.dart';
+export 'src/home/presentation/desk_sidebar.dart';
 export 'src/home/presentation/desk_dashboard.dart';
 export 'src/home/presentation/desk_ui.dart';
 export 'src/home/presentation/desk_global.dart';

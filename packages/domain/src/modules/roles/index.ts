@@ -10,6 +10,7 @@ import {
   grantRole,
   grantStaffRole,
   listStaff,
+  lookupStaffByEmail,
   revokeStaffRole,
   rolesOf,
   userCanUseDesk,
@@ -21,13 +22,13 @@ import { PrismaStaffAccess } from "./infrastructure/prisma-staff-access.js";
 import { hasPermission, type PermissionKey } from "./domain/permissions.js";
 import * as access from "./application/staff-access.js";
 
-export { PERMISSIONS, MATRIX_ROLES, permissionProblem, hasPermission, assertAdminSurvives } from "./domain/permissions.js";
+export { PERMISSIONS, MATRIX_ROLES, ADMIN_ONLY_PERMISSIONS, permissionProblem, hasPermission, assertAdminSurvives } from "./domain/permissions.js";
 export type { PermissionKey } from "./domain/permissions.js";
 export type { StaffAccessRepository } from "./application/staff-access.js";
 
 export const RolesModule = { name: "roles" } as const;
 
-export type { GrantRoleInput, RoleRepository } from "./application/roles-service.js";
+export type { GrantRoleInput, RoleRepository, StaffLookupView } from "./application/roles-service.js";
 export { canUseDesk } from "./domain/roles.js";
 
 export interface RolesApi {
@@ -38,8 +39,10 @@ export interface RolesApi {
   canUseDesk(userId: string): Promise<boolean>;
   /** Admin Desk (caller checks ADMIN). */
   listStaff(): ReturnType<typeof listStaff>;
-  grantByEmail(actor: Actor, email: string, role: Role): Promise<boolean>;
-  revoke(actor: Actor, userId: string, role: Role): Promise<boolean>;
+  /** The caller must be a live ADMIN (re-read from the database); ADMIN needs a reason; never your own roles. */
+  grantByEmail(actor: Actor, email: string, role: Role, reason?: string): Promise<boolean>;
+  revoke(actor: Actor, userId: string, role: Role, reason?: string): Promise<boolean>;
+  lookupByEmail(actor: Actor, email: string): ReturnType<typeof lookupStaffByEmail>;
   /** Role definitions: the catalogue and what each role may do. */
   matrix(): ReturnType<typeof access.roleMatrix>;
   setPermissions(actor: Actor, role: Role, keys: readonly string[]): ReturnType<typeof access.setRolePermissions>;
@@ -53,20 +56,21 @@ export interface RolesApi {
 export function createRolesModule(
   deps: ({ prisma: PrismaClient } | { repository: RoleRepository }) & { audit: AuditApi; now?: () => Date; access?: access.StaffAccessRepository },
 ): RolesApi {
-  const repo = "repository" in deps ? deps.repository : new PrismaRoleRepository(deps.prisma);
+  const now = deps.now ?? (() => new Date());
+  const repo = "repository" in deps ? deps.repository : new PrismaRoleRepository(deps.prisma, now);
   const acc = deps.access ?? ("prisma" in deps ? new PrismaStaffAccess(deps.prisma) : undefined);
   const need = (): access.StaffAccessRepository => {
     if (!acc) throw new Error("roles: staff access repository not configured");
     return acc;
   };
-  const now = deps.now ?? (() => new Date());
   return {
     rolesOf: (userId) => rolesOf(repo, userId),
     grant: (input) => grantRole(repo, deps.audit, input),
     canUseDesk: (userId) => userCanUseDesk(repo, userId),
     listStaff: () => listStaff(repo),
-    grantByEmail: (actor, email, role) => grantStaffRole(repo, deps.audit, actor, email, role),
-    revoke: (actor, userId, role) => revokeStaffRole(repo, deps.audit, actor, userId, role, now()),
+    grantByEmail: (actor, email, role, reason) => grantStaffRole(repo, deps.audit, actor, email, role, reason),
+    revoke: (actor, userId, role, reason) => revokeStaffRole(repo, deps.audit, actor, userId, role, now(), reason),
+    lookupByEmail: (actor, email) => lookupStaffByEmail(repo, deps.audit, actor, email),
     matrix: () => access.roleMatrix(need()),
     setPermissions: (actor, role, keys) => access.setRolePermissions(need(), deps.audit, actor, role, keys, now()),
     setStaffEnabled: (actor, userId, enabled, reason) => access.setStaffEnabled(need(), deps.audit, actor, userId, enabled, reason, now()),

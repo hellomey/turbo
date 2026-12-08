@@ -15,30 +15,46 @@ class RevokeStaffRoleBody {
   RevokeStaffRoleBody({
     required this.userId,
     required this.role,
+    this.reason,
   });
 
   String userId;
 
   StaffRole role;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  String? reason;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is RevokeStaffRoleBody &&
     other.userId == userId &&
-    other.role == role;
+    other.role == role &&
+    other.reason == reason;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (userId.hashCode) +
-    (role.hashCode);
+    (role.hashCode) +
+    (reason == null ? 0 : reason!.hashCode);
 
   @override
-  String toString() => 'RevokeStaffRoleBody[userId=$userId, role=$role]';
+  String toString() => 'RevokeStaffRoleBody[userId=$userId, role=$role, reason=$reason]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'userId'] = this.userId;
       json[r'role'] = this.role;
+    if (this.reason != null) {
+      json[r'reason'] = this.reason;
+    } else {
+      json[r'reason'] = null;
+    }
     return json;
   }
 
@@ -65,6 +81,7 @@ class RevokeStaffRoleBody {
       return RevokeStaffRoleBody(
         userId: mapValueOfType<String>(json, r'userId')!,
         role: StaffRole.fromJson(json[r'role'])!,
+        reason: mapValueOfType<String>(json, r'reason'),
       );
     }
     return null;

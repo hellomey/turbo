@@ -824,6 +824,8 @@ part 'model/squad_search_hit_squad.dart';
 part 'model/squad_search_result.dart';
 part 'model/staff_enabled_set.dart';
 part 'model/staff_list.dart';
+part 'model/staff_lookup.dart';
+part 'model/staff_lookup_body.dart';
 part 'model/staff_member.dart';
 part 'model/staff_member_roles_inner.dart';
 part 'model/staff_role.dart';

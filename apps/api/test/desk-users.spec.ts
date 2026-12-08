@@ -45,7 +45,15 @@ function build() {
 }
 
 describe("Desk Users controller", () => {
-  for (const role of ["SUPPORT_AGENT", "OPS", "ADMIN"]) {
+  it("OPS can list and open, but never unmask an email address", async () => {
+    const { c, calls } = build();
+    expect(DeskUserPage.safeParse(await c.list(req(["OPS"]), {})).success).toBe(true);
+    expect(DeskUserDetail.safeParse(await c.detail(req(["OPS"]), ID)).success).toBe(true);
+    await expect(Promise.resolve().then(() => c.reveal(req(["OPS"]), "bad", {}))).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(calls).toHaveLength(2);
+  });
+
+  for (const role of ["SUPPORT_AGENT", "ADMIN"]) {
     it(`${role} can list, open and reveal`, async () => {
       const { c, calls } = build();
       expect(DeskUserPage.safeParse(await c.list(req([role]), {})).success).toBe(true);

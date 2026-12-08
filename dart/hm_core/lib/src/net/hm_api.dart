@@ -2118,12 +2118,24 @@ class HmApi {
   Future<Map<String, dynamic>> listStaff() async =>
       _map(await _get('/v1/desk/admin/staff'));
 
-  /// `POST /v1/desk/admin/staff/grant`: give a Desk role by email. ADMIN only.
-  Future<bool> grantStaffRole(String email, String role) async =>
+  /// `POST /v1/desk/admin/staff/lookup` (contract `StaffLookup`): find an existing account by exact email before giving it
+  /// a role. ADMIN only. No Idempotency-Key: it changes nothing. Returns `{found, userId, email, roles, canHoldStaffRole}`.
+  Future<Map<String, dynamic>> lookupStaffByEmail(String email) async => _map(
+    await _call('POST', '/v1/desk/admin/staff/lookup', body: {'email': email}),
+  );
+
+  /// `POST /v1/desk/admin/staff/grant`: give a Desk role to an existing account. ADMIN only. [reason] (10 to 300
+  /// characters) is required for ADMIN (`REASON_REQUIRED`). Never creates an account (`USER_NOT_FOUND`).
+  Future<bool> grantStaffRole(
+    String email,
+    String role, {
+    String? reason,
+  }) async =>
       _map(
         await _write('POST', '/v1/desk/admin/staff/grant', {
           'email': email,
           'role': role,
+          'reason': ?reason,
         }),
       )['changed'] ==
       true;
@@ -2135,12 +2147,18 @@ class HmApi {
     {'userId': userId},
   );
 
-  /// `POST /v1/desk/admin/staff/revoke`: take a Desk role away. Throws `LAST_ADMIN` for the last Admin.
-  Future<bool> revokeStaffRole(String userId, String role) async =>
+  /// `POST /v1/desk/admin/staff/revoke`: take a Desk role away. [reason] (10 to 300 characters) is required for ADMIN.
+  /// Throws `LAST_ADMIN` for the last Admin and `SELF_LOCKOUT` for your own Admin role.
+  Future<bool> revokeStaffRole(
+    String userId,
+    String role, {
+    String? reason,
+  }) async =>
       _map(
         await _write('POST', '/v1/desk/admin/staff/revoke', {
           'userId': userId,
           'role': role,
+          'reason': ?reason,
         }),
       )['changed'] ==
       true;
