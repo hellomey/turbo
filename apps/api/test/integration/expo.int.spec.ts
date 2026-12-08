@@ -204,6 +204,9 @@ describe("Admin Desk staff (BOLT-0123)", () => {
     const ops = await deskSignIn("ops-staff@heymey.app", "OPS");
     expect((await call("GET", "/v1/desk/admin/staff", { token: ops })).statusCode).toBe(403);
 
+    // A grant never creates an account: an unknown email is refused until the person has signed up.
+    expect((await call("POST", "/v1/desk/admin/staff/grant", { token: admin, body: { email: "New.Staff@heymey.app", role: "SUPPORT_AGENT" } })).statusCode).toBe(404);
+    await prisma.user.create({ data: { email: "new.staff@heymey.app" } });
     const grant = await call("POST", "/v1/desk/admin/staff/grant", { token: admin, body: { email: "New.Staff@heymey.app", role: "SUPPORT_AGENT" } });
     expect(grant.statusCode).toBe(200);
     expect(grant.json()).toEqual({ changed: true });

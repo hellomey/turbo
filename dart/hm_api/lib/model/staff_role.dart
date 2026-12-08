@@ -30,6 +30,7 @@ class StaffRole {
   static const SUPPORT_AGENT = StaffRole._(r'SUPPORT_AGENT');
   static const MODERATOR = StaffRole._(r'MODERATOR');
   static const OPS = StaffRole._(r'OPS');
+  static const FINANCE = StaffRole._(r'FINANCE');
   static const ADMIN = StaffRole._(r'ADMIN');
 
   /// List of all possible values in this [enum][StaffRole].
@@ -41,6 +42,7 @@ class StaffRole {
     SUPPORT_AGENT,
     MODERATOR,
     OPS,
+    FINANCE,
     ADMIN,
   ];
 
@@ -87,6 +89,7 @@ class StaffRoleTypeTransformer {
         case r'SUPPORT_AGENT': return StaffRole.SUPPORT_AGENT;
         case r'MODERATOR': return StaffRole.MODERATOR;
         case r'OPS': return StaffRole.OPS;
+        case r'FINANCE': return StaffRole.FINANCE;
         case r'ADMIN': return StaffRole.ADMIN;
         default:
           if (!allowNull) {

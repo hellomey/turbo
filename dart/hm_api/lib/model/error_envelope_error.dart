@@ -316,6 +316,9 @@ class ErrorEnvelopeErrorCodeEnum {
   static const PAPER_NOT_READY = ErrorEnvelopeErrorCodeEnum._(r'PAPER_NOT_READY');
   static const PAPER_REVIEW_NOT_CONFIRMED = ErrorEnvelopeErrorCodeEnum._(r'PAPER_REVIEW_NOT_CONFIRMED');
   static const MEDIA_UPLOADS_DISABLED = ErrorEnvelopeErrorCodeEnum._(r'MEDIA_UPLOADS_DISABLED');
+  static const SELF_ROLE_EDIT = ErrorEnvelopeErrorCodeEnum._(r'SELF_ROLE_EDIT');
+  static const REASON_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'REASON_REQUIRED');
+  static const DESK_REAUTH_REQUIRED = ErrorEnvelopeErrorCodeEnum._(r'DESK_REAUTH_REQUIRED');
   static const SELF_LOCKOUT = ErrorEnvelopeErrorCodeEnum._(r'SELF_LOCKOUT');
   static const PERMISSION_INVALID = ErrorEnvelopeErrorCodeEnum._(r'PERMISSION_INVALID');
   static const PAYMENT_NOT_FOUND = ErrorEnvelopeErrorCodeEnum._(r'PAYMENT_NOT_FOUND');
@@ -522,6 +525,9 @@ class ErrorEnvelopeErrorCodeEnum {
     PAPER_NOT_READY,
     PAPER_REVIEW_NOT_CONFIRMED,
     MEDIA_UPLOADS_DISABLED,
+    SELF_ROLE_EDIT,
+    REASON_REQUIRED,
+    DESK_REAUTH_REQUIRED,
     SELF_LOCKOUT,
     PERMISSION_INVALID,
     PAYMENT_NOT_FOUND,
@@ -763,6 +769,9 @@ class ErrorEnvelopeErrorCodeEnumTypeTransformer {
         case r'PAPER_NOT_READY': return ErrorEnvelopeErrorCodeEnum.PAPER_NOT_READY;
         case r'PAPER_REVIEW_NOT_CONFIRMED': return ErrorEnvelopeErrorCodeEnum.PAPER_REVIEW_NOT_CONFIRMED;
         case r'MEDIA_UPLOADS_DISABLED': return ErrorEnvelopeErrorCodeEnum.MEDIA_UPLOADS_DISABLED;
+        case r'SELF_ROLE_EDIT': return ErrorEnvelopeErrorCodeEnum.SELF_ROLE_EDIT;
+        case r'REASON_REQUIRED': return ErrorEnvelopeErrorCodeEnum.REASON_REQUIRED;
+        case r'DESK_REAUTH_REQUIRED': return ErrorEnvelopeErrorCodeEnum.DESK_REAUTH_REQUIRED;
         case r'SELF_LOCKOUT': return ErrorEnvelopeErrorCodeEnum.SELF_LOCKOUT;
         case r'PERMISSION_INVALID': return ErrorEnvelopeErrorCodeEnum.PERMISSION_INVALID;
         case r'PAYMENT_NOT_FOUND': return ErrorEnvelopeErrorCodeEnum.PAYMENT_NOT_FOUND;
