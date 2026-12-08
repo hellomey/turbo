@@ -8,6 +8,8 @@ import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../common/ports.dart';
+import '../../growth/growth.dart';
+import '../../limits/pro_promo.dart' show proPromoAllowedProvider;
 import '../../readiness/domain/readiness_models.dart';
 import '../application/pro_progress.dart';
 import '../application/store_controller.dart';
@@ -41,7 +43,8 @@ class StoreScreen extends ConsumerWidget {
           ? ProPayBar(
               catalogue: data,
               subscription: sub,
-              onBuy: (product) => buyProduct(context, ref, product),
+              onBuy: (product) =>
+                  _buyAfterDownsell(context, ref, data, product),
             )
           : null,
       body: catalogue.when(
@@ -58,6 +61,38 @@ class StoreScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Before a one-month payment, offers the longer plan once per session when it is really cheaper per month.
+/// Choosing it only changes the selection; the learner then taps the pay button again. Closing the sheet buys
+/// nothing. Everything is off with the Desk flag `growth.pro_nudges`, for guests and for under-18 accounts.
+Future<void> _buyAfterDownsell(
+  BuildContext context,
+  WidgetRef ref,
+  StoreCatalogue catalogue,
+  ProductView product,
+) async {
+  final plans = proPlans(catalogue.products);
+  final sel = resolveSelection(plans, ref.read(planChoiceProvider));
+  final enabled = await ref.read(proNudgesEnabledProvider.future);
+  final allowed = ref.read(proPromoAllowedProvider);
+  final d =
+      sel == null || !enabled || !allowed || ref.read(downsellShownProvider)
+      ? null
+      : findDownsell(plans, sel.plan);
+  if (d == null || !context.mounted) {
+    return buyProduct(context, ref, product);
+  }
+  ref.read(downsellShownProvider.notifier).mark();
+  final choice = await showDownsellStep(context, ref, d);
+  if (!context.mounted || choice == null) return;
+  if (choice) {
+    trackNudge(ref, ProNudgeEv.downsellTaken);
+    ref.read(planChoiceProvider.notifier).pick(d.plan.key);
+    return;
+  }
+  trackNudge(ref, ProNudgeEv.downsellKept);
+  return buyProduct(context, ref, product);
 }
 
 /// Pro is on, or a payment went through and the server has not switched it on yet.
@@ -132,6 +167,7 @@ class _StoreBody extends ConsumerWidget {
         else
           _ProHero(subscription: subscription),
         const SizedBox(height: HmSpace.md),
+        if (hasPlans) ProValueLine(plans: proPlans(catalogue.products)),
         _YourProgress(isPro: paid),
         const SizedBox(height: HmSpace.md),
         _WhatChanges(features: catalogue.proFeatures),

@@ -1716,6 +1716,10 @@ class ApiClient {
           return StaffEnabledSet.fromJson(value);
         case 'StaffList':
           return StaffList.fromJson(value);
+        case 'StaffLookup':
+          return StaffLookup.fromJson(value);
+        case 'StaffLookupBody':
+          return StaffLookupBody.fromJson(value);
         case 'StaffMember':
           return StaffMember.fromJson(value);
         case 'StaffMemberRolesInner':

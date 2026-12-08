@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../../growth/growth.dart';
 import '../../practice/domain/practice_models.dart';
 import '../../practice/domain/study_rules.dart';
 import '../../practice/presentation/study_widgets.dart';
@@ -181,6 +182,7 @@ class PyqVaultBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
+        if (yearLocked) const EarnedSeenMarker(EarnedTrigger.pyqLocked),
         if (yearLocked)
           const HmCard(
             child: Row(

@@ -243,7 +243,7 @@ import {
   PaperStatusBody,
   PaperStatusResult,
 } from "./papers.js";
-import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody, StaffList, StaffRoleChanged, StaffTotpReset } from "./staff.js";
+import { GrantStaffRoleBody, ResetStaffTotpBody, RevokeStaffRoleBody, StaffList, StaffLookup, StaffLookupBody, StaffRoleChanged, StaffTotpReset } from "./staff.js";
 const uuidParam = (name: string) => z.object({ [name]: z.uuid() });
 
 const json = <T extends z.ZodType>(schema: T) => ({ content: { "application/json": { schema } } });
@@ -580,17 +580,36 @@ export const routes: HmRoute[] = [
     method: "post", path: "/v1/desk/admin/staff/grant", tags: ["roles", "desk"], operationId: "grantStaffRole",
     auth: "desk", idempotent: true, security: bearer,
     rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
-    summary: "Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.",
+    summary: "Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.",
     request: { headers: idempotency, body: json(GrantStaffRoleBody) },
-    responses: { 200: { description: "Given (changed=false if already held)", ...json(StaffRoleChanged) }, 404: err("USER_NOT_FOUND"), 422: err("ROLE_NOT_ALLOWED"), ...authErrors },
+    responses: {
+      200: { description: "Given (changed=false if already held)", ...json(StaffRoleChanged) },
+      404: err("USER_NOT_FOUND"),
+      409: err("SELF_ROLE_EDIT"),
+      422: err("ROLE_NOT_ALLOWED or REASON_REQUIRED"),
+      ...authErrors,
+    },
   },
   {
     method: "post", path: "/v1/desk/admin/staff/revoke", tags: ["roles", "desk"], operationId: "revokeStaffRole",
     auth: "desk", idempotent: true, security: bearer,
     rateLimit: [{ scope: "user", limit: 60, windowSeconds: 600 }],
-    summary: "Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.",
+    summary: "Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.",
     request: { headers: idempotency, body: json(RevokeStaffRoleBody) },
-    responses: { 200: { description: "Removed (changed=false if not held)", ...json(StaffRoleChanged) }, 409: err("LAST_ADMIN"), ...authErrors },
+    responses: {
+      200: { description: "Removed (changed=false if not held)", ...json(StaffRoleChanged) },
+      409: err("LAST_ADMIN, SELF_LOCKOUT or SELF_ROLE_EDIT"),
+      422: err("ROLE_NOT_ALLOWED or REASON_REQUIRED"),
+      ...authErrors,
+    },
+  },
+  {
+    method: "post", path: "/v1/desk/admin/staff/lookup", tags: ["roles", "desk"], operationId: "lookupStaffByEmail",
+    auth: "desk", idempotent: false, security: bearer,
+    rateLimit: [{ scope: "user", limit: 20, windowSeconds: 600 }],
+    summary: "Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.",
+    request: { body: json(StaffLookupBody) },
+    responses: { 200: { description: "found=false if no such account", ...json(StaffLookup) }, ...authErrors },
   },
   {
     method: "post", path: "/v1/desk/admin/staff/reset-authenticator", tags: ["roles", "desk"], operationId: "resetStaffAuthenticator",
@@ -598,7 +617,7 @@ export const routes: HmRoute[] = [
     rateLimit: [{ scope: "user", limit: 20, windowSeconds: 600 }],
     summary: "Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.",
     request: { headers: idempotency, body: json(ResetStaffTotpBody) },
-    responses: { 200: { description: "Reset", ...json(StaffTotpReset) }, ...authErrors },
+    responses: { 200: { description: "Reset", ...json(StaffTotpReset) }, 409: err("SELF_ROLE_EDIT"), ...authErrors },
   },
   {
     method: "get", path: "/v1/desk/review/summary", tags: ["content", "desk"], operationId: "reviewSummary",

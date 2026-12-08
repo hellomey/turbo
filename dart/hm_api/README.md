@@ -242,7 +242,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**getFinanceSummary**](doc//DeskApi.md#getfinancesummary) | **GET** /v1/desk/finance/summary | Revenue for a date range: gross, refunded, kept, and by product. Default: last 30 days. Role FINANCE or ADMIN.
 *DeskApi* | [**getRoleMatrix**](doc//DeskApi.md#getrolematrix) | **GET** /v1/desk/admin/role-permissions | Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
 *DeskApi* | [**getStallStats**](doc//DeskApi.md#getstallstats) | **GET** /v1/desk/stall | Stall dashboard: challenges started, submitted and passed, sticker codes issued and redeemed. Role OPS, ADMIN or SUPPORT_AGENT.
-*DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+*DeskApi* | [**grantStaffRole**](doc//DeskApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.
 *DeskApi* | [**hideDeskFeedItem**](doc//DeskApi.md#hidedeskfeeditem) | **POST** /v1/desk/feed/hide | Hide a post or comment a moderator found. Files a moderation case decided as hide, so learners stop seeing it and the author sees the guideline reason. Audited. Role MODERATOR or ADMIN.
 *DeskApi* | [**inviteDeskInstitutionPerson**](doc//DeskApi.md#invitedeskinstitutionperson) | **POST** /v1/desk/institutions/{institutionId}/invites | Invite an administrator (ADMIN only) or a mentor by email. Audited.
 *DeskApi* | [**lessonForReview**](doc//DeskApi.md#lessonforreview) | **GET** /v1/desk/review/lessons/{lessonId} | One lesson with its source. Role REVIEWER or ADMIN.
@@ -266,6 +266,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**listSeasonChallenges**](doc//DeskApi.md#listseasonchallenges) | **GET** /v1/desk/challenges | Seasonal challenges with live attempt, pass and code counts. Role OPS, PUBLISHER or ADMIN.
 *DeskApi* | [**listSettings**](doc//DeskApi.md#listsettings) | **GET** /v1/desk/ops/settings | Runtime settings (referral rewards, check-in reward, feed limits, price note) with defaults and ranges. Role OPS or ADMIN.
 *DeskApi* | [**listStaff**](doc//DeskApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+*DeskApi* | [**lookupStaffByEmail**](doc//DeskApi.md#lookupstaffbyemail) | **POST** /v1/desk/admin/staff/lookup | Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.
 *DeskApi* | [**lookupStickerCode**](doc//DeskApi.md#lookupstickercode) | **GET** /v1/desk/sticker-codes/{code} | Staff see a code's checklist (challenge, post preview by display name) before redeeming. Role OPS, ADMIN or SUPPORT_AGENT.
 *DeskApi* | [**markDeskNotificationsRead**](doc//DeskApi.md#markdesknotificationsread) | **POST** /v1/desk/notifications/read | Mark chosen notices, or all of them, as read.
 *DeskApi* | [**markDeskTourSeen**](doc//DeskApi.md#markdesktourseen) | **POST** /v1/desk/tours/seen | Remember that this staff member has seen a guided tour.
@@ -297,7 +298,7 @@ Class | Method | HTTP request | Description
 *DeskApi* | [**reviewReports**](doc//DeskApi.md#reviewreports) | **GET** /v1/desk/review/reports | Correction log: aspirants' Report a mistake, newest first. Role REVIEWER or ADMIN.
 *DeskApi* | [**reviewSummary**](doc//DeskApi.md#reviewsummary) | **GET** /v1/desk/review/summary | Review Desk counts. Role REVIEWER or ADMIN.
 *DeskApi* | [**revokeDeskInstitutionInvite**](doc//DeskApi.md#revokedeskinstitutioninvite) | **POST** /v1/desk/institutions/{institutionId}/invites/{inviteId}/revoke | Cancel an invitation; its link stops working. Audited.
-*DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*DeskApi* | [**revokeStaffRole**](doc//DeskApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.
 *DeskApi* | [**rotateDeskBatchInvite**](doc//DeskApi.md#rotatedeskbatchinvite) | **POST** /v1/desk/institutions/{institutionId}/batches/{batchId}/invite | Make a new invite code for a batch. The old one stops working. Audited.
 *DeskApi* | [**runDeskPaperSource**](doc//DeskApi.md#rundeskpapersource) | **POST** /v1/desk/paper-sources/{id}/run | Queue a crawl of one source now. Role OPS or ADMIN. Audited. Refused for a disabled source.
 *DeskApi* | [**runPapersService**](doc//DeskApi.md#runpapersservice) | **POST** /v1/desk/papers/run | Ask the papers service to fetch new official papers from tnpsc.gov.in now. Role OPS or ADMIN. Audited.
@@ -585,10 +586,11 @@ Class | Method | HTTP request | Description
 *ReferralsApi* | [**claimReferral**](doc//ReferralsApi.md#claimreferral) | **POST** /v1/referrals/claim | Use a friend's invite code once, soon after signing up. Not your own code; guests cannot claim.
 *ReferralsApi* | [**getMyReferral**](doc//ReferralsApi.md#getmyreferral) | **GET** /v1/me/referral | My invite code and link, and how my invites are going. Checks and pays rewards that are due (Points only).
 *RolesApi* | [**getRoleMatrix**](doc//RolesApi.md#getrolematrix) | **GET** /v1/desk/admin/role-permissions | Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
-*RolesApi* | [**grantStaffRole**](doc//RolesApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+*RolesApi* | [**grantStaffRole**](doc//RolesApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.
 *RolesApi* | [**listStaff**](doc//RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+*RolesApi* | [**lookupStaffByEmail**](doc//RolesApi.md#lookupstaffbyemail) | **POST** /v1/desk/admin/staff/lookup | Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.
 *RolesApi* | [**resetStaffAuthenticator**](doc//RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
-*RolesApi* | [**revokeStaffRole**](doc//RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+*RolesApi* | [**revokeStaffRole**](doc//RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.
 *RolesApi* | [**setRolePermissions**](doc//RolesApi.md#setrolepermissions) | **POST** /v1/desk/admin/role-permissions | Replace what one role may do. Admin always keeps staff management and audit access. Role ADMIN. Audited with before and after.
 *RolesApi* | [**setStaffEnabled**](doc//RolesApi.md#setstaffenabled) | **POST** /v1/desk/admin/staff/status | Switch a staff member off or on. Switching off ends their Desk sessions. Never yourself, never the last Admin. Role ADMIN. Audited.
 *RoomsApi* | [**closeRoom**](doc//RoomsApi.md#closeroom) | **POST** /v1/rooms/{roomId}/close | End the room for everyone. The person who started it only.
@@ -1452,6 +1454,8 @@ Class | Method | HTTP request | Description
  - [SquadSearchResult](doc//SquadSearchResult.md)
  - [StaffEnabledSet](doc//StaffEnabledSet.md)
  - [StaffList](doc//StaffList.md)
+ - [StaffLookup](doc//StaffLookup.md)
+ - [StaffLookupBody](doc//StaffLookupBody.md)
  - [StaffMember](doc//StaffMember.md)
  - [StaffMemberRolesInner](doc//StaffMemberRolesInner.md)
  - [StaffRole](doc//StaffRole.md)

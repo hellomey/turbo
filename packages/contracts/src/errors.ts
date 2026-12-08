@@ -203,6 +203,9 @@ export const ERROR_CODES = {
   PAPER_REVIEW_NOT_CONFIRMED: "Confirm that you checked these papers before publishing them.",
   MEDIA_UPLOADS_DISABLED: "Picture uploads are not set up on this server yet. Ask an Admin to add the Cloudinary settings.",
   // r22 Desk operations.
+  SELF_ROLE_EDIT: "You cannot change your own roles or reset your own authenticator. Ask another Admin.",
+  REASON_REQUIRED: "Write a reason of at least 10 characters. It is kept in the audit log.",
+  DESK_REAUTH_REQUIRED: "Sign in to Desk again to do this. It needs a sign-in from the last 30 minutes.",
   SELF_LOCKOUT: "You cannot remove or switch off your own Admin access. Ask another Admin.",
   PERMISSION_INVALID: "That permission set is not allowed.",
   PAYMENT_NOT_FOUND: "We couldn't find that payment.",

@@ -110,6 +110,7 @@ class PrismaDeviceRepository implements DeviceRepository {
 
 const sessionSelect = {
   id: true,
+  createdAt: true,
   userId: true,
   deviceId: true,
   isDesk: true,

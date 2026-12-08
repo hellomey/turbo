@@ -253,6 +253,9 @@
                   "PAPER_NOT_READY",
                   "PAPER_REVIEW_NOT_CONFIRMED",
                   "MEDIA_UPLOADS_DISABLED",
+                  "SELF_ROLE_EDIT",
+                  "REASON_REQUIRED",
+                  "DESK_REAUTH_REQUIRED",
                   "SELF_LOCKOUT",
                   "PERMISSION_INVALID",
                   "PAYMENT_NOT_FOUND",
@@ -6773,6 +6776,11 @@
           },
           "role": {
             "$ref": "#/components/schemas/StaffRole"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
           }
         },
         "required": [
@@ -6791,6 +6799,7 @@
           "SUPPORT_AGENT",
           "MODERATOR",
           "OPS",
+          "FINANCE",
           "ADMIN"
         ]
       },
@@ -6803,11 +6812,67 @@
           },
           "role": {
             "$ref": "#/components/schemas/StaffRole"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
           }
         },
         "required": [
           "userId",
           "role"
+        ],
+        "additionalProperties": false
+      },
+      "StaffLookup": {
+        "type": "object",
+        "properties": {
+          "found": {
+            "type": "boolean"
+          },
+          "userId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Role"
+            }
+          },
+          "canHoldStaffRole": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "found",
+          "userId",
+          "email",
+          "roles",
+          "canHoldStaffRole"
+        ]
+      },
+      "StaffLookupBody": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
         ],
         "additionalProperties": false
       },
@@ -32896,7 +32961,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.",
+        "summary": "Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.",
         "x-heymey-auth": "desk",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -32977,8 +33042,18 @@
               }
             }
           },
+          "409": {
+            "description": "SELF_ROLE_EDIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
           "422": {
-            "description": "ROLE_NOT_ALLOWED",
+            "description": "ROLE_NOT_ALLOWED or REASON_REQUIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -33012,7 +33087,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.",
+        "summary": "Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.",
         "x-heymey-auth": "desk",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [
@@ -33084,7 +33159,102 @@
             }
           },
           "409": {
-            "description": "LAST_ADMIN",
+            "description": "LAST_ADMIN, SELF_LOCKOUT or SELF_ROLE_EDIT",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ROLE_NOT_ALLOWED or REASON_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited (see Retry-After)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/desk/admin/staff/lookup": {
+      "post": {
+        "tags": [
+          "roles",
+          "desk"
+        ],
+        "operationId": "lookupStaffByEmail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.",
+        "x-heymey-auth": "desk",
+        "x-heymey-idempotent": false,
+        "x-heymey-rate-limit": [
+          {
+            "scope": "user",
+            "limit": 20,
+            "windowSeconds": 600
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffLookupBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "found=false if no such account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffLookup"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
             "content": {
               "application/json": {
                 "schema": {
@@ -33181,6 +33351,16 @@
           },
           "403": {
             "description": "Not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "SELF_ROLE_EDIT",
             "content": {
               "application/json": {
                 "schema": {

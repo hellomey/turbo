@@ -8,6 +8,7 @@ import 'package:hm_core/hm_core.dart';
 import 'package:hm_design/hm_design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../growth/growth.dart';
 import '../study_map/application/study_providers.dart';
 import 'study_stats_data.dart';
 
@@ -765,6 +766,7 @@ class _PracticeTrend extends StatelessWidget {
               'Accuracy by week, oldest first: ${[for (final w in stats.weeks) w.accuracyPct == null ? 'none' : '${w.accuracyPct}%'].join(', ')}',
         ),
         if (stats.limitedToWeeks != null) ...[
+          const EarnedSeenMarker(EarnedTrigger.statsWeeks),
           const SizedBox(height: HmSpace.sm),
           Text(
             key: const Key('stats-free-window'),

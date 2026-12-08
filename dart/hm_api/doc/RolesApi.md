@@ -10,10 +10,11 @@ All URIs are relative to *https://api.heymey.app*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**getRoleMatrix**](RolesApi.md#getrolematrix) | **GET** /v1/desk/admin/role-permissions | Role definitions: the catalogue of permissions and what each role holds. Role ADMIN.
-[**grantStaffRole**](RolesApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+[**grantStaffRole**](RolesApi.md#grantstaffrole) | **POST** /v1/desk/admin/staff/grant | Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.
 [**listStaff**](RolesApi.md#liststaff) | **GET** /v1/desk/admin/staff | Admin Desk: everyone with a Desk role and when each role was given. Role ADMIN.
+[**lookupStaffByEmail**](RolesApi.md#lookupstaffbyemail) | **POST** /v1/desk/admin/staff/lookup | Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.
 [**resetStaffAuthenticator**](RolesApi.md#resetstaffauthenticator) | **POST** /v1/desk/admin/staff/reset-authenticator | Admin Desk: a staff member lost their phone. Removes their authenticator and signs them out; they set up a new one at next sign-in. Role ADMIN. Audited.
-[**revokeStaffRole**](RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+[**revokeStaffRole**](RolesApi.md#revokestaffrole) | **POST** /v1/desk/admin/staff/revoke | Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.
 [**setRolePermissions**](RolesApi.md#setrolepermissions) | **POST** /v1/desk/admin/role-permissions | Replace what one role may do. Admin always keeps staff management and audit access. Role ADMIN. Audited with before and after.
 [**setStaffEnabled**](RolesApi.md#setstaffenabled) | **POST** /v1/desk/admin/staff/status | Switch a staff member off or on. Switching off ends their Desk sessions. Never yourself, never the last Admin. Role ADMIN. Audited.
 
@@ -64,7 +65,7 @@ This endpoint does not need any parameter.
 # **grantStaffRole**
 > StaffRoleChanged grantStaffRole(idempotencyKey, grantStaffRoleBody)
 
-Admin Desk: give a Desk role by email. Creates the account if it has never signed in. Role ADMIN. Audited.
+Admin Desk: give a Desk role by email to an account that already exists (the teammate signs up in the app first). Role ADMIN. Giving ADMIN also needs a reason and a Desk sign-in from the last 30 minutes. Never to yourself. Audited.
 
 ### Example
 ```dart
@@ -153,6 +154,53 @@ This endpoint does not need any parameter.
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
+# **lookupStaffByEmail**
+> StaffLookup lookupStaffByEmail(staffLookupBody)
+
+Admin Desk: find one account by its exact email, to give it a role. Not a search. Role ADMIN. Audited without the email.
+
+### Example
+```dart
+import 'package:hm_api/api.dart';
+// TODO Configure HTTP Bearer authorization: bearerAuth
+// Case 1. Use String Token
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken('YOUR_ACCESS_TOKEN');
+// Case 2. Use Function which generate token.
+// String yourTokenGeneratorFunction() { ... }
+//defaultApiClient.getAuthentication<HttpBearerAuth>('bearerAuth').setAccessToken(yourTokenGeneratorFunction);
+
+final api_instance = RolesApi();
+final staffLookupBody = StaffLookupBody(); // StaffLookupBody | 
+
+try {
+    final result = api_instance.lookupStaffByEmail(staffLookupBody);
+    print(result);
+} catch (e) {
+    print('Exception when calling RolesApi->lookupStaffByEmail: $e\n');
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **staffLookupBody** | [**StaffLookupBody**](StaffLookupBody.md)|  | [optional] 
+
+### Return type
+
+[**StaffLookup**](StaffLookup.md)
+
+### Authorization
+
+[bearerAuth](../README.md#bearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
 # **resetStaffAuthenticator**
 > StaffTotpReset resetStaffAuthenticator(idempotencyKey, resetStaffTotpBody)
 
@@ -205,7 +253,7 @@ Name | Type | Description  | Notes
 # **revokeStaffRole**
 > StaffRoleChanged revokeStaffRole(idempotencyKey, revokeStaffRoleBody)
 
-Admin Desk: take a Desk role away. The last Admin cannot be removed. Role ADMIN. Audited.
+Admin Desk: take a Desk role away and end that person's sessions. Never your own role. The last Admin cannot be removed. Removing ADMIN needs a reason and a Desk sign-in from the last 30 minutes. Role ADMIN. Audited.
 
 ### Example
 ```dart

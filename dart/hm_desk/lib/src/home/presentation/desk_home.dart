@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_core/hm_core.dart';
-import 'package:hm_design/hm_design.dart';
 
 import '../../desk_admin/presentation/email_usage_screen.dart';
 import '../../desk_admin/presentation/roles_screen.dart';
@@ -36,12 +35,14 @@ import '../../sign_in/application/desk_sign_in_controller.dart';
 import 'desk_dashboard.dart';
 import 'desk_global.dart';
 import 'desk_notifications.dart';
+import 'desk_sidebar.dart';
 import 'desk_ui.dart';
 
-/// Plain-English role names (§16).
+/// Plain-English role names (§16). Every Desk role has one, so chips never go missing.
 const deskRoleLabels = {
   'CREATOR': 'Content editor',
   'REVIEWER': 'Reviewer',
+  'PUBLISHER': 'Publisher',
   'INSTITUTION_ADMIN': 'Institution admin',
   'SUPPORT_AGENT': 'Support agent',
   'MODERATOR': 'Moderator',
@@ -50,8 +51,36 @@ const deskRoleLabels = {
   'ADMIN': 'Admin',
 };
 
-/// A Desk section in the sidebar. [roles] empty means every Desk role. The server checks the role again on every call.
+/// Sidebar groups in the order of the work they hold. A section's [DeskSection.group] must be one of these.
+const deskGroupOrder = <String>[
+  'Overview',
+  'Content and papers',
+  'Review and quality',
+  'People and support',
+  'Moderation',
+  'Operations',
+  'Money',
+  'Stall and expo',
+  'Admin',
+];
+
+/// One icon per group, used in the icon rail and beside the group name.
+const deskGroupIcons = <String, IconData>{
+  'Overview': Icons.dashboard_outlined,
+  'Content and papers': Icons.menu_book_outlined,
+  'Review and quality': Icons.fact_check_outlined,
+  'People and support': Icons.support_agent_rounded,
+  'Moderation': Icons.shield_outlined,
+  'Operations': Icons.settings_suggest_outlined,
+  'Money': Icons.payments_outlined,
+  'Stall and expo': Icons.storefront_outlined,
+  'Admin': Icons.admin_panel_settings_outlined,
+};
+
+/// A Desk section in the sidebar. [roles] empty means every Desk role. The server checks the role again on every call, and
+/// each set below mirrors that check (see docs/ops/DESK_ROLES_AND_NAVIGATION.md). Declaration order is the sidebar order.
 enum DeskSection {
+  // Overview
   home('Overview', 'Home', Icons.home_outlined, {}),
   notifications(
     'Overview',
@@ -59,55 +88,89 @@ enum DeskSection {
     Icons.notifications_none_rounded,
     {},
   ),
-  stall('Stall', 'Stall', Icons.storefront_outlined, {
-    'OPS',
-    'ADMIN',
-    'SUPPORT_AGENT',
-  }),
-  stickers('Stall', 'Sticker codes', Icons.verified_outlined, stickerCodeRoles),
-  challenges('Stall', 'Challenges', Icons.emoji_events_outlined, {
-    'OPS',
-    'ADMIN',
-    'PUBLISHER',
-  }),
-  expoBank('Stall', 'Challenge questions', Icons.quiz_outlined, {
-    'OPS',
-    'ADMIN',
-    'PUBLISHER',
-  }),
-  support('People', 'Support', Icons.support_agent_rounded, {
-    'SUPPORT_AGENT',
+  // Content and papers
+  studio('Content and papers', 'Studio', Icons.edit_note_rounded, {
+    'CREATOR',
     'ADMIN',
   }),
-  users('People', 'Users', Icons.people_alt_outlined, {
-    'SUPPORT_AGENT',
-    'OPS',
-    'ADMIN',
-  }),
-  moderation('People', 'Moderation', Icons.shield_outlined, {
-    'MODERATOR',
-    'ADMIN',
-  }),
-  feed('People', 'Feed', Icons.dynamic_feed_outlined, {'MODERATOR', 'ADMIN'}),
-  review('Content', 'Review', Icons.fact_check_outlined, {'REVIEWER', 'ADMIN'}),
-  questionBank('Content', 'Questions', Icons.table_rows_outlined, {
+  questionBank('Content and papers', 'Questions', Icons.table_rows_outlined, {
     'CREATOR',
     'REVIEWER',
     'OPS',
     'ADMIN',
   }),
-  corrections(
-    'Content',
-    'Correction log',
-    Icons.report_gmailerrorred_outlined,
-    {'REVIEWER', 'ADMIN'},
+  tracks('Content and papers', 'Tracks', Icons.layers_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
+  papers('Content and papers', 'Question papers', Icons.description_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
+  paperSources(
+    'Content and papers',
+    'Paper sources',
+    Icons.travel_explore_outlined,
+    {'OPS', 'ADMIN'},
   ),
-  paperQuestions('Content', 'Paper questions', Icons.quiz_outlined, {
+  paperCoverage(
+    'Content and papers',
+    'Paper coverage',
+    Icons.stacked_bar_chart,
+    {'OPS', 'ADMIN'},
+  ),
+  contentCoverage(
+    'Content and papers',
+    'Content coverage',
+    Icons.analytics_outlined,
+    {'OPS', 'ADMIN'},
+  ),
+  mocks('Content and papers', 'Mock tests', Icons.timer_outlined, {
+    'OPS',
+    'ADMIN',
+  }),
+  // Review and quality
+  review('Review and quality', 'Review', Icons.fact_check_outlined, {
+    'REVIEWER',
+    'ADMIN',
+  }),
+  paperQuestions('Review and quality', 'Paper questions', Icons.rule_rounded, {
     'REVIEWER',
     'OPS',
     'ADMIN',
   }),
-  studio('Content', 'Studio', Icons.edit_note_rounded, {'CREATOR', 'ADMIN'}),
+  corrections(
+    'Review and quality',
+    'Correction log',
+    Icons.report_gmailerrorred_outlined,
+    {'REVIEWER', 'ADMIN'},
+  ),
+  automationLog(
+    'Review and quality',
+    'Automation log',
+    Icons.smart_toy_outlined,
+    {'OPS', 'ADMIN'},
+  ),
+  // People and support
+  support('People and support', 'Support', Icons.support_agent_rounded, {
+    'SUPPORT_AGENT',
+    'ADMIN',
+  }),
+  users('People and support', 'Users', Icons.people_alt_outlined, {
+    'SUPPORT_AGENT',
+    'OPS',
+    'ADMIN',
+  }),
+  // Moderation
+  moderation('Moderation', 'Reports and cases', Icons.shield_outlined, {
+    'MODERATOR',
+    'ADMIN',
+  }),
+  feed('Moderation', 'Feed', Icons.dynamic_feed_outlined, {
+    'MODERATOR',
+    'ADMIN',
+  }),
+  // Operations
   opsHome('Operations', 'Ops', Icons.dashboard_customize_outlined, {
     'OPS',
     'ADMIN',
@@ -121,31 +184,6 @@ enum DeskSection {
     'ADMIN',
   }),
   growth('Operations', 'Growth', Icons.insights_outlined, {'OPS', 'ADMIN'}),
-  tracks('Operations', 'Tracks', Icons.layers_outlined, {'OPS', 'ADMIN'}),
-  papers('Operations', 'Question papers', Icons.description_outlined, {
-    'OPS',
-    'ADMIN',
-  }),
-  paperCoverage('Operations', 'Paper coverage', Icons.stacked_bar_chart, {
-    'OPS',
-    'ADMIN',
-  }),
-  contentCoverage('Operations', 'Content coverage', Icons.analytics_outlined, {
-    'OPS',
-    'ADMIN',
-  }),
-  mocks('Operations', 'Mock tests', Icons.fact_check_outlined, {
-    'OPS',
-    'ADMIN',
-  }),
-  paperSources('Operations', 'Paper sources', Icons.travel_explore_outlined, {
-    'OPS',
-    'ADMIN',
-  }),
-  automationLog('Operations', 'Automation log', Icons.smart_toy_outlined, {
-    'OPS',
-    'ADMIN',
-  }),
   focusApps('Operations', 'Distracting apps', Icons.app_blocking_outlined, {
     'OPS',
     'ADMIN',
@@ -154,6 +192,11 @@ enum DeskSection {
     'OPS',
     'ADMIN',
   }),
+  institutions('Operations', 'Institutions', Icons.school_outlined, {
+    'ADMIN',
+    'INSTITUTION_ADMIN',
+  }),
+  // Money
   finance('Money', 'Finance', Icons.payments_outlined, {'FINANCE', 'ADMIN'}),
   sparksSkins('Money', 'Sparks and skins', Icons.palette_outlined, {
     'OPS',
@@ -161,10 +204,29 @@ enum DeskSection {
     'SUPPORT_AGENT',
     'ADMIN',
   }),
-  institutions('Money', 'Institutions', Icons.school_outlined, {
+  // Stall and expo
+  stall('Stall and expo', 'Stall', Icons.storefront_outlined, {
+    'OPS',
     'ADMIN',
-    'INSTITUTION_ADMIN',
+    'SUPPORT_AGENT',
   }),
+  stickers(
+    'Stall and expo',
+    'Sticker codes',
+    Icons.verified_outlined,
+    stickerCodeRoles,
+  ),
+  challenges('Stall and expo', 'Challenges', Icons.emoji_events_outlined, {
+    'OPS',
+    'ADMIN',
+    'PUBLISHER',
+  }),
+  expoBank('Stall and expo', 'Challenge questions', Icons.quiz_outlined, {
+    'OPS',
+    'ADMIN',
+    'PUBLISHER',
+  }),
+  // Admin: only ever ADMIN
   staff('Admin', 'Staff and roles', Icons.group_outlined, {'ADMIN'}),
   roleDefs('Admin', 'Role definitions', Icons.rule_folder_outlined, {'ADMIN'}),
   emailUsage('Admin', 'Email and OTP usage', Icons.forward_to_inbox_outlined, {
@@ -253,22 +315,25 @@ class DeskHome extends ConsumerWidget {
     if (!sections.contains(current)) current = DeskSection.home;
     final width = MediaQuery.sizeOf(context).width;
     final mode = width >= DeskBreak.sidebar
-        ? _NavMode.full
+        ? DeskNavMode.full
         : width >= DeskBreak.rail
-        ? _NavMode.rail
-        : _NavMode.drawer;
-    final nav = _Sidebar(
+        ? DeskNavMode.rail
+        : DeskNavMode.drawer;
+    final notices = ref.watch(deskNoticesProvider).value ?? const [];
+    final badges = <DeskSection, int>{};
+    for (final n in notices) {
+      badges[n.section] = (badges[n.section] ?? 0) + n.count;
+    }
+    final nav = DeskSidebar(
       sections: sections,
       current: current,
-      compact: mode == _NavMode.rail,
+      compact: mode == DeskNavMode.rail,
       email: me?.email ?? '',
-      roles: [
-        for (final r in held)
-          if (deskRoleLabels[r] != null) deskRoleLabels[r]!,
-      ],
+      roles: held,
+      badges: badges,
       onSelect: (s) {
         ref.read(deskSectionProvider.notifier).go(s);
-        if (mode == _NavMode.drawer) Navigator.of(context).maybePop();
+        if (mode == DeskNavMode.drawer) Navigator.of(context).maybePop();
       },
     );
     return Theme(
@@ -282,18 +347,18 @@ class DeskHome extends ConsumerWidget {
       ),
       child: Scaffold(
         backgroundColor: DeskColors.bg,
-        drawer: mode == _NavMode.drawer
+        drawer: mode == DeskNavMode.drawer
             ? Drawer(backgroundColor: DeskColors.bg, width: 280, child: nav)
             : null,
         body: Row(
           children: [
-            if (mode != _NavMode.drawer) nav,
+            if (mode != DeskNavMode.drawer) nav,
             Expanded(
               child: Column(
                 children: [
                   _Header(
                     section: current,
-                    showMenu: mode == _NavMode.drawer,
+                    showMenu: mode == DeskNavMode.drawer,
                     sections: sections,
                   ),
                   Expanded(
@@ -309,244 +374,6 @@ class DeskHome extends ConsumerWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-enum _NavMode { full, rail, drawer }
-
-class _Sidebar extends StatelessWidget {
-  const _Sidebar({
-    required this.sections,
-    required this.current,
-    required this.compact,
-    required this.email,
-    required this.roles,
-    required this.onSelect,
-  });
-
-  final List<DeskSection> sections;
-  final DeskSection current;
-  final bool compact;
-  final String email;
-  final List<String> roles;
-  final ValueChanged<DeskSection> onSelect;
-
-  @override
-  Widget build(BuildContext context) {
-    final groups = <String, List<DeskSection>>{};
-    for (final s in sections) {
-      (groups[s.group] ??= []).add(s);
-    }
-    return Container(
-      width: compact ? 76 : 260,
-      decoration: const BoxDecoration(
-        color: DeskColors.bg,
-        border: Border(right: BorderSide(color: DeskColors.border)),
-      ),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(compact ? 0 : 22, 22, 12, 18),
-              child: Row(
-                mainAxisAlignment: compact
-                    ? MainAxisAlignment.center
-                    : MainAxisAlignment.start,
-                children: [
-                  const HmPicture(HmPic.logo, width: 34, height: 34),
-                  if (!compact) ...[
-                    const SizedBox(width: 10),
-                    const Text(
-                      'HeyMey',
-                      style: TextStyle(
-                        color: DeskColors.amber,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    Container(
-                      width: 1,
-                      height: 22,
-                      margin: const EdgeInsets.symmetric(horizontal: 10),
-                      color: DeskColors.border,
-                    ),
-                    const Text(
-                      'Desk',
-                      style: TextStyle(
-                        color: DeskColors.text,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 16),
-                children: [
-                  for (final g in groups.entries) ...[
-                    if (!compact && g.key != 'Overview')
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 14, 0, 6),
-                        child: Text(
-                          g.key,
-                          style: const TextStyle(
-                            color: DeskColors.muted,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      )
-                    else if (compact)
-                      const SizedBox(height: 8),
-                    for (final s in g.value)
-                      _NavItem(
-                        section: s,
-                        active: s == current,
-                        compact: compact,
-                        onTap: () => onSelect(s),
-                      ),
-                  ],
-                ],
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.all(HmSpace.md),
-              padding: const EdgeInsets.all(HmSpace.md),
-              decoration: BoxDecoration(
-                color: DeskColors.surface,
-                borderRadius: BorderRadius.circular(HmRadius.md),
-                border: Border.all(color: DeskColors.border),
-              ),
-              child: compact
-                  ? Tooltip(
-                      message: email,
-                      child: _Initial(email: email),
-                    )
-                  : Row(
-                      children: [
-                        _Initial(email: email),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                email,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: DeskColors.text,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                roles.isEmpty
-                                    ? 'Your role: none'
-                                    : 'Your role: ${roles.join(', ')}',
-                                key: const Key('desk-roles'),
-                                style: const TextStyle(
-                                  color: DeskColors.muted,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Initial extends StatelessWidget {
-  const _Initial({required this.email});
-  final String email;
-  @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: 18,
-    backgroundColor: DeskColors.amber,
-    child: Text(
-      email.isEmpty ? '?' : email[0].toUpperCase(),
-      style: const TextStyle(
-        color: Color(0xFF2B1A05),
-        fontWeight: FontWeight.w900,
-      ),
-    ),
-  );
-}
-
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.section,
-    required this.active,
-    required this.compact,
-    required this.onTap,
-  });
-  final DeskSection section;
-  final bool active;
-  final bool compact;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? DeskColors.amber : DeskColors.text;
-    final item = AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
-      margin: const EdgeInsets.only(bottom: 4),
-      padding: EdgeInsets.symmetric(horizontal: compact ? 0 : 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: active ? const Color(0x2EF5A524) : Colors.transparent,
-        borderRadius: BorderRadius.circular(HmRadius.md),
-        border: Border.all(
-          color: active ? const Color(0xB3F5A524) : Colors.transparent,
-        ),
-        boxShadow: active
-            ? const [BoxShadow(color: Color(0x33F5A524), blurRadius: 14)]
-            : null,
-      ),
-      child: Row(
-        mainAxisAlignment: compact
-            ? MainAxisAlignment.center
-            : MainAxisAlignment.start,
-        children: [
-          Icon(section.icon, size: 21, color: color),
-          if (!compact) ...[
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                section.label,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-    return Semantics(
-      selected: active,
-      button: true,
-      label: section.label,
-      child: Tooltip(
-        message: compact ? section.label : '',
-        child: InkWell(
-          key: Key('nav-${section.name}'),
-          borderRadius: BorderRadius.circular(HmRadius.md),
-          onTap: onTap,
-          child: item,
         ),
       ),
     );

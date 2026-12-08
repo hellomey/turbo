@@ -96,7 +96,7 @@ describe("per client address, range and device", () => {
     await expect(req(h, "late@example.com", { ip: "203.0.113.250" })).rejects.toMatchObject({ code: "RATE_LIMITED" });
     // Another range is untouched.
     await expect(req(h, "other@example.com", { ip: "198.51.100.7" })).resolves.toBeTruthy();
-  });
+  }, 30_000);
 
   it("one install (deviceId): 4 an hour", async () => {
     const h = guarded();

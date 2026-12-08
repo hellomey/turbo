@@ -115,6 +115,8 @@ export interface AuthApi {
   verifyDeskTotp(challengeToken: string, code: string, actor: Actor): Promise<svc.SessionGrantedView>;
   /** Admin Desk (caller checks ADMIN): remove a staff member's authenticator and end their sessions. */
   resetDeskTotp(userId: string, actor: Actor): Promise<{ reset: boolean }>;
+  /** True when the Desk session's authenticator sign-in is at most `maxAgeMs` old. */
+  isFreshDeskSession(sessionId: string, maxAgeMs: number): Promise<boolean>;
   deleteAccount(userId: string, code: string, actor: Actor): Promise<{ deletionScheduledFor: string }>;
   /** Consumes a guardian_action code for the signed-in guardian. Throws OTP_* errors. */
   confirmStepUp(userId: string, code: string): Promise<void>;
@@ -181,6 +183,7 @@ export function createAuthModule(deps: AuthModuleDeps): AuthApi {
     enrollDeskTotp: (token, actor) => svc.enrollDeskTotp(d, token, actor),
     verifyDeskTotp: (token, code, actor) => svc.verifyDeskTotp(d, token, code, actor),
     resetDeskTotp: (userId, actor) => svc.resetDeskTotp(d, userId, actor),
+    isFreshDeskSession: (sessionId, maxAgeMs) => svc.isFreshDeskSession(d, sessionId, maxAgeMs),
     deleteAccount: (userId, code, actor) => svc.deleteAccount(d, userId, code, actor),
     confirmStepUp: (userId, code) => svc.confirmStepUp(d, userId, code),
     verifyAccessToken: (token) => svc.verifyAccessToken(d, token),

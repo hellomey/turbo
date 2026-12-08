@@ -802,6 +802,8 @@ doc/SquadSearchResult.md
 doc/SquadsApi.md
 doc/StaffEnabledSet.md
 doc/StaffList.md
+doc/StaffLookup.md
+doc/StaffLookupBody.md
 doc/StaffMember.md
 doc/StaffMemberRolesInner.md
 doc/StaffRole.md
@@ -1724,6 +1726,8 @@ lib/model/squad_search_hit_squad.dart
 lib/model/squad_search_result.dart
 lib/model/staff_enabled_set.dart
 lib/model/staff_list.dart
+lib/model/staff_lookup.dart
+lib/model/staff_lookup_body.dart
 lib/model/staff_member.dart
 lib/model/staff_member_roles_inner.dart
 lib/model/staff_role.dart
@@ -2625,6 +2629,8 @@ test/squad_test.dart
 test/squads_api_test.dart
 test/staff_enabled_set_test.dart
 test/staff_list_test.dart
+test/staff_lookup_body_test.dart
+test/staff_lookup_test.dart
 test/staff_member_roles_inner_test.dart
 test/staff_member_test.dart
 test/staff_role_changed_test.dart
