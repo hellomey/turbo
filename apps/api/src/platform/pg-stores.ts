@@ -1,3 +1,4 @@
+import { purgeEmailSendLog } from "./email-log.js";
 import type { PrismaClient } from "@heymey/db";
 import type { OneTimeTokenStore } from "@heymey/domain/modules/auth";
 import { istDayKey, type Clock, type RateLimiter } from "@heymey/domain/shared";
@@ -114,7 +115,7 @@ export class PgJobQueue implements JobQueue {
  * `limit` per table per call so one call stays short. Returns how many rows went from each table.
  */
 export async function purgeExpiredPlatformRows(prisma: PrismaClient, limit: number) {
-  const [idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies, otpAbuse] = await Promise.all([
+  const [idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies, otpAbuse, emailSendLog] = await Promise.all([
     prisma.$executeRaw`DELETE FROM "IdempotencyRecord" WHERE ctid IN (SELECT ctid FROM "IdempotencyRecord" WHERE "expiresAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "RateLimitCounter" WHERE ctid IN (SELECT ctid FROM "RateLimitCounter" WHERE "resetAt" < now() LIMIT ${limit})`,
     prisma.$executeRaw`DELETE FROM "OneTimeToken" WHERE ctid IN (SELECT ctid FROM "OneTimeToken" WHERE "expiresAt" < now() LIMIT ${limit})`,
@@ -126,8 +127,10 @@ export async function purgeExpiredPlatformRows(prisma: PrismaClient, limit: numb
     prisma.$executeRaw`DELETE FROM "PasskeyChallenge" WHERE ctid IN (SELECT ctid FROM "PasskeyChallenge" WHERE "expiresAt" < now() LIMIT ${limit})`,
     // Code-request abuse log: events 30 days, blocks and their strike counts once idle for 7 days. Missing tables (SQL 082 not run yet) count as 0.
     purgeOtpAbuse(prisma, limit),
+    // Email send log (SQL 083): 30 days.
+    purgeEmailSendLog(prisma, limit),
   ]);
-  return { idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies, otpAbuse };
+  return { idempotency, rateLimits, oneTimeTokens, roomSignals, endedRooms, emailCounts, passkeyCeremonies, otpAbuse, emailSendLog };
 }
 
 /**

@@ -23,6 +23,8 @@ export { composeGrowth, growthWindow } from "./application/growth.js";
 export type { GrowthCard, GrowthRange } from "./application/growth-insights.js";
 export { GROWTH_RANGES, rangeOf } from "./application/growth-insights.js";
 export { growthInsights } from "./infrastructure/prisma-growth-insights.js";
+export type { AbuseRefusalRow, EmailCounterRow, EmailFailureRow, EmailLogRow, EmailOutcome, EmailProvider, EmailPurpose, EmailUsageInput, EmailUsageReport, OutcomeCounts, ProviderUsage, UsageLevel } from "./application/email-usage.js";
+export { composeEmailUsage, EMAIL_OUTCOMES, EMAIL_PROVIDERS, EMAIL_PURPOSES, emailErrorCode, lastSevenDays, mailboxHash } from "./application/email-usage.js";
 export type { SettingDef, SettingRow, SettingStore } from "./application/settings.js";
 export { createSettingsReader, KNOWN_SETTINGS } from "./application/settings.js";
 

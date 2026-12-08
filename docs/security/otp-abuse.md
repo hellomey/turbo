@@ -196,8 +196,8 @@ production, the client address layers do nothing.
 5. Send in the background (Vercel `waitUntil` or a queue) so timing cannot leak anything.
 6. A Brevo webhook for hard bounces and spam complaints, and a suppression list checked before sending. None exists today.
    See `docs/runbooks/email-deliverability.md`.
-7. A Desk screen for blocks, refusal counts by reason and country, and the disposable list. Data is in `OtpAbuseEvent`
-   and `OtpAbuseBlock`.
+7. Desk now has an Admin screen, Email and OTP usage (section 11), for refusal counts by reason, active blocks and the code
+   budget. Still missing: a view by country and an editor for the disposable list. Data is in `OtpAbuseEvent` and `OtpAbuseBlock`.
 8. A distributed attacker with many addresses and many ranges can still spend the 240 sign-up sends a day. The budget
    limits the damage to the sign-up path; password reset, guardian and Desk keep their reserved 60. Google sign-in and
    passkeys are not affected.
@@ -208,6 +208,8 @@ production, the client address layers do nothing.
 
 1. Run `infra/supabase/sql/082_otp_abuse.sql` in staging, then production (after a fresh backup, as always). Its last
    query must show `tables 2, tables_without_rls 0, client_grants 0`. Run it before deploying the API.
+1a. Run `infra/supabase/sql/083_email_send_log.sql` after 082 (before deploying; last query `tables 1, tables_without_rls 0,
+   client_grants 0`) if you want the Desk usage screen to fill in. Mail works without it.
 2. Vercel (API project), staging first: `TRUST_PROXY_HOPS=1`. Optional: `OTP_DAILY_BUDGET` (default 300, keep it at or below
    the Brevo daily limit), `TURNSTILE_SECRET`, `OTP_REQUIRE_CHALLENGE` (leave `false`).
 3. After deploy, request a code twice in a row from one phone. The second must answer 429 with a wait of about a minute.
@@ -223,3 +225,23 @@ production, the client address layers do nothing.
 - `apps/api/test/otp-abuse.spec.ts`: MX classification, Turnstile, fail-open store, Desk list, wiring.
 - The Postgres queries (`sendOutcomesFromIp`, the block store and the budget) are exercised only against a real database.
   Docker was not available when this was written, so `pnpm test:integration` was not run for them.
+
+## 11. Email and OTP usage (Desk, Admin)
+
+Desk, Admin group, "Email and OTP usage" (`GET /v1/desk/admin/email-usage`, role ADMIN, `Cache-Control: private, no-store`).
+It exists so the founder can see that the Brevo (300 a day) and Gmail SMTP (500 a day) quotas and the abuse limits work.
+
+- **Where it comes from.** `httpPlainMailer` in `apps/api/src/platform/mailer.ts` is the single place every message is sent
+  from (codes, guardian, receipts, institution invites). For each attempt it appends one row to `EmailSendLog`
+  (SQL 083): time, provider (`brevo`, `smtp`, `resend`, or `none` when nothing could be tried), purpose, outcome (`sent`,
+  `failed`, `quota_exhausted`, `skipped`), a short error code and a 12-character keyed hash of the mailbox. Never the
+  address, the code or any message text. A provider with no key is `skipped` with `not_configured`. The write is best
+  effort: a missing table never stops mail. The daily `cleanup` job deletes rows after 30 days.
+- **What it shows.** Today (India day) and the last 7 days per provider; quota used (the quota gate's own counter in
+  `EmailSendCount`), remaining, percent used with amber from 80% and red at 100%; a split by purpose; refused requests by
+  reason, active blocks, throwaway-domain refusals, the code budget against `OTP_DAILY_BUDGET` and the sign-up stop at 80%;
+  the last 20 failures (error codes only); and whether each provider is configured, as a yes or no.
+- **Before SQL 083 is run** the screen says "Recording starts after SQL 083 is run". The quota bars still work because they
+  read `EmailSendCount`.
+- The old Docker-era worker (`apps/worker`, `email.otp`) is not part of the production path (CLAUDE.md section 3) and does not
+  record here.

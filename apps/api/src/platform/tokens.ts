@@ -39,6 +39,7 @@ export const DISTRACTING_APPS_API = Symbol("DISTRACTING_APPS_API"); // Focus blo
 export const OPS_DESK_API = Symbol("OPS_DESK_API"); // BOLT-0130
 export const LIVEOPS_API = Symbol("LIVEOPS_API"); // BOLT-0130
 export const AUDIT_READER = Symbol("AUDIT_READER"); // BOLT-0130
+export const EMAIL_USAGE = Symbol("EMAIL_USAGE"); // Desk Email and OTP usage (ADMIN)
 export const NOTIFICATIONS_API = Symbol("NOTIFICATIONS_API"); // BOLT-0014
 export const EXAM_ALERTS_API = Symbol("EXAM_ALERTS_API"); // BOLT-0014
 export const EXAM_HALL_API = Symbol("EXAM_HALL_API"); // BOLT-0011

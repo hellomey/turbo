@@ -9,6 +9,7 @@ import type { UsersApi } from "@heymey/domain/modules/users";
 import type { Clock, RateLimiter } from "@heymey/domain/shared";
 import type { ApiEnv } from "../../platform/env.js";
 import { httpPlainMailer } from "../../platform/mailer.js";
+import { pgEmailSendLog } from "../../platform/email-log.js";
 import { pgEmailQuota } from "../../platform/pg-stores.js";
 import { AUDIT_API, AUTH_API, CLOCK, ENV, GUARDIAN_API, MASTERY_API, PRISMA, RATE_LIMITER, USERS_API } from "../../platform/tokens.js";
 import { MasteryHttpModule } from "../mastery/mastery.http-module.js";
@@ -44,7 +45,7 @@ import { GuardianController } from "./guardian.controller.js";
           users,
           audit,
           rateLimiter,
-          mailer: httpPlainMailer(env, undefined, pgEmailQuota(prisma, clock)),
+          mailer: httpPlainMailer(env, undefined, pgEmailQuota(prisma, clock), undefined, pgEmailSendLog(prisma, clock, env.OTP_PEPPER), "guardian"),
           auth: {
             confirmStepUp: (userId, code) => auth.confirmStepUp(userId, code),
             revokeSessions: async (userId, actor) => void (await auth.revokeAllForUser(userId, "deleted", actor)),

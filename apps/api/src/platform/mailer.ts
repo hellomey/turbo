@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { composeOtpEmail, type OtpMailer } from "@heymey/domain/modules/auth";
+import { emailErrorCode, type EmailOutcome, type EmailPurpose } from "@heymey/domain/modules/liveops";
 import { DomainError } from "@heymey/domain/shared";
 import type { ApiEnv } from "./env.js";
 import { buildBrevoPayload, buildResendPayload, buildSmtpMail } from "./mail-builder.js";
@@ -18,7 +19,17 @@ export interface EmailQuota {
   reserve(provider: Provider, limit: number): Promise<boolean>;
 }
 type Provider = "smtp" | "brevo" | "resend";
-type Message = { to: string; subject: string; text: string; html?: string };
+type Message = { to: string; subject: string; text: string; html?: string; purpose?: EmailPurpose };
+
+/**
+ * Append-only record of every send attempt for Desk "Email and OTP usage". It is told the mailbox only so the adapter can
+ * keep a short keyed hash; the address and the code are never stored. A failing log must never stop or slow the mail.
+ */
+export interface EmailSendLog {
+  record(e: { provider: Provider | "none"; purpose: EmailPurpose; outcome: EmailOutcome; errorCode: string | null; mailbox: string }): Promise<void>;
+}
+
+const OTP_LOG_PURPOSE = { login: "login", password_reset: "password_reset", guardian_action: "guardian", delete_account: "delete_account" } as const;
 
 /** Never put the address or the code in an error: only which provider failed and why in general terms. */
 async function viaSmtp(env: MailEnv, m: Message): Promise<void> {
@@ -63,18 +74,18 @@ async function viaResend(env: MailEnv, m: Message, fetchImpl: typeof fetch): Pro
  * Sends the OTP email from the request: primary provider first, then the fallback if the primary throws (quota, outage,
  * bad credentials). HTML and plain text in one message (multipart), so clients that block HTML still get the code. If both fail the request fails visibly. Never logs the address or the code.
  */
-export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota): OtpMailer {
-  const plain = httpPlainMailer(env, fetchImpl, quota);
+export function httpOtpMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota, sendLog?: EmailSendLog): OtpMailer {
+  const plain = httpPlainMailer(env, fetchImpl, quota, undefined, sendLog);
   return {
     async send({ to, code, purpose }) {
       const { subject, text, html } = composeOtpEmail(purpose, code);
-      await plain.send({ to, subject, text, html });
+      await plain.send({ to, subject, text, html, purpose: OTP_LOG_PURPOSE[purpose] });
     },
   };
 }
 
 /** Any message (guardian approval emails, institution invitations) with an optional HTML part, through the same primary and fallback providers. */
-export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota, log: (line: string) => void = (l) => console.info(l)): { send(m: Message): Promise<void> } {
+export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: EmailQuota, log: (line: string) => void = (l) => console.info(l), sendLog?: EmailSendLog, defaultPurpose: EmailPurpose = "other"): { send(m: Message): Promise<void> } {
   const limit: Record<Provider, number> = {
     brevo: env.BREVO_DAILY_LIMIT ?? 300,
     smtp: env.SMTP_DAILY_LIMIT ?? 500,
@@ -85,19 +96,35 @@ export function httpPlainMailer(env: MailEnv, fetchImpl?: typeof fetch, quota?: 
     async send(m) {
       const doFetch = fetchImpl ?? globalThis.fetch;
       const errors: string[] = [];
+      const purpose = m.purpose ?? defaultPurpose;
+      const note = async (provider: Provider | "none", outcome: EmailOutcome, errorCode: string | null) => {
+        if (!sendLog) return;
+        try {
+          await sendLog.record({ provider, purpose, outcome, errorCode, mailbox: m.to });
+        } catch {
+          // Best effort: the mail matters more than its record.
+        }
+      };
       for (const p of order) {
-        if (quota && !(await quota.reserve(p, limit[p]))) continue; // used up today: do not even try
+        if (quota && !(await quota.reserve(p, limit[p]))) {
+          await note(p, "quota_exhausted", "daily_limit");
+          continue; // used up today: do not even try
+        }
         try {
           if (p === "smtp") await viaSmtp(env, m);
           else if (p === "brevo") await viaBrevo(env, m, doFetch);
           else await viaResend(env, m, doFetch);
           // Only the provider name: never the address or the code. A provider that answered OK is the end of the chain, so a message is never sent twice.
+          await note(p, "sent", null);
           log(`mailer: sent via ${p}${errors.length ? ` after ${errors.length} failed attempt(s)` : ""}`);
           return;
         } catch (err) {
+          const errorCode = emailErrorCode(p, err);
+          await note(p, errorCode === "not_configured" ? "skipped" : "failed", errorCode);
           errors.push(`${p}: ${err instanceof Error ? err.message.replace(/[\w.+-]+@[\w.-]+/g, "<email>") : "failed"}`);
         }
       }
+      if (errors.length === 0) await note("none", "quota_exhausted", "all_exhausted");
       if (errors.length === 0) throw new DomainError("EMAIL_QUOTA_EXHAUSTED", { alternatives: ["google", "passkey"] });
       throw new Error(`mailer: every provider failed (${errors.join("; ")})`);
     },

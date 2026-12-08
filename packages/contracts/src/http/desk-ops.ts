@@ -295,3 +295,40 @@ export const BuildMocksBody = z.object({ examCode: z.string().min(2).max(64).opt
 export const BuildMocksResult = z
   .object({ done: z.boolean(), exams: z.int(), created: z.int(), archived: z.int() })
   .openapi("BuildMocksResult");
+
+// ---------------------------------------------------------------------------------------------------- Email and OTP usage (ADMIN)
+
+const EmailOutcomeCounts = z.object({ sent: z.number().int(), failed: z.number().int(), quotaExhausted: z.number().int(), skipped: z.number().int() });
+const EmailUsageLevel = z.enum(["ok", "warn", "full", "off"]);
+export const EmailUsage = z
+  .object({
+    generatedAt: z.iso.datetime(),
+    dayKey: z.string().describe("Today in India, YYYY-MM-DD."),
+    recording: z.object({ tableReady: z.boolean(), hasData: z.boolean() }),
+    providers: z.array(
+      z.object({
+        provider: z.enum(["brevo", "smtp", "resend"]),
+        configured: z.boolean(),
+        role: z.enum(["primary", "fallback", "unused"]),
+        dailyLimit: z.number().int(),
+        used: z.number().int(),
+        percentUsed: z.number().int().nullable(),
+        remaining: z.number().int(),
+        level: EmailUsageLevel,
+        today: EmailOutcomeCounts,
+        days: z.array(EmailOutcomeCounts.extend({ dayKey: z.string() })),
+        byPurpose: z.array(EmailOutcomeCounts.extend({ purpose: z.string() })),
+      }),
+    ),
+    purposesToday: z.array(EmailOutcomeCounts.extend({ purpose: z.string() })),
+    abuse: z.object({
+      guardEnabled: z.boolean(),
+      refusedToday: z.number().int(),
+      refusedByReason: z.array(z.object({ reason: z.string(), today: z.number().int(), last7Days: z.number().int() })),
+      blocksActive: z.number().int(),
+      disposableRefusalsToday: z.number().int(),
+      budget: z.object({ used: z.number().int(), limit: z.number().int(), percentUsed: z.number().int().nullable(), signupStopAt: z.number().int(), signupStopped: z.boolean() }),
+    }),
+    failures: z.array(z.object({ at: z.iso.datetime(), provider: z.string(), purpose: z.string(), errorCode: z.string() })),
+  })
+  .openapi("EmailUsage");
