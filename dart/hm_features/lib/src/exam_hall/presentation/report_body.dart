@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../feed/presentation/share_with_mates.dart';
+import '../../growth/domain/earned_moment.dart' show EarnedTrigger;
+import '../../growth/presentation/pro_inline_row.dart';
 import '../domain/exam_hall_models.dart';
 
 /// Mock report (INT-002-S10, release 2.1). Free: the short report (score and counts) and a blurred preview of
@@ -197,6 +199,11 @@ class _LockedPreview extends StatelessWidget {
           ExamHallCopy.lockedReport,
           key: const Key('report-locked'),
           style: text.bodyLarge,
+        ),
+        const ProInlineRow(
+          trigger: EarnedTrigger.mockAnalysis,
+          label:
+              'Pro adds the section-wise report and the time you spent on each question.',
         ),
         const SizedBox(height: 12),
         HmSecondaryButton(

@@ -78,6 +78,17 @@ class GameActive extends Notifier<bool> {
 
 final gameActiveProvider = NotifierProvider<GameActive, bool>(GameActive.new);
 
+/// Wrap the focus timer, Exam Hall and Lit check in this. They share the game flag, so no Pro sheet or Today nudge
+/// can appear while the learner is in the middle of one of them.
+class StudyBusyScope extends StatelessWidget {
+  const StudyBusyScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => GameActiveScope(child: child);
+}
+
 /// Wrap a game screen in this so [gameActiveProvider] is true while it is open and no Pro sheet can appear.
 class GameActiveScope extends ConsumerStatefulWidget {
   const GameActiveScope({super.key, required this.child});

@@ -23,6 +23,7 @@ class AppVersion {
     required this.minVersion,
     required this.releaseNotes,
     required this.downloadUrl,
+    this.flags,
   });
 
   AppVersionPlatformEnum platform;
@@ -47,6 +48,14 @@ class AppVersion {
 
   String downloadUrl;
 
+  ///
+  /// Please note: This property should have been non-nullable! Since the specification file
+  /// does not include a default value (using the "default:" property), however, the generated
+  /// source code must fall back to having a nullable type.
+  /// Consider adding a "default:" property in the specification file to hide this note.
+  ///
+  AppVersionFlags? flags;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is AppVersion &&
     other.platform == platform &&
@@ -58,7 +67,8 @@ class AppVersion {
     other.publishedAt == publishedAt &&
     other.minVersion == minVersion &&
     other.releaseNotes == releaseNotes &&
-    other.downloadUrl == downloadUrl;
+    other.downloadUrl == downloadUrl &&
+    other.flags == flags;
 
   @override
   int get hashCode =>
@@ -72,10 +82,11 @@ class AppVersion {
     (publishedAt == null ? 0 : publishedAt!.hashCode) +
     (minVersion.hashCode) +
     (releaseNotes.hashCode) +
-    (downloadUrl.hashCode);
+    (downloadUrl.hashCode) +
+    (flags == null ? 0 : flags!.hashCode);
 
   @override
-  String toString() => 'AppVersion[platform=$platform, channel=$channel, latestVersion=$latestVersion, latestBuild=$latestBuild, softUpdate=$softUpdate, minBuild=$minBuild, publishedAt=$publishedAt, minVersion=$minVersion, releaseNotes=$releaseNotes, downloadUrl=$downloadUrl]';
+  String toString() => 'AppVersion[platform=$platform, channel=$channel, latestVersion=$latestVersion, latestBuild=$latestBuild, softUpdate=$softUpdate, minBuild=$minBuild, publishedAt=$publishedAt, minVersion=$minVersion, releaseNotes=$releaseNotes, downloadUrl=$downloadUrl, flags=$flags]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -93,6 +104,11 @@ class AppVersion {
       json[r'minVersion'] = this.minVersion;
       json[r'releaseNotes'] = this.releaseNotes;
       json[r'downloadUrl'] = this.downloadUrl;
+    if (this.flags != null) {
+      json[r'flags'] = this.flags;
+    } else {
+      json[r'flags'] = null;
+    }
     return json;
   }
 
@@ -134,6 +150,7 @@ class AppVersion {
         minVersion: mapValueOfType<String>(json, r'minVersion')!,
         releaseNotes: mapValueOfType<String>(json, r'releaseNotes')!,
         downloadUrl: mapValueOfType<String>(json, r'downloadUrl')!,
+        flags: AppVersionFlags.fromJson(json[r'flags']),
       );
     }
     return null;

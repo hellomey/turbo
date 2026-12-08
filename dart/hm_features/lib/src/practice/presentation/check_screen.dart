@@ -153,53 +153,55 @@ class _CheckScreenState extends ConsumerState<CheckScreen> {
         unawaited(_celebrate(next.outcome));
       }
     });
-    return HmScreen(
-      title: StudyCopy.checkTitle(widget.request.kind),
-      body: CheckBody(
-        state: state,
-        kind: widget.request.kind,
-        timeLeft: left,
-        onFinishLesson: ctl.finishLesson,
-        onRetry: ctl.load,
-        onChoose: ctl.choose,
-        onNext: ctl.next,
-        onBack: ctl.back,
-        onSubmit: ctl.submit,
-        onDone: () => Navigator.of(context).maybePop(),
-        onReadLesson: () => ref.read(routeOpenerProvider)(
-          context,
-          '/lesson/${widget.request.topicId}',
-        ),
-        onTryAnother: () => Navigator.of(context).maybePop(),
-        onPracticeTopic: () async {
-          final exam = await ref.read(mainExamCodeProvider.future);
-          if (!context.mounted) return;
-          if (exam == null) {
-            Navigator.of(context).maybePop();
-            return;
-          }
-          ref.read(routeOpenerProvider)(
+    return StudyBusyScope(
+      child: HmScreen(
+        title: StudyCopy.checkTitle(widget.request.kind),
+        body: CheckBody(
+          state: state,
+          kind: widget.request.kind,
+          timeLeft: left,
+          onFinishLesson: ctl.finishLesson,
+          onRetry: ctl.load,
+          onChoose: ctl.choose,
+          onNext: ctl.next,
+          onBack: ctl.back,
+          onSubmit: ctl.submit,
+          onDone: () => Navigator.of(context).maybePop(),
+          onReadLesson: () => ref.read(routeOpenerProvider)(
             context,
-            '/practice/${Uri.encodeComponent(exam)}?topicId=${widget.request.topicId}',
-          );
-        },
-        calm: ref.watch(meProvider).value?.calmMode ?? false,
-        topicTitle:
-            widget.request.kind == CheckKind.lit &&
-                state.stage == CheckStage.done
-            ? ref.watch(lessonProvider(widget.request.topicId)).value?.title
-            : null,
-        nextStep: switch (state.outcome) {
-          Graded(:final value) when state.stage == CheckStage.done =>
-            NextStepPanel(
-              done: checkDone(
-                widget.request.kind,
-                value,
-                widget.request.topicId,
+            '/lesson/${widget.request.topicId}',
+          ),
+          onTryAnother: () => Navigator.of(context).maybePop(),
+          onPracticeTopic: () async {
+            final exam = await ref.read(mainExamCodeProvider.future);
+            if (!context.mounted) return;
+            if (exam == null) {
+              Navigator.of(context).maybePop();
+              return;
+            }
+            ref.read(routeOpenerProvider)(
+              context,
+              '/practice/${Uri.encodeComponent(exam)}?topicId=${widget.request.topicId}',
+            );
+          },
+          calm: ref.watch(meProvider).value?.calmMode ?? false,
+          topicTitle:
+              widget.request.kind == CheckKind.lit &&
+                  state.stage == CheckStage.done
+              ? ref.watch(lessonProvider(widget.request.topicId)).value?.title
+              : null,
+          nextStep: switch (state.outcome) {
+            Graded(:final value) when state.stage == CheckStage.done =>
+              NextStepPanel(
+                done: checkDone(
+                  widget.request.kind,
+                  value,
+                  widget.request.topicId,
+                ),
               ),
-            ),
-          _ => null,
-        },
+            _ => null,
+          },
+        ),
       ),
     );
   }

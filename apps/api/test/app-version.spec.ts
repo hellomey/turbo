@@ -12,8 +12,25 @@ const feedOf = (release: { versionName: string; versionCode: number; publishedAt
   ({ latest: async () => release }) as unknown as AndroidReleaseFeed;
 
 const RELEASE = { versionName: "0.1.0", versionCode: 482_000, publishedAt: "2026-12-03T10:00:00.000Z" };
-const controller = (values: Record<string, string | number>, release: typeof RELEASE | null = RELEASE) =>
-  new AppVersionController(settingsWith(values), feedOf(release));
+const flagsOf = (on: boolean | "throws") =>
+  ({ isOn: async () => (on === "throws" ? Promise.reject(new Error("db down")) : on) }) as never;
+const controller = (values: Record<string, string | number>, release: typeof RELEASE | null = RELEASE, flags = flagsOf(true)) =>
+  new AppVersionController(settingsWith(values), feedOf(release), flags);
+
+describe("GET /v1/app/version flags", () => {
+  it("reports growth.pro_nudges for every platform", async () => {
+    expect((await controller({}).version({ platform: "android" })).flags).toEqual({ "growth.pro_nudges": true });
+    expect((await controller({}, RELEASE, flagsOf(false)).version({ platform: "web" })).flags).toEqual({ "growth.pro_nudges": false });
+    expect((await controller({}).version({ platform: "ios" })).flags).toEqual({ "growth.pro_nudges": true });
+    expect((await controller({}).version({ platform: "android", channel: "play" })).flags).toEqual({ "growth.pro_nudges": true });
+  });
+
+  it("uses the flag's default when the read throws and never breaks the update check", async () => {
+    const r = await controller({}, RELEASE, flagsOf("throws")).version({ platform: "android" });
+    expect(r.flags).toEqual({ "growth.pro_nudges": true });
+    expect(r.latestBuild).toBe(482_000);
+  });
+});
 
 describe("GET /v1/app/version (GitHub APK)", () => {
   it("offers the newest GitHub build and keeps the required build from Desk", async () => {
@@ -29,6 +46,7 @@ describe("GET /v1/app/version (GitHub APK)", () => {
       minVersion: "0.0.0",
       releaseNotes: "New update screens.",
       downloadUrl: ANDROID_DOWNLOAD_URL,
+      flags: { "growth.pro_nudges": true },
     });
   });
 
