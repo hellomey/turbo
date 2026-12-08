@@ -6,3 +6,4 @@ export 'domain/earned_moment.dart';
 export 'domain/pro_value.dart';
 export 'presentation/pro_nudge_card.dart';
 export 'presentation/pro_value_card.dart';
+export 'presentation/pro_inline_row.dart';

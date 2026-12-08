@@ -33,6 +33,7 @@ doc/AnalyticsEventsBody.md
 doc/AnalyticsEventsBodyEventsInner.md
 doc/AnswerInput.md
 doc/AppVersion.md
+doc/AppVersionFlags.md
 doc/AppealBody.md
 doc/ApproveExamChangeBody.md
 doc/ApproveExamChangeBodyNewStageDate.md
@@ -977,6 +978,7 @@ lib/model/analytics_events_body.dart
 lib/model/analytics_events_body_events_inner.dart
 lib/model/answer_input.dart
 lib/model/app_version.dart
+lib/model/app_version_flags.dart
 lib/model/appeal_body.dart
 lib/model/approve_exam_change_body.dart
 lib/model/approve_exam_change_body_new_stage_date.dart
@@ -1839,6 +1841,7 @@ test/analytics_events_ack_test.dart
 test/analytics_events_body_events_inner_test.dart
 test/analytics_events_body_test.dart
 test/answer_input_test.dart
+test/app_version_flags_test.dart
 test/app_version_test.dart
 test/appeal_body_test.dart
 test/approve_exam_change_body_new_stage_date_test.dart

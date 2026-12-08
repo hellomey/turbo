@@ -14,6 +14,7 @@ import '../../study_map/application/study_providers.dart';
 import '../../tracks/application/tracks_provider.dart';
 import '../application/exam_hall_controller.dart';
 import '../domain/exam_hall_models.dart';
+import '../../limits/pro_upsell.dart' show StudyBusyScope;
 import 'attempt_view.dart';
 import 'mock_list_body.dart';
 import 'mock_start_body.dart';
@@ -25,6 +26,17 @@ Route<void> _plainRoute(Widget page) => PageRouteBuilder<void>(
   transitionDuration: Duration.zero,
   reverseTransitionDuration: Duration.zero,
 );
+
+/// Exam Hall chrome: flat, no game styling, and marked busy so no Pro prompt appears during a mock.
+class _Quiet extends StatelessWidget {
+  const _Quiet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      StudyBusyScope(child: HmPlain(child: child));
+}
 
 /// Exam Hall home (§10.6 Exam Hall, INT-002-S10/S11).
 class ExamHallScreen extends ConsumerStatefulWidget {
@@ -60,7 +72,7 @@ class _ExamHallScreenState extends ConsumerState<ExamHallScreen> {
       examHallControllerProvider.select((s) => s.resumableAttemptId),
     );
     // Exam Hall: no game styling, sounds, animations or celebrations (§10.6).
-    return HmPlain(
+    return _Quiet(
       child: Scaffold(
         appBar: AppBar(title: const Text('Exam Hall')),
         body: examCode.when(
@@ -114,7 +126,7 @@ class MockStartScreen extends ConsumerWidget {
     final state = ref.watch(examHallControllerProvider);
     final controller = ref.read(examHallControllerProvider.notifier);
     // Exam Hall: no game styling, sounds, animations or celebrations (§10.6).
-    return HmPlain(
+    return _Quiet(
       child: Scaffold(
         appBar: AppBar(title: const Text('Exam Hall')),
         body: MockStartBody(
@@ -223,7 +235,7 @@ class _MockAttemptScreenState extends ConsumerState<MockAttemptScreen> {
       );
     }
     // Exam Hall: no game styling, sounds, animations or celebrations (§10.6).
-    return HmPlain(
+    return _Quiet(
       child: Scaffold(
         appBar: AppBar(
           title: Text(

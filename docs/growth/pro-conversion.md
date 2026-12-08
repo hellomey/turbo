@@ -6,20 +6,24 @@ every nudge answers one thing the learner just did, and "Not now" is always one 
 Code: `dart/hm_features/lib/src/growth/` (engine and copy in `domain/`, storage and providers in `application/`, widgets in
 `presentation/`). Tests: `dart/hm_features/test/pro_nudge_engine_test.dart`, `pro_nudge_card_test.dart`.
 
-## The switch
+## The switch (live from 2026-12-08)
 
-Desk flag **`growth.pro_nudges`** (default off). The app reads it from `GET /v1/app/version` as `flags["growth.pro_nudges"]`.
-Missing, false or unreachable means off: Today keeps the older quiet Pro tile exactly as before, and the plan screen shows no
-value line and no "Before you pay" step.
+The feature is **on**. Desk flag **`growth.pro_nudges`** (Desk > Operations > Flags and switches) defaults to on. The server
+returns it on the public `GET /v1/app/version` response as `flags["growth.pro_nudges"]`, for every platform. If the flag read
+fails, the server uses the flag's default (on) and the update check still works. The app opens with the same call, so a
+change reaches a phone the next time it opens or comes back to the front.
 
-Needs from the API owner (not done in this PR, no SQL run): add the key to `KNOWN_FLAGS` in
-`packages/domain/src/modules/liveops/application/flags.ts` and return `flags: { "growth.pro_nudges": <bool> }` on the public
-app-version response. Until then the whole feature stays off.
+To switch it off for everyone: Desk > Operations > Flags and switches > `growth.pro_nudges` > off. Learners then see the older
+quiet Pro tile on Today, no inline "See Pro" rows, no value line and no "Before you pay" step. The app treats a missing key
+(an older server) or an unreachable server as off, so a fault never switches nudges on.
 
 ## Who never sees it
 
 Pro learners, guests, under-18 accounts (CLAUDE.md rule 3: no targeted promotion), Calm Mode, and anyone inside a game, focus
 session, Exam Hall or Lit check. The card only appears on Today, and only counts as shown while Today is the screen in front.
+The focus timer, every Exam Hall screen and the Lit/recall/Gold check wrap themselves in `StudyBusyScope`
+(`limits/pro_upsell.dart`), which sets the same `gameActiveProvider` that games use, so the nudge engine and the post-win Pro
+sheets see "busy" for as long as one of those screens is open.
 
 ## Hard caps
 
@@ -50,10 +54,13 @@ Priority runs top to bottom; only one shows.
 | Three lamps | 3 or 4 lamps lit |
 | Five study days | opened Today on 5 or more different India days |
 
-"Seen" markers are kept on this phone only. Wired so far: older PYQ years and stats weeks. Not wired yet (no locked screen
-hook in my paths): Sunday Report trend and mock analysis; the engine supports both through `recordEarnedSeen`.
+"Seen" markers are kept on this phone only. All five are wired: older PYQ years, stats weeks, the Sunday Report trend and
+the mock analysis. Under the locked part of the Sunday Report and of the mock report, a free adult learner (flag on) sees a
+small non-blocking "See Pro" row (`ProInlineRow`, using `ProLockedHint`): a lock, one plain sentence (the same words as the
+matching nudge) and a tap to the Pro screen. It opens no sheet, covers nothing and is hidden for Pro learners, guests,
+under-18 accounts and when the flag is off. Showing it is what records "seen".
 
-## Copy for founder approval
+## Copy (approved by the founder, 2026-12-08)
 
 Card (eyebrow "HeyMey Pro", then title, sentence, "Your Study Map and plan stay free.", buttons "Not now" and "See Pro"):
 
@@ -79,7 +86,8 @@ N is always the learner's real number from their data or the server's limit. No 
    "All Pro features for ₹129 a month. A single chicken biryani costs more. Your preparation is worth more than one biryani a
    month." The price is the catalogue price of the one-month plan; it follows any price change. The comparison item, its
    price and the closing sentence live in one place, `ProComparison` in `domain/pro_value.dart`. The ₹150 comparison price
-   (`typicalPaise: 15000`) is my placeholder, so the founder must confirm it; at or above it the line hides.
+   (`typicalPaise: 15000`) stays as the one editable constant; if the one-month price rises to that or above, the line hides
+   by itself so the sentence "costs more" is never false.
 2. **Own progress**: already on the screen ("Your study so far", real numbers, dashes when unknown). Unchanged.
 3. **Before you pay** (sheet, once per app session, only when the learner taps pay on the one-month plan and a longer
    Pro plan really costs less per month; Exam Pass is never used):
@@ -91,6 +99,9 @@ N is always the learner's real number from their data or the server's limit. No 
    examples from test prices; real ones come from the catalogue. "Not now" stays on the pay bar as before.
 
 No Razorpay or payment code changed. The pay button still calls `buyProduct` unchanged.
+
+Covered by `test/pro_plan_screen_test.dart`: a fake catalogue (₹129 a month, 3 months ₹299, 12 months ₹999) on the real Pro
+screen at 100% and 200% text shows the value line and, on pay, the "Before you pay" sheet with ₹100 a month and ₹88 saved.
 
 ## Analytics
 

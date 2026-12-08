@@ -238,6 +238,8 @@ class ApiClient {
           return AnswerInput.fromJson(value);
         case 'AppVersion':
           return AppVersion.fromJson(value);
+        case 'AppVersionFlags':
+          return AppVersionFlags.fromJson(value);
         case 'AppealBody':
           return AppealBody.fromJson(value);
         case 'ApproveExamChangeBody':

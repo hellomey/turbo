@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hm_design/hm_design.dart';
 
 import '../../common/ports.dart';
+import '../../growth/domain/earned_moment.dart' show EarnedTrigger;
+import '../../growth/presentation/pro_inline_row.dart';
 import '../../plan/domain/plan_models.dart' show formatDay;
 import '../application/readiness_providers.dart';
 import '../domain/readiness_models.dart';
@@ -298,6 +300,11 @@ class SundayReportBody extends StatelessWidget {
               child: Text('• $line', style: text.bodyLarge),
             ),
         ],
+        const SizedBox(height: 8),
+        const ProInlineRow(
+          trigger: EarnedTrigger.sundayReport,
+          label: 'Pro adds the trend across weeks to this report.',
+        ),
       ],
     );
   }
