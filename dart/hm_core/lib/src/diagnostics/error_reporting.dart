@@ -32,6 +32,14 @@ abstract final class ErrorReporting {
     }
   }
 
+  /// For an error a screen caught and turned into a message: it is still a bug, so it must not vanish.
+  /// [source] names the place, for example `onboarding`.
+  static void report(
+    Object error,
+    StackTrace? stack, {
+    required String source,
+  }) => _send(error, stack, source);
+
   /// Routes Flutter framework errors and platform-dispatcher errors to [reporter]. Returns the previous
   /// `FlutterError.onError` so tests can restore it.
   static FlutterExceptionHandler? install() {
