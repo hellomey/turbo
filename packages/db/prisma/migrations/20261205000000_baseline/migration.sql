@@ -285,6 +285,28 @@ CREATE TABLE "OtpCode" (
 );
 
 -- CreateTable
+CREATE TABLE "OtpAbuseBlock" (
+    "subject" TEXT NOT NULL,
+    "strikes" INTEGER NOT NULL DEFAULT 0,
+    "blockedUntil" TIMESTAMP(3),
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "OtpAbuseBlock_pkey" PRIMARY KEY ("subject")
+);
+
+-- CreateTable
+CREATE TABLE "OtpAbuseEvent" (
+    "id" BIGSERIAL NOT NULL,
+    "at" TIMESTAMP(3) NOT NULL,
+    "reason" TEXT NOT NULL,
+    "subjectKind" TEXT NOT NULL,
+    "subject" TEXT NOT NULL,
+    "country" TEXT,
+
+    CONSTRAINT "OtpAbuseEvent_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Device" (
     "id" UUID NOT NULL,
     "userId" UUID NOT NULL,
@@ -2606,6 +2628,18 @@ CREATE INDEX "OtpCode_email_purpose_createdAt_idx" ON "OtpCode"("email", "purpos
 
 -- CreateIndex
 CREATE INDEX "OtpCode_expiresAt_idx" ON "OtpCode"("expiresAt");
+
+-- CreateIndex
+CREATE INDEX "OtpAbuseBlock_blockedUntil_idx" ON "OtpAbuseBlock"("blockedUntil");
+
+-- CreateIndex
+CREATE INDEX "OtpAbuseBlock_updatedAt_idx" ON "OtpAbuseBlock"("updatedAt");
+
+-- CreateIndex
+CREATE INDEX "OtpAbuseEvent_at_idx" ON "OtpAbuseEvent"("at");
+
+-- CreateIndex
+CREATE INDEX "OtpAbuseEvent_reason_at_idx" ON "OtpAbuseEvent"("reason", "at");
 
 -- CreateIndex
 CREATE INDEX "Device_userId_idx" ON "Device"("userId");

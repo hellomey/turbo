@@ -13,6 +13,14 @@ describe("OTP email template", () => {
         expect(mail.html).toMatchSnapshot();
       });
 
+      it("puts the code in the first line of both parts, under one fixed subject", () => {
+        expect(mail.subject).toBe("Your HeyMey code");
+        expect(mail.text.split("\n")[0]).toBe("Your HeyMey code is 482913.");
+        const firstParagraph = mail.html.slice(mail.html.indexOf("<body"));
+        expect(firstParagraph.indexOf("482913")).toBeGreaterThan(-1);
+        expect(firstParagraph.indexOf("482913")).toBeLessThan(firstParagraph.indexOf("</p>"));
+      });
+
       it("shows the code once in one block, with expiry and the did-not-ask line", () => {
         expect(mail.text.startsWith("Your HeyMey code is 482913.")).toBe(true);
         expect(mail.text).toContain("expires in 10 minutes");
@@ -29,11 +37,17 @@ describe("OTP email template", () => {
         expect(mail.html).not.toMatch(/<(a|img|script|link|iframe)\b/i);
       });
 
-      it("is table based and declares light and dark colour schemes", () => {
+      it("is minimal: no hidden text, no background images, no external styles or fonts, and small", () => {
         expect(mail.html).toContain('<meta name="color-scheme" content="light dark">');
-        expect(mail.html).toContain("prefers-color-scheme: dark");
-        expect(mail.html).toContain('role="presentation"');
-        expect(mail.html).not.toMatch(/<(div|p)\b[^>]*style="[^"]*display:\s*(flex|grid)/i);
+        expect(mail.html).not.toMatch(/display:\s*none|visibility:\s*hidden|font-size:\s*0|opacity:\s*0|background(-image)?:\s*url|@import|<style|@font-face/i);
+        expect(mail.html.length).toBeLessThan(2000);
+        expect(mail.text.length).toBeLessThan(500);
+      });
+
+      it("uses no promotional words", () => {
+        const words = /\b(free|offer|discount|win|prize|urgent|act now|click|limited time|guarantee)\b/i;
+        for (const part of [mail.subject, mail.text, mail.html]) expect(part).not.toMatch(words);
+        for (const part of [mail.subject, mail.text]) expect(part).not.toMatch(/[!$]/);
       });
     });
   }

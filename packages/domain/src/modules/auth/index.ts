@@ -24,6 +24,7 @@ import type {
   WebAuthnService,
   TokenService,
   TotpService,
+  OtpAbuseDeps,
 } from "./application/ports.js";
 import { AesGcmSecretBox, Argon2OtpHasher, JoseTokenService, nodeAuthCrypto, otplibTotp } from "./infrastructure/crypto.js";
 import { jobQueueOtpMailer, type JobQueueLike } from "./infrastructure/job-queue-mailer.js";
@@ -47,7 +48,15 @@ export type {
   PasskeyRecord,
   GoogleIdTokenVerifier,
   WebAuthnService,
+  OtpAbuseDeps,
+  OtpAbuseStore,
+  OtpSendBudget,
+  MxChecker,
+  ChallengeVerifier,
+  AbuseLog,
+  AbuseEvent,
 } from "./application/ports.js";
+export { OTP_ABUSE_POLICY, blockSeconds, ipKeys, mailboxKey, parseDomainList, coarseCountry } from "./domain/otp-abuse.js";
 export type { PasswordLoginInput, PasswordResetInput, GoogleSignInInput, PasskeyLoginInput } from "./application/sign-in-service.js";
 export { GoogleJwksVerifier, SimpleWebAuthnService, type WebAuthnConfig } from "./infrastructure/sign-in-adapters.js";
 export type { GuestSessionInput, RequestOtpInput, VerifyOtpInput, TokenPairView, SessionGrantedView, OtpVerifyView } from "./application/auth-service.js";
@@ -90,6 +99,8 @@ export interface AuthModuleDeps {
   webauthn?: WebAuthnService;
   /** r24: Continue with Google. Absent = SIGN_IN_METHOD_UNAVAILABLE. */
   google?: GoogleIdTokenVerifier;
+  /** Defences for the email-code request (limits per client address and device, blocks, budget, MX and bot checks). */
+  abuse?: OtpAbuseDeps;
 }
 
 export interface AuthApi {
@@ -159,6 +170,7 @@ export function createAuthModule(deps: AuthModuleDeps): AuthApi {
     ...(deps.minors ? { minors: deps.minors } : {}),
     ...(deps.webauthn ? { webauthn: deps.webauthn } : {}),
     ...(deps.google ? { google: deps.google } : {}),
+    ...(deps.abuse ? { abuse: deps.abuse } : {}),
   };
 
   return {

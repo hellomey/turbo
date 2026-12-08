@@ -63,7 +63,7 @@
         "required": [
           "resendAfterSeconds"
         ],
-        "description": "Always returned, whether or not the email has an account."
+        "description": "Returned the same way whether or not the email has an account, and after the same wait. resendAfterSeconds grows with repeat requests for one address (60, then 300, then 3600)."
       },
       "ErrorEnvelope": {
         "type": "object",
@@ -277,6 +277,7 @@
                   "GOOGLE_TOKEN_INVALID",
                   "GOOGLE_EMAIL_NOT_VERIFIED",
                   "SIGN_IN_METHOD_UNAVAILABLE",
+                  "CHALLENGE_REQUIRED",
                   "EMAIL_QUOTA_EXHAUSTED",
                   "DEVICE_IN_USE",
                   "MAIN_EXAM_REQUIRED"
@@ -317,6 +318,15 @@
               "app",
               "desk"
             ]
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "challengeToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
           }
         },
         "required": [
@@ -24151,7 +24161,7 @@
           "auth"
         ],
         "operationId": "requestOtp",
-        "summary": "Send a 6-digit code. Always 200: never reveals whether the email has an account.",
+        "summary": "Send a 6-digit code. The answer and its timing are the same whether or not the email has an account. Refusals are RATE_LIMITED (Retry-After), EMAIL_NOT_ALLOWED (throwaway or undeliverable domain), CHALLENGE_REQUIRED (web bot check) and EMAIL_QUOTA_EXHAUSTED (daily send budget used; use Google or a passkey).",
         "x-heymey-auth": "optional",
         "x-heymey-idempotent": true,
         "x-heymey-rate-limit": [

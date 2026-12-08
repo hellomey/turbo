@@ -19,6 +19,11 @@ import { actorOf, requireAuth, type HmRequest } from "../../platform/request-con
 import { AUTH_API } from "../../platform/tokens.js";
 import { parse } from "../../platform/zod.js";
 
+const header = (req: HmRequest, name: string): string | null => {
+  const v = req.headers[name];
+  return typeof v === "string" && v.length <= 64 ? v : null;
+};
+
 /** §38 email OTP, §37 sessions, §15 Desk second factor. Thin: contract parse -> one use case. */
 @Controller("/v1/auth")
 export class AuthController {
@@ -27,8 +32,20 @@ export class AuthController {
   @Post("otp/request")
   @HttpCode(200)
   requestOtp(@Req() req: HmRequest, @Body() body: unknown) {
-    const { email, purpose, client } = parse(OtpRequestBody, body);
-    return this.auth.requestOtp({ email, purpose, client, callerUserId: req.auth?.userId ?? null, ip: req.ip });
+    const { email, purpose, client, deviceId, challengeToken } = parse(OtpRequestBody, body);
+    return this.auth.requestOtp({
+      email,
+      purpose,
+      client,
+      deviceId,
+      challengeToken,
+      callerUserId: req.auth?.userId ?? null,
+      // req.ip is the client address only when TRUST_PROXY_HOPS matches the proxy chain (Vercel: 1).
+      ip: req.ip,
+      appBuild: header(req, "x-hm-app-build"),
+      // Written to abuse events only, never used to refuse anyone. Vercel sets it at the edge.
+      country: header(req, "x-vercel-ip-country"),
+    });
   }
 
   @Post("otp/verify")

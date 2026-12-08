@@ -8,5 +8,6 @@
 | [vps-rebuild.md](vps-rebuild.md) | The VPS is gone or unrecoverable. Target: back online within 1 hour |
 | [incident.md](incident.md) | Anything users notice, any money or data problem |
 | [event-day.md](event-day.md) | State Mock Sunday and other live events |
+| [email-deliverability.md](email-deliverability.md) | Sign-in codes land in spam, or the email quota is used up. DNS, DMARC, testing, monitoring |
 
 Each runbook is practised, not just written. Drills are logged in `aidlc/operations/`.

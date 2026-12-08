@@ -22,6 +22,9 @@ Generate with `openssl rand -base64 48 | tr -d '/+=\n' | cut -c1-48`. Rotate any
 | JOBS_SECRET | 32+ chars; **same value in Supabase Vault** as `jobs_secret` | Scheduled jobs |
 | INVOICE_LINK_SECRET | 32+ chars | Signed invoice links |
 | PAPERS_SERVICE_URL, PAPERS_SERVICE_SECRET | Existing (Render) | |
+| OTP_ABUSE_GUARD | Optional, default `on`. `off` is the emergency switch if the guard ever blocks real people: it turns off the client, device, block, DNS, bot-check and budget layers (the per-address limits stay) | Email codes |
+| OTP_DAILY_BUDGET | Optional, default `300`. Keep it at or below the Brevo daily limit. Sign-up codes stop at 80% of it (docs/security/otp-abuse.md) | Email codes |
+| TURNSTILE_SECRET, OTP_REQUIRE_CHALLENGE | Optional. Cloudflare Turnstile secret key for the web app's bot check; leave `OTP_REQUIRE_CHALLENGE=false` until the web app shows the widget | Email codes |
 | TRUST_PROXY_HOPS | `1` on Vercel (set it to 1: with 0 the API logs a warning on every start and all users share one rate-limit bucket); check `req.ip` on staging | Rate limits |
 | OPENROUTER_API_KEY | OpenRouter key, server only | Unset: AI doubt help answers with the written fallback and costs nothing |
 | AI_MODEL_PRIMARY, AI_MODEL_FALLBACKS | Model ids, cheap or free first; fallbacks comma separated (max 5) | Required with the key |

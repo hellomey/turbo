@@ -7,9 +7,18 @@ const otp = composeOtpEmail("login", "482913");
 const m = { to: "user@example.com", subject: otp.subject, text: otp.text, html: otp.html };
 
 describe("mail builder", () => {
-  it("uses a plain subject with the code", () => {
-    expect(otp.subject).toBe("Your HeyMey sign-in code: 482913");
-    expect(otp.subject).not.toMatch(/[!$]|free|urgent|act now/i);
+  it("uses one fixed, plain subject for every code", () => {
+    expect(otp.subject).toBe("Your HeyMey code");
+    expect(composeOtpEmail("password_reset", "111111").subject).toBe(otp.subject);
+    expect(otp.subject).not.toMatch(/[!$\d]|free|urgent|act now/i);
+  });
+
+  it("marks the mail as machine-sent, on every provider, and has no list or tracking headers", () => {
+    const all = [buildBrevoPayload(env, m).headers, buildSmtpMail(env, m).headers, buildResendPayload(env, m).headers];
+    for (const h of all) {
+      expect(h).toMatchObject({ "Auto-Submitted": "auto-generated" });
+      expect(Object.keys(h).join(",")).not.toMatch(/unsubscribe|precedence|tracking/i);
+    }
   });
 
   it("sends multipart text and html, with no links, images or tracking", () => {

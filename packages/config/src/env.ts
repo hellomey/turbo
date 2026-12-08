@@ -96,6 +96,17 @@ export const emailEnv = z.object({
   SMTP_DAILY_LIMIT: z.coerce.number().int().min(0).default(500),
   RESEND_DAILY_LIMIT: z.coerce.number().int().min(0).default(100),
   EMAIL_FROM_NAME: z.string().default("HeyMey"),
+  /**
+   * Email-code abuse defences (docs/security/otp-abuse.md). OTP_DAILY_BUDGET is the provider quota to protect (Brevo 300);
+   * sign-up codes stop at 80% of it and the rest is kept for reset, guardian, delete and Desk codes.
+   */
+  OTP_DAILY_BUDGET: z.coerce.number().int().min(0).default(300),
+  /** Emergency switch. "off" turns the client, device, block, DNS, bot-check and budget layers off; the per-address limits stay. */
+  OTP_ABUSE_GUARD: z.enum(["on", "off"]).default("on"),
+  /** Cloudflare Turnstile secret key. Unset or empty = no bot check. Add the widget to the web app before turning on OTP_REQUIRE_CHALLENGE. */
+  TURNSTILE_SECRET: z.string().optional(),
+  /** Refuse web requests with no valid Turnstile token and no app build header. Needs TURNSTILE_SECRET and the web widget. */
+  OTP_REQUIRE_CHALLENGE: z.stringbool().default(false),
 });
 
 /**

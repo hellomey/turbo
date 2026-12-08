@@ -25,5 +25,8 @@ export function setTestEnv(overrides: { DATABASE_URL?: string } = {}): void {
     CORS_ORIGINS: "http://localhost:4569",
     // Production shape: Caddy is the single trusted hop and sets X-Forwarded-For to the client IP (SEC-H1).
     TRUST_PROXY_HOPS: "1",
+    // The code-request guard has its own integration test (otp-abuse.int.spec.ts). Most tests sign in many people from a few
+    // addresses with example.com mail, which the guard would rightly refuse (DNS, ranges), so it is off for them.
+    OTP_ABUSE_GUARD: "off",
   });
 }

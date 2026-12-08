@@ -14,12 +14,19 @@ export const OtpRequestBody = z
      * Left out (Desk), a `login` code is always sent.
      */
     client: z.enum(["app", "desk"]).optional(),
+    /** The install's id (the same id sent at verify). One install cannot ask for many codes. */
+    deviceId: z.uuid().optional(),
+    /** Cloudflare Turnstile token from the web app. Verified only when the server has TURNSTILE_SECRET. */
+    challengeToken: z.string().min(1).max(2048).optional(),
   })
   .openapi("OtpRequestBody");
 
 export const OtpRequestResponse = z
   .object({ resendAfterSeconds: z.number().int() })
-  .openapi("OtpRequestResponse", { description: "Always returned, whether or not the email has an account." });
+  .openapi("OtpRequestResponse", {
+    description:
+      "Returned the same way whether or not the email has an account, and after the same wait. resendAfterSeconds grows with repeat requests for one address (60, then 300, then 3600).",
+  });
 
 export const ClientKind = z.enum(["app", "desk"]).openapi("ClientKind");
 

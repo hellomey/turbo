@@ -60,7 +60,7 @@ export async function createApiApp(options: { logger?: false | ("log" | "warn" |
   app.enableCors({
     origin: env.CORS_ORIGINS,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Authorization", "Content-Type", IDEMPOTENCY_HEADER, "X-Guardian-Pairing"],
+    allowedHeaders: ["Authorization", "Content-Type", IDEMPOTENCY_HEADER, "X-Guardian-Pairing", "X-HM-App-Build"],
     exposedHeaders: ["X-Request-Id", "Retry-After", "Idempotent-Replayed"],
     maxAge: 600,
   });
