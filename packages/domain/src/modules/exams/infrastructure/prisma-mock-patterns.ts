@@ -9,7 +9,10 @@ export interface MockPatternDto {
     paperName: string;
     schemeVersion: number;
     answerMode: "objective_omr" | "objective_cbt" | "descriptive";
-    sections: { code: string; name: string; questionCount: number; topicPrefixes: string[] }[];
+    /** Time for the whole paper and its official question count, from the published marking scheme. */
+    durationMinutes: number;
+    totalQuestions: number;
+    sections: { code: string; name: string; questionCount: number; topicPrefixes: string[]; minutes: number | null }[];
     /** The paper coded "practice" (025): not an official pattern. */
     practice: boolean;
   } | null;
@@ -46,7 +49,12 @@ export class PrismaMockPatternReader implements MockPatternReader {
                   where: { status: "published" },
                   orderBy: { version: "desc" },
                   take: 1,
-                  select: { version: true, sections: { orderBy: { order: "asc" }, select: { code: true, name: true, questionCount: true, topicPrefixes: true } } },
+                  select: {
+                    version: true,
+                    durationMinutes: true,
+                    totalQuestions: true,
+                    sections: { orderBy: { order: "asc" }, select: { code: true, name: true, questionCount: true, topicPrefixes: true, sectionMinutes: true } },
+                  },
                 },
               },
             },
@@ -64,7 +72,16 @@ export class PrismaMockPatternReader implements MockPatternReader {
         examCode: e.code,
         examName: e.name,
         pattern: paper && scheme
-          ? { paperId: paper.id, paperName: paper.name, schemeVersion: scheme.version, answerMode: paper.answerMode, sections: scheme.sections, practice: paper.code === "practice" }
+          ? {
+            paperId: paper.id,
+            paperName: paper.name,
+            schemeVersion: scheme.version,
+            answerMode: paper.answerMode,
+            durationMinutes: scheme.durationMinutes,
+            totalQuestions: scheme.totalQuestions,
+            sections: scheme.sections.map((x) => ({ code: x.code, name: x.name, questionCount: x.questionCount, topicPrefixes: x.topicPrefixes, minutes: x.sectionMinutes })),
+            practice: paper.code === "practice",
+          }
           : null,
       };
     });

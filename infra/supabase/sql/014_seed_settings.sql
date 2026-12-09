@@ -110,7 +110,10 @@ ON CONFLICT ("key") DO NOTHING;
 INSERT INTO "Setting" ("key", "value") VALUES
   ('exam_hall.mock_target_full', '10'),
   ('exam_hall.mock_target_sectional', '5'),
-  ('exam_hall.mock_free_full', '2')
+  ('exam_hall.mock_free_full', '2'),
+  ('exam_hall.mock_mix_easy', '20'),
+  ('exam_hall.mock_mix_medium', '50'),
+  ('exam_hall.mock_mix_hard', '30')
 ON CONFLICT ("key") DO NOTHING;
 
 -- From legacy/32_pricing_features.sql.

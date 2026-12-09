@@ -14,9 +14,13 @@ class MockStartBody extends StatelessWidget {
     this.busy = false,
     this.message,
     this.messageIsLimit = false,
+    this.brief,
   });
 
   final MockItem mock;
+
+  /// Sections and their time limits. Null while loading or when the brief could not be read.
+  final MockBriefView? brief;
   final VoidCallback onStart;
   final VoidCallback onNotNow;
   final bool busy;
@@ -38,8 +42,14 @@ class MockStartBody extends StatelessWidget {
           child: Text(mock.title, style: text.headlineMedium),
         ),
         const SizedBox(height: 4),
-        Text('${mock.accessLabel} · ${mock.facts}', style: text.bodyMedium),
+        Text(
+          '${mock.kindLabel} · ${mock.accessLabel}',
+          key: const Key('mock-kind'),
+          style: text.titleSmall,
+        ),
+        Text(mock.facts, key: const Key('mock-facts'), style: text.bodyMedium),
         const SizedBox(height: 16),
+        _Pattern(mock: mock, brief: brief),
         HmCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -48,10 +58,15 @@ class MockStartBody extends StatelessWidget {
               const SizedBox(height: 8),
               for (final (i, line) in [
                 'The clock is set by the server and keeps running if you leave the app.',
+                ExamHallCopy.noPause,
                 'Your answers are saved on this phone and sent as you go.',
                 'You need an internet connection to start.',
                 if (mock.negativeMarking)
-                  'Wrong answers lose marks. Leave a question blank if you are not sure.',
+                  'Wrong answers lose marks. Leave a question blank if you are not sure.'
+                else
+                  'There is no negative marking. A wrong answer loses nothing.',
+                if (brief?.hasSectionTimes ?? false)
+                  ExamHallCopy.sectionTimesNote,
                 if (mock.kind == MockKindView.stateMockSunday)
                   'Only attempts started on time and sent before the end time count for the rank.',
               ].indexed)
@@ -121,6 +136,80 @@ class MockStartBody extends StatelessWidget {
           onPressed: onNotNow,
         ),
       ],
+    );
+  }
+}
+
+/// The test's shape before it starts: how many questions, how long, and each section with its own numbers.
+class _Pattern extends StatelessWidget {
+  const _Pattern({required this.mock, required this.brief});
+
+  final MockItem mock;
+  final MockBriefView? brief;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final sections = brief?.sections ?? const <BriefSection>[];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: HmSpace.lg),
+      child: HmCard(
+        key: const Key('mock-pattern'),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('What is in this test', style: text.titleMedium),
+            const SizedBox(height: 8),
+            _Row('Questions', '${mock.questionCount}'),
+            _Row('Time', '${mock.durationMinutes} minutes, one clock'),
+            _Row('Negative marking', mock.negativeMarking ? 'Yes' : 'No'),
+            if (sections.length > 1 ||
+                (sections.isNotEmpty &&
+                    mock.kind != MockKindView.sectional)) ...[
+              const SizedBox(height: 8),
+              Text('Sections', style: text.titleSmall),
+              for (final s in sections)
+                _Row(
+                  s.name,
+                  [
+                    '${s.questionCount} questions',
+                    if (s.minutes != null) '${s.minutes} minutes',
+                    if (s.attemptLimit != null) 'attempt ${s.attemptLimit}',
+                  ].join(' · '),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Row extends StatelessWidget {
+  const _Row(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: Wrap(
+          spacing: 8,
+          children: [
+            Text(label, style: text.bodyMedium),
+            Text(
+              value,
+              style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

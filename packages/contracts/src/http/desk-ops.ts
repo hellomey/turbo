@@ -278,7 +278,19 @@ export const MockCoverageRow = z
     examCode: z.string(),
     examName: z.string(),
     paperName: z.string().nullable(),
-    sections: z.array(z.object({ code: z.string(), name: z.string(), needed: z.int(), available: z.int() })),
+    sections: z.array(
+      z.object({
+        code: z.string(),
+        name: z.string(),
+        needed: z.int(),
+        available: z.int(),
+        easy: z.int(),
+        medium: z.int(),
+        hard: z.int(),
+        hardWanted: z.int(),
+        hardShort: z.int(),
+      }),
+    ),
     fullPossible: z.boolean(),
     liveFull: z.int(),
     liveFree: z.int(),
@@ -286,14 +298,30 @@ export const MockCoverageRow = z
     archived: z.int(),
     practice: z.boolean(),
     missing: z.string().nullable(),
+    issues: z.array(z.string()).describe("Problems with the paper pattern (no time limit, question count off). Full tests are paused while any remain."),
+    notes: z.array(z.string()).describe("Worth knowing, not blocking, for example a practice pattern."),
+    liveIssues: z.array(z.string()).describe("Live full tests that do not match the pattern, first five."),
+    durationMinutes: z.int().nullable(),
+    totalQuestions: z.int().nullable(),
+    difficulty: z.object({ easy: z.int(), medium: z.int(), hard: z.int() }).describe("Published questions that fit the pattern, by difficulty band."),
+    needsHard: z.int().describe("Hard questions still missing for one full test at the Desk difficulty mix."),
   })
   .openapi("MockCoverageRow");
 export const MockCoverage = z
-  .object({ items: z.array(MockCoverageRow), targets: z.object({ full: z.int(), sectional: z.int(), freeFull: z.int() }) })
+  .object({
+    items: z.array(MockCoverageRow),
+    targets: z.object({
+      full: z.int(),
+      sectional: z.int(),
+      freeFull: z.int(),
+      mix: z.object({ easy: z.int(), medium: z.int(), hard: z.int() }).describe("Difficulty mix of full tests in percent."),
+      mixValid: z.boolean().describe("False when the Desk settings do not add up to 100 and the default mix is used."),
+    }),
+  })
   .openapi("MockCoverage");
 export const BuildMocksBody = z.object({ examCode: z.string().min(2).max(64).optional() }).openapi("BuildMocksBody");
 export const BuildMocksResult = z
-  .object({ done: z.boolean(), exams: z.int(), created: z.int(), archived: z.int() })
+  .object({ done: z.boolean(), exams: z.int(), created: z.int(), archived: z.int(), blocked: z.int().describe("Exams skipped because their pattern fails the quality check.") })
   .openapi("BuildMocksResult");
 
 // ---------------------------------------------------------------------------------------------------- Email and OTP usage (ADMIN)

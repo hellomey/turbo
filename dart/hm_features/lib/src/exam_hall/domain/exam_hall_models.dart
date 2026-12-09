@@ -57,6 +57,14 @@ class MockItem {
 
   String get accessLabel => free ? 'Free' : 'Pro';
 
+  /// What kind of test this is, in the words learners use: a full test is the whole paper on the whole clock;
+  /// a sectional test is one section on its own, shorter clock.
+  String get kindLabel => switch (kind) {
+    MockKindView.full => 'Full test',
+    MockKindView.sectional => 'Sectional test',
+    MockKindView.stateMockSunday => 'State Mock Sunday',
+  };
+
   String get facts =>
       '$questionCount questions · $durationMinutes minutes · '
       '${negativeMarking ? 'Negative marking' : 'No negative marking'}';
@@ -132,11 +140,46 @@ class MockSection {
     required this.code,
     required this.name,
     required this.questionIds,
+    this.minutes,
   });
 
   final String code;
   final String name;
   final List<String> questionIds;
+
+  /// The section's own time limit in the real exam, when it has one.
+  final int? minutes;
+}
+
+/// One section as the start screen lists it, before any question is shown.
+@immutable
+class BriefSection {
+  const BriefSection({
+    required this.code,
+    required this.name,
+    required this.questionCount,
+    this.minutes,
+    this.attemptLimit,
+  });
+
+  final String code;
+  final String name;
+  final int questionCount;
+  final int? minutes;
+
+  /// "Attempt any N" rule, when the pattern has one.
+  final int? attemptLimit;
+}
+
+/// `GET /v1/mocks/{id}/brief`: the rules a learner reads before the clock starts.
+@immutable
+class MockBriefView {
+  const MockBriefView({required this.sections});
+
+  final List<BriefSection> sections;
+
+  /// Sections that carry their own time limit (the real exam locks or times them one by one).
+  bool get hasSectionTimes => sections.any((s) => s.minutes != null);
 }
 
 @immutable
@@ -175,6 +218,7 @@ class MockSession {
     required this.questions,
     required this.answers,
     required this.ranked,
+    this.startedAt,
   });
 
   final String attemptId;
@@ -193,6 +237,12 @@ class MockSession {
   final Map<String, SessionAnswer> answers;
   final bool ranked;
 
+  /// Server time the attempt began. With [deadlineAt] it gives the whole time allowed.
+  final DateTime? startedAt;
+
+  Duration? get totalTime =>
+      startedAt == null ? null : deadlineAt.difference(startedAt!);
+
   MockSession withAnswers(Map<String, SessionAnswer> next) => MockSession(
     attemptId: attemptId,
     mockId: mockId,
@@ -205,6 +255,7 @@ class MockSession {
     questions: questions,
     answers: next,
     ranked: ranked,
+    startedAt: startedAt,
   );
 
   SessionAnswer answerOf(String questionId) =>
@@ -244,6 +295,32 @@ Duration timeLeft({
   final left = deadlineAt.difference(localNow.add(serverOffset));
   return left.isNegative ? Duration.zero : left;
 }
+
+/// The calm warnings a timed test gives: once in the last ten minutes, once in the last minute. Plain text, no sound,
+/// no colour change (the Exam Hall has no game styling). A short test skips a warning that would be on screen from the
+/// first second.
+enum TimeWarning { none, tenMinutes, oneMinute }
+
+TimeWarning timeWarning(Duration left, {Duration? total}) {
+  if (left <= Duration.zero) return TimeWarning.none;
+  final longEnoughForOneMinute =
+      total == null || total >= const Duration(minutes: 3);
+  final longEnoughForTen =
+      total == null || total >= const Duration(minutes: 20);
+  if (left <= const Duration(minutes: 1) && longEnoughForOneMinute) {
+    return TimeWarning.oneMinute;
+  }
+  if (left <= const Duration(minutes: 10) && longEnoughForTen) {
+    return TimeWarning.tenMinutes;
+  }
+  return TimeWarning.none;
+}
+
+String? timeWarningText(TimeWarning w) => switch (w) {
+  TimeWarning.none => null,
+  TimeWarning.tenMinutes => ExamHallCopy.tenMinutesLeft,
+  TimeWarning.oneMinute => ExamHallCopy.oneMinuteLeft,
+};
 
 /// "1:05:09" or "05:09".
 String formatClock(Duration d) {
@@ -483,6 +560,14 @@ abstract final class ExamHallCopy {
   static const descriptiveLater = 'This type of paper is coming later.';
   static const savedOnPhone =
       'Some answers are saved on this phone. They will be sent when you are online.';
+  static const tenMinutesLeft =
+      'Less than 10 minutes left. The test submits itself at zero.';
+  static const oneMinuteLeft =
+      'Less than 1 minute left. Your answers are sent when the time ends.';
+  static const noPause =
+      'You cannot pause the clock. When it reaches zero, your test is submitted for you.';
+  static const sectionTimesNote =
+      'The real exam gives each section its own time. HeyMey runs one clock for the whole test, so keep to the section times yourself.';
   static const timeUp =
       'Time is up. Answers saved before the end time are kept.';
   static const lockedReport =

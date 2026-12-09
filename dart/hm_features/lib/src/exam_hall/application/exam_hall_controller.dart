@@ -32,6 +32,13 @@ final mockListProvider = FutureProvider.family<MockListView, String>(
   (ref, examCode) => ref.watch(examHallRepositoryProvider).mocks(examCode),
 );
 
+/// The rules read before the clock starts. A failure here never blocks the start: the screen falls back to the facts
+/// it already has.
+final mockBriefProvider = FutureProvider.autoDispose
+    .family<MockBriefView, String>(
+      (ref, mockId) => ref.watch(examHallRepositoryProvider).brief(mockId),
+    );
+
 final stateMockProvider = FutureProvider.family<StateMockCardView?, String>(
   (ref, examCode) => ref.watch(examHallRepositoryProvider).stateMock(examCode),
 );

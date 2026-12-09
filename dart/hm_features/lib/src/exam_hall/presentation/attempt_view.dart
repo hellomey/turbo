@@ -116,6 +116,8 @@ class _Header extends StatelessWidget {
                   children: [
                     const Icon(Icons.schedule, size: 18),
                     const SizedBox(width: 4),
+                    Text('Time left', style: text.bodySmall),
+                    const SizedBox(width: 6),
                     Text(
                       formatClock(timeLeft),
                       key: const Key('attempt-clock'),
@@ -128,6 +130,18 @@ class _Header extends StatelessWidget {
               ),
             ],
           ),
+          if (timeWarningText(timeWarning(timeLeft, total: session.totalTime))
+              case final warning?)
+            // A calm line, no colour change, sound or motion. A live region so a screen reader says it when it
+            // changes (once at 10 minutes, once at 1 minute).
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                warning,
+                key: const Key('attempt-time-warning'),
+                style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
           const SizedBox(height: 4),
           Text(
             '${session.answeredCount} of ${session.questions.length} answered'

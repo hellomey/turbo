@@ -26,6 +26,11 @@ export async function paperOf(deps: ExamHallDeps, mock: MockRecord): Promise<Pap
   return paper;
 }
 
+/** A test with no time limit set never opens: the clock is half of what makes it a real test. */
+export function assertTimed(mock: MockRecord, paper: PaperView): void {
+  if (!(paper.scheme.durationMinutes >= 1)) throw new DomainError("MOCK_NOT_READY", { mockId: mock.id });
+}
+
 export function toSummary(mock: MockRecord, paper: PaperView, locked: boolean, myLastAttemptId: string | null): MockSummaryDto {
   return {
     id: mock.id,
