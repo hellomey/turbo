@@ -56,7 +56,25 @@ class PlanSetupDraft {
   /// Exam code → attempt cycle id.
   final Map<String, String> cycles;
 
-  static const minutePresets = [30, 60, 90, 120, 180, 240];
+  /// Up to 15 hours: serious aspirants study 10 to 15 hours a day. Matches the contract maximum (900).
+  static const minutePresets = [
+    30,
+    60,
+    90,
+    120,
+    180,
+    240,
+    360,
+    480,
+    600,
+    720,
+    900,
+  ];
+  static const maxMinutes = 900;
+
+  /// From 10 hours a day the setup screen adds a plain note about breaks and sleep.
+  static const longDayMinutes = 600;
+  static bool isLongDay(int minutes) => minutes >= longDayMinutes;
   static const pocketPresets = [5, 10, 15];
   static const minBalance = -2;
   static const maxBalance = 2;
@@ -85,6 +103,10 @@ class PlanSetupDraft {
 }
 
 abstract final class PlanSetupCopy {
+  /// True because the planner cuts long days into sessions of 45 minutes or less.
+  static const longDayNote =
+      'Long days work best with breaks and sleep. Your plan keeps each session short.';
+
   static String minutes(int m) => m < 60
       ? '$m min'
       : m % 60 == 0

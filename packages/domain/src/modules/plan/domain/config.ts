@@ -29,6 +29,10 @@ export const PLAN_CONFIG = {
   maxDaysPerRequest: 62,
   /** §39: offline plan_item_status older than this is kept as study history only. */
   offlineMaxAgeDays: 7,
+  /** Long days (up to 900 minutes): one generated session never runs longer than this, so a 12 h day is many short blocks. */
+  maxSessionMinutes: 45,
+  /** A mock stays one piece (it follows a real paper) but never longer than this; the rest becomes past-question time. */
+  maxMockMinutes: 180,
   /** Size of one generated item (minutes). Same for every exam (R1). */
   itemMinutes: { lesson: 10, litCheck: 5, minBlock: 5, mockMin: 20, checklist: 10 },
 } as const;

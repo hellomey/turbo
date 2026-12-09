@@ -245,6 +245,25 @@ describe("buildDay", () => {
     expect(buildDay(base({ targets: [] }))).toEqual([]);
   });
 
+  it("long days (up to 900 minutes): no single session over the cap, the day still fills, no crash", () => {
+    for (const minutes of [600, 720, 900]) {
+      for (const days of [null, "2026-11-20"] as const) {
+        const items = buildDay(
+          base({ minutes, queues: new Map([["g4", queue("g4", 400)]]), targets: [{ examCode: "g4", attemptCycleId: null, examDate: days, priority: 1 }] }),
+        );
+        const total = items.reduce((s, i) => s + i.minutes, 0);
+        const last = items[items.length - 1]?.minutes ?? 0;
+        expect(total - last).toBeLessThan(minutes);
+        expect(total).toBeGreaterThanOrEqual(minutes * 0.9);
+        for (const i of items) {
+          expect(i.minutes).toBeGreaterThanOrEqual(5);
+          expect(i.minutes).toBeLessThanOrEqual(i.kind === "mock" ? PLAN_CONFIG.maxMockMinutes : PLAN_CONFIG.maxSessionMinutes);
+        }
+        expect(items.map((i) => i.order)).toEqual(items.map((_, k) => k));
+      }
+    }
+  });
+
   it("invariant 4: starter path = lesson + Lit check of the first lamps of the main exam, in order", () => {
     const items = buildDay(base({ starter: true, minutes: 30 }));
     expect(items.map((i) => i.kind)).toEqual(["lesson", "lit_check", "lesson", "lit_check"]);
