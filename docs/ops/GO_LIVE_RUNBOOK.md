@@ -171,3 +171,14 @@ the label disappears. It records a statement: "the team reviewed these in Desk".
 6. **Not tested against your database.** The files were run only against a local copy built from the repo schema with invented rows.
    Run on staging first, and read the `check` block.
 7. **Time limits.** Large databases may time out in the editor. Lower `batch_limit` and run again.
+
+## r36: publish official-paper drafts (PYQ Vault)
+
+The r34 report on 2026-12-09 showed `pyq_live = 0` for every exam and about 16,300 paper drafts pending (tnpsc-ctse 14,625, ctet 803,
+school-12-science 276, upsc-cse 221, school-12-arts 185, school-12-commerce 109, cds 48, nda 26, tnpsc-group-5a 2), none marked
+auto-checked. `infra/supabase/sql/manual/r36_publish_paper_drafts.sql` publishes the drafts that pass the same rules as the papers
+service auto-check (official-key answer, 4-5 options, no OCR damage, figure attached, not a duplicate, confidence 0.85 or more, clean
+flags, a live topic). Its first query shows per exam what will publish and why the rest is held. Drafts without a topic are counted
+as `needs_a_topic` and never guessed. Undo: `r36_publish_paper_drafts_undo.sql`. Block 3 (hidden official PDFs) is commented out.
+Still open and not fixable by SQL: school-12-* need catalogue exams (board name and syllabus), full mocks for tnpsc-group-4, ctet
+and tn-tet, lessons for SSC topics without one, and state-specific content for the state PSC exams (they share a general-studies bank).
