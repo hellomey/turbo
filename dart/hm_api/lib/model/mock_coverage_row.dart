@@ -24,6 +24,13 @@ class MockCoverageRow {
     required this.archived,
     required this.practice,
     required this.missing,
+    this.issues = const [],
+    this.notes = const [],
+    this.liveIssues = const [],
+    required this.durationMinutes,
+    required this.totalQuestions,
+    required this.difficulty,
+    required this.needsHard,
   });
 
   String examCode;
@@ -48,6 +55,24 @@ class MockCoverageRow {
 
   String? missing;
 
+  /// Problems with the paper pattern (no time limit, question count off). Full tests are paused while any remain.
+  List<String> issues;
+
+  /// Worth knowing, not blocking, for example a practice pattern.
+  List<String> notes;
+
+  /// Live full tests that do not match the pattern, first five.
+  List<String> liveIssues;
+
+  int? durationMinutes;
+
+  int? totalQuestions;
+
+  MockCoverageRowDifficulty difficulty;
+
+  /// Hard questions still missing for one full test at the Desk difficulty mix.
+  int needsHard;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is MockCoverageRow &&
     other.examCode == examCode &&
@@ -60,7 +85,14 @@ class MockCoverageRow {
     other.liveSectional == liveSectional &&
     other.archived == archived &&
     other.practice == practice &&
-    other.missing == missing;
+    other.missing == missing &&
+    _deepEquality.equals(other.issues, issues) &&
+    _deepEquality.equals(other.notes, notes) &&
+    _deepEquality.equals(other.liveIssues, liveIssues) &&
+    other.durationMinutes == durationMinutes &&
+    other.totalQuestions == totalQuestions &&
+    other.difficulty == difficulty &&
+    other.needsHard == needsHard;
 
   @override
   int get hashCode =>
@@ -75,10 +107,17 @@ class MockCoverageRow {
     (liveSectional.hashCode) +
     (archived.hashCode) +
     (practice.hashCode) +
-    (missing == null ? 0 : missing!.hashCode);
+    (missing == null ? 0 : missing!.hashCode) +
+    (issues.hashCode) +
+    (notes.hashCode) +
+    (liveIssues.hashCode) +
+    (durationMinutes == null ? 0 : durationMinutes!.hashCode) +
+    (totalQuestions == null ? 0 : totalQuestions!.hashCode) +
+    (difficulty.hashCode) +
+    (needsHard.hashCode);
 
   @override
-  String toString() => 'MockCoverageRow[examCode=$examCode, examName=$examName, paperName=$paperName, sections=$sections, fullPossible=$fullPossible, liveFull=$liveFull, liveFree=$liveFree, liveSectional=$liveSectional, archived=$archived, practice=$practice, missing=$missing]';
+  String toString() => 'MockCoverageRow[examCode=$examCode, examName=$examName, paperName=$paperName, sections=$sections, fullPossible=$fullPossible, liveFull=$liveFull, liveFree=$liveFree, liveSectional=$liveSectional, archived=$archived, practice=$practice, missing=$missing, issues=$issues, notes=$notes, liveIssues=$liveIssues, durationMinutes=$durationMinutes, totalQuestions=$totalQuestions, difficulty=$difficulty, needsHard=$needsHard]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -101,6 +140,21 @@ class MockCoverageRow {
     } else {
       json[r'missing'] = null;
     }
+      json[r'issues'] = this.issues;
+      json[r'notes'] = this.notes;
+      json[r'liveIssues'] = this.liveIssues;
+    if (this.durationMinutes != null) {
+      json[r'durationMinutes'] = this.durationMinutes;
+    } else {
+      json[r'durationMinutes'] = null;
+    }
+    if (this.totalQuestions != null) {
+      json[r'totalQuestions'] = this.totalQuestions;
+    } else {
+      json[r'totalQuestions'] = null;
+    }
+      json[r'difficulty'] = this.difficulty;
+      json[r'needsHard'] = this.needsHard;
     return json;
   }
 
@@ -128,6 +182,11 @@ class MockCoverageRow {
         assert(json[r'liveSectional'] != null, 'Required key "MockCoverageRow[liveSectional]" has a null value in JSON.');
         assert(json[r'archived'] != null, 'Required key "MockCoverageRow[archived]" has a null value in JSON.');
         assert(json[r'practice'] != null, 'Required key "MockCoverageRow[practice]" has a null value in JSON.');
+        assert(json[r'issues'] != null, 'Required key "MockCoverageRow[issues]" has a null value in JSON.');
+        assert(json[r'notes'] != null, 'Required key "MockCoverageRow[notes]" has a null value in JSON.');
+        assert(json[r'liveIssues'] != null, 'Required key "MockCoverageRow[liveIssues]" has a null value in JSON.');
+        assert(json[r'difficulty'] != null, 'Required key "MockCoverageRow[difficulty]" has a null value in JSON.');
+        assert(json[r'needsHard'] != null, 'Required key "MockCoverageRow[needsHard]" has a null value in JSON.');
         return true;
       }());
 
@@ -143,6 +202,19 @@ class MockCoverageRow {
         archived: mapValueOfType<int>(json, r'archived')!,
         practice: mapValueOfType<bool>(json, r'practice')!,
         missing: mapValueOfType<String>(json, r'missing'),
+        issues: json[r'issues'] is Iterable
+            ? (json[r'issues'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
+        notes: json[r'notes'] is Iterable
+            ? (json[r'notes'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
+        liveIssues: json[r'liveIssues'] is Iterable
+            ? (json[r'liveIssues'] as Iterable).cast<String>().toList(growable: false)
+            : const [],
+        durationMinutes: mapValueOfType<int>(json, r'durationMinutes'),
+        totalQuestions: mapValueOfType<int>(json, r'totalQuestions'),
+        difficulty: MockCoverageRowDifficulty.fromJson(json[r'difficulty'])!,
+        needsHard: mapValueOfType<int>(json, r'needsHard')!,
       );
     }
     return null;
@@ -201,6 +273,13 @@ class MockCoverageRow {
     'archived',
     'practice',
     'missing',
+    'issues',
+    'notes',
+    'liveIssues',
+    'durationMinutes',
+    'totalQuestions',
+    'difficulty',
+    'needsHard',
   };
 }
 

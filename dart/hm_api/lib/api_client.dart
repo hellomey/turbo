@@ -1126,10 +1126,14 @@ class ApiClient {
           return MockCoverage.fromJson(value);
         case 'MockCoverageRow':
           return MockCoverageRow.fromJson(value);
+        case 'MockCoverageRowDifficulty':
+          return MockCoverageRowDifficulty.fromJson(value);
         case 'MockCoverageRowSectionsInner':
           return MockCoverageRowSectionsInner.fromJson(value);
         case 'MockCoverageTargets':
           return MockCoverageTargets.fromJson(value);
+        case 'MockCoverageTargetsMix':
+          return MockCoverageTargetsMix.fromJson(value);
         case 'MockKind':
           return MockKindTypeTransformer().decode(value);
         case 'MockList':

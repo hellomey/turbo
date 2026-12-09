@@ -16,6 +16,8 @@ class MockCoverageTargets {
     required this.full,
     required this.sectional,
     required this.freeFull,
+    required this.mix,
+    required this.mixValid,
   });
 
   int full;
@@ -24,27 +26,38 @@ class MockCoverageTargets {
 
   int freeFull;
 
+  MockCoverageTargetsMix mix;
+
+  /// False when the Desk settings do not add up to 100 and the default mix is used.
+  bool mixValid;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is MockCoverageTargets &&
     other.full == full &&
     other.sectional == sectional &&
-    other.freeFull == freeFull;
+    other.freeFull == freeFull &&
+    other.mix == mix &&
+    other.mixValid == mixValid;
 
   @override
   int get hashCode =>
     // ignore: unnecessary_parenthesis
     (full.hashCode) +
     (sectional.hashCode) +
-    (freeFull.hashCode);
+    (freeFull.hashCode) +
+    (mix.hashCode) +
+    (mixValid.hashCode);
 
   @override
-  String toString() => 'MockCoverageTargets[full=$full, sectional=$sectional, freeFull=$freeFull]';
+  String toString() => 'MockCoverageTargets[full=$full, sectional=$sectional, freeFull=$freeFull, mix=$mix, mixValid=$mixValid]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
       json[r'full'] = this.full;
       json[r'sectional'] = this.sectional;
       json[r'freeFull'] = this.freeFull;
+      json[r'mix'] = this.mix;
+      json[r'mixValid'] = this.mixValid;
     return json;
   }
 
@@ -66,6 +79,8 @@ class MockCoverageTargets {
         assert(json[r'full'] != null, 'Required key "MockCoverageTargets[full]" has a null value in JSON.');
         assert(json[r'sectional'] != null, 'Required key "MockCoverageTargets[sectional]" has a null value in JSON.');
         assert(json[r'freeFull'] != null, 'Required key "MockCoverageTargets[freeFull]" has a null value in JSON.');
+        assert(json[r'mix'] != null, 'Required key "MockCoverageTargets[mix]" has a null value in JSON.');
+        assert(json[r'mixValid'] != null, 'Required key "MockCoverageTargets[mixValid]" has a null value in JSON.');
         return true;
       }());
 
@@ -73,6 +88,8 @@ class MockCoverageTargets {
         full: mapValueOfType<int>(json, r'full')!,
         sectional: mapValueOfType<int>(json, r'sectional')!,
         freeFull: mapValueOfType<int>(json, r'freeFull')!,
+        mix: MockCoverageTargetsMix.fromJson(json[r'mix'])!,
+        mixValid: mapValueOfType<bool>(json, r'mixValid')!,
       );
     }
     return null;
@@ -123,6 +140,8 @@ class MockCoverageTargets {
     'full',
     'sectional',
     'freeFull',
+    'mix',
+    'mixValid',
   };
 }
 
