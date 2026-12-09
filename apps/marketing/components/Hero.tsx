@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import Link from "next/link";
+import { track } from "../lib/track";
 
 const HERO_VIDEO =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261021_093331_5998f443-1b9c-4b62-820c-8219c73c72c4.mp4";
@@ -92,6 +94,16 @@ export default function Hero() {
         You don’t have to<br />
         start from <em>scratch.</em>
       </h1>
+
+      {/* Try Now: straight to /try, which picks the Android download or the web app for the visitor's device */}
+      <div className="hero-cta">
+        <Link href="/try" prefetch className="btn-petal hero-try" onClick={() => track("try_now_click", { from: "hero" })}>
+          <span>Try Now</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6 3.5L10.5 8L6 12.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+      </div>
 
       {/* Hero Media Video with sky gradient mask - river, petals & birds moving */}
       <div className="hero-media">
