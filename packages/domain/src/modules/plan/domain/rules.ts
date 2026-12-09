@@ -132,6 +132,14 @@ export interface DayInput {
 
 const M = PLAN_CONFIG.itemMinutes;
 
+/** Splits a block into near-equal sessions of at most `cap` minutes (each at least `minBlock` when the block allows). */
+function splitSessions(minutes: number, cap: number): number[] {
+  const n = Math.max(1, Math.ceil(minutes / cap));
+  const base = Math.floor(minutes / n);
+  const extra = minutes - base * n;
+  return Array.from({ length: n }, (_, i) => base + (i < extra ? 1 : 0));
+}
+
 function takeTopic(input: DayInput, examCode: string, criticalOnly: boolean): TopicPick | null {
   const q = input.queues.get(examCode) ?? [];
   while (q.length) {
@@ -224,12 +232,18 @@ export function buildDay(input: DayInput): ItemDraft[] {
     const newDrafts: Omit<ItemDraft, "order">[] = [];
     const unused = newTopicItems(input, newB, shares, phase === "d30" || phase === "d7", newDrafts);
     relB += unused;
+    if (mockB > PLAN_CONFIG.maxMockMinutes) {
+      pyqB += mockB - PLAN_CONFIG.maxMockMinutes;
+      mockB = PLAN_CONFIG.maxMockMinutes;
+    }
     if (mockB < M.mockMin) {
       pyqB += mockB;
       mockB = 0;
     }
     if (relB >= M.minBlock) {
-      drafts.push({ day: input.day, kind: "relight", examCode: null, topicId: null, title: "Relight your dimming lamps", minutes: relB });
+      for (const mins of splitSessions(relB, PLAN_CONFIG.maxSessionMinutes)) {
+        drafts.push({ day: input.day, kind: "relight", examCode: null, topicId: null, title: "Relight your dimming lamps", minutes: mins });
+      }
     } else {
       pyqB += Math.max(0, relB);
     }
@@ -237,7 +251,10 @@ export function buildDay(input: DayInput): ItemDraft[] {
     if (pyqB >= M.minBlock) {
       for (const [examCode, pct] of [...shares].sort((a, b) => b[1] - a[1])) {
         const mins = Math.floor((pyqB * pct) / 100);
-        if (mins >= M.minBlock) drafts.push({ day: input.day, kind: "pyq", examCode, topicId: null, title: "Past questions", minutes: mins });
+        if (mins < M.minBlock) continue;
+        for (const part of splitSessions(mins, PLAN_CONFIG.maxSessionMinutes)) {
+          drafts.push({ day: input.day, kind: "pyq", examCode, topicId: null, title: "Past questions", minutes: part });
+        }
       }
     }
     if (mockB > 0) drafts.push({ day: input.day, kind: "mock", examCode: main.examCode, topicId: null, title: "Mock test", minutes: mockB });

@@ -192,6 +192,15 @@ class PlanSetupBody extends StatelessWidget {
                 (m) => '${PlanSetupCopy.minutes(m)} on weekends',
                 (m) => onEdit((x) => x.copyWith(weekendMinutes: m)),
               ),
+              if (PlanSetupDraft.isLongDay(d.weekdayMinutes) ||
+                  PlanSetupDraft.isLongDay(d.weekendMinutes)) ...[
+                const SizedBox(height: HmSpace.lg),
+                Text(
+                  PlanSetupCopy.longDayNote,
+                  key: const Key('setup-long-day-note'),
+                  style: text.bodyMedium?.copyWith(color: p.textMuted),
+                ),
+              ],
             ]),
             _WeekPreview(weekday: d.weekdayMinutes, weekend: d.weekendMinutes),
             const SizedBox(height: HmSpace.lg),
