@@ -203,6 +203,28 @@ h1#heroTitle.split {
   pointer-events: none;
 }
 
+/* Try Now button under the headline (two lines of 1.05 line-height, then a gap) */
+.hero-cta {
+  position: absolute;
+  z-index: 7;
+  top: calc(30% + clamp(36px, 5.2vw, 76px) * 2.1 + 28px);
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.hero-cta .btn-petal {
+  pointer-events: auto;
+  height: 56px;
+  padding: 0 40px;
+  font-size: 18px;
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-cta { animation: heroCtaIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+}
+@keyframes heroCtaIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
 h1#heroTitle em {
   color: #c97258;
   font-style: italic;
@@ -507,6 +529,7 @@ footer#footer {
     top: 28%;
     font-size: clamp(34px, 4.8vw, 56px);
   }
+  .hero-cta { top: calc(28% + clamp(34px, 4.8vw, 56px) * 2.1 + 26px); }
 }
 
 @media (max-width: 760px) {
@@ -533,6 +556,8 @@ footer#footer {
     line-height: 1.08;
     padding: 0 16px;
   }
+  .hero-cta { top: calc(clamp(88px, 22vh, 180px) + clamp(28px, 6.6vw, 38px) * 2.16 + 22px); }
+  .hero-cta .btn-petal { height: 52px; padding: 0 34px; font-size: 17px; }
   .hero-media {
     height: 68%;
     mask-image: linear-gradient(to bottom, transparent 0, #000 16%);
