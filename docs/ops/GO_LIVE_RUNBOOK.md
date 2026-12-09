@@ -1,13 +1,59 @@
 # Go-live runbook: putting the checked content in front of learners
 
+## One-click version (r35, 2026-12-09)
+
+The ops team has checked everything in Desk and the founder wants it all live. `r35_publish_everything_now.sql` does it in one
+paste: no preview switch, no settings, nothing to edit. It publishes the held syllabus topics, the lessons, the practice questions,
+the previous-year questions that already exist, and it turns the official-paper drafts that have a topic into live questions.
+
+1. **Backup.** GitHub, Actions, `db-backup`, Run workflow, wait for the green tick (`docs/BACKUP.md`). Needed before production.
+2. **Staging first.** Supabase, staging project, SQL editor. Open `infra/supabase/sql/manual/r35_publish_everything_now.sql`, copy the
+   whole file, paste, press Run once. Never paste a part of it.
+3. **Read the result table** (the editor shows only the last result). Columns: `section`, `exam`, `item`, `before_n`, `after_n`.
+   - `1 run`: the batch id. Copy it somewhere; it is how you undo.
+   - `2 per exam`: for every exam, what is live before and after (topics, lessons, practice questions, PYQ questions) and what is
+     still waiting. The first rows (`ALL EXAMS`) are the totals.
+   - `3 changed`: what this run changed.
+   - `4 excluded`: every skipped row, by reason. These are the only rows the file refuses; the reasons are listed in the file header.
+   - `5 paper drafts left`: official-paper drafts SQL could not turn into questions, per exam. `no_topic` is the big one: those need a
+     topic chosen in Desk (Review, Paper questions) first.
+   - `7 check`: every value must be 0. If not, stop and send the table to the team; undo if you want (step 6).
+4. **Look at the staging app** with a test learner (the checklist in step 6 of "Step by step" below).
+5. **Production:** fresh backup, then repeat steps 2 and 3 on the production project. Run it a second time if you like: it changes
+   nothing and the `3 changed` rows are 0.
+6. **Undo:** paste `r35_publish_everything_undo.sql` whole and Run. With no edit it reverses the latest r35 batch (hidden again,
+   nothing deleted, learner history untouched). Rows somebody changed after the batch are skipped and counted. If an attestation was
+   made, the first run removes it and a second run undoes the publish.
+
+What stays true after the run: the questions keep "Practice set, not official" (and "Auto-checked from the official paper" for paper
+questions) because nobody is recorded as the reviewer. If you decide the team's Desk check is enough to record, the optional
+attestation block in PART C of the same file (a comment, off by default) sets one named staff member as the reviewer for this batch.
+It says "the team reviewed these"; use it only if that is true. The older `r34_*` files below still work and are kept for exam-by-exam
+runs and the preview.
+
+## What the r35 file refuses, in one list
+
+No correct option or no answer; an open learner report; taken down by the automation; rejected, duplicate, retired and superseded rows;
+empty lessons (no body, under 40 characters, or no source); a reviewer's "needs changes" note; topics Desk retired on purpose; the
+old "(sample content, under review)" seed sets and the Expo Challenge set; official-paper questions without their official source and
+answer-key address; papers the crawler could not place on an exam. A paper draft with no topic is mapped only when its exam has
+exactly one live topic; otherwise it stays a draft and is counted per exam. Authors' own unsubmitted drafts are published, and the
+`6 notes` rows count them.
+
+---
+
 Written for: the founder. Decision of 2026-12-08: the ops team has checked the content in Desk, Desk cannot approve all of it
 from the screen, so one SQL file does it. Files, all in `infra/supabase/sql/manual/`:
 
 | File | What it does | Changes data |
 | --- | --- | --- |
+| `r35_publish_everything_now.sql` | **The one-click version above.** Publishes everything that passes the minimum safety rules, converts official-paper drafts that have a topic. | Yes, when pasted whole |
+| `r35_publish_everything_undo.sql` | Reverses the latest (or a named) r35 batch. | Yes |
 | `r34_coverage_report.sql` | One row per exam: what is live, what is waiting, which PYQ years are live. | No |
-| `r34_go_live_everything.sql` | Previews, then publishes eligible topics, lessons, practice questions and previous-year questions (PYQ). | Only when you set `apply` to true |
+| `r34_go_live_everything.sql` | Previews, then publishes eligible topics, lessons, practice questions and previous-year questions (PYQ), exam by exam. | Only when you set `apply` to true |
 | `r34_go_live_undo.sql` | Reverses one batch of the file above. | Only when you give it a batch id |
+
+The r35 file is tested locally by `node scripts/content/test-r35-publish-sql.mjs` (in-memory PostgreSQL with invented rows).
 
 The same exam-by-exam list and what each exam still lacks is in `docs/content/EXAM_STATUS.md`.
 
