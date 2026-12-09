@@ -379,7 +379,7 @@ void main() {
       );
       expect(
         find.bySemanticsLabel(
-          RegExp(r'^Group 4 Full Mock 2\. Full mock\. Pro\. Locked\.'),
+          RegExp(r'^Group 4 Full Mock 2\. Full test\. Pro\. Locked\.'),
         ),
         findsOneWidget,
       );
@@ -413,6 +413,9 @@ void main() {
     });
 
     testWidgets('offline start shows the connection message', (tester) async {
+      tester.view.physicalSize = const Size(412, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       final f = ExamHallFakes();
       f.network.online = false;
       final h = f.harness();

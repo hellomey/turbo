@@ -131,6 +131,7 @@ class MockStartScreen extends ConsumerWidget {
         appBar: AppBar(title: const Text('Exam Hall')),
         body: MockStartBody(
           mock: mock,
+          brief: ref.watch(mockBriefProvider(mock.id)).value,
           busy: state.phase == ExamPhase.starting,
           message: state.message,
           messageIsLimit: state.blockedWithNotNow,

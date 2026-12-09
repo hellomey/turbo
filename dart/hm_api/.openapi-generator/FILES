@@ -496,8 +496,10 @@ doc/MockBrief.md
 doc/MockBriefSectionsInner.md
 doc/MockCoverage.md
 doc/MockCoverageRow.md
+doc/MockCoverageRowDifficulty.md
 doc/MockCoverageRowSectionsInner.md
 doc/MockCoverageTargets.md
+doc/MockCoverageTargetsMix.md
 doc/MockKind.md
 doc/MockList.md
 doc/MockMode.md
@@ -1432,8 +1434,10 @@ lib/model/mock_brief.dart
 lib/model/mock_brief_sections_inner.dart
 lib/model/mock_coverage.dart
 lib/model/mock_coverage_row.dart
+lib/model/mock_coverage_row_difficulty.dart
 lib/model/mock_coverage_row_sections_inner.dart
 lib/model/mock_coverage_targets.dart
+lib/model/mock_coverage_targets_mix.dart
 lib/model/mock_kind.dart
 lib/model/mock_list.dart
 lib/model/mock_mode.dart
@@ -2323,8 +2327,10 @@ test/mock_attempt_page_test.dart
 test/mock_attempt_state_test.dart
 test/mock_brief_sections_inner_test.dart
 test/mock_brief_test.dart
+test/mock_coverage_row_difficulty_test.dart
 test/mock_coverage_row_sections_inner_test.dart
 test/mock_coverage_row_test.dart
+test/mock_coverage_targets_mix_test.dart
 test/mock_coverage_targets_test.dart
 test/mock_coverage_test.dart
 test/mock_kind_test.dart

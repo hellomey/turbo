@@ -12,6 +12,11 @@ export const EXAM_HALL_CONFIG = {
     targetSectionalDefault: 5,
     freeFullSetting: "exam_hall.mock_free_full",
     freeFullDefault: 2,
+    /** Difficulty mix of full mocks, in percent (Desk settings). Easy is questions rated 1-2, medium 3, hard 4-5. */
+    mixEasySetting: "exam_hall.mock_mix_easy",
+    mixMediumSetting: "exam_hall.mock_mix_medium",
+    mixHardSetting: "exam_hall.mock_mix_hard",
+    mixDefault: { easy: 20, medium: 50, hard: 30 },
   },
   /** Pro report: accuracy over this many recent mocks of the same exam. */
   accuracyTrendLength: 10,

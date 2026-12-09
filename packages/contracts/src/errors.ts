@@ -63,6 +63,7 @@ export const ERROR_CODES = {
   MOCK_NOT_FOUND: "We couldn't find that mock.",
   MOCK_NOT_OPEN: "This mock opens at the scheduled time.",
   MOCK_CLOSED: "This mock is closed.",
+  MOCK_NOT_READY: "This test has no time limit set yet, so it cannot open. We are fixing it. Try another test for now.",
   MOCK_MONTHLY_LIMIT: "You've used this month's free full mock. State Mock Sunday is free for everyone.",
   MOCK_FREE_LIMIT: "You've used this week's free full mocks. Sectional tests stay free, and Pro has no limit.",
   MOCK_DEADLINE_PASSED: "Time is up. Answers saved before the end time are kept.",

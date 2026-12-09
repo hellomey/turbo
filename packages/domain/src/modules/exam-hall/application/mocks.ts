@@ -3,7 +3,7 @@ import { istMonthResetsAt, istMonthStart, nextStateMockSunday, usesAllowance } f
 import { DomainError } from "../../../shared/errors.js";
 import { checkWindow, modeForPaper } from "../domain/rules.js";
 import type { ExamHallDeps, MockBriefDto, MockListDto, StateMockInfoDto } from "./ports.js";
-import { paperOf, toSummary } from "./shared.js";
+import { assertTimed, paperOf, toSummary } from "./shared.js";
 
 /**
  * GET /v1/mocks?examCode (§9.9, §11, §13): published mocks whose scheme version is PUBLISHED (unverified schemes in
@@ -28,6 +28,7 @@ export async function listMocks(deps: ExamHallDeps, userId: string, examCode: st
   for (const mock of mocks) {
     const paper = loaded.get(`${mock.paperId}|${mock.schemeVersion}`) ?? null;
     if (!paper || paper.scheme.status !== "published" || paper.answerMode === "descriptive") continue;
+    if (!(paper.scheme.durationMinutes >= 1)) continue; // no time limit set: not listed until Ops fixes the pattern
     if (mock.closesAt && now >= mock.closesAt) continue;
     items.push(toSummary(mock, paper, spent && usesAllowance(mock), last.get(mock.id) ?? null));
   }
@@ -71,6 +72,7 @@ export async function mockBrief(deps: ExamHallDeps, userId: string, mockId: stri
   if (!mock || mock.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
   const paper = await paperOf(deps, mock);
   if (paper.scheme.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
+  assertTimed(mock, paper);
   const mode = modeForPaper(paper);
   const now = deps.clock.now();
   const periodStart = istMonthStart(now);
