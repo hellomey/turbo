@@ -58,14 +58,19 @@ MockSession sampleSession({
   AnswerMode mode = AnswerMode.cbt,
   Map<String, SessionAnswer> answers = const {},
   AttemptStatus status = AttemptStatus.inProgress,
+  DateTime? startedAt,
+
+  /// How far the phone clock has moved since [fixedNow] when the server answered.
+  Duration phoneNow = Duration.zero,
 }) => MockSession(
   attemptId: 'a-1',
   mockId: 'm-1',
   title: 'Group 4 Full Mock 1',
   mode: mode,
   status: status,
+  startedAt: startedAt,
   // Server clock is 5 s ahead of the phone.
-  serverNow: fixedNow.add(const Duration(seconds: 5)),
+  serverNow: fixedNow.add(phoneNow + const Duration(seconds: 5)),
   deadlineAt: fixedNow.add(const Duration(minutes: 90)),
   sections: const [
     MockSection(code: 'gs', name: 'General Studies', questionIds: ['q1', 'q2']),
@@ -198,6 +203,22 @@ class FakeExamHallRepository implements ExamHallRepository {
   Future<MockSession> attempt(String attemptId) async {
     calls.add('attempt:$attemptId');
     return session;
+  }
+
+  MockBriefView briefView = const MockBriefView(
+    sections: [
+      BriefSection(code: 'gs', name: 'General Studies', questionCount: 150),
+      BriefSection(code: 'apt', name: 'Aptitude', questionCount: 50),
+    ],
+  );
+  HmApiException? briefError;
+
+  @override
+  Future<MockBriefView> brief(String mockId) async {
+    calls.add('brief:$mockId');
+    final e = briefError;
+    if (e != null) throw e;
+    return briefView;
   }
 
   Completer<void>? saveGate;

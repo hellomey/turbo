@@ -21,6 +21,15 @@ class _Api implements HmApi {
         'sections': [
           {'name': 'Practice questions', 'needed': 25, 'available': 12},
         ],
+        'durationMinutes': 30,
+        'totalQuestions': 25,
+        'difficulty': {'easy': 7, 'medium': 4, 'hard': 1},
+        'needsHard': 6,
+        'issues': <String>[],
+        'liveIssues': <String>[],
+        'notes': [
+          'This is a practice pattern, not the official exam pattern. Learners see these as practice tests. Add the official pattern in Tracks.',
+        ],
         'liveFull': 0,
         'liveFree': 0,
         'liveSectional': 0,
@@ -29,13 +38,44 @@ class _Api implements HmApi {
         'missing':
             'Needs more reviewed questions: Practice questions 12 of 25.',
       },
+      {
+        'examCode': 'exam-b',
+        'examName': 'Exam B',
+        'paperName': 'Preliminary paper',
+        'sections': <Map<String, dynamic>>[],
+        'durationMinutes': 0,
+        'totalQuestions': 100,
+        'difficulty': {'easy': 0, 'medium': 0, 'hard': 0},
+        'needsHard': 0,
+        'issues': [
+          'No time limit is set for this paper. Add the official duration in Tracks.',
+        ],
+        'liveIssues': [
+          'auto-exam-b-full-1: Reasoning has 4 questions; the exam asks 5.',
+        ],
+        'notes': <String>[],
+        'liveFull': 1,
+        'liveFree': 1,
+        'liveSectional': 0,
+        'archived': 0,
+        'practice': false,
+        'missing':
+            'Full tests are paused until the pattern problems below are fixed.',
+      },
     ],
+    'targets': {
+      'full': 10,
+      'sectional': 5,
+      'freeFull': 2,
+      'mix': {'easy': 20, 'medium': 50, 'hard': 30},
+      'mixValid': true,
+    },
   };
 
   @override
   Future<Map<String, dynamic>> deskBuildMocks({String? examCode}) async {
     built++;
-    return {'done': false, 'created': 3, 'archived': 1};
+    return {'done': false, 'created': 3, 'archived': 1, 'blocked': 1};
   }
 
   @override
@@ -71,7 +111,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.built, 1);
     expect(
-      find.text('Added 3 mocks, retired 1. Some exams are left: press again.'),
+      find.text(
+        'Added 3 mocks, retired 1. 1 exams have no full test yet because of pattern problems below. Some exams are left: press again.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Fix: No time limit is set for this paper. Add the official duration in Tracks.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Live test does not match: auto-exam-b-full-1: Reasoning has 4 questions; the exam asks 5.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('hard-exam-a')), findsOneWidget);
+    expect(find.textContaining('Needs 6 more hard questions'), findsOneWidget);
+    expect(
+      find.text(
+        'New full tests aim at 20% easy, 50% medium and 30% hard questions. Change it in Settings.',
+      ),
       findsOneWidget,
     );
     expect(

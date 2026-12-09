@@ -62,7 +62,7 @@ export interface ExamHallApi {
   /** R25: build or top up auto mocks from published questions (job `build-mocks`, Desk "Build mocks now"). */
   buildMocks(opts: { budgetMs: number; examCode?: string }): Promise<BuildResult>;
   /** R25 Desk: per exam, the pattern against the reviewed question pool, and the mocks that exist. */
-  mockCoverage(): Promise<{ items: ExamMockCoverage[]; targets: { full: number; sectional: number; freeFull: number } }>;
+  mockCoverage(): Promise<{ items: ExamMockCoverage[]; targets: { full: number; sectional: number; freeFull: number; mix: { easy: number; medium: number; hard: number }; mixValid: boolean } }>;
 }
 
 /** Everyone free: for tests and tools. The API passes billing's isPro. */

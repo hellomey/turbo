@@ -29,6 +29,9 @@ abstract interface class ExamHallRepository {
 
   Future<MockSession> attempt(String attemptId);
 
+  /// What the start screen shows before the clock starts: sections, their questions and time limits.
+  Future<MockBriefView> brief(String mockId);
+
   /// [timeSpent] holds seconds per question id for the Pro report (optional).
   Future<SaveAck> saveAnswers(
     String attemptId,
@@ -107,6 +110,12 @@ class ApiExamHallRepository implements ExamHallRepository {
       idempotencyKey: idempotencyKey,
     );
     return sessionFromApi(_parse(() => api.MockAttemptState.fromJson(json)));
+  }
+
+  @override
+  Future<MockBriefView> brief(String mockId) async {
+    final json = await _api.getMockBrief(mockId);
+    return briefFromApi(_parse(() => api.MockBrief.fromJson(json)));
   }
 
   @override
@@ -210,6 +219,19 @@ StateMockCardView? stateMockFromApi(api.StateMockInfo info) {
   );
 }
 
+MockBriefView briefFromApi(api.MockBrief b) => MockBriefView(
+  sections: [
+    for (final s in b.sections)
+      BriefSection(
+        code: s.code,
+        name: s.name,
+        questionCount: s.questionCount,
+        minutes: s.minutes,
+        attemptLimit: s.attemptLimit,
+      ),
+  ],
+);
+
 MockSession sessionFromApi(api.MockAttemptState s) => MockSession(
   attemptId: s.attemptId,
   mockId: s.mock.id,
@@ -221,10 +243,16 @@ MockSession sessionFromApi(api.MockAttemptState s) => MockSession(
     _ => AttemptStatus.inProgress,
   },
   deadlineAt: s.deadlineAt,
+  startedAt: s.startedAt,
   serverNow: s.serverNow,
   sections: [
     for (final sec in s.sections)
-      MockSection(code: sec.code, name: sec.name, questionIds: sec.questionIds),
+      MockSection(
+        code: sec.code,
+        name: sec.name,
+        questionIds: sec.questionIds,
+        minutes: sec.minutes,
+      ),
   ],
   questions: [
     for (final q in s.questions)

@@ -17,6 +17,7 @@ class BuildMocksResult {
     required this.exams,
     required this.created,
     required this.archived,
+    required this.blocked,
   });
 
   bool done;
@@ -27,12 +28,16 @@ class BuildMocksResult {
 
   int archived;
 
+  /// Exams skipped because their pattern fails the quality check.
+  int blocked;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is BuildMocksResult &&
     other.done == done &&
     other.exams == exams &&
     other.created == created &&
-    other.archived == archived;
+    other.archived == archived &&
+    other.blocked == blocked;
 
   @override
   int get hashCode =>
@@ -40,10 +45,11 @@ class BuildMocksResult {
     (done.hashCode) +
     (exams.hashCode) +
     (created.hashCode) +
-    (archived.hashCode);
+    (archived.hashCode) +
+    (blocked.hashCode);
 
   @override
-  String toString() => 'BuildMocksResult[done=$done, exams=$exams, created=$created, archived=$archived]';
+  String toString() => 'BuildMocksResult[done=$done, exams=$exams, created=$created, archived=$archived, blocked=$blocked]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -51,6 +57,7 @@ class BuildMocksResult {
       json[r'exams'] = this.exams;
       json[r'created'] = this.created;
       json[r'archived'] = this.archived;
+      json[r'blocked'] = this.blocked;
     return json;
   }
 
@@ -73,6 +80,7 @@ class BuildMocksResult {
         assert(json[r'exams'] != null, 'Required key "BuildMocksResult[exams]" has a null value in JSON.');
         assert(json[r'created'] != null, 'Required key "BuildMocksResult[created]" has a null value in JSON.');
         assert(json[r'archived'] != null, 'Required key "BuildMocksResult[archived]" has a null value in JSON.');
+        assert(json[r'blocked'] != null, 'Required key "BuildMocksResult[blocked]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,6 +89,7 @@ class BuildMocksResult {
         exams: mapValueOfType<int>(json, r'exams')!,
         created: mapValueOfType<int>(json, r'created')!,
         archived: mapValueOfType<int>(json, r'archived')!,
+        blocked: mapValueOfType<int>(json, r'blocked')!,
       );
     }
     return null;
@@ -132,6 +141,7 @@ class BuildMocksResult {
     'exams',
     'created',
     'archived',
+    'blocked',
   };
 }
 

@@ -17,6 +17,11 @@ class MockCoverageRowSectionsInner {
     required this.name,
     required this.needed,
     required this.available,
+    required this.easy,
+    required this.medium,
+    required this.hard,
+    required this.hardWanted,
+    required this.hardShort,
   });
 
   String code;
@@ -27,12 +32,27 @@ class MockCoverageRowSectionsInner {
 
   int available;
 
+  int easy;
+
+  int medium;
+
+  int hard;
+
+  int hardWanted;
+
+  int hardShort;
+
   @override
   bool operator ==(Object other) => identical(this, other) || other is MockCoverageRowSectionsInner &&
     other.code == code &&
     other.name == name &&
     other.needed == needed &&
-    other.available == available;
+    other.available == available &&
+    other.easy == easy &&
+    other.medium == medium &&
+    other.hard == hard &&
+    other.hardWanted == hardWanted &&
+    other.hardShort == hardShort;
 
   @override
   int get hashCode =>
@@ -40,10 +60,15 @@ class MockCoverageRowSectionsInner {
     (code.hashCode) +
     (name.hashCode) +
     (needed.hashCode) +
-    (available.hashCode);
+    (available.hashCode) +
+    (easy.hashCode) +
+    (medium.hashCode) +
+    (hard.hashCode) +
+    (hardWanted.hashCode) +
+    (hardShort.hashCode);
 
   @override
-  String toString() => 'MockCoverageRowSectionsInner[code=$code, name=$name, needed=$needed, available=$available]';
+  String toString() => 'MockCoverageRowSectionsInner[code=$code, name=$name, needed=$needed, available=$available, easy=$easy, medium=$medium, hard=$hard, hardWanted=$hardWanted, hardShort=$hardShort]';
 
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
@@ -51,6 +76,11 @@ class MockCoverageRowSectionsInner {
       json[r'name'] = this.name;
       json[r'needed'] = this.needed;
       json[r'available'] = this.available;
+      json[r'easy'] = this.easy;
+      json[r'medium'] = this.medium;
+      json[r'hard'] = this.hard;
+      json[r'hardWanted'] = this.hardWanted;
+      json[r'hardShort'] = this.hardShort;
     return json;
   }
 
@@ -73,6 +103,11 @@ class MockCoverageRowSectionsInner {
         assert(json[r'name'] != null, 'Required key "MockCoverageRowSectionsInner[name]" has a null value in JSON.');
         assert(json[r'needed'] != null, 'Required key "MockCoverageRowSectionsInner[needed]" has a null value in JSON.');
         assert(json[r'available'] != null, 'Required key "MockCoverageRowSectionsInner[available]" has a null value in JSON.');
+        assert(json[r'easy'] != null, 'Required key "MockCoverageRowSectionsInner[easy]" has a null value in JSON.');
+        assert(json[r'medium'] != null, 'Required key "MockCoverageRowSectionsInner[medium]" has a null value in JSON.');
+        assert(json[r'hard'] != null, 'Required key "MockCoverageRowSectionsInner[hard]" has a null value in JSON.');
+        assert(json[r'hardWanted'] != null, 'Required key "MockCoverageRowSectionsInner[hardWanted]" has a null value in JSON.');
+        assert(json[r'hardShort'] != null, 'Required key "MockCoverageRowSectionsInner[hardShort]" has a null value in JSON.');
         return true;
       }());
 
@@ -81,6 +116,11 @@ class MockCoverageRowSectionsInner {
         name: mapValueOfType<String>(json, r'name')!,
         needed: mapValueOfType<int>(json, r'needed')!,
         available: mapValueOfType<int>(json, r'available')!,
+        easy: mapValueOfType<int>(json, r'easy')!,
+        medium: mapValueOfType<int>(json, r'medium')!,
+        hard: mapValueOfType<int>(json, r'hard')!,
+        hardWanted: mapValueOfType<int>(json, r'hardWanted')!,
+        hardShort: mapValueOfType<int>(json, r'hardShort')!,
       );
     }
     return null;
@@ -132,6 +172,11 @@ class MockCoverageRowSectionsInner {
     'name',
     'needed',
     'available',
+    'easy',
+    'medium',
+    'hard',
+    'hardWanted',
+    'hardShort',
   };
 }
 

@@ -128,6 +128,7 @@
                   "MOCK_NOT_FOUND",
                   "MOCK_NOT_OPEN",
                   "MOCK_CLOSED",
+                  "MOCK_NOT_READY",
                   "MOCK_MONTHLY_LIMIT",
                   "MOCK_FREE_LIMIT",
                   "MOCK_DEADLINE_PASSED",
@@ -5353,12 +5354,12 @@
           "weekdayMinutes": {
             "type": "integer",
             "minimum": 15,
-            "maximum": 720
+            "maximum": 900
           },
           "weekendMinutes": {
             "type": "integer",
             "minimum": 15,
-            "maximum": 720
+            "maximum": 900
           },
           "pocketMinutes": {
             "type": "integer",
@@ -21775,12 +21776,38 @@
               },
               "freeFull": {
                 "type": "integer"
+              },
+              "mix": {
+                "type": "object",
+                "properties": {
+                  "easy": {
+                    "type": "integer"
+                  },
+                  "medium": {
+                    "type": "integer"
+                  },
+                  "hard": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "easy",
+                  "medium",
+                  "hard"
+                ],
+                "description": "Difficulty mix of full tests in percent."
+              },
+              "mixValid": {
+                "type": "boolean",
+                "description": "False when the Desk settings do not add up to 100 and the default mix is used."
               }
             },
             "required": [
               "full",
               "sectional",
-              "freeFull"
+              "freeFull",
+              "mix",
+              "mixValid"
             ]
           }
         },
@@ -21820,13 +21847,33 @@
                 },
                 "available": {
                   "type": "integer"
+                },
+                "easy": {
+                  "type": "integer"
+                },
+                "medium": {
+                  "type": "integer"
+                },
+                "hard": {
+                  "type": "integer"
+                },
+                "hardWanted": {
+                  "type": "integer"
+                },
+                "hardShort": {
+                  "type": "integer"
                 }
               },
               "required": [
                 "code",
                 "name",
                 "needed",
-                "available"
+                "available",
+                "easy",
+                "medium",
+                "hard",
+                "hardWanted",
+                "hardShort"
               ]
             }
           },
@@ -21853,6 +21900,63 @@
               "string",
               "null"
             ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Problems with the paper pattern (no time limit, question count off). Full tests are paused while any remain."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Worth knowing, not blocking, for example a practice pattern."
+          },
+          "liveIssues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Live full tests that do not match the pattern, first five."
+          },
+          "durationMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "totalQuestions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "difficulty": {
+            "type": "object",
+            "properties": {
+              "easy": {
+                "type": "integer"
+              },
+              "medium": {
+                "type": "integer"
+              },
+              "hard": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "easy",
+              "medium",
+              "hard"
+            ],
+            "description": "Published questions that fit the pattern, by difficulty band."
+          },
+          "needsHard": {
+            "type": "integer",
+            "description": "Hard questions still missing for one full test at the Desk difficulty mix."
           }
         },
         "required": [
@@ -21866,7 +21970,14 @@
           "liveSectional",
           "archived",
           "practice",
-          "missing"
+          "missing",
+          "issues",
+          "notes",
+          "liveIssues",
+          "durationMinutes",
+          "totalQuestions",
+          "difficulty",
+          "needsHard"
         ]
       },
       "BuildMocksResult": {
@@ -21883,13 +21994,18 @@
           },
           "archived": {
             "type": "integer"
+          },
+          "blocked": {
+            "type": "integer",
+            "description": "Exams skipped because their pattern fails the quality check."
           }
         },
         "required": [
           "done",
           "exams",
           "created",
-          "archived"
+          "archived",
+          "blocked"
         ]
       },
       "BuildMocksBody": {

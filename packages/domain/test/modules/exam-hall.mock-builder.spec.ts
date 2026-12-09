@@ -68,9 +68,10 @@ describe("mock composer (pure)", () => {
     ]);
     expect(sectional.every((m) => m.free && m.sections.length === 1)).toBe(true);
     expect(sectional[0]?.title).toBe("SSC CGL: Reasoning test 1");
+    // Pool difficulty is (i % 5) + 1: 16 easy, 8 medium, 16 hard of 40. Five picks at 30% hard want 2 (1.5 rounds up).
     expect(plan.coverage).toEqual([
-      { code: "reasoning", name: "Reasoning", needed: 5, available: 40 },
-      { code: "quant", name: "Quantitative aptitude", needed: 5, available: 40 },
+      { code: "reasoning", name: "Reasoning", needed: 5, available: 40, easy: 16, medium: 8, hard: 16, hardWanted: 2, hardShort: 0 },
+      { code: "quant", name: "Quantitative aptitude", needed: 5, available: 40, easy: 16, medium: 8, hard: 16, hardWanted: 2, hardShort: 0 },
     ]);
   });
 
@@ -150,9 +151,10 @@ describe("mock composer (pure)", () => {
     const ids = pickSection(pool, 10, new Set(), new Map(), "seed")!;
     const picked = pool.filter((x) => ids.includes(x.id));
     expect(new Set(picked.map((x) => x.topicId)).size).toBe(4);
-    expect(picked.filter((x) => x.difficulty <= 2)).toHaveLength(3);
+    // Default mix 20 / 50 / 30 percent: 2 easy, 5 medium, 3 hard out of 10.
+    expect(picked.filter((x) => x.difficulty <= 2)).toHaveLength(2);
     expect(picked.filter((x) => x.difficulty === 3)).toHaveLength(5);
-    expect(picked.filter((x) => x.difficulty >= 4)).toHaveLength(2);
+    expect(picked.filter((x) => x.difficulty >= 4)).toHaveLength(3);
     // Easier first.
     const order = ids.map((id) => pool.find((x) => x.id === id)!.difficulty);
     expect(order).toEqual([...order].sort((a, b) => a - b));
@@ -206,7 +208,7 @@ class FakeStore implements MockBuilderStore {
 }
 
 const pattern = (examCode: string, examName: string, answerMode: PatternedExam["answerMode"] = "objective_cbt"): PatternedExam => ({
-  examCode, examName, paperId: `paper-${examCode}`, paperName: `${examName} paper`, schemeVersion: 2, answerMode, sections: SECTIONS, practice: false,
+  examCode, examName, paperId: `paper-${examCode}`, paperName: `${examName} paper`, schemeVersion: 2, answerMode, durationMinutes: 15, totalQuestions: 10, sections: SECTIONS, practice: false,
 });
 
 const settings = (values: Record<string, number> = {}): SettingsPort => ({
@@ -230,10 +232,10 @@ describe("build-mocks use case", () => {
     const s = store();
     const d = { store: s, settings: settings({ "exam_hall.mock_target_full": 2, "exam_hall.mock_target_sectional": 1, "exam_hall.mock_free_full": 1 }), now: () => 0 };
     const r = await buildMocks(d, { budgetMs: 10_000 });
-    expect(r).toEqual({ done: true, exams: 2, created: 2 + 2 + 1, archived: 0 });
+    expect(r).toEqual({ done: true, exams: 2, created: 2 + 2 + 1, archived: 0, blocked: 0 });
     expect(s.mocks.filter((m) => m.examCode === "ssc-cgl" && m.kind === "full").map((m) => m.free)).toEqual([true, false]);
     expect(s.mocks.filter((m) => m.examCode === "ibps-po").map((m) => m.code)).toEqual(["auto-ibps-po-sec-reasoning-1"]);
-    expect(await buildMocks(d, { budgetMs: 10_000 })).toEqual({ done: true, exams: 2, created: 0, archived: 0 });
+    expect(await buildMocks(d, { budgetMs: 10_000 })).toEqual({ done: true, exams: 2, created: 0, archived: 0, blocked: 0 });
   });
 
   it("one exam only, and the default targets", async () => {
@@ -280,7 +282,7 @@ describe("build-mocks use case", () => {
     const s = store();
     const d = { store: s, settings: settings({ "exam_hall.mock_target_full": 1, "exam_hall.mock_target_sectional": 0 }), now: () => 0 };
     const before = await mockCoverage(d);
-    expect(before.targets).toEqual({ full: 1, sectional: 0, freeFull: 2 });
+    expect(before.targets).toEqual({ full: 1, sectional: 0, freeFull: 2, mix: { easy: 20, medium: 50, hard: 30 }, mixValid: true });
     const byCode = Object.fromEntries(before.items.map((i) => [i.examCode, i]));
     expect(byCode["ssc-cgl"]).toMatchObject({ fullPossible: true, liveFull: 0, missing: "Ready: the next run builds more full mocks." });
     expect(byCode["ibps-po"]).toMatchObject({ fullPossible: false, missing: "Needs more reviewed questions: Quantitative aptitude 0 of 5." });
@@ -296,7 +298,7 @@ describe("build-mocks use case", () => {
       { code: "a", name: "A", questionCount: 3, topicPrefixes: ["gs."] },
       { code: "b", name: "B", questionCount: 3, topicPrefixes: ["gs."] },
     ];
-    const s = new FakeStore([{ examCode: "x", examName: "X", pattern: { ...pattern("x", "X"), sections: shared } }], { x: q("gs", 4) });
+    const s = new FakeStore([{ examCode: "x", examName: "X", pattern: { ...pattern("x", "X"), sections: shared, totalQuestions: 6 } }], { x: q("gs", 4) });
     const [row] = (await mockCoverage({ store: s, settings: settings(), now: () => 0 })).items;
     expect(row).toMatchObject({ fullPossible: false, missing: "Sections share questions: there are not enough different questions for one full mock yet." });
   });
@@ -310,5 +312,74 @@ describe("build-mocks use case", () => {
     expect((await hall.mockCoverage()).items).toHaveLength(4);
     const bare = createExamHallModule({ repository: {} as never, papers: {} as never, questions: {} as never, clock: new FakeClock("2026-12-03T00:00:00.000Z") });
     expect(() => bare.mockCoverage()).toThrow("no mock builder store");
+  });
+});
+
+
+describe("full test quality gate and difficulty mix", () => {
+  const withPattern = (over: Partial<PatternedExam>, pool = [...q("reasoning", 60), ...q("quant", 60)]) =>
+    new FakeStore([{ examCode: "x", examName: "X", pattern: { ...pattern("x", "X"), ...over } }], { x: pool });
+  const deps = (store: MockBuilderStore, values: Record<string, number> = {}) => ({ store, settings: settings({ "exam_hall.mock_target_full": 1, "exam_hall.mock_target_sectional": 1, ...values }), now: () => 0 });
+
+  it("a paper with no time limit builds no test and says why in Desk", async () => {
+    const s = withPattern({ durationMinutes: 0 });
+    expect(await buildMocks(deps(s), { budgetMs: 10_000 })).toMatchObject({ created: 0, blocked: 1 });
+    const [row] = (await mockCoverage(deps(s))).items;
+    expect(row?.issues).toEqual(["No time limit is set for this paper. Add the official duration in Tracks."]);
+    expect(row?.missing).toBe("Full tests are paused until the pattern problems below are fixed.");
+  });
+
+  it("a paper whose sections do not add up to its question count builds no test", async () => {
+    const s = withPattern({ totalQuestions: 12 });
+    // Sectional tests (own section, own timer) still build; the full test waits for the pattern fix.
+    expect(await buildMocks(deps(s), { budgetMs: 10_000 })).toMatchObject({ created: 2, blocked: 1 });
+    expect(s.mocks.some((m) => m.kind === "full")).toBe(false);
+    expect((await mockCoverage(deps(s))).items[0]?.issues).toEqual(["The sections add up to 10 questions, but the paper says 12."]);
+  });
+
+  it("a complete pattern builds, and Desk sees its time, count and a clean list", async () => {
+    const s = withPattern({});
+    expect(await buildMocks(deps(s), { budgetMs: 10_000 })).toMatchObject({ created: 3, blocked: 0 });
+    const [row] = (await mockCoverage(deps(s))).items;
+    expect(row).toMatchObject({ issues: [], liveIssues: [], durationMinutes: 15, totalQuestions: 10, notes: [] });
+  });
+
+  it("a practice pattern still builds but is flagged as a note", async () => {
+    const s = withPattern({ practice: true });
+    await buildMocks(deps(s), { budgetMs: 10_000 });
+    expect((await mockCoverage(deps(s))).items[0]?.notes[0]).toMatch(/practice pattern, not the official exam pattern/);
+  });
+
+  it("a live full test that no longer matches the pattern is listed with the reason", async () => {
+    const s = withPattern({});
+    await buildMocks(deps(s), { budgetMs: 10_000 });
+    const full = s.mocks.find((m) => m.kind === "full")!;
+    full.sections[0]!.questionIds.pop();
+    const [row] = (await mockCoverage(deps(s))).items;
+    expect(row?.liveIssues).toEqual([
+      `${full.code}: Reasoning has 4 questions; the exam asks 5.`,
+      `${full.code}: The test has 9 questions; the exam asks 10.`,
+    ]);
+  });
+
+  it("the Desk mix steers the builder: all hard when asked, and a short pool is reported, not invented", async () => {
+    const pool = [...q("reasoning", 40, { difficulty: (i) => (i < 3 ? 5 : 2) }), ...q("quant", 40, { difficulty: () => 2 })];
+    const s = withPattern({}, pool);
+    const d = deps(s, { "exam_hall.mock_mix_easy": 0, "exam_hall.mock_mix_medium": 0, "exam_hall.mock_mix_hard": 100, "exam_hall.mock_target_sectional": 0 });
+    await buildMocks(d, { budgetMs: 10_000 });
+    const full = s.mocks.find((m) => m.kind === "full")!;
+    const diff = new Map(pool.map((x) => [x.id, x.difficulty]));
+    const reasoning = full.sections.find((x) => x.sectionCode === "reasoning")!.questionIds.map((id) => diff.get(id));
+    expect(reasoning.filter((n) => n === 5)).toHaveLength(3); // every hard question there is
+    expect(reasoning).toHaveLength(5); // the rest spills to the easier band
+    const [row] = (await mockCoverage(d)).items;
+    expect(row?.difficulty).toEqual({ easy: 77, medium: 0, hard: 3 });
+    expect(row?.needsHard).toBe(2 /* reasoning: wants 5, has 3 */ + 5 /* quant: wants 5, has 0 */);
+  });
+
+  it("a mix that does not add up to 100 falls back to 20 / 50 / 30 and says so", async () => {
+    const s = withPattern({});
+    const cov = await mockCoverage(deps(s, { "exam_hall.mock_mix_easy": 50, "exam_hall.mock_mix_medium": 50, "exam_hall.mock_mix_hard": 50 }));
+    expect(cov.targets).toMatchObject({ mix: { easy: 20, medium: 50, hard: 30 }, mixValid: false });
   });
 });

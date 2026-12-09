@@ -3,7 +3,7 @@ import { checkWindow, classifySave, deadlineFor, durationForMock, istMonthStart,
 import type { AttemptMode, AttemptRecord, MockRecord, PaperView, SavedAnswer } from "../domain/types.js";
 import type { ExamHallDeps, MockAnswersSavedDto, MockAttemptStateDto } from "./ports.js";
 import { freeMonthlyLimit } from "./mocks.js";
-import { mockOf, ownedAttempt, paperOf, questionIdsOf, settle, toSummary } from "./shared.js";
+import { assertTimed, mockOf, ownedAttempt, paperOf, questionIdsOf, settle, toSummary } from "./shared.js";
 
 /**
  * POST /v1/mocks/{mockId}/attempts (§9.9, §19.8 Q76; invariants 1-4, 10, 11). The SERVER sets start and deadline.
@@ -14,6 +14,7 @@ export async function startAttempt(deps: ExamHallDeps, userId: string, mockId: s
   if (!mock || mock.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
   const paper = await paperOf(deps, mock);
   if (paper.scheme.status !== "published") throw new DomainError("MOCK_NOT_FOUND", { mockId });
+  assertTimed(mock, paper);
   const mode = modeForPaper(paper);
   if (requested !== undefined && requested !== mode) throw new DomainError("VALIDATION_FAILED", { issues: [{ path: "mode", message: `This paper is ${mode}.` }] });
 

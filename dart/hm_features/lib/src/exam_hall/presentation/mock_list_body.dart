@@ -119,10 +119,32 @@ class MockListBody extends StatelessWidget {
               ],
             ),
           ),
-        for (final m in regular) ...[
-          const SizedBox(height: 8),
-          _MockTile(mock: m, onOpen: () => onOpenMock(m)),
-        ],
+        // Full tests (the whole paper on the whole clock) and sectional tests (one section, a shorter clock of its
+        // own) are different things, so they never share a list.
+        for (final (heading, note, kind) in [
+          (
+            'Full tests',
+            'The whole paper on the real exam clock.',
+            MockKindView.full,
+          ),
+          (
+            'Sectional tests',
+            'One section at a time, with its own shorter clock.',
+            MockKindView.sectional,
+          ),
+        ])
+          if (regular.any((m) => m.kind == kind)) ...[
+            const SizedBox(height: 20),
+            Semantics(
+              header: true,
+              child: Text(heading, style: text.titleLarge),
+            ),
+            Text(note, style: text.bodySmall),
+            for (final m in regular.where((m) => m.kind == kind)) ...[
+              const SizedBox(height: 8),
+              _MockTile(mock: m, onOpen: () => onOpenMock(m)),
+            ],
+          ],
       ],
     );
   }
@@ -138,13 +160,13 @@ class _MockTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final kind = mock.kind == MockKindView.sectional ? 'Sectional' : 'Full';
+    final kind = mock.kindLabel;
     final lockNote = mock.locked ? ' Locked.' : '';
     return HmCard(
       key: Key('mock-${mock.id}'),
       onTap: onOpen,
       semanticLabel:
-          '${mock.title}. $kind mock. ${mock.accessLabel}.$lockNote ${mock.facts}. Open',
+          '${mock.title}. $kind. ${mock.accessLabel}.$lockNote ${mock.facts}. Open',
       child: ExcludeSemantics(
         child: Row(
           children: [
@@ -154,7 +176,10 @@ class _MockTile extends StatelessWidget {
                 children: [
                   Text(mock.title, style: text.titleMedium),
                   const SizedBox(height: 2),
-                  Text(mock.facts, style: text.bodySmall),
+                  Text(
+                    '${mock.kindLabel} · ${mock.facts}',
+                    style: text.bodySmall,
+                  ),
                 ],
               ),
             ),

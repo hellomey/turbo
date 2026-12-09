@@ -10,18 +10,23 @@
  * - A FULL mock is built only when every section can be filled; no question appears twice in one mock.
  * - Otherwise (and in addition) SECTIONAL mocks are built for every section that can be filled on its own.
  * - Questions used least by the exam's live auto mocks are preferred, so mocks overlap as little as the pool allows.
- * - Within a section, picks rotate over topics and aim at 30% easy (1-2), 50% medium (3), 20% hard (4-5).
+ * - Within a section, picks rotate over topics and follow the difficulty mix (Desk setting, default 20% easy (1-2),
+ *   50% medium (3), 30% hard (4-5)). Sectional tests use the same mix.
  * - The first `freeFull` live full mocks are free for everyone; later full mocks are Pro (free=false). Sectional tests
  *   are free (they never use the weekly allowance, see rules.ts `usesAllowance`).
  * - A one-section pattern gets no sectional tests. Practice patterns (not official) say so in every title.
  * - Nothing is deleted: a live auto mock that holds a question no longer in the pool is archived.
  */
 
+import { bandOf, bandTargets, DEFAULT_DIFFICULTY_MIX, type DifficultyMix } from "./mock-quality.js";
+
 export interface ComposerSection {
   code: string;
   name: string;
   questionCount: number;
   topicPrefixes: readonly string[];
+  /** The section's own time limit in the official pattern, if it has one. */
+  minutes?: number | null;
 }
 
 export interface PoolQuestion {
@@ -43,6 +48,8 @@ export interface ExistingAutoMock {
 }
 
 export interface ComposerTargets {
+  /** Difficulty mix for full mocks (percent). Defaults to 20% easy, 50% medium, 30% hard. */
+  mix?: DifficultyMix;
   /** Live full mocks to keep per exam. */
   full: number;
   /** Live sectional tests to keep per section. */
@@ -75,6 +82,13 @@ export interface SectionCoverage {
   name: string;
   needed: number;
   available: number;
+  /** Fitting published questions by difficulty band (1-2 easy, 3 medium, 4-5 hard). */
+  easy: number;
+  medium: number;
+  hard: number;
+  /** Hard questions one test would take at the Desk mix, and how many the pool is short by. */
+  hardWanted: number;
+  hardShort: number;
 }
 
 export interface ComposerPlan {
@@ -106,13 +120,11 @@ export function fitsSection(section: Pick<ComposerSection, "topicPrefixes">, q: 
   return section.topicPrefixes.some((p) => p.length > 0 && q.topicCode.startsWith(p));
 }
 
-type Band = "easy" | "medium" | "hard";
-const BAND_SHARE: Record<Band, number> = { easy: 0.3, medium: 0.5, hard: 0.2 };
-const bandOf = (difficulty: number): Band => (difficulty <= 2 ? "easy" : difficulty >= 4 ? "hard" : "medium");
-
 /**
- * Pick `count` questions for one section from `candidates`, skipping `taken`. Least-used first, rotating over topics,
- * steering toward the difficulty mix. Returns null when there are not enough questions.
+ * Pick `count` questions for one section from `candidates`, skipping `taken`. The difficulty mix is a quota per band
+ * (hard first, then medium, then easy; a band the pool cannot fill hands its shortfall to the next easier band, and
+ * the last shortfall is filled from whatever is left). Inside a band the least-used questions come first, rotating
+ * over topics. Returns null when there are not enough questions.
  */
 export function pickSection(
   candidates: readonly PoolQuestion[],
@@ -120,40 +132,46 @@ export function pickSection(
   taken: ReadonlySet<string>,
   usage: ReadonlyMap<string, number>,
   seed: string,
+  mix: DifficultyMix = DEFAULT_DIFFICULTY_MIX,
 ): string[] | null {
   const free = candidates.filter((q) => !taken.has(q.id));
   if (count <= 0 || free.length < count) return null;
   const rank = (q: PoolQuestion) => stableHash(`${seed}|${q.id}`);
-  const byTopic = new Map<string, PoolQuestion[]>();
-  for (const q of free) {
-    const list = byTopic.get(q.topicId) ?? [];
-    list.push(q);
-    byTopic.set(q.topicId, list);
-  }
   const used = (q: PoolQuestion) => usage.get(q.id) ?? 0;
-  for (const list of byTopic.values()) list.sort((a, b) => used(a) - used(b) || rank(a) - rank(b) || a.id.localeCompare(b.id));
-  const lists = [...byTopic.entries()]
-    .sort(([a], [b]) => stableHash(`${seed}|t|${a}`) - stableHash(`${seed}|t|${b}`) || a.localeCompare(b))
-    .map(([, list]) => list);
-  const picked: PoolQuestion[] = [];
-  const bands: Record<Band, number> = { easy: 0, medium: 0, hard: 0 };
-  const want = (q: PoolQuestion) => BAND_SHARE[bandOf(q.difficulty)] * count - bands[bandOf(q.difficulty)];
-  // free.length >= count (checked above), so every round takes at least one question.
-  while (picked.length < count) {
-    for (const list of lists) {
-      const first = list[0];
-      if (picked.length >= count || !first) continue;
-      // Within this topic's least-used questions, prefer the band furthest below its share.
-      let best = first;
-      for (const q of list) {
-        if (used(q) !== used(first)) break;
-        if (want(q) > want(best)) best = q;
-      }
-      list.splice(list.indexOf(best), 1);
-      picked.push(best);
-      bands[bandOf(best.difficulty)]++;
+  const take = (from: readonly PoolQuestion[], n: number): PoolQuestion[] => {
+    if (n <= 0) return [];
+    const byTopic = new Map<string, PoolQuestion[]>();
+    for (const q of from) {
+      const list = byTopic.get(q.topicId) ?? [];
+      list.push(q);
+      byTopic.set(q.topicId, list);
     }
+    for (const list of byTopic.values()) list.sort((a, b) => used(a) - used(b) || rank(a) - rank(b) || a.id.localeCompare(b.id));
+    const lists = [...byTopic.entries()]
+      .sort(([a], [b]) => stableHash(`${seed}|t|${a}`) - stableHash(`${seed}|t|${b}`) || a.localeCompare(b))
+      .map(([, list]) => list);
+    const out: PoolQuestion[] = [];
+    // Callers never ask for more than `from` holds, so each round takes at least one question.
+    while (out.length < Math.min(n, from.length)) {
+      for (const list of lists) {
+        const next = list.shift();
+        if (next && out.length < n) out.push(next);
+      }
+    }
+    return out;
+  };
+  const target = bandTargets(count, mix);
+  const picked: PoolQuestion[] = [];
+  const chosen = new Set<string>();
+  let carry = 0;
+  for (const band of ["hard", "medium", "easy"] as const) {
+    const want = target[band] + carry;
+    const got = take(free.filter((q) => bandOf(q.difficulty) === band), want);
+    got.forEach((q) => chosen.add(q.id));
+    picked.push(...got);
+    carry = want - got.length;
   }
+  if (carry > 0) picked.push(...take(free.filter((q) => !chosen.has(q.id)), carry));
   // Paper order: easier first inside a section, ties by the seeded order (stable).
   return picked
     .sort((a, b) => a.difficulty - b.difficulty || rank(a) - rank(b) || a.id.localeCompare(b.id))
@@ -173,6 +191,7 @@ function nextNumber(existing: readonly ExistingAutoMock[], prefix: string): numb
 /** Plan the mocks to add and archive for one exam. */
 export function composeMocks(input: ComposerInput): ComposerPlan {
   const { examCode, examName, sections, pool, targets } = input;
+  const mix = targets.mix ?? DEFAULT_DIFFICULTY_MIX;
   const poolIds = new Set(pool.map((q) => q.id));
   const live = input.existing.filter((m) => m.status === "published");
 
@@ -186,7 +205,12 @@ export function composeMocks(input: ComposerInput): ComposerPlan {
 
   const byCode = new Map(sections.map((s) => [s.code, pool.filter((q) => fitsSection(s, q))]));
   const candidates = (code: string): PoolQuestion[] => byCode.get(code) ?? [];
-  const coverage: SectionCoverage[] = sections.map((s) => ({ code: s.code, name: s.name, needed: s.questionCount, available: candidates(s.code).length }));
+  const coverage: SectionCoverage[] = sections.map((s) => {
+    const pooled = candidates(s.code);
+    const count = (band: "easy" | "medium" | "hard") => pooled.filter((q) => bandOf(q.difficulty) === band).length;
+    const hardWanted = bandTargets(s.questionCount, mix).hard;
+    return { code: s.code, name: s.name, needed: s.questionCount, available: pooled.length, easy: count("easy"), medium: count("medium"), hard: count("hard"), hardWanted, hardShort: Math.max(0, hardWanted - count("hard")) };
+  });
   const create: MockDraft[] = [];
   const all = [...input.existing];
 
@@ -198,7 +222,7 @@ export function composeMocks(input: ComposerInput): ComposerPlan {
     const taken = new Set<string>();
     const picked = new Map<string, string[]>();
     for (const s of order) {
-      const ids = pickSection(candidates(s.code), s.questionCount, taken, usage, `${seed}|${s.code}`);
+      const ids = pickSection(candidates(s.code), s.questionCount, taken, usage, `${seed}|${s.code}`, mix);
       if (!ids) return null;
       ids.forEach((id) => taken.add(id));
       picked.set(s.code, ids);
@@ -230,7 +254,7 @@ export function composeMocks(input: ComposerInput): ComposerPlan {
     let liveSec = kept.filter((m) => m.kind === "sectional" && m.code.startsWith(prefix)).length;
     while (liveSec < targets.sectional) {
       const code = `${prefix}${nextNumber(all, prefix)}`;
-      const ids = pickSection(candidates(s.code), s.questionCount, new Set(), usage, code);
+      const ids = pickSection(candidates(s.code), s.questionCount, new Set(), usage, code, mix);
       if (!ids) break;
       const built = [{ sectionCode: s.code, questionIds: ids }];
       create.push({ code, title: `${examName}: ${s.name} test ${code.slice(prefix.length)}`, kind: "sectional", free: true, sections: built });

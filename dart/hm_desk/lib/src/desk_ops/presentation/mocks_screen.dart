@@ -19,7 +19,21 @@ List<Map<String, dynamic>> _list(Object? v) => [
   for (final i in (v as List? ?? const [])) Map<String, dynamic>.from(i as Map),
 ];
 
+List<String> _strings(Object? v) => [
+  for (final i in (v as List? ?? const [])) '$i',
+];
+
 int _n(Object? v) => (v as num?)?.toInt() ?? 0;
+
+/// "Easy 20% / medium 50% / hard 30%": the mix new full tests are built to (Admin > Settings).
+String _mixLine(Object? targets) {
+  final m = (targets is Map ? targets['mix'] : null);
+  if (m is! Map) return '';
+  final valid = (targets as Map)['mixValid'] != false;
+  return 'New full tests aim at ${_n(m['easy'])}% easy, ${_n(m['medium'])}% '
+      'medium and ${_n(m['hard'])}% hard questions. Change it in Settings'
+      '${valid ? '.' : ' (the saved numbers do not add up to 100, so the default is used).'}';
+}
 
 class MocksDeskScreen extends ConsumerStatefulWidget {
   const MocksDeskScreen({super.key});
@@ -43,6 +57,7 @@ class _MocksDeskState extends ConsumerState<MocksDeskScreen> {
       final r = await ref.read(hmApiProvider).deskBuildMocks();
       _note =
           'Added ${_n(r['created'])} mocks, retired ${_n(r['archived'])}.'
+          '${_n(r['blocked']) > 0 ? ' ${_n(r['blocked'])} exams have no full test yet because of pattern problems below.' : ''}'
           '${r['done'] == true ? '' : ' Some exams are left: press again.'}';
       ref.invalidate(mockCoverageProvider);
     } on Object catch (e) {
@@ -58,11 +73,14 @@ class _MocksDeskState extends ConsumerState<MocksDeskScreen> {
     final data = ref.watch(mockCoverageProvider);
     final items = _list(data.value?['items']);
     int sum(String key) => items.fold(0, (n, r) => n + _n(r[key]));
+    final broken = items.where((r) => _strings(r['issues']).isNotEmpty).length;
+    final mixLine = _mixLine(data.value?['targets']);
     return DeskPage(
       title: 'Mock tests',
       subtitle:
           'Mocks are built from published questions only, in each exam\'s paper '
-          'pattern. This runs every night; you can also run it now.',
+          'pattern. A full test is only built when its paper has a time limit and '
+          'the official question count. This runs every night; you can also run it now.',
       pic: HmPic.meyReading,
       onRefresh: () async => ref.invalidate(mockCoverageProvider),
       stats: [
@@ -75,6 +93,12 @@ class _MocksDeskState extends ConsumerState<MocksDeskScreen> {
           label: 'Sectional tests',
           value: '${sum('liveSectional')}',
           icon: Icons.segment_outlined,
+        ),
+        DeskStat(
+          label: 'Exams to fix',
+          value: '$broken',
+          icon: Icons.rule_outlined,
+          sub: broken == 0 ? 'All patterns complete' : 'Full tests paused',
         ),
       ],
       children: [
@@ -97,6 +121,10 @@ class _MocksDeskState extends ConsumerState<MocksDeskScreen> {
               ),
           ],
         ),
+        if (mixLine.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(mixLine, key: const Key('mocks-mix')),
+        ],
         const SizedBox(height: 16),
         data.when(
           loading: () => const DeskLoading(),
@@ -148,11 +176,49 @@ class _ExamMocks extends StatelessWidget {
               '${_n(row['liveSectional'])} sectional · '
               '${_n(row['archived'])} retired',
             ),
+            if (row['durationMinutes'] != null)
+              Text(
+                'Paper: ${_n(row['totalQuestions'])} questions in '
+                '${_n(row['durationMinutes'])} minutes.',
+                style: text.bodySmall,
+              ),
             for (final s in _list(row['sections']))
               Text(
                 '${s['name']}: ${_n(s['available'])} questions, '
                 '${_n(s['needed'])} needed',
                 style: text.bodySmall,
+              ),
+            if (row['difficulty'] is Map)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  'Difficulty of what we have: '
+                  '${_n((row['difficulty'] as Map)['easy'])} easy, '
+                  '${_n((row['difficulty'] as Map)['medium'])} medium, '
+                  '${_n((row['difficulty'] as Map)['hard'])} hard.'
+                  '${_n(row['needsHard']) > 0 ? ' Needs ${_n(row['needsHard'])} more hard questions for one full test at the Desk mix. Mark hard questions 4 or 5 in Studio.' : ''}',
+                  key: Key('hard-${row['examCode']}'),
+                  style: text.bodySmall,
+                ),
+              ),
+            for (final i in _strings(row['issues']))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  'Fix: $i',
+                  key: Key('issue-${row['examCode']}'),
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            for (final i in _strings(row['liveIssues']))
+              Text(
+                'Live test does not match: $i',
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            for (final i in _strings(row['notes']))
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(i, style: text.bodySmall),
               ),
             if (row['missing'] != null)
               Padding(

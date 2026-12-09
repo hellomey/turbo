@@ -306,6 +306,25 @@ describe("exam hall use cases", () => {
     await expect(hall.start(U1, addMock().id, "cbt")).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
   });
 
+  it("a test with no time limit never opens: not listed, no brief, no start (MOCK_NOT_READY)", async () => {
+    const NOCLOCK = uuid();
+    papers.add(NOCLOCK, 1, paperView({ scheme: { ...paperView().scheme, durationMinutes: 0 } }));
+    const bad = addMock({ paperId: NOCLOCK });
+    const ok = addMock();
+    expect((await hall.listMocks(U1, "test-exam")).items.map((i) => i.id)).toEqual([ok.id]);
+    await expect(hall.brief(U1, bad.id)).rejects.toMatchObject({ code: "MOCK_NOT_READY" });
+    await expect(hall.start(U1, bad.id, "omr")).rejects.toMatchObject({ code: "MOCK_NOT_READY" });
+  });
+
+  it("the server owns the end time: an open attempt past deadline plus grace is scored as expired on the next read", async () => {
+    const a = await hall.start(U1, addMock().id, "omr");
+    expect(a.deadlineAt).toBe("2026-10-22T07:00:00.000Z");
+    at("2026-10-22T06:59:59.000Z");
+    expect((await hall.get(U1, a.attemptId)).status).toBe("in_progress");
+    at("2026-10-22T07:02:01.000Z"); // deadline + 120 s grace
+    expect((await hall.get(U1, a.attemptId)).status).toBe("expired");
+  });
+
   it("free user: 1 full mock per exam per IST month; sectional, free and State mocks do not count; Pro unlimited (invariant 4)", async () => {
     const m1 = addMock();
     const m2 = addMock();
