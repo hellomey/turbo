@@ -5354,12 +5354,12 @@
           "weekdayMinutes": {
             "type": "integer",
             "minimum": 15,
-            "maximum": 720
+            "maximum": 900
           },
           "weekendMinutes": {
             "type": "integer",
             "minimum": 15,
-            "maximum": 720
+            "maximum": 900
           },
           "pocketMinutes": {
             "type": "integer",

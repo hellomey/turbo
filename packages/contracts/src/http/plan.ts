@@ -58,8 +58,8 @@ export const Plan = z
 
 export const PutPlanBody = z
   .object({
-    weekdayMinutes: z.number().int().min(15).max(720),
-    weekendMinutes: z.number().int().min(15).max(720),
+    weekdayMinutes: z.number().int().min(15).max(900),
+    weekendMinutes: z.number().int().min(15).max(900),
     pocketMinutes: z.number().int().min(5).max(15).multipleOf(5).default(10),
     balance: z.number().int().min(-2).max(2).default(0),
   })
