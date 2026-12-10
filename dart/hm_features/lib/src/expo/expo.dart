@@ -12,4 +12,5 @@ export 'data/expo_repository.dart';
 export 'domain/expo_models.dart';
 export 'presentation/expo_challenge_screen.dart';
 export 'presentation/expo_checklist_screen.dart';
+export 'presentation/expo_first_gate.dart';
 export 'presentation/sticker_screen.dart';
