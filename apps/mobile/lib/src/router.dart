@@ -202,7 +202,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/start',
-        builder: (_, _) => const OnboardingFlow(showIntro: true),
+        // Stall flow: the Expo Challenge is offered first, then the normal onboarding.
+        builder: (_, _) =>
+            const ExpoFirstGate(child: OnboardingFlow(showIntro: true)),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
@@ -212,47 +214,49 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/today',
                 builder: (context, _) => NamePrompt(
-                  child: HowItWorksGate(
-                    onOpen: () => context.push('/how-it-works'),
-                    child: StoryCoach(
-                      id: 'today',
-                      after: GuideKeys.seen,
-                      steps: Stories.today,
-                      child: TodayTab(
-                        // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
-                        topBar: const SizedBox.shrink(),
-                        onWritePost: () => context.push('/compose'),
-                        onOpenStudyMap: () => context.go('/map'),
-                        onOpenExamHall: () => context.push('/exam-hall'),
-                        // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
-                        onOpenPlan: () => context.push('/plan'),
-                        onSetUpPlan: () => context.push('/plan-setup'),
-                        onStartItem: (item) =>
-                            context.push(planItemRoute(item)),
-                        onOpenRelight: () => context.push('/relight'),
-                        // A pocket session is a short practice set from the learner's exam, about a
-                        // question a minute (release 2.3: it used to open the map, a dead end).
-                        onStartPocket: (minutes) async {
-                          final exam = await ref.read(
-                            mainExamCodeProvider.future,
-                          );
-                          if (!context.mounted) return;
-                          if (exam == null) {
-                            context.go('/map');
-                            return;
-                          }
-                          await context.push(
-                            '/practice/${Uri.encodeComponent(exam)}?size=${minutes.clamp(5, 20)}',
-                          );
-                        },
-                        onOpenExpo: () => context.push('/expo'),
-                        onOpenInvite: () => context.push('/invite'),
-                        onOpenLeaderboard: () => context.push('/leaderboard'),
-                        onOpenReadiness: () => context.push('/readiness'),
-                        onOpenAlerts: () => context.push('/alerts'),
-                        onOpenProfile: () => context.push('/profile'),
-                        onOpenFocus: () => context.push('/focus'),
-                        onOpenPapers: () => context.push('/papers'),
+                  child: ExpoResumePrompt(
+                    child: HowItWorksGate(
+                      onOpen: () => context.push('/how-it-works'),
+                      child: StoryCoach(
+                        id: 'today',
+                        after: GuideKeys.seen,
+                        steps: Stories.today,
+                        child: TodayTab(
+                          // The shell draws the top bar (fixed, hides on scroll); Today keeps its feed layout.
+                          topBar: const SizedBox.shrink(),
+                          onWritePost: () => context.push('/compose'),
+                          onOpenStudyMap: () => context.go('/map'),
+                          onOpenExamHall: () => context.push('/exam-hall'),
+                          // BOLT-0018: Today Card, My Plan, relight, pocket sessions (§10.6 Today).
+                          onOpenPlan: () => context.push('/plan'),
+                          onSetUpPlan: () => context.push('/plan-setup'),
+                          onStartItem: (item) =>
+                              context.push(planItemRoute(item)),
+                          onOpenRelight: () => context.push('/relight'),
+                          // A pocket session is a short practice set from the learner's exam, about a
+                          // question a minute (release 2.3: it used to open the map, a dead end).
+                          onStartPocket: (minutes) async {
+                            final exam = await ref.read(
+                              mainExamCodeProvider.future,
+                            );
+                            if (!context.mounted) return;
+                            if (exam == null) {
+                              context.go('/map');
+                              return;
+                            }
+                            await context.push(
+                              '/practice/${Uri.encodeComponent(exam)}?size=${minutes.clamp(5, 20)}',
+                            );
+                          },
+                          onOpenExpo: () => context.push('/expo'),
+                          onOpenInvite: () => context.push('/invite'),
+                          onOpenLeaderboard: () => context.push('/leaderboard'),
+                          onOpenReadiness: () => context.push('/readiness'),
+                          onOpenAlerts: () => context.push('/alerts'),
+                          onOpenProfile: () => context.push('/profile'),
+                          onOpenFocus: () => context.push('/focus'),
+                          onOpenPapers: () => context.push('/papers'),
+                        ),
                       ),
                     ),
                   ),

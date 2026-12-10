@@ -19,7 +19,12 @@ const expoFeedbackPause = Duration(milliseconds: 700);
 /// Expo Challenge (BOLT-0111, route `/expo`): timed questions and a score. A pass leads to the sticker
 /// checklist (D-2026-11-30-10): post about it, then the code.
 class ExpoChallengeScreen extends ConsumerStatefulWidget {
-  const ExpoChallengeScreen({super.key});
+  const ExpoChallengeScreen({super.key, this.onContinueToSignIn});
+
+  /// Set when the challenge is played before sign-in (the welcome screen). The result then ends with a button that
+  /// calls this instead of opening the sticker checklist; the argument is true when the visitor passed and still has
+  /// to sign in and post to get the sticker code.
+  final ValueChanged<bool>? onContinueToSignIn;
 
   @override
   ConsumerState<ExpoChallengeScreen> createState() =>
@@ -149,6 +154,7 @@ class _ExpoChallengeScreenState extends ConsumerState<ExpoChallengeScreen> {
       challenge: state.challenge!,
       answers: state.answers,
       result: state.result!,
+      onContinueToSignIn: widget.onContinueToSignIn,
     ),
   };
 }
@@ -604,11 +610,13 @@ class _ResultView extends StatelessWidget {
     required this.challenge,
     required this.answers,
     required this.result,
+    this.onContinueToSignIn,
   });
 
   final ExpoChallenge challenge;
   final List<ExpoAnswer> answers;
   final ExpoResult result;
+  final ValueChanged<bool>? onContinueToSignIn;
 
   @override
   Widget build(BuildContext context) {
@@ -652,7 +660,9 @@ class _ResultView extends StatelessWidget {
         ),
         const SizedBox(height: HmSpace.xs),
         Text(
-          result.stickerCode != null
+          onContinueToSignIn != null && result.passed
+              ? 'You passed! To get your sticker code, sign in and post about it. We will bring you right back.'
+              : result.stickerCode != null
               ? 'You passed. Your sticker code is ready.'
               : result.passed
               ? 'You passed! One more step for your sticker: post about it on your feed.'
@@ -661,7 +671,16 @@ class _ResultView extends StatelessWidget {
           style: text.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
         ),
         const SizedBox(height: HmSpace.lg),
-        if (result.stickerCode != null)
+        if (onContinueToSignIn != null)
+          HmPrimaryButton(
+            key: const Key('expo-signin-to-post'),
+            label: result.passed
+                ? 'Sign in and post for your code'
+                : 'Set up my account',
+            icon: Icons.arrow_forward_rounded,
+            onPressed: () => onContinueToSignIn!(result.passed),
+          )
+        else if (result.stickerCode != null)
           HmPrimaryButton(
             key: const Key('expo-collect-sticker'),
             label: 'Collect your sticker',
