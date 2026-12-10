@@ -145,6 +145,31 @@ void main() {
       expect(HmAvatar.initials('  '), 'H');
     });
 
+    testWidgets('the name is required: no Later, no save while empty', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final h = Harness();
+      await tester.pumpWidget(h.app(const NameScreen()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('name-skip')), findsNothing);
+      expect(find.text('Later'), findsNothing);
+      final save = tester.widget<HmChunkyButton>(
+        find.byKey(const Key('name-save')),
+      );
+      expect(save.onPressed, isNull);
+      await tester.enterText(find.byKey(const Key('name-field')), 'Priya');
+      await tester.pump();
+      expect(
+        tester
+            .widget<HmChunkyButton>(find.byKey(const Key('name-save')))
+            .onPressed,
+        isNotNull,
+      );
+    });
+
     testWidgets('the name screen saves the chosen avatar key', (tester) async {
       tester.view.physicalSize = const Size(800, 3200);
       tester.view.devicePixelRatio = 1;

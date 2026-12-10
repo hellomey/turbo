@@ -458,7 +458,9 @@ class _PublicProfileScreenState extends ConsumerState<PublicProfileScreen> {
                 expand: true,
                 tone: HmButtonTone.secondary,
                 onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const NameScreen()),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NameScreen(mandatory: false),
+                  ),
                 ),
               ),
             ],

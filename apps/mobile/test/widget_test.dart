@@ -61,9 +61,17 @@ void main() {
   testWidgets('signed out: onboarding starts with the date of birth', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(800, 3200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_app(MemoryTokenStore()));
     await tester.pumpAndSettle();
-    // The four story cards come first (BOLT-0117); Skip goes straight to the first step.
+    // Stall flow: the Expo Challenge welcome comes first; "Set up my account" leads to onboarding.
+    expect(find.text('Play the Expo Challenge'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('expo-welcome-skip')));
+    await tester.tap(find.byKey(const Key('expo-welcome-skip')));
+    await tester.pumpAndSettle();
+    // The four story cards come next (BOLT-0117); Skip goes straight to the first step.
     expect(find.text('Every topic is a lamp'), findsOneWidget);
     await tester.tap(find.byKey(const Key('story-intro-skip')));
     await tester.pumpAndSettle();
